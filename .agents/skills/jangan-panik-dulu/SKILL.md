@@ -1,6 +1,6 @@
 ---
 name: jangan-panik-dulu
-description: End-to-end automated Code-to-Video (3D Mas Raka Diorama + Seamless Clean UI Overlay) production engine for @janganpanikdulu. Enforces the @puckermanefacts × @hasyaaap (DfYvoiyyfcH) visual-first micro-sentence scriptwriting DNA, Mas Raka mascot consistency, and Solid White × Deep Indigo (#261A66) × Signal Orange (#EF5F18) brand system.
+description: End-to-end automated Code-to-Video (Visual Engine v2: Realistic PBR 3D in Blender 4.2.16 LTS + MCP + Google Colab Cycles GPU, or legacy Three.js Diorama) production engine for @janganpanikdulu. Enforces the @puckermanefacts × @hasyaaap (DfYvoiyyfcH) visual-first micro-sentence scriptwriting DNA, flexible visual storytelling (Mas Raka optional starting EP14+), and Solid White × Deep Indigo (#261A66) × Signal Orange (#EF5F18) / Clean Minimal Cinematic brand system.
 ---
 
 # Jangan Panik Dulu — Code-to-Video & Scriptwriting Engine
@@ -11,13 +11,25 @@ Automate the end-to-end production of `@janganpanikdulu` short-form vertical vid
 
 * **Account Handle**: `@janganpanikdulu`
 * **Mandatory Closing Catchphrase**: `"Jadi... jangan panik dulu."`
-* **Persona & Mascot**: **Mas Raka** (*"mas-mas simpel tapi bisa diandalkan"* — Terracotta overshirt with rolled sleeves, white inner tee, black wristwatch, navy chinos, and 360° Sculpted Side-Part Quiff hair).
-* **Brand Color Palette (Locked Option 2 — 100% Solid UI Surfaces)**:
-  * **Crisp White (`#FFFFFF`)**, **Deep Royal Indigo (`#261A66`)**, and **Signal Orange (`#EF5F18`)**.
-  * Zero gradients on pills, cards, badges, or text; progressive blur & gradient scrims (`.scrim-top`, `.scrim-bottom`) are used strictly for background contrast behind overlays.
-* **UI Overlay Philosophy (`@puckermanefacts` Seamless Clean UI)**:
-  * Default overlay uses the compact floating Step Pill (`#step-tracker`) + segmented progress bars at the top, clean 3D leader-line callouts in the center, and a solid subtitle bar at the bottom.
-  * The **Bento Fact Card (`#bento-card`)** is **contextual/optional**—shown only on beats that highlight a key scientific metric (e.g., `1.000°C` or `2× Lebih Berat`), never forced on every beat.
+* **Mandatory Outro CTA Voiceover (`vo_outro_cta.mp3`)**: Every episode master audio MUST include `vo_outro_cta.mp3` (`"Follow dulu, biar nggak panikan!"`, `~2.51s`), RMS-matched to the main VO and placed at `outro_start_sec + 0.94s` inside the `4.19s` outro (`build_master_audio_epXX.py`). Never omit it.
+* **Visual Engine v2 (Mulai EP14+ — Realistic PBR 3D via Blender MCP + Colab Cycles GPU)**:
+  * **Default Visual Track**: **Realistic 3D Object / Mechanical / Anatomical / Science Cutaway Hero** built with **Blender 4.2.16 LTS** (`blender_pipeline/jpd_studio.py`) + **AgX Color Management**, procedural anisotropic metals, refracting glass, subsurface scattering (SSS), beveled edges, and softbox studio cyclorama lighting (`cyan_tech`, `indigo_jpd`, `warm_macro`, or `clean_light`).
+  * **Persona & Mascot (Mas Raka — OPSIONAL mulai EP14+)**: Mas Raka (*"mas-mas simpel tapi bisa diandalkan"* — Terracotta overshirt, wristwatch, navy chinos, sculpted side-part quiff) **tidak wajib tampil** di setiap beat atau episode. Gunakan scene 100% bebas-karakter (*pure realistic object/cutaway*) saat mekanisme teknis/sains lebih kuat berdiri sendiri; hadirkan Mas Raka hanya jika konteks aksi manusia atau cameo/outro benar-benar menambah daya tarik cerita.
+  * **Hybrid Workflow (`blender_pipeline/`)**: Desain & preview cepat di laptop lewat **MCP for Blender** (`blender_pipeline/launch_blender_mcp.ps1`) dalam mode `preview` (`540×960` Cycles 24 samples + OIDN), simpan `.blend` dalam mode `cycles_colab` (`1080×1920`, 64 samples), render final GPU di Google Colab (`blender_pipeline/colab/JPD_Blender_Cycles_Colab.ipynb`), lalu komposit audio + subtitle via `blender_pipeline/scripts/composite_overlay.py`.
+* **Overlay Mode Pilihan**:
+  * **Mode A — Solid Brand UI (`@puckermanefacts` Clean UI)**: Crisp White (`#FFFFFF`), Deep Royal Indigo (`#261A66`), and Signal Orange (`#EF5F18`); zero gradients on pills/cards/badges; top Step Pill (`#step-tracker`), contextual Bento Fact Card (`#bento-card`), and solid bottom subtitle bar.
+  * **Mode B — Clean Minimal Cinematic *(Rekomendasi untuk Visual Engine v2)***: Subtitle putih tebal ber-outline gelap di lower-third (`composite_overlay.py --style clean_minimal`) + 3D glowing highlight rings / pointer arrows langsung di dalam ruang 3D (`jpd_studio.create_glow_ring`, `create_3d_pointer_arrow`) agar visual 3D realistis mendominasi 90%+ layar tanpa gangguan UI berat.
+* **Camera Blur / Depth-of-Field (DoF) Hard Rules (Strict Purity Gate — Mulai EP09+)**:
+  * **Default = `blur: 0.0` (100% tajam + hardware MSAA penuh).** Blur hanyalah aksen sinematik opsional untuk **switch focus / rack focus** halus antar-objek 3D, bukan look konstan sepanjang video dan bukan identitas visual utama `@janganpanikdulu`.
+  * **Daftar Wajib `blur: 0.0` (Hard Zero — Dilarang Blur):**
+    1. **Frame 0 / Hook (`S01`)** dan semua aset **Thumbnail**.
+    2. **Semua scene dialog stabil / karakter & interaksi diorama** (`Mas Raka`, pasien/anak, properti meja/kamar, `Sign-Off`, `Outro`) agar wajah dan outline 3D tetap tajam di layar HP.
+    3. **Semua scene dengan mesh transparan / ghost / X-Ray kaca** (`depthWrite: false`: kulit ghost, lobus otak transparan, manekin kaca, gelas/air transparan), karena buffer kedalaman (`tDepth`) tidak mencatat mesh transparan sehingga shader DoF membaca kedalaman latar belakang dan mem-blur subjek utama.
+    4. **Semua scene teks, kartu peringatan, split comparison, dan infografis.**
+  * **Fungsi Switch Focus / Rack Focus (Opsional Mulai EP09+, Maks 1–2 Beat Pendek / `≤ 15%` Durasi per Episode):**
+    * Hanya dipakai untuk mengalihkan fokus secara halus antar-bidang 3D (foreground $\leftrightarrow$ objek belakang) pada scene **100% opaque** yang berjarak depth nyata (`d > focus + focusRange`) — tidak boleh berlebihan dan langsung kembali ke `blur: 0.0` begitu fokus terkunci.
+    * Wajib melewati guardrail [cinematic-rig.js](file:///d:/Jangan%20Panik%20Dulu%20-%20Motion/vendor/cinematic-rig.js): `bgOnly: true` (subjek utama tidak pernah diblur), `focusRange >= 1.2` meter (zona tajam penuh di sekitar bidang fokus), dan batas keras `blur <= 0.22`.
+  * **QA Verification Gate:** Log `snap_epXX_preview.mjs` wajib menunjukkan `blur: 0` di seluruh scene terlarang dan wajah/outline/X-Ray terverifikasi tajam 100% sebelum render MP4.
 
 ---
 
@@ -55,23 +67,27 @@ Run these gates **before** generating ElevenLabs VO or 3D animations:
 
 ---
 
-## 4. Packaging Rules (`yt-package` + Feed-Size Legibility)
+## 4. Packaging Guidelines (Natural & Feed-Readable — Automated Title Score Gate PAUSED)
 
-Treat the **YouTube Title** and the **Thumbnail / Frame-0 Hook Card** as a single click surface:
+*Note: Per user decision (2026-11-21), the automated title-scoring linter (`scripts/lint_packaging.mjs` / `yt-package` score rules) is **paused/disabled** going forward. Do not enforce automated title score checks or rigid character-count/word-overlap gates unless explicitly requested.*
 
-1. **Zero Content-Word Overlap**: The thumbnail/hook card text MUST NOT repeat content words already in the title (e.g., if the title says *"Jangan Pencet Starter"*, the card shows the consequence or visual contrast—not *"JANGAN PENCET STARTER!"*).
-2. **Title Length & Cleanliness**:
-   * Target **`≤ 40` characters** (safe from mobile feed truncation); hard maximum **`60` characters**.
-   * **Never** put `#Shorts` in the title—it wastes character budget.
-3. **Specificity & Click Triggers (Jake Thomas)**:
-   * Include a concrete number or specific consequence where truthful, pairing **Curiosity** with **Fear/Risk** or **Practical Survival**.
-4. **Feed-Size Card Readability**:
-   * Keep thumbnail/hook card text to **`≤ 4` words** (`≤ 32` characters) and verify legibility at small mobile feed size on the generated contact sheet (`thumb_epXX_3_opsi_sheet.jpg`).
-5. **Automated Check**: Run `node scripts/lint_packaging.mjs --title "<judul>" --card "<teks kartu>"` before finalizing any `Publish_Kit_EPXX` metadata.
+1. **Clarity & Hook Alignment**: Craft titles and Frame-0 hook cards naturally in Bahasa Indonesia so they feel punchy, trustworthy, and readable at mobile feed size without forcing artificial word/number formulas.
+2. **No `#Shorts` Tag Spam**: Avoid wasting title space with `#Shorts`.
+3. **Visual-First Realistic 3D Thumbnails (Mas Raka Opsional Mulai EP14+)**: Every thumbnail option (`Opsi 1`, `Opsi 2`, `Opsi 3`) showcases the focal **realistic 3D hazard/mechanism or cutaway prop** (studio PBR lighting, crisp bevels, directional highlight circle/arrow) paired with a punchy top hook card. **Mas Raka is optional**—include him only when human reaction clearly strengthens the CTR hook, otherwise prioritize clean high-contrast 3D visual storytelling.
 
 ---
 
-## 5. Periodic Channel Audit SOP (`yt-audit` — Every 4–5 Episodes)
+## 5. Blender MCP + Google Colab Hybrid Production SOP (EP14+)
+
+1. **Launch Blender MCP Session**: Run `blender_pipeline\launch_blender_mcp.ps1` (opens Blender 4.2.16 LTS and auto-starts the `MCP for Blender` socket server on `localhost:9876`).
+2. **Author Scene with `jpd_studio.py`**: Build scenes on top of [jpd_studio.py](file:///d:/Jangan%20Panik%20Dulu%20-%20Motion/blender_pipeline/jpd_studio.py) (`init_scene`, `setup_studio`, `setup_camera`, `make_material`, `add_bevel`, `apply_cutaway`, `create_helical_spring`, `create_glow_ring`, `pack_and_save`).
+3. **Local Visual QA (`mode="preview"`)**: Render 2–3 key beat stills locally at `540×960` (`24` Cycles samples + OIDN) and inspect via `read_file` before committing to full render.
+4. **Cloud GPU Cycles Render**: Switch to `configure_render(scene, mode="cycles_colab")`, save packed `.blend`, upload to Google Drive (`MyDrive/JPD_Render`), and execute [JPD_Blender_Cycles_Colab.ipynb](file:///d:/Jangan%20Panik%20Dulu%20-%20Motion/blender_pipeline/colab/JPD_Blender_Cycles_Colab.ipynb) on T4/L4 GPU (supports frame-by-frame resume).
+5. **Local Audio + Subtitle Composite**: Merge the Colab MP4 + episode master WAV (`build_master_audio_epXX.py`) + timed captions via [composite_overlay.py](file:///d:/Jangan%20Panik%20Dulu%20-%20Motion/blender_pipeline/scripts/composite_overlay.py).
+
+---
+
+## 6. Periodic Channel Audit SOP (`yt-audit` — Every 4–5 Episodes)
 
 Run this audit using **live YouTube Studio data** (never guess metrics):
 

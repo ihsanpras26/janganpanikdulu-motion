@@ -15,6 +15,15 @@ chrome_*
 EP01_Bau_Gas_Bocor_PREVIEW.mp4
 EP02_Wajan_Terbakar_PREVIEW.mp4
 
+# Reference repository clone (modules extracted into vendor/ & scripts/)
+vendor/motion-educator/
+
 # Operating System files
 .DS_Store
 Thumbs.db
+
+# Python & Blender backup/cache files
+**/__pycache__/
+*.pyc
+*.blend1
+*.blend2

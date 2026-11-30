@@ -2,11 +2,13 @@
 
 ## 1. Brand DNA & Aesthetic Direction
 - **Domain**: Everyday Survival, Science Explainer, & Practical Safety Short-Form Video (`9:16`, `1080x1920`).
-- **Persona & Mascot**: **Mas Raka** — reliable, calm Indonesian older-brother figure (*"mas-mas simpel tapi bisa diandalkan"*).
+- **Persona & Mascot**: **Mas Raka** — reliable, calm Indonesian older-brother figure (*"mas-mas simpel tapi bisa diandalkan"*). **Opsional mulai EP14+**: episode mekanis/sains realistis tidak wajib menampilkan karakter jika visual objek/cutaway 3D berdiri lebih kuat.
 - **Visual Signature**:
-  - **3D World**: Bright, warm, tactile stylized 3D diorama with crisp cel-outline (`#181E26`), soft global illumination, and multi-angle cinematography (Eye-Level Medium, Over-The-Shoulder Macro, 3/4 High-Angle Cutaway, Low-Angle Hero).
-  - **2D UI Overlay**: **100% Solid Brand Colors** (`#EF5F18` Signal Orange, `#261A66` Deep Royal Indigo, `#FFFFFF` Crisp White) structured with Bento Info Cards, tonal vector watermarks, 3D leader-line callouts, and vector-selected subtitle highlights.
-  - **Contrast Mechanism**: Progressive gradient blur scrims (`.scrim-top` and `.scrim-bottom`) sit between the 3D canvas and the solid UI overlays so text remains effortless to read over bright 3D scenes.
+  - **Visual Mode v2 — Realistic PBR 3D (Blender 4.2.16 LTS Cycles + AgX)**: Studio product-viz & engineering cutaway aesthetics with anisotropic brushed metals, polished chrome, refracting glass, subsurface scattering (SSS), crisp machined bevels, 3-point softbox highlights, and decoupled radial studio cyclorama backdrops (`cyan_tech`, `indigo_jpd`, `warm_macro`, `clean_light`) via `blender_pipeline/jpd_studio.py`.
+  - **Visual Mode v1 (Legacy Three.js Diorama)**: Bright stylized 3D diorama with cel-outline (`#181E26`) and multi-angle WebGL cinematography.
+  - **Overlay Mode A — 100% Solid Brand UI**: `#EF5F18` Signal Orange, `#261A66` Deep Royal Indigo, `#FFFFFF` Crisp White structured with Bento Info Cards, tonal watermarks, and vector-selected subtitle highlights.
+  - **Overlay Mode B — Clean Minimal Cinematic (Default untuk Visual Mode v2)**: Bold `Plus Jakarta Sans` white lower-third captions with crisp dark outline (`composite_overlay.py --style clean_minimal`), subtle `@janganpanikdulu` tag, and in-scene 3D glowing callout rings (`#EF5F18` / `#E11D48` / `#0FA968`) or pointer arrows so realistic 3D geometry remains unobstructed.
+  - **Contrast Mechanism**: Progressive gradient blur scrims (`.scrim-top` and `.scrim-bottom`) sit between the 3D canvas and solid UI overlays when Mode A is used.
 
 ## 2. Color Tokens (100% Solid UI Surfaces)
 Gradients are **strictly forbidden** on UI components, badges, cards, pills, and typography. Gradients are permitted **only** on background atmospheric contrast scrims.
