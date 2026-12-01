@@ -1,0 +1,3058 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Jangan Panik Dulu — EP06: Jangan Campur Pemutih dan Pembersih WC!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+<script src="./vendor/gsap.min.js"></script>
+<script type="importmap">
+{"imports":{
+  "three":"./vendor/three.module.js"
+}}
+</script>
+<style>
+/* ===== LOCKED BRAND IDENTITY (OPSI 2): Crisp White (#FFFFFF) x Deep Indigo (#261A66) x Solid Orange (#EF5F18) ===== */
+:root{
+  --brand-orange:#EF5F18;
+  --brand-blue:#261A66;
+  --brand-white:#FFFFFF;
+  --scrim-rgb:20,14,54;
+
+  --hook-stroke:#261A66;
+  --hook-pill-bg:#261A66; --hook-pill-ink:#FFFFFF; --hook-pill-shadow:#EF5F18;
+
+  --step-pill-bg:#FFFFFF; --step-pill-ink:#261A66; --step-pill-border:#261A66;
+  --step-num-bg:#EF5F18; --step-num-ink:#FFFFFF;
+  --prog-track:rgba(255,255,255,.45); --prog-fill:#EF5F18;
+
+  --sub-bg:#FFFFFF; --sub-ink:#261A66; --sub-border:#261A66;
+  --sub-hl-bg:#EF5F18; --sub-hl-ink:#FFFFFF;
+
+  --safe:#0FA968; --danger:#EF5F18;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{
+  width:100%;height:100%;background:#0F141A;overflow:hidden;
+  font-family:"Plus Jakarta Sans",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+#stage{
+  position:fixed;left:50%;top:50%;width:1080px;height:1920px;
+  transform:translate(-50%,-50%) scale(1);overflow:hidden;
+  background:linear-gradient(180deg,#BFD7E8 0%,#E1EEF6 50%,#CFE0EC 100%);
+}
+#stage.xray-bg{
+  background:linear-gradient(180deg,#DDE9F7 0%,#F3F7FD 52%,#E5EEF8 100%);
+}
+#stage.safe-bg{
+  background:linear-gradient(180deg,#C8EAEF 0%,#EAF7F8 48%,#D8EFE8 100%);
+}
+#gl{position:absolute;inset:0;width:1080px;height:1920px;display:block;z-index:1}
+#OverlaySVG{position:absolute;inset:0;width:1080px;height:1920px;pointer-events:none;z-index:4}
+#OverlaySVG line{stroke-width:3.5;stroke-linecap:round}
+#line-c1,#line-c2{stroke:var(--danger)}
+#dot-c1,#dot-c2{fill:var(--danger);stroke:#FFFFFF;stroke-width:3}
+#line-c3,#line-c4{stroke:var(--safe)}
+#dot-c3,#dot-c4{fill:var(--safe);stroke:#FFFFFF;stroke-width:3}
+
+#hud{position:absolute;inset:0;pointer-events:none;z-index:6}
+
+.scrim-top{
+  position:absolute;left:0;right:0;top:0;height:260px;
+  background:linear-gradient(180deg,rgba(var(--scrim-rgb),.26) 0%,rgba(var(--scrim-rgb),.07) 52%,rgba(var(--scrim-rgb),0) 100%);
+}
+.scrim-bottom{
+  position:absolute;left:0;right:0;bottom:0;height:520px;
+  background:linear-gradient(0deg,rgba(var(--scrim-rgb),.20) 0%,rgba(var(--scrim-rgb),.07) 58%,rgba(var(--scrim-rgb),0) 100%);
+}
+
+/* ZONA 1: Clean Brand Watermark */
+.account-card{
+  position:absolute;left:44px;top:46px;
+  display:inline-flex;align-items:center;gap:10px;
+  background:rgba(255,255,255,.95);
+  padding:8px 20px 9px 14px;
+  border-radius:999px;
+  border:2px solid rgba(38,26,102,.18);
+  box-shadow:0 8px 20px rgba(20,14,54,.12);
+  font-size:21px;font-weight:800;letter-spacing:-.015em;
+  color:var(--brand-blue);
+}
+.account-dot{
+  width:9px;height:9px;border-radius:50%;
+  background:var(--brand-orange);
+  display:inline-block;
+  box-shadow:0 0 8px rgba(239,95,24,.5);
+}
+
+/* ZONA 2A: HOOK LOCKUP (ZERO OVERLAP WITH YT TITLE) */
+#hook-card{
+  position:absolute;left:46px;right:46px;top:148px;
+  display:flex;flex-direction:column;align-items:center;gap:14px;
+  will-change:transform,opacity;
+}
+.hook-title{
+  font-size:88px;font-weight:800;letter-spacing:-.035em;line-height:1;
+  color:#FFFFFF;text-align:center;
+  -webkit-text-stroke:14px var(--hook-stroke);paint-order:stroke fill;
+  text-shadow:0 10px 24px rgba(20,14,54,.28);
+}
+.hook-pill{
+  background:var(--hook-pill-bg);color:var(--hook-pill-ink);
+  font-size:40px;font-weight:800;letter-spacing:-.02em;
+  padding:13px 34px;border-radius:16px;transform:rotate(-1.1deg);
+  border:3.5px solid #FFFFFF;
+  box-shadow:0 9px 0 var(--hook-pill-shadow), 0 16px 30px rgba(20,14,54,.28);
+}
+
+/* ZONA 2B: ULTRA-CLEAN SINGLE TOP PILL */
+#step-tracker{
+  position:absolute;left:0;right:0;top:132px;
+  display:flex;flex-direction:column;align-items:center;gap:14px;
+  opacity:0;will-change:transform,opacity;
+}
+.step-pill{
+  display:inline-flex;align-items:center;gap:14px;
+  background:#FFFFFF;
+  padding:10px 28px 10px 12px;border-radius:999px;
+  border:3px solid #261A66;
+  box-shadow:0 10px 24px rgba(20,14,54,.16);
+}
+.step-pill.text-only{
+  padding:11px 32px 12px;
+}
+.step-num{
+  width:48px;height:48px;border-radius:50%;
+  background:var(--step-num-bg);color:var(--step-num-ink);
+  font-family:"Space Grotesk","Plus Jakarta Sans",sans-serif;
+  font-size:25px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+}
+.step-title{
+  font-size:31px;font-weight:800;letter-spacing:-.02em;
+  color:var(--step-pill-ink);white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+.progress{display:flex;gap:14px;align-items:center}
+.progress i{
+  width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.85);
+  border:2.5px solid rgba(38,26,102,.32);
+  display:block;box-shadow:0 3px 8px rgba(20,14,54,.15);
+}
+.progress i.on{
+  background:var(--prog-fill);
+  border-color:#FFFFFF;
+}
+
+/* ZONA 3: COMPACT 3D CALLOUT LABELS */
+.callout{
+  position:absolute;left:0;top:0;
+  background:#FFFFFF;
+  padding:8px 18px 9px;border-radius:12px;
+  font-size:24px;font-weight:800;letter-spacing:-.015em;white-space:nowrap;opacity:0;
+  box-shadow:0 8px 20px rgba(12,10,36,.16);
+  display:inline-flex;align-items:center;
+  font-variant-numeric:tabular-nums;
+  will-change:transform;
+}
+.callout.danger{color:var(--danger);border:2.5px solid var(--danger)}
+.callout.safe{color:var(--safe);border:2.5px solid var(--safe)}
+
+/* ZONA 4: HIGH-LEGIBILITY CAPTION BAR (3 OPSI NYAMAN DIBACA — ZERO MUDDY BLUR) */
+#sub-wrap{
+  position:absolute;left:64px;right:64px;bottom:375px;display:flex;justify-content:center;z-index:20;
+}
+.sub-card{
+  max-width:910px;
+  padding:18px 34px 20px;
+  border-radius:22px;
+  font-size:35px;font-weight:800;letter-spacing:-.016em;line-height:1.30;
+  text-align:center;
+  display:inline-block;
+  font-variant-numeric:tabular-nums;
+  will-change:transform;
+}
+.sub-card .w{display:inline-block;padding:0;margin:0;background:transparent;position:relative}
+
+/* OPSI 1 (RECOMMENDED): Crisp Solid White (Brand Locked — 100% Tajam, Nol Blur) */
+body.cap-opt-1 .sub-card,
+body:not(.cap-opt-2):not(.cap-opt-3) .sub-card{
+  background:#FFFFFF;
+  border:3px solid #261A66;
+  box-shadow:0 12px 28px rgba(20,14,54,.18), 0 5px 0 #261A66;
+}
+body.cap-opt-1 .sub-card .w.past,
+body:not(.cap-opt-2):not(.cap-opt-3) .sub-card .w.past{
+  color:#261A66;opacity:1;
+}
+body.cap-opt-1 .sub-card .w.active,
+body:not(.cap-opt-2):not(.cap-opt-3) .sub-card .w.active{
+  color:#FFFFFF;background:#EF5F18;
+  padding:1px 11px 3px;border-radius:10px;
+  opacity:1;
+}
+body.cap-opt-1 .sub-card .w.future,
+body:not(.cap-opt-2):not(.cap-opt-3) .sub-card .w.future{
+  color:rgba(38,26,102,.46);
+}
+
+/* OPSI 2: Soft Milky Glass (Blur Ringan 10px + Opasitas Tinggi 88% — Modern & Tetap Tajam) */
+body.cap-opt-2 .step-pill{
+  background:rgba(255,255,255,.88);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border:2px solid rgba(38,26,102,.22);
+}
+body.cap-opt-2 .callout{
+  background:rgba(255,255,255,.92);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+}
+body.cap-opt-2 .sub-card{
+  background:rgba(255,255,255,.88);
+  backdrop-filter:blur(10px) saturate(135%);
+  -webkit-backdrop-filter:blur(10px) saturate(135%);
+  border:2px solid rgba(38,26,102,.20);
+  box-shadow:0 12px 30px rgba(20,14,54,.16);
+}
+body.cap-opt-2 .sub-card .w.past{color:#261A66;opacity:1}
+body.cap-opt-2 .sub-card .w.active{color:#EF5F18;opacity:1;transform:translateY(-1.5px)}
+body.cap-opt-2 .sub-card .w.future{color:rgba(38,26,102,.48)}
+
+/* OPSI 3: Solid Deep Indigo Dark Card (High-Contrast — Kontras Maksimal di Latar Terang) */
+body.cap-opt-3 .sub-card{
+  background:#261A66;
+  border:3px solid #FFFFFF;
+  box-shadow:0 14px 32px rgba(10,8,32,.28), 0 6px 0 #EF5F18;
+}
+body.cap-opt-3 .sub-card .w.past{color:#FFFFFF;opacity:1}
+body.cap-opt-3 .sub-card .w.active{
+  color:#FFFFFF;background:#EF5F18;
+  padding:1px 11px 3px;border-radius:10px;
+  opacity:1;
+}
+body.cap-opt-3 .sub-card .w.future{color:rgba(255,255,255,.52)}
+
+/* ZONA 5: REUSABLE OUTRO TRIPLE-WIPE + UNIFIED PROFILE FOLLOW BAR */
+#outro-wipe{
+  position:absolute;inset:0;pointer-events:none;z-index:16;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+.wipe-ring{
+  position:absolute;left:50%;top:50%;width:2400px;height:2400px;
+  border-radius:50%;transform:translate(-50%,-50%) scale(0);
+  will-change:transform;
+}
+#wipe-orange{background:#EF5F18;}
+#wipe-indigo{background:#261A66;}
+#wipe-white{background:#FFFFFF;}
+#outro-circle-badge{
+  position:absolute;left:50%;top:740px;width:460px;height:460px;
+  border-radius:50%;background:#261A66;border:12px solid #EF5F18;
+  box-shadow:0 22px 48px rgba(38,26,102,.18);
+  transform:translate(-50%,-50%) scale(0);
+  will-change:transform,opacity;
+}
+#stage.outro-active #gl{
+  z-index:17;
+  clip-path:path('M 0 0 H 1080 V 740 H 758 A 218 218 0 0 1 322 740 H 0 Z');
+}
+#stage.outro-active #hud{opacity:0;}
+
+#outro-ui{
+  position:absolute;left:0;right:0;top:1090px;z-index:19;
+  display:flex;flex-direction:column;align-items:center;pointer-events:none;
+}
+#outro-bar{
+  width:880px;height:156px;border-radius:999px;
+  background:#FFFFFF;border:4px solid #261A66;
+  box-shadow:0 20px 46px rgba(38,26,102,.15), 0 8px 0 #261A66;
+  padding:0 26px 0 24px;
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+  opacity:0;transform:translateY(36px) scale(.92);
+  will-change:transform,opacity;
+}
+.outro-avatar-wrap{
+  width:118px;height:118px;border-radius:50%;flex-shrink:0;
+  border:4px solid #EF5F18;padding:3px;background:#FFFFFF;
+  box-shadow:0 6px 16px rgba(239,95,24,.22);
+}
+.outro-avatar{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.outro-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.outro-handle-txt{font-size:35px;font-weight:800;letter-spacing:-.025em;color:#261A66;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.outro-sub-txt{font-size:23px;font-weight:700;letter-spacing:-.01em;color:rgba(38,26,102,.68)}
+#outro-follow-btn{
+  position:relative;flex-shrink:0;height:86px;padding:0 38px;border-radius:999px;
+  background:#EF5F18;color:#FFFFFF;border:3.5px solid #261A66;
+  font-size:30px;font-weight:800;letter-spacing:-.015em;
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  box-shadow:0 6px 0 #261A66;
+  will-change:transform,background-color;
+}
+#outro-follow-btn.followed{background:#261A66;color:#FFFFFF;box-shadow:0 4px 0 #EF5F18}
+#outro-ripple{position:absolute;inset:-8px;border-radius:999px;border:4px solid #EF5F18;opacity:0;transform:scale(.85);pointer-events:none}
+#outro-cursor{
+  position:absolute;right:116px;top:110px;width:58px;height:58px;
+  opacity:0;transform:translate(95px,95px) scale(1);
+  filter:drop-shadow(0 8px 14px rgba(20,14,54,.30));
+  will-change:transform,opacity;
+}
+
+#switcher{
+  position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:80;
+  display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:1050px;
+  background:rgba(24,30,38,.94);padding:8px 12px;border-radius:14px;color:#fff;font-size:11px;
+}
+body.clean-snap #switcher{display:none !important}
+#switcher button{background:#2D3748;color:#fff;border:none;padding:5px 8px;border-radius:7px;font:700 11px inherit;cursor:pointer}
+#switcher button.active{background:#EF5F18}
+#time-readout{font-family:"Space Grotesk",monospace;font-size:12px;font-weight:700;color:#90E0EF;min-width:92px;text-align:center}
+</style>
+</head>
+<body>
+
+<div id="stage">
+  <canvas id="gl"></canvas>
+
+  <svg id="OverlaySVG" viewBox="0 0 1080 1920">
+    <line id="line-c1" x1="0" y1="0" x2="0" y2="0" stroke="#EF5F18" stroke-width="3.5" opacity="0"/>
+    <circle id="dot-c1" cx="0" cy="0" r="7" fill="#EF5F18" stroke="#FFF" stroke-width="3" opacity="0"/>
+
+    <line id="line-c2" x1="0" y1="0" x2="0" y2="0" stroke="#EF5F18" stroke-width="3.5" opacity="0"/>
+    <circle id="dot-c2" cx="0" cy="0" r="7" fill="#EF5F18" stroke="#FFF" stroke-width="3" opacity="0"/>
+
+    <line id="line-c3" x1="0" y1="0" x2="0" y2="0" stroke="#0FA968" stroke-width="3.5" opacity="0"/>
+    <circle id="dot-c3" cx="0" cy="0" r="7" fill="#0FA968" stroke="#FFF" stroke-width="3" opacity="0"/>
+
+    <line id="line-c4" x1="0" y1="0" x2="0" y2="0" stroke="#0FA968" stroke-width="3.5" opacity="0"/>
+    <circle id="dot-c4" cx="0" cy="0" r="7" fill="#0FA968" stroke="#FFF" stroke-width="3" opacity="0"/>
+  </svg>
+
+  <div id="hud">
+    <div class="scrim-top"></div>
+    <div class="scrim-bottom"></div>
+
+    <div class="account-card"><span class="account-dot"></span>@janganpanikdulu</div>
+
+    <div id="hook-card">
+      <h1 class="hook-title" id="hook-title">KLORIN 2,5×</h1>
+      <div class="hook-pill" id="hook-pill">LEBIH BERAT!</div>
+    </div>
+
+    <div id="step-tracker">
+      <div class="step-pill" id="step-pill-box">
+        <span class="step-num" id="tr-badge">1</span>
+        <span class="step-title" id="tr-title">NaOCl + Asam (HCl / Cuka)</span>
+      </div>
+      <div class="progress" id="prog-wrap"><i id="seg1" class="on"></i><i id="seg2"></i><i id="seg3"></i></div>
+    </div>
+
+    <div class="callout danger" id="call1"><span id="call1-text">gas pembakar paru-paru</span></div>
+    <div class="callout danger" id="call2"><span id="call2-text">klorin 2,5× lebih berat</span></div>
+    <div class="callout safe"   id="call3"><span id="call3-text">udara naik ringan</span></div>
+    <div class="callout safe"   id="call4"><span id="call4-text">air mengalir 15 menit</span></div>
+
+    <div id="sub-wrap">
+      <div class="sub-card" id="sub-card"></div>
+    </div>
+  </div>
+
+  <div id="outro-wipe">
+    <div class="wipe-ring" id="wipe-orange"></div>
+    <div class="wipe-ring" id="wipe-indigo"></div>
+    <div class="wipe-ring" id="wipe-white"></div>
+    <div id="outro-circle-badge"></div>
+  </div>
+  <div id="outro-ui">
+    <div id="outro-bar">
+      <div class="outro-avatar-wrap">
+        <img class="outro-avatar" id="outro-avatar-img" src="./pp_janganpanikdulu_final.png" alt="@janganpanikdulu">
+      </div>
+      <div class="outro-meta">
+        <div class="outro-handle-txt">@janganpanikdulu</div>
+        <div class="outro-sub-txt">Sains &amp; Tips Darurat</div>
+      </div>
+      <div id="outro-follow-btn">
+        <span id="outro-btn-label">+ Ikuti</span>
+        <span id="outro-ripple"></span>
+      </div>
+      <svg id="outro-cursor" viewBox="0 0 36 36" fill="none">
+        <path d="M7 4L29 17.5L18.5 20.5L13.5 30.5L7 4Z" fill="#FFFFFF" stroke="#261A66" stroke-width="3" stroke-linejoin="round"/>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<audio id="vo-audio" src="audio_ep06_master.mp3" preload="auto"></audio>
+
+<div id="switcher">
+  <button id="btn-play" class="active">▶ Play Master</button>
+  <span id="time-readout">00.0s / 80.3s</span>
+  <button data-t="0.20">S01 Hook</button>
+  <button data-t="5.90">S02 Paru</button>
+  <button data-t="11.40">S03 Tuang</button>
+  <button data-t="16.20">S04 Botol</button>
+  <button data-t="20.10">S05A Cl2</button>
+  <button data-t="22.50">S05B Kimia</button>
+  <button data-t="26.10">S06 2.5x</button>
+  <button data-t="30.80">S07 Wajah</button>
+  <button data-t="36.20">S08 HCl</button>
+  <button data-t="41.80">S09 Cairan</button>
+  <button data-t="45.20">S10 Reset</button>
+  <button data-t="47.90">S11A Siram</button>
+  <button data-t="50.70">S11B Keluar</button>
+  <button data-t="54.40">S12 Pintu</button>
+  <button data-t="59.10">S13 Bilas</button>
+  <button data-t="63.40">S14 IGD</button>
+  <button data-t="68.60">S15 Split</button>
+  <button data-t="72.40">S16 CTA</button>
+  <button data-t="75.10">S17 SignOff</button>
+  <button data-t="79.20">S18 Outro</button>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
+
+const $ = s => document.querySelector(s);
+const Q = new URLSearchParams(location.search);
+if (Q.has('clean') || Q.has('capture')) document.body.classList.add('clean-snap');
+
+/* ============ 1. RENDERER, LIGHTING & PROCEDURAL TEXTURES ============ */
+const W = 1080, H = 1920;
+const renderer = new THREE.WebGLRenderer({
+  canvas: $('#gl'),
+  antialias: true,
+  alpha: true,
+  logarithmicDepthBuffer: true,
+  preserveDrawingBuffer: true
+});
+renderer.setPixelRatio(1);
+renderer.setSize(W, H, false);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.07;
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0xD8E8F3, 12.5, 30.0);
+const camera = new THREE.PerspectiveCamera(24, W / H, 0.15, 180);
+
+const hemi = new THREE.HemisphereLight(0xFFFDFB, 0xBCCCD9, 1.80);
+hemi.position.set(0, 20, 0);
+scene.add(hemi);
+
+const sun = new THREE.DirectionalLight(0xFFF8EE, 2.20);
+sun.position.set(8.5, 14.5, 10.0);
+scene.add(sun);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+const sd = 7.5;
+sun.shadow.camera.left = -sd; sun.shadow.camera.right = sd;
+sun.shadow.camera.top = sd;   sun.shadow.camera.bottom = -sd;
+sun.shadow.bias = -0.0005;
+
+const rim = new THREE.DirectionalLight(0x90E0EF, 0.90);
+rim.position.set(-8, 7, -6);
+scene.add(rim);
+
+const toxicLight = new THREE.PointLight(0xB8E01E, 0.0, 6.0);
+scene.add(toxicLight);
+
+const burnLight = new THREE.PointLight(0xEF5F18, 0.0, 5.0);
+scene.add(burnLight);
+
+const mat = (hex, rough = 0.42, metal = 0.05, emissive = 0x000000, emInt = 0) =>
+  new THREE.MeshStandardMaterial({ color: hex, roughness: rough, metalness: metal, emissive, emissiveIntensity: emInt });
+
+const outlineMat = new THREE.MeshBasicMaterial({ color: 0x181E26, side: THREE.BackSide });
+function withOutline(mesh, scale = 1.055) {
+  const out = new THREE.Mesh(mesh.geometry, outlineMat);
+  out.scale.setScalar(scale);
+  mesh.add(out);
+  return mesh;
+}
+
+function makeBathroomFloorTex() {
+  const cv = document.createElement('canvas');
+  cv.width = 512; cv.height = 512;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#E6F1F5';
+  ctx.fillRect(0, 0, 512, 512);
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 8; c++) {
+      ctx.fillStyle = (r + c) % 2 === 0 ? '#ECF5F8' : '#DFEDF3';
+      ctx.fillRect(c * 64 + 3, r * 64 + 3, 58, 58);
+    }
+  }
+  ctx.strokeStyle = '#B8CED9';
+  ctx.lineWidth = 4;
+  for (let i = 0; i <= 512; i += 64) {
+    ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 512); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(512, i); ctx.stroke();
+  }
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(2, 2);
+  return tex;
+}
+
+function makeWallTileTex() {
+  const cv = document.createElement('canvas');
+  cv.width = 512; cv.height = 256;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#DCECF2';
+  ctx.fillRect(0, 0, 512, 256);
+  ctx.strokeStyle = '#B4CDD8';
+  ctx.lineWidth = 4;
+  for (let y = 0; y <= 256; y += 32) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(512, y); ctx.stroke();
+    const off = (y / 32) % 2 === 0 ? 0 : 32;
+    for (let x = off; x <= 512; x += 64) {
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 32); ctx.stroke();
+    }
+  }
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 2);
+  return tex;
+}
+
+function makeCorridorTileTex() {
+  const cv = document.createElement('canvas');
+  cv.width = 512; cv.height = 512;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#F3EFE7';
+  ctx.fillRect(0, 0, 512, 512);
+  ctx.strokeStyle = '#DDD5C7';
+  ctx.lineWidth = 5;
+  for (let i = 0; i <= 512; i += 128) {
+    ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 512); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(512, i); ctx.stroke();
+  }
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(2, 2);
+  return tex;
+}
+
+function makeBottleLabelTex(kind) {
+  const cv = document.createElement('canvas');
+  cv.width = 512; cv.height = 512;
+  const ctx = cv.getContext('2d');
+  if (kind === 'bleach') {
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, 512, 512);
+    ctx.fillStyle = '#261A66';
+    ctx.fillRect(0, 0, 512, 145);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '800 66px "Plus Jakarta Sans", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('PEMUTIH', 256, 98);
+    ctx.fillStyle = '#0EA5E9';
+    ctx.beginPath();
+    ctx.roundRect(76, 188, 360, 140, 28);
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '800 84px "Space Grotesk", sans-serif';
+    ctx.fillText('NaOCl', 256, 285);
+    ctx.fillStyle = '#261A66';
+    ctx.font = '700 40px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('NATRIUM HIPOKLORIT', 256, 405);
+    ctx.fillStyle = '#E0F2FE';
+    ctx.fillRect(0, 456, 512, 56);
+  } else {
+    ctx.fillStyle = '#1E3A8A';
+    ctx.fillRect(0, 0, 512, 512);
+    ctx.fillStyle = '#EF5F18';
+    ctx.fillRect(0, 0, 512, 145);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '800 60px "Plus Jakarta Sans", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('KERAK WC', 256, 96);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.roundRect(76, 188, 360, 140, 28);
+    ctx.fill();
+    ctx.fillStyle = '#EF5F18';
+    ctx.font = '800 86px "Space Grotesk", sans-serif';
+    ctx.fillText('ASAM', 256, 286);
+    ctx.fillStyle = '#DBEAFE';
+    ctx.font = '800 48px "Space Grotesk", sans-serif';
+    ctx.fillText('HCl · CUKA · SITRUN', 256, 412);
+    ctx.fillStyle = '#EF5F18';
+    ctx.fillRect(0, 456, 512, 56);
+  }
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+const bleachLabelTex = makeBottleLabelTex('bleach');
+const acidLabelTex = makeBottleLabelTex('acid');
+
+// Reusable 3D Stylized Cleaning Bottles (Consistent Across Bathroom, Macro Studio & Split Payoff)
+function buildCleaningBottle(kind = 'bleach', scale = 1.0) {
+  const g = new THREE.Group();
+  if (kind === 'bleach') {
+    const bodyMat = mat(0xF8FAFC, 0.28, 0.04);
+    const capMat = mat(0x261A66, 0.30, 0.08);
+    const body = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.27, 0.42, 0.17, 5, 0.045), bodyMat), 1.06);
+    body.position.y = 0.21;
+    body.castShadow = true;
+    const shoulder = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.24, 0.11, 0.15, 4, 0.04), bodyMat), 1.06);
+    shoulder.position.set(0.015, 0.44, 0);
+    // Side Handle
+    const hTop = new THREE.Mesh(new RoundedBoxGeometry(0.10, 0.042, 0.05, 3, 0.014), bodyMat);
+    hTop.position.set(-0.145, 0.41, 0);
+    const hSide = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.042, 0.22, 0.055, 3, 0.014), bodyMat), 1.07);
+    hSide.position.set(-0.175, 0.31, 0);
+    const hBot = new THREE.Mesh(new RoundedBoxGeometry(0.10, 0.042, 0.05, 3, 0.014), bodyMat);
+    hBot.position.set(-0.145, 0.21, 0);
+    // Neck & Indigo Cap
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.052, 0.08, 16), bodyMat);
+    neck.position.set(0.055, 0.51, 0);
+    const cap = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.085, 16), capMat), 1.08);
+    cap.position.set(0.055, 0.575, 0);
+    // Crisp Label Front & Back
+    const lblMat = new THREE.MeshBasicMaterial({ map: bleachLabelTex });
+    const lblF = new THREE.Mesh(new THREE.PlaneGeometry(0.21, 0.26), lblMat);
+    lblF.position.set(0.01, 0.21, 0.088);
+    const lblB = new THREE.Mesh(new THREE.PlaneGeometry(0.21, 0.26), lblMat);
+    lblB.position.set(0.01, 0.21, -0.088);
+    lblB.rotation.y = Math.PI;
+    g.add(body, shoulder, hTop, hSide, hBot, neck, cap, lblF, lblB);
+  } else {
+    const bodyMat = mat(0x1D4ED8, 0.26, 0.08);
+    const nozzleMat = mat(0xEF5F18, 0.28, 0.06);
+    const body = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.24, 0.39, 0.16, 5, 0.055), bodyMat), 1.06);
+    body.position.y = 0.195;
+    body.castShadow = true;
+    const upper = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.105, 0.13, 18), bodyMat), 1.06);
+    upper.position.set(0, 0.43, 0);
+    // Iconic Angled Duck-Neck Nozzle for Indonesian Toilet Cleaner
+    const duckNeck = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.058, 0.13, 14), bodyMat), 1.07);
+    duckNeck.position.set(-0.045, 0.53, 0);
+    duckNeck.rotation.z = 0.48;
+    const nozzleCap = withOutline(new THREE.Mesh(new THREE.ConeGeometry(0.042, 0.11, 14), nozzleMat), 1.08);
+    nozzleCap.position.set(-0.095, 0.60, 0);
+    nozzleCap.rotation.z = 0.68;
+    const lblMat = new THREE.MeshBasicMaterial({ map: acidLabelTex });
+    const lblF = new THREE.Mesh(new THREE.PlaneGeometry(0.195, 0.25), lblMat);
+    lblF.position.set(0, 0.195, 0.083);
+    const lblB = new THREE.Mesh(new THREE.PlaneGeometry(0.195, 0.25), lblMat);
+    lblB.position.set(0, 0.195, -0.083);
+    lblB.rotation.y = Math.PI;
+    g.add(body, upper, duckNeck, nozzleCap, lblF, lblB);
+  }
+  g.scale.setScalar(scale);
+  return g;
+}
+
+// Reusable 3D Forbidden Cross & Safe Check Badges
+function buildCrossBadge(colorHex = 0xEF5F18, scale = 1.0) {
+  const g = new THREE.Group();
+  const m = mat(colorHex, 0.28, 0.05, colorHex, 0.25);
+  const b1 = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.46, 0.11, 0.075, 3, 0.025), m), 1.07);
+  b1.rotation.z = Math.PI / 4;
+  const b2 = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.46, 0.11, 0.075, 3, 0.025), m), 1.07);
+  b2.rotation.z = -Math.PI / 4;
+  g.add(b1, b2);
+  g.scale.setScalar(scale);
+  return g;
+}
+
+function buildCheckBadge(colorHex = 0x0FA968, scale = 1.0) {
+  const g = new THREE.Group();
+  const disc = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.06, 28), mat(colorHex, 0.26, 0.05, colorHex, 0.18)), 1.06);
+  disc.rotation.x = Math.PI / 2;
+  const c1 = new THREE.Mesh(new RoundedBoxGeometry(0.14, 0.055, 0.08, 2, 0.015), mat(0xFFFFFF, 0.2));
+  c1.position.set(-0.06, -0.03, 0.01); c1.rotation.z = -0.75;
+  const c2 = new THREE.Mesh(new RoundedBoxGeometry(0.24, 0.055, 0.08, 2, 0.015), mat(0xFFFFFF, 0.2));
+  c2.position.set(0.05, 0.02, 0.01); c2.rotation.z = 0.78;
+  g.add(disc, c1, c2);
+  g.scale.setScalar(scale);
+  return g;
+}
+
+/* ============ 2. STAGE 0: DIORAMA KAMAR MANDI INDONESIA + KORIDOR LUAR & WASTAFEL ============ */
+const bathroomStageGroup = new THREE.Group();
+scene.add(bathroomStageGroup);
+
+// Architectural Cutaway Foundation Slab
+const baseSlab = withOutline(
+  new THREE.Mesh(new RoundedBoxGeometry(9.6, 0.42, 5.8, 4, 0.06), mat(0x283546, 0.72)),
+  1.01
+);
+baseSlab.position.set(-1.95, -0.22, -0.15);
+baseSlab.receiveShadow = true;
+bathroomStageGroup.add(baseSlab);
+
+// Bathroom Ceramic Tiled Floor (x: -2.15 .. +2.45, z: -2.55 .. +2.25)
+const bathFloor = new THREE.Mesh(
+  new THREE.BoxGeometry(4.60, 0.08, 4.80),
+  new THREE.MeshStandardMaterial({ map: makeBathroomFloorTex(), roughness: 0.26, metalness: 0.06 })
+);
+bathFloor.position.set(0.15, 0.0, -0.15);
+bathFloor.receiveShadow = true;
+bathroomStageGroup.add(bathFloor);
+
+// Outdoor Bright Corridor Floor (x: -6.55 .. -2.15)
+const corridorFloor = new THREE.Mesh(
+  new THREE.BoxGeometry(4.40, 0.08, 4.80),
+  new THREE.MeshStandardMaterial({ map: makeCorridorTileTex(), roughness: 0.50, metalness: 0.02 })
+);
+corridorFloor.position.set(-4.35, 0.0, -0.15);
+corridorFloor.receiveShadow = true;
+bathroomStageGroup.add(corridorFloor);
+
+// Raised Threshold Strip under Bathroom Door (x = -2.15)
+const doorThreshold = new THREE.Mesh(new RoundedBoxGeometry(0.28, 0.06, 1.40, 2, 0.015), mat(0x94A3B8, 0.45));
+doorThreshold.position.set(-2.15, 0.04, 0.42);
+bathroomStageGroup.add(doorThreshold);
+
+// Bathroom Floor Drain (Avur) + Porcelain Crust Stain near Toilet
+const floorDrain = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.014, 20), mat(0x64748B, 0.30, 0.70));
+floorDrain.position.set(-0.28, 0.045, 0.55);
+bathroomStageGroup.add(floorDrain);
+
+const crustStain = new THREE.Mesh(
+  new THREE.CircleGeometry(0.46, 24),
+  new THREE.MeshStandardMaterial({ color: 0xC8A776, roughness: 0.85, transparent: true, opacity: 0.52 })
+);
+crustStain.rotation.x = -Math.PI / 2;
+crustStain.position.set(0.12, 0.043, -0.35);
+bathroomStageGroup.add(crustStain);
+
+// --- BACK WALL (z = -2.55) WITH REAL HIGH VENTILATION ROSTER OPENING ---
+const wallMatWhite = mat(0xF6F8FB, 0.52);
+const wallTileMat = new THREE.MeshStandardMaterial({ map: makeWallTileTex(), roughness: 0.30, metalness: 0.04 });
+const wallCapMat = mat(0x1E293B, 0.42);
+
+// Bathroom Back Wall (x: -2.15 .. +2.45) segmented around Upper Vent (x: -0.78..+0.78, y: 2.52..3.12)
+function addBackWallSeg(x0, x1, y0, y1, m = wallMatWhite) {
+  const w = x1 - x0, h = y1 - y0;
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.24), m);
+  mesh.position.set((x0 + x1) * 0.5, (y0 + y1) * 0.5, -2.55);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  bathroomStageGroup.add(mesh);
+}
+addBackWallSeg(-2.15, 2.45, 0.0, 2.52);   // Lower full width
+addBackWallSeg(-2.15, -0.78, 2.52, 3.12); // Left of vent
+addBackWallSeg(0.78, 2.45, 2.52, 3.12);   // Right of vent
+addBackWallSeg(-2.15, 2.45, 3.12, 3.55);  // Above vent
+
+// Lower Bathroom Wall Ceramic Tile Wainscoting (y: 0.04..1.92)
+const backWallTile = new THREE.Mesh(new THREE.BoxGeometry(4.56, 1.88, 0.03), wallTileMat);
+backWallTile.position.set(0.15, 0.98, -2.42);
+backWallTile.receiveShadow = true;
+bathroomStageGroup.add(backWallTile);
+
+const backWallTrim = new THREE.Mesh(new RoundedBoxGeometry(4.58, 0.065, 0.06, 3, 0.015), mat(0xFFFFFF, 0.25));
+backWallTrim.position.set(0.15, 1.93, -2.41);
+bathroomStageGroup.add(backWallTrim);
+
+// Outdoor Corridor Back Wall (x: -6.55 .. -2.15)
+addBackWallSeg(-6.55, -2.15, 0.0, 3.55, mat(0xF5F1E9, 0.55));
+
+// Top Cutaway Wall Cap (Back Wall)
+const backWallCap = new THREE.Mesh(new THREE.BoxGeometry(9.06, 0.075, 0.29), wallCapMat);
+backWallCap.position.set(-2.05, 3.58, -2.55);
+bathroomStageGroup.add(backWallCap);
+
+// HIGH VENTILATION LOUVERED BOVENLICHT (x = 0.0, y = 2.82, z = -2.55)
+const ventGroup = new THREE.Group();
+ventGroup.position.set(0.0, 2.82, -2.55);
+bathroomStageGroup.add(ventGroup);
+const ventFrameMat = mat(0x261A66, 0.40);
+const ventTop = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.07, 0.28), ventFrameMat); ventTop.position.y = 0.30;
+const ventBot = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.07, 0.28), ventFrameMat); ventBot.position.y = -0.30;
+const ventL = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.64, 0.28), ventFrameMat); ventL.position.x = -0.78;
+const ventR = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.64, 0.28), ventFrameMat); ventR.position.x = 0.78;
+const ventSkyGlow = new THREE.Mesh(new THREE.PlaneGeometry(1.50, 0.54), new THREE.MeshBasicMaterial({ color: 0xDFF5FF }));
+ventSkyGlow.position.z = -0.11;
+ventGroup.add(ventTop, ventBot, ventL, ventR, ventSkyGlow);
+for (let i = -2; i <= 2; i++) {
+  const slat = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.025, 0.14), mat(0xF8FAFC, 0.35));
+  slat.position.set(0, i * 0.10, 0.02);
+  slat.rotation.x = 0.32;
+  ventGroup.add(slat);
+}
+// Clean Vent Clear Ring (pulsed in S07 to highlight "ventilasi atas kosong!")
+const ventClearRingMat = new THREE.MeshBasicMaterial({ color: 0x0FA968, transparent: true, opacity: 0.0, side: THREE.DoubleSide });
+const ventClearRing = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.38, 32), ventClearRingMat);
+ventClearRing.position.set(0, 0, 0.17);
+ventGroup.add(ventClearRing);
+
+// --- DIVIDING WALL (x = -2.15) BETWEEN BATHROOM & CORRIDOR WITH DOOR OPENING (z: -0.22..+1.06) ---
+const divWallGroup = new THREE.Group();
+bathroomStageGroup.add(divWallGroup);
+function addDivWallSeg(y0, y1, z0, z1) {
+  const h = y1 - y0, d = z1 - z0;
+  const m = new THREE.Mesh(new THREE.BoxGeometry(0.22, h, d), wallMatWhite);
+  m.position.set(-2.15, (y0 + y1) * 0.5, (z0 + z1) * 0.5);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  divWallGroup.add(m);
+}
+addDivWallSeg(0.0, 3.55, -2.55, -0.22); // Rear partition
+addDivWallSeg(2.38, 3.55, -0.22, 1.06); // Lintel over door
+addDivWallSeg(0.0, 3.55, 1.06, 2.25);   // Front jamb pillar
+
+// Inner bathroom tile strip on dividing wall rear section
+const divTileRear = new THREE.Mesh(new THREE.BoxGeometry(0.025, 1.88, 2.22), wallTileMat);
+divTileRear.position.set(-2.03, 0.98, -1.36);
+divWallGroup.add(divTileRear);
+
+const divWallCap = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.075, 4.86), wallCapMat);
+divWallCap.position.set(-2.15, 3.58, -0.15);
+divWallGroup.add(divWallCap);
+
+// 3D BATHROOM DOOR (Hinged at x=-2.24, z=-0.20, swings outward into corridor -X!)
+const doorGroup = new THREE.Group();
+doorGroup.position.set(-2.15, 0.04, 0.42);
+bathroomStageGroup.add(doorGroup);
+
+const dFrameMat = mat(0x263240, 0.42);
+const dTop = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.08, 1.34), dFrameMat); dTop.position.y = 2.34;
+const dJamb1 = new THREE.Mesh(new THREE.BoxGeometry(0.28, 2.38, 0.07), dFrameMat); dJamb1.position.set(0, 1.18, -0.63);
+const dJamb2 = new THREE.Mesh(new THREE.BoxGeometry(0.28, 2.38, 0.07), dFrameMat); dJamb2.position.set(0, 1.18, 0.63);
+doorGroup.add(dTop, dJamb1, dJamb2);
+
+const doorPivot = new THREE.Group();
+doorPivot.position.set(-0.08, 0, -0.59);
+doorGroup.add(doorPivot);
+
+const doorLeafMat = mat(0xE2E8F0, 0.34, 0.06);
+const doorLeaf = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.08, 2.28, 1.18, 3, 0.02), doorLeafMat), 1.03);
+doorLeaf.position.set(0, 1.14, 0.59);
+doorLeaf.castShadow = true;
+doorPivot.add(doorLeaf);
+
+// Frosted glass upper panel & lower PVC louver grille on bathroom door
+const doorFrost = new THREE.Mesh(new RoundedBoxGeometry(0.092, 0.72, 0.80, 2, 0.015), mat(0xBAE6FD, 0.18, 0.1));
+doorFrost.position.set(0, 1.66, 0.59);
+doorPivot.add(doorFrost);
+for (let i = 0; i < 4; i++) {
+  const lv = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.035, 0.74), mat(0x94A3B8, 0.45));
+  lv.position.set(0, 0.28 + i * 0.08, 0.59);
+  doorPivot.add(lv);
+}
+[-0.068, 0.068].forEach(hx => {
+  const handle = new THREE.Mesh(new RoundedBoxGeometry(0.04, 0.045, 0.19, 2, 0.01), mat(0x1E293B, 0.25, 0.65));
+  handle.position.set(hx, 1.08, 1.01);
+  doorPivot.add(handle);
+});
+// Door Closed Warning Halo (pulsed in S03)
+const doorLockRingMat = new THREE.MeshBasicMaterial({ color: 0xEF5F18, transparent: true, opacity: 0.0, side: THREE.DoubleSide });
+const doorLockRing = new THREE.Mesh(new THREE.RingGeometry(0.18, 0.24, 28), doorLockRingMat);
+doorLockRing.rotation.y = Math.PI / 2;
+doorLockRing.position.set(0.11, 1.08, 1.01);
+doorPivot.add(doorLockRing);
+
+// --- CERAMIC TOILET (KLOSET DUDUK) at (x = 1.08, z = -1.62) ---
+const toiletGroup = new THREE.Group();
+toiletGroup.position.set(1.08, 0.04, -1.62);
+bathroomStageGroup.add(toiletGroup);
+const porcMat = mat(0xFFFFFF, 0.16, 0.04);
+
+const tFoot = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.34, 20), porcMat), 1.05);
+tFoot.position.set(0, 0.17, 0.10); tFoot.castShadow = true;
+const tBowl = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.25, 0.26, 24), porcMat), 1.05);
+tBowl.scale.set(0.95, 1.0, 1.18); tBowl.position.set(0, 0.42, 0.18); tBowl.castShadow = true;
+const tSeat = withOutline(new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.055, 12, 24), mat(0xF1F5F9, 0.22)), 1.05);
+tSeat.rotation.x = Math.PI / 2; tSeat.scale.set(0.96, 1.15, 1.0); tSeat.position.set(0, 0.56, 0.18);
+const tWater = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.20, 0.04, 20), mat(0x38BDF8, 0.1, 0.1));
+tWater.position.set(0, 0.46, 0.18);
+const tTank = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.64, 0.68, 0.32, 5, 0.06), porcMat), 1.045);
+tTank.position.set(0, 0.80, -0.26); tTank.castShadow = true;
+const tLid = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.68, 0.075, 0.36, 4, 0.025), porcMat), 1.05);
+tLid.position.set(0, 1.16, -0.26);
+const tFlush = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.04, 16), mat(0xCBD5E1, 0.18, 0.85));
+tFlush.position.set(0, 1.21, -0.26);
+toiletGroup.add(tFoot, tBowl, tSeat, tWater, tTank, tLid, tFlush);
+
+// Toilet Paper Roll on Back Wall beside Toilet
+const tpHolder = new THREE.Group();
+tpHolder.position.set(1.88, 0.86, -2.35);
+const tpBar = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.03, 0.12), mat(0x475569, 0.3, 0.7));
+const tpRoll = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.18, 18), mat(0xFFFFFF, 0.65)), 1.07);
+tpRoll.rotation.z = Math.PI / 2; tpRoll.position.set(0, -0.02, 0.06);
+tpHolder.add(tpBar, tpRoll);
+bathroomStageGroup.add(tpHolder);
+
+// --- INDONESIAN BAK AIR / EMBER + GAYUNG PLASTIK BIRU (x = -1.28, z = -1.52) ---
+const bakGroup = new THREE.Group();
+bakGroup.position.set(-1.28, 0.04, -1.52);
+bathroomStageGroup.add(bakGroup);
+
+const bucketBody = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.34, 0.72, 24), mat(0x38BDF8, 0.32, 0.06)), 1.045);
+bucketBody.position.y = 0.36; bucketBody.castShadow = true;
+const bucketRim = withOutline(new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.036, 10, 28), mat(0x0284C7, 0.30)), 1.05);
+bucketRim.rotation.x = Math.PI / 2; bucketRim.position.y = 0.72;
+const bucketWater = new THREE.Mesh(new THREE.CylinderGeometry(0.39, 0.39, 0.04, 24), mat(0x7DD3FC, 0.10, 0.15));
+bucketWater.position.y = 0.64;
+bakGroup.add(bucketBody, bucketRim, bucketWater);
+
+// Authentic Indonesian Gayung (Water Dipper) hovering/resting on bucket rim
+const gayungPivot = new THREE.Group();
+gayungPivot.position.set(0.28, 0.78, 0.34);
+bakGroup.add(gayungPivot);
+const gayungCup = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.115, 0.21, 20), mat(0x0EA5E9, 0.26)), 1.06);
+const gayungWater = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.125, 0.02, 18), mat(0xBAE6FD, 0.12));
+gayungWater.position.y = 0.07;
+const gayungHandle = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.042, 0.036, 0.28, 3, 0.012), mat(0x0284C7, 0.28)), 1.07);
+gayungHandle.position.set(0, 0.06, 0.22);
+gayungPivot.add(gayungCup, gayungWater, gayungHandle);
+
+// 3D Orange Prohibition X over Gayung (S11A: "Pertama, jangan disiram dulu!")
+const gayungCross = buildCrossBadge(0xEF5F18, 1.05);
+gayungCross.position.set(0.28, 1.38, 0.34);
+bakGroup.add(gayungCross);
+
+// --- BATHROOM STAGE 0 BOTTLES, SCRUB BRUSH & FIZZING PUDDLE ---
+const bathBleachBottle = buildCleaningBottle('bleach', 0.98);
+bathBleachBottle.position.set(-0.52, 0.04, -0.35);
+bathroomStageGroup.add(bathBleachBottle);
+
+const bathAcidBottle = buildCleaningBottle('acid', 0.98);
+bathAcidBottle.position.set(0.58, 0.04, -0.42);
+bathroomStageGroup.add(bathAcidBottle);
+
+// Floor Scrub Brush (Sikat Lantai)
+const scrubBrush = new THREE.Group();
+scrubBrush.position.set(0.18, 0.04, 0.26);
+scrubBrush.rotation.y = 0.42;
+const brushBlock = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.28, 0.06, 0.13, 3, 0.02), mat(0xEF5F18, 0.36)), 1.07);
+brushBlock.position.y = 0.06;
+const brushBristles = new THREE.Mesh(new RoundedBoxGeometry(0.26, 0.045, 0.12, 2, 0.01), mat(0xF8FAFC, 0.85));
+brushBristles.position.y = 0.022;
+scrubBrush.add(brushBlock, brushBristles);
+bathroomStageGroup.add(scrubBrush);
+
+// Bubbling Chemical Reaction Puddle on Bathroom Tiles
+const puddleGroup = new THREE.Group();
+puddleGroup.position.set(0.04, 0.046, -0.35);
+bathroomStageGroup.add(puddleGroup);
+
+const puddlePoolMat = new THREE.MeshStandardMaterial({
+  color: 0xB6D93B, roughness: 0.14, metalness: 0.10, transparent: true, opacity: 0.82,
+  emissive: 0x99C41E, emissiveIntensity: 0.24
+});
+const puddlePool = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.56, 0.016, 28), puddlePoolMat);
+puddleGroup.add(puddlePool);
+
+const puddleBubbles = [];
+const bubbleMat = new THREE.MeshStandardMaterial({ color: 0xECFCCB, roughness: 0.15, emissive: 0xD9F99D, emissiveIntensity: 0.35 });
+for (let i = 0; i < 18; i++) {
+  const a = (i / 18) * Math.PI * 2;
+  const rad = 0.08 + ((i * 37) % 100) / 100 * 0.40;
+  const b = new THREE.Mesh(new THREE.SphereGeometry(0.032 + (i % 3) * 0.012, 10, 10), bubbleMat);
+  b.userData = { x: Math.cos(a) * rad, z: Math.sin(a) * rad, phase: (i * 0.23) % 1.0 };
+  puddleGroup.add(b);
+  puddleBubbles.push(b);
+}
+
+// --- VOLUMETRIC HEAVY LOW-LYING Cl2 GAS CLOUD IN BATHROOM (y = 0.12 .. 1.24, EXACT CROUCHING FACE HEIGHT!) ---
+const floorGasGroup = new THREE.Group();
+bathroomStageGroup.add(floorGasGroup);
+
+const gasPuffs = [];
+const gasCloudMat = new THREE.MeshStandardMaterial({
+  color: 0xC8E22E, roughness: 0.88, metalness: 0.0,
+  transparent: true, opacity: 0.42,
+  emissive: 0x9EC218, emissiveIntensity: 0.26,
+  depthWrite: false
+});
+for (let i = 0; i < 42; i++) {
+  const r = 0.24 + (i % 5) * 0.075;
+  const puff = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 12), gasCloudMat);
+  const bx = -1.65 + ((i * 43) % 100) / 100 * 3.55;
+  const by = 0.22 + ((i * 29) % 100) / 100 * 0.96; // Strictly low: y = 0.22 .. 1.18m!
+  const bz = -1.75 + ((i * 61) % 100) / 100 * 3.15;
+  puff.userData = { bx, by, bz, phase: i * 0.39, amp: 0.08 + (i % 3) * 0.04, r };
+  floorGasGroup.add(puff);
+  gasPuffs.push(puff);
+}
+// Horizontal Low-Gas Boundary Sheet at y = 1.22m (shows flat heavy layering!)
+const gasLayerMat = new THREE.MeshBasicMaterial({
+  color: 0xD2EA3A, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false
+});
+const gasLayerSheet = new THREE.Mesh(new THREE.PlaneGeometry(4.25, 4.10), gasLayerMat);
+gasLayerSheet.rotation.x = -Math.PI / 2;
+gasLayerSheet.position.set(0.15, 1.18, -0.20);
+floorGasGroup.add(gasLayerSheet);
+
+// S07 Elevation Dashed Guide Line at y = 1.24m along Back Wall
+const heightGuideGroup = new THREE.Group();
+bathroomStageGroup.add(heightGuideGroup);
+for (let i = 0; i < 12; i++) {
+  const dash = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.035, 0.03), new THREE.MeshBasicMaterial({ color: 0xEF5F18 }));
+  dash.position.set(-1.80 + i * 0.36, 1.24, -2.38);
+  heightGuideGroup.add(dash);
+}
+
+// --- FRESH AIR VENTILATION ARROWS SWEEPING THROUGH OPEN DOOR (S12) ---
+const freshAirGroup = new THREE.Group();
+bathroomStageGroup.add(freshAirGroup);
+const airArrows = [];
+const airArrowMat = mat(0x0EA5E9, 0.25, 0.05, 0x38BDF8, 0.28);
+for (let i = 0; i < 6; i++) {
+  const ag = new THREE.Group();
+  const sh = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.42, 0.07, 0.07, 2, 0.02), airArrowMat), 1.07);
+  const hd = withOutline(new THREE.Mesh(new THREE.ConeGeometry(0.125, 0.22, 12), airArrowMat), 1.07);
+  hd.rotation.z = -Math.PI / 2;
+  hd.position.x = 0.28;
+  ag.add(sh, hd);
+  ag.userData = {
+    y: 0.55 + (i % 3) * 0.42,
+    z: 0.12 + Math.floor(i / 3) * 0.52,
+    phase: (i * 0.18) % 1.0
+  };
+  freshAirGroup.add(ag);
+  airArrows.push(ag);
+}
+
+// Threshold Prohibited Floor Line (S12: "larang orang lain masuk")
+const noEntryStripMat = new THREE.MeshBasicMaterial({ color: 0xEF5F18, transparent: true, opacity: 0.0, side: THREE.DoubleSide });
+const noEntryStrip = new THREE.Mesh(new THREE.PlaneGeometry(0.20, 1.36), noEntryStripMat);
+noEntryStrip.rotation.x = -Math.PI / 2;
+noEntryStrip.position.set(-2.35, 0.055, 0.42);
+bathroomStageGroup.add(noEntryStrip);
+
+// --- OUTDOOR CORRIDOR: WASTAFEL (SINK) + RUNNING WATER + 15-MINUTE TIMER + PLANT (S11B, S13, S16, S17) ---
+const wastafelGroup = new THREE.Group();
+wastafelGroup.position.set(-3.95, 0.04, -1.96);
+bathroomStageGroup.add(wastafelGroup);
+
+const sinkCab = withOutline(new THREE.Mesh(new RoundedBoxGeometry(1.12, 0.84, 0.64, 4, 0.03), mat(0xE2E8F0, 0.45)), 1.03);
+sinkCab.position.y = 0.42; sinkCab.castShadow = true;
+const sinkTop = withOutline(new THREE.Mesh(new RoundedBoxGeometry(1.20, 0.11, 0.72, 4, 0.03), porcMat), 1.04);
+sinkTop.position.y = 0.88;
+const sinkBasin = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.24, 0.12, 22), mat(0xDBEAFE, 0.18));
+sinkBasin.position.set(0, 0.90, 0.04);
+const mirrorFrame = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.96, 1.08, 0.06, 3, 0.025), mat(0x261A66, 0.35)), 1.04);
+mirrorFrame.position.set(0, 1.82, -0.44);
+const mirrorGlass = new THREE.Mesh(new THREE.PlaneGeometry(0.84, 0.96), mat(0xCFE9F7, 0.08, 0.62));
+mirrorGlass.position.set(0, 1.82, -0.405);
+// Tall Gooseneck Chrome Faucet (clearly visible above cupped hands in S13!)
+const chromeMat = mat(0xE2E8F0, 0.16, 0.86);
+const faucetPost = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.044, 0.54, 14), chromeMat), 1.07);
+faucetPost.position.set(0.24, 1.18, -0.16);
+const faucetSpout = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.055, 0.055, 0.34, 3, 0.02), chromeMat), 1.07);
+faucetSpout.position.set(0.24, 1.44, 0.0);
+const faucetTip = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.030, 0.028, 0.09, 12), chromeMat), 1.07);
+faucetTip.position.set(0.24, 1.38, 0.14);
+wastafelGroup.add(sinkCab, sinkTop, sinkBasin, mirrorFrame, mirrorGlass, faucetPost, faucetSpout, faucetTip);
+
+// Running Clean Faucet Water Stream + Splash Droplets (S13)
+const faucetWaterGroup = new THREE.Group();
+faucetWaterGroup.position.set(0.24, 1.34, 0.14);
+wastafelGroup.add(faucetWaterGroup);
+const faucetStreamMat = new THREE.MeshStandardMaterial({
+  color: 0x0EA5E9, roughness: 0.08, transparent: true, opacity: 0.94,
+  emissive: 0x38BDF8, emissiveIntensity: 0.55
+});
+const faucetStream = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.050, 0.44, 14), faucetStreamMat);
+faucetStream.position.y = -0.22;
+faucetWaterGroup.add(faucetStream);
+const splashDrops = [];
+for (let i = 0; i < 14; i++) {
+  const dr = new THREE.Mesh(new THREE.SphereGeometry(0.036, 8, 8), new THREE.MeshBasicMaterial({ color: 0x38BDF8 }));
+  dr.userData = { a: (i / 14) * Math.PI * 2, phase: (i * 0.19) % 1.0 };
+  faucetWaterGroup.add(dr);
+  splashDrops.push(dr);
+}
+
+// Floating 3D "15 MENIT" Radial Timer Dial beside Mirror (S13)
+function makeTimer15Tex() {
+  const cv = document.createElement('canvas');
+  cv.width = 512; cv.height = 512;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath(); ctx.arc(256, 256, 246, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#E2E8F0'; ctx.lineWidth = 34;
+  ctx.beginPath(); ctx.arc(256, 256, 196, 0, Math.PI * 2); ctx.stroke();
+  // 15-minute (quarter circle) crisp green arc!
+  ctx.strokeStyle = '#0FA968'; ctx.lineWidth = 38; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(256, 256, 196, -Math.PI / 2, 0); ctx.stroke();
+  ctx.fillStyle = '#261A66';
+  ctx.font = '800 132px "Space Grotesk", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('15', 256, 272);
+  ctx.fillStyle = '#0FA968';
+  ctx.font = '800 54px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('MENIT', 256, 344);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+const timer15Group = new THREE.Group();
+timer15Group.position.set(0.76, 2.22, 0.28);
+timer15Group.rotation.y = 0.20;
+const timerRim = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.08, 32), mat(0x261A66, 0.35)), 1.05);
+timerRim.rotation.x = Math.PI / 2;
+const timerFace = new THREE.Mesh(new THREE.CircleGeometry(0.29, 32), new THREE.MeshBasicMaterial({ map: makeTimer15Tex() }));
+timerFace.position.z = 0.045;
+timer15Group.add(timerRim, timerFace);
+wastafelGroup.add(timer15Group);
+
+// Corridor Potted Green Plant (adds warmth & fresh-air contrast!)
+const corridorPlant = new THREE.Group();
+corridorPlant.position.set(-5.35, 0.04, -1.78);
+const potMesh = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.21, 0.46, 18), mat(0xC86D44, 0.55)), 1.05);
+potMesh.position.y = 0.23; potMesh.castShadow = true;
+const leaf1 = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.38, 16, 14), mat(0x2F9E66, 0.58)), 1.04);
+leaf1.position.set(0, 0.72, 0); leaf1.scale.set(1.0, 1.25, 1.0);
+const leaf2 = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.28, 14, 12), mat(0x40B879, 0.58)), 1.04);
+leaf2.position.set(0.22, 0.98, 0.08);
+corridorPlant.add(potMesh, leaf1, leaf2);
+bathroomStageGroup.add(corridorPlant);
+
+/* ============ 3. STUDIO WORKBENCH & ARCHITECTURAL BACKDROP (STAGES 1, 2, 3) ============ */
+const studioBackdropGroup = new THREE.Group();
+scene.add(studioBackdropGroup);
+
+const studioTurntableTop = new THREE.Mesh(new THREE.CylinderGeometry(1.22, 1.28, 0.14, 48), mat(0xF1F5F9, 0.45, 0.06));
+studioTurntableTop.position.set(0, -0.01, -0.05); studioTurntableTop.receiveShadow = true;
+const studioTurntableBase = new THREE.Mesh(new THREE.CylinderGeometry(1.56, 1.64, 0.12, 48), mat(0xCBD5E1, 0.58, 0.10));
+studioTurntableBase.position.set(0, -0.11, -0.05); studioTurntableBase.receiveShadow = true;
+const studioRingAccent = new THREE.Mesh(
+  new THREE.RingGeometry(1.225, 1.265, 48),
+  new THREE.MeshBasicMaterial({ color: 0x3B82F6, transparent: true, opacity: 0.24, side: THREE.DoubleSide })
+);
+studioRingAccent.rotation.x = -Math.PI / 2; studioRingAccent.position.set(0, 0.062, -0.05);
+const studioFloor = new THREE.Mesh(new THREE.PlaneGeometry(28, 28), mat(0xE2EBF6, 0.85, 0.0));
+studioFloor.rotation.x = -Math.PI / 2; studioFloor.position.set(0, -0.17, -4.0); studioFloor.receiveShadow = true;
+studioBackdropGroup.add(studioTurntableTop, studioTurntableBase, studioRingAccent, studioFloor);
+
+const gridStripMat = mat(0xCBD8E8, 0.82, 0.0);
+for (let gx = -5; gx <= 5; gx++) {
+  const lineZ = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.008, 16.0), gridStripMat);
+  lineZ.position.set(gx * 0.9, -0.165, -4.0);
+  studioBackdropGroup.add(lineZ);
+}
+for (let gz = -11; gz <= 4; gz++) {
+  const lineX = new THREE.Mesh(new THREE.BoxGeometry(10.0, 0.008, 0.025), gridStripMat);
+  lineX.position.set(0, -0.165, gz * 0.9);
+  studioBackdropGroup.add(lineX);
+}
+const studioDadoWall = new THREE.Mesh(new RoundedBoxGeometry(11.0, 1.05, 0.28, 3, 0.04), mat(0xDAE5F2, 0.78, 0.04));
+studioDadoWall.position.set(0, 0.35, -3.55);
+const studioDadoCap = new THREE.Mesh(new RoundedBoxGeometry(11.2, 0.10, 0.36, 3, 0.02), mat(0xC2D1E3, 0.65, 0.08));
+studioDadoCap.position.set(0, 0.90, -3.55);
+studioBackdropGroup.add(studioDadoWall, studioDadoCap);
+[-2.05, -1.16, 1.16, 2.05].forEach((px, idx) => {
+  const col = new THREE.Mesh(new RoundedBoxGeometry(0.18, 4.4, 0.26, 3, 0.03), mat(idx === 1 || idx === 2 ? 0xCFDCEB : 0xD8E3F0, 0.72, 0.05));
+  col.position.set(px, 2.0, -3.50);
+  studioBackdropGroup.add(col);
+});
+
+/* ============ 4. STAGE 1A: STUDIO MACRO CHEMISTRY (BOTTLES + LIQUID REACTION + Cl2 + HAZARD SHIELD) ============ */
+const chemStageGroup = new THREE.Group();
+scene.add(chemStageGroup);
+
+// Dark-Glass Laboratory Reaction Dish
+const reactDish = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.96, 1.02, 0.14, 36), mat(0x1E293B, 0.28, 0.35)), 1.03);
+reactDish.position.set(0, 0.14, 0);
+const reactDishPoolMat = new THREE.MeshStandardMaterial({
+  color: 0xB8DC28, roughness: 0.12, transparent: true, opacity: 0.0,
+  emissive: 0x99C41E, emissiveIntensity: 0.35
+});
+const reactDishPool = new THREE.Mesh(new THREE.CylinderGeometry(0.84, 0.84, 0.04, 32), reactDishPoolMat);
+reactDishPool.position.set(0, 0.21, 0);
+chemStageGroup.add(reactDish, reactDishPool);
+
+// Hero Macro Bottles on Studio Stage
+const macroBleachPivot = new THREE.Group();
+macroBleachPivot.position.set(-0.48, 0.22, 0.0);
+const macroBleach = buildCleaningBottle('bleach', 1.62);
+macroBleachPivot.add(macroBleach);
+chemStageGroup.add(macroBleachPivot);
+
+const macroAcidPivot = new THREE.Group();
+macroAcidPivot.position.set(0.48, 0.22, 0.0);
+const macroAcid = buildCleaningBottle('acid', 1.62);
+macroAcidPivot.add(macroAcid);
+chemStageGroup.add(macroAcidPivot);
+
+// Liquid Pouring Streams (S05A)
+const streamBleachCurve = new THREE.CatmullRomCurve3([
+  new THREE.Vector3(-0.34, 1.05, 0.02),
+  new THREE.Vector3(-0.18, 0.72, 0.02),
+  new THREE.Vector3(-0.04, 0.24, 0.02)
+]);
+const streamBleachMesh = new THREE.Mesh(
+  new THREE.TubeGeometry(streamBleachCurve, 18, 0.042, 10, false),
+  new THREE.MeshStandardMaterial({ color: 0xE0F2FE, roughness: 0.12, transparent: true, opacity: 0.88, emissive: 0x7DD3FC, emissiveIntensity: 0.25 })
+);
+const streamAcidCurve = new THREE.CatmullRomCurve3([
+  new THREE.Vector3(0.34, 1.05, 0.02),
+  new THREE.Vector3(0.18, 0.72, 0.02),
+  new THREE.Vector3(0.04, 0.24, 0.02)
+]);
+const streamAcidMesh = new THREE.Mesh(
+  new THREE.TubeGeometry(streamAcidCurve, 18, 0.042, 10, false),
+  new THREE.MeshStandardMaterial({ color: 0x3B82F6, roughness: 0.12, transparent: true, opacity: 0.88, emissive: 0x2563EB, emissiveIntensity: 0.30 })
+);
+chemStageGroup.add(streamBleachMesh, streamAcidMesh);
+
+// Rising 3D Diatomic Cl2 Molecules (Paired Green-Yellow Spheres with Bond Cylinder)
+const cl2MoleculeGroup = new THREE.Group();
+chemStageGroup.add(cl2MoleculeGroup);
+const cl2Molecules = [];
+const cl2AtomMat = mat(0xC4E124, 0.24, 0.06, 0xA8CE16, 0.42);
+const cl2BondMat = mat(0xF7FEE7, 0.25, 0.10);
+
+function makeDiatomicCl2(s = 1.0) {
+  const m = new THREE.Group();
+  const a1 = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.082, 14, 12), cl2AtomMat), 1.08);
+  a1.position.x = -0.068;
+  const a2 = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.082, 14, 12), cl2AtomMat), 1.08);
+  a2.position.x = 0.068;
+  const bond = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.14, 10), cl2BondMat);
+  bond.rotation.z = Math.PI / 2;
+  m.add(a1, a2, bond);
+  m.scale.setScalar(s);
+  return m;
+}
+for (let i = 0; i < 18; i++) {
+  const mol = makeDiatomicCl2(0.85 + (i % 3) * 0.18);
+  mol.userData = {
+    x: (((i * 41) % 100) / 100 - 0.5) * 1.35,
+    z: (((i * 29) % 100) / 100 - 0.5) * 0.65,
+    phase: i / 18,
+    spin: (i % 2 === 0 ? 1 : -1) * (1.2 + (i % 4) * 0.35)
+  };
+  cl2MoleculeGroup.add(mol);
+  cl2Molecules.push(mol);
+}
+
+// 3D Chemical Hazard Shield Emblem (S05B: "zat yang dulu jadi senjata kimia")
+function makeHazardEmblemTex() {
+  const cv = document.createElement('canvas');
+  cv.width = 512; cv.height = 512;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#261A66';
+  ctx.fillRect(0, 0, 512, 512);
+  // Stylized Toxic Warning Triangle (Clean Editorial Vector, Zero Gore)
+  ctx.fillStyle = '#EF5F18';
+  ctx.beginPath();
+  ctx.moveTo(256, 62); ctx.lineTo(444, 390); ctx.lineTo(68, 390); ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath();
+  ctx.moveTo(256, 114); ctx.lineTo(398, 360); ctx.lineTo(114, 360); ctx.closePath();
+  ctx.fill();
+  // Bold Exclamation + Cl2 Label
+  ctx.fillStyle = '#261A66';
+  ctx.beginPath(); ctx.roundRect(236, 186, 40, 102, 18); ctx.fill();
+  ctx.beginPath(); ctx.arc(256, 326, 22, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#D2EA3A';
+  ctx.font = '800 68px "Space Grotesk", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('GAS Cl₂', 256, 466);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+const hazardShieldGroup = new THREE.Group();
+hazardShieldGroup.position.set(0, 1.98, -0.35);
+const hazPlate = withOutline(new THREE.Mesh(new RoundedBoxGeometry(1.06, 1.06, 0.14, 5, 0.16), mat(0xEF5F18, 0.32)), 1.045);
+const hazFace = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.92), new THREE.MeshBasicMaterial({ map: makeHazardEmblemTex() }));
+hazFace.position.z = 0.075;
+hazardShieldGroup.add(hazPlate, hazFace);
+chemStageGroup.add(hazardShieldGroup);
+
+/* ============ 5. STAGE 1B: 3D X-RAY TRACHEA, BRONCHI, TRANSLUCENT LUNGS & ALVEOLI FLUID ============ */
+const lungStageGroup = new THREE.Group();
+scene.add(lungStageGroup);
+
+// Subtle Translucent Thoracic Silhouette Backdrop Frame
+const thoraxFrame = new THREE.Mesh(
+  new RoundedBoxGeometry(1.92, 2.28, 0.44, 8, 0.36),
+  new THREE.MeshStandardMaterial({ color: 0xCBD5E1, roughness: 0.28, transparent: true, opacity: 0.16, depthWrite: false })
+);
+thoraxFrame.position.set(0, 1.24, -0.18);
+lungStageGroup.add(thoraxFrame);
+
+// Trachea & Cartilage Rings (y = 1.62 .. 2.48)
+const airwayMat = new THREE.MeshStandardMaterial({
+  color: 0xE2E8F0, roughness: 0.32, metalness: 0.06,
+  emissive: 0xEF5F18, emissiveIntensity: 0.0
+});
+const tracheaTube = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.125, 0.88, 20), airwayMat), 1.07);
+tracheaTube.position.set(0, 2.04, 0);
+lungStageGroup.add(tracheaTube);
+for (let i = 0; i < 6; i++) {
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.128, 0.018, 8, 24), mat(0xCBD5E1, 0.35));
+  ring.rotation.x = Math.PI / 2;
+  ring.position.set(0, 1.72 + i * 0.125, 0);
+  lungStageGroup.add(ring);
+}
+
+// Left & Right Main + Secondary Bronchial Trees (Clean Stylized TubeGeometry)
+const bronchiMeshes = [];
+function addBronchus(pts, radius = 0.072) {
+  const curve = new THREE.CatmullRomCurve3(pts);
+  const mesh = withOutline(new THREE.Mesh(new THREE.TubeGeometry(curve, 22, radius, 12, false), airwayMat), 1.07);
+  lungStageGroup.add(mesh);
+  bronchiMeshes.push(mesh);
+  return curve;
+}
+const bronchusCurveL = addBronchus([
+  new THREE.Vector3(0, 1.66, 0),
+  new THREE.Vector3(-0.26, 1.50, 0),
+  new THREE.Vector3(-0.48, 1.24, 0.02),
+  new THREE.Vector3(-0.58, 0.92, 0.04)
+], 0.068);
+const bronchusCurveR = addBronchus([
+  new THREE.Vector3(0, 1.66, 0),
+  new THREE.Vector3(0.26, 1.50, 0),
+  new THREE.Vector3(0.48, 1.24, 0.02),
+  new THREE.Vector3(0.58, 0.92, 0.04)
+], 0.068);
+// Upper & lower sub-branches
+addBronchus([new THREE.Vector3(-0.34, 1.42, 0), new THREE.Vector3(-0.62, 1.52, 0.03)], 0.040);
+addBronchus([new THREE.Vector3(0.34, 1.42, 0),  new THREE.Vector3(0.62, 1.52, 0.03)], 0.040);
+addBronchus([new THREE.Vector3(-0.48, 1.18, 0.02), new THREE.Vector3(-0.32, 0.86, 0.04)], 0.038);
+addBronchus([new THREE.Vector3(0.48, 1.18, 0.02),  new THREE.Vector3(0.32, 0.86, 0.04)], 0.038);
+
+// Moisture Lining (H2O Blue Gloss Layer inside Bronchi & Alveoli — Highlighted in S08!)
+const moistureMat = new THREE.MeshStandardMaterial({
+  color: 0x38BDF8, roughness: 0.08, transparent: true, opacity: 0.42,
+  emissive: 0x0EA5E9, emissiveIntensity: 0.35
+});
+const moistureCoatL = new THREE.Mesh(new THREE.TubeGeometry(bronchusCurveL, 20, 0.082, 12, false), moistureMat);
+const moistureCoatR = new THREE.Mesh(new THREE.TubeGeometry(bronchusCurveR, 20, 0.082, 12, false), moistureMat);
+lungStageGroup.add(moistureCoatL, moistureCoatR);
+
+// Sculpted Translucent 3D Lungs (Left & Right Lobes + Alveoli Clusters + Rising Edema Fluid!)
+const lungShellMat = new THREE.MeshStandardMaterial({
+  color: 0xFDA4AF, roughness: 0.24, metalness: 0.04,
+  transparent: true, opacity: 0.32,
+  emissive: 0xEF5F18, emissiveIntensity: 0.0,
+  depthWrite: false
+});
+const lungOutlineMat = new THREE.MeshBasicMaterial({ color: 0x261A66, side: THREE.BackSide, transparent: true, opacity: 0.42 });
+
+const lungLGroup = new THREE.Group(); lungLGroup.position.set(-0.52, 1.16, 0);
+const lungRGroup = new THREE.Group(); lungRGroup.position.set(0.52, 1.16, 0);
+lungStageGroup.add(lungLGroup, lungRGroup);
+
+function buildLungLobe(parent, sideSign) {
+  const lobeGeo = new RoundedBoxGeometry(0.76, 1.24, 0.50, 8, 0.28);
+  const shell = new THREE.Mesh(lobeGeo, lungShellMat);
+  shell.rotation.z = sideSign * -0.07;
+  const out = new THREE.Mesh(lobeGeo, lungOutlineMat);
+  out.scale.set(1.045, 1.035, 1.045);
+  shell.add(out);
+  parent.add(shell);
+
+  // Alveoli grape-cluster sacs inside each lung
+  const alvMat = new THREE.MeshStandardMaterial({
+    color: 0xFECDD3, roughness: 0.30, emissive: 0xEF5F18, emissiveIntensity: 0.0
+  });
+  const alvClusters = [
+    { x: sideSign * 0.14, y: 0.34, z: 0.04 },
+    { x: sideSign * 0.06, y: -0.22, z: 0.05 },
+    { x: sideSign * -0.14, y: -0.30, z: 0.05 }
+  ];
+  const alvList = [];
+  alvClusters.forEach(c => {
+    for (let k = 0; k < 5; k++) {
+      const a = (k / 5) * Math.PI * 2;
+      const sac = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.068, 12, 10), alvMat), 1.06);
+      sac.position.set(c.x + Math.cos(a) * 0.055, c.y + Math.sin(a) * 0.055, c.z);
+      parent.add(sac);
+      alvList.push(sac);
+    }
+  });
+
+  // Rising Pulmonary Edema Fluid Reservoir (S09: "paru terisi cairan")
+  const fluidPivot = new THREE.Group();
+  fluidPivot.position.set(0, -0.56, 0);
+  const fluidMat = new THREE.MeshStandardMaterial({
+    color: 0xF59E0B, roughness: 0.14, metalness: 0.08,
+    transparent: true, opacity: 0.78,
+    emissive: 0xEF5F18, emissiveIntensity: 0.25
+  });
+  const fluidBody = new THREE.Mesh(new RoundedBoxGeometry(0.66, 0.78, 0.40, 6, 0.18), fluidMat);
+  fluidBody.position.y = 0.39;
+  const fluidTopCap = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.02, 20), new THREE.MeshBasicMaterial({ color: 0xFDE68A, transparent: true, opacity: 0.85 }));
+  fluidTopCap.scale.set(1.12, 1.0, 0.68);
+  fluidTopCap.position.y = 0.78;
+  fluidPivot.add(fluidBody, fluidTopCap);
+  parent.add(fluidPivot);
+
+  return { shell, alvMat, fluidPivot, fluidMat };
+}
+const lungL = buildLungLobe(lungLGroup, -1);
+const lungR = buildLungLobe(lungRGroup, 1);
+
+// Animated Inhaled Cl2 -> HCl Acid Transformation Particles inside Trachea & Bronchi (S02, S08, S09)
+const lungParticles = [];
+for (let i = 0; i < 28; i++) {
+  const pMat = new THREE.MeshStandardMaterial({
+    color: 0xC8E22E, roughness: 0.25, emissive: 0x9EC218, emissiveIntensity: 0.40
+  });
+  const pm = new THREE.Mesh(new THREE.SphereGeometry(0.038 + (i % 3) * 0.010, 10, 10), pMat);
+  pm.userData = {
+    side: i % 2 === 0 ? -1 : 1,
+    phase: i / 28,
+    offX: (((i * 23) % 100) / 100 - 0.5) * 0.09,
+    offZ: (((i * 37) % 100) / 100 - 0.5) * 0.09
+  };
+  lungStageGroup.add(pm);
+  lungParticles.push(pm);
+}
+
+/* ============ 6. STAGE 2A: DENSITY COMPARISON COLUMNS (UDARA 1x vs KLORIN 2,5x — S06) ============ */
+const densityStageGroup = new THREE.Group();
+scene.add(densityStageGroup);
+
+function buildDensityColumn(xPos, isChlorine) {
+  const g = new THREE.Group();
+  g.position.set(xPos, 0.96, 0);
+
+  const ped = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.42, 0.16, 26), mat(0x1E293B, 0.42)), 1.05);
+  ped.position.y = -0.82;
+  const topCap = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.10, 26), mat(0x334155, 0.38)), 1.05);
+  topCap.position.y = 0.86;
+  const glass = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.33, 0.33, 1.60, 28),
+    new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.10, metalness: 0.08, transparent: true, opacity: 0.28, depthWrite: false })
+  );
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(0.38, 0.44, 32),
+    new THREE.MeshBasicMaterial({ color: isChlorine ? 0xEF5F18 : 0x0FA968, side: THREE.DoubleSide })
+  );
+  ring.rotation.x = -Math.PI / 2; ring.position.y = -0.73;
+  g.add(ped, topCap, glass, ring);
+
+  const orbs = [];
+  if (!isChlorine) {
+    // Lightweight Air Molecules Floating High!
+    const airMat = mat(0x38BDF8, 0.20, 0.05, 0x0EA5E9, 0.28);
+    for (let i = 0; i < 16; i++) {
+      const o = new THREE.Mesh(new THREE.SphereGeometry(0.044, 12, 10), airMat);
+      o.userData = {
+        nx: (((i * 37) % 100) / 100 - 0.5) * 0.40,
+        ny: 0.05 + ((i * 53) % 100) / 100 * 0.66, // High floating zone!
+        nz: (((i * 29) % 100) / 100 - 0.5) * 0.34,
+        phase: i * 0.52
+      };
+      g.add(o);
+      orbs.push(o);
+    }
+    // Upward light buoyancy chevron
+    const upArr = new THREE.Group();
+    const sh = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.20, 0.05), new THREE.MeshBasicMaterial({ color: 0x0FA968 }));
+    const hd = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.16, 12), new THREE.MeshBasicMaterial({ color: 0x0FA968 }));
+    hd.position.y = 0.16;
+    upArr.add(sh, hd);
+    upArr.position.set(0, -0.25, 0.38);
+    g.add(upArr);
+    return { g, orbs, arrow: upArr };
+  } else {
+    // Heavy Cl2 Dense Cloud Layer + Sinking Diatomic Spheres at Bottom!
+    const heavyBed = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.31, 0.31, 0.58, 24),
+      new THREE.MeshStandardMaterial({ color: 0xB8DC24, roughness: 0.32, transparent: true, opacity: 0.62, emissive: 0x99C41E, emissiveIntensity: 0.25 })
+    );
+    heavyBed.position.y = -0.46;
+    g.add(heavyBed);
+
+    for (let i = 0; i < 16; i++) {
+      const m = makeDiatomicCl2(0.55);
+      m.userData = {
+        nx: (((i * 41) % 100) / 100 - 0.5) * 0.34,
+        ny: -0.68 + ((i * 31) % 100) / 100 * 0.42, // Heavy sinking floor zone!
+        nz: (((i * 19) % 100) / 100 - 0.5) * 0.28,
+        phase: i * 0.47
+      };
+      g.add(m);
+      orbs.push(m);
+    }
+    // Downward heavy gravity arrow
+    const dnArr = new THREE.Group();
+    const sh = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.28, 0.06), new THREE.MeshBasicMaterial({ color: 0xEF5F18 }));
+    const hd = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.18, 12), new THREE.MeshBasicMaterial({ color: 0xEF5F18 }));
+    hd.rotation.x = Math.PI; hd.position.y = -0.20;
+    dnArr.add(sh, hd);
+    dnArr.position.set(0, 0.26, 0.38);
+    g.add(dnArr);
+    return { g, orbs, arrow: dnArr, heavyBed };
+  }
+}
+const colAir = buildDensityColumn(-0.56, false);
+const colCl2 = buildDensityColumn(0.56, true);
+densityStageGroup.add(colAir.g, colCl2.g);
+
+// Tilted Balance Scale Indicator Bar under Columns
+const scaleBeamGroup = new THREE.Group();
+scaleBeamGroup.position.set(0, 2.02, 0);
+const scaleFulcrum = withOutline(new THREE.Mesh(new THREE.ConeGeometry(0.10, 0.16, 12), mat(0x261A66, 0.35)), 1.07);
+const scaleBar = withOutline(new THREE.Mesh(new RoundedBoxGeometry(1.26, 0.06, 0.08, 3, 0.02), mat(0x261A66, 0.35)), 1.05);
+scaleBar.position.y = 0.08;
+scaleBeamGroup.add(scaleFulcrum, scaleBar);
+densityStageGroup.add(scaleBeamGroup);
+
+/* ============ 7. STAGE 2B: PAYOFF SPLIT COMPARISON AMAN vs BAHAYA (S15) ============ */
+const compareStageGroup = new THREE.Group();
+scene.add(compareStageGroup);
+
+// Left Safe Pedestal (1 Single Bottle + Open Air)
+const safePed = new THREE.Group();
+safePed.position.set(-0.50, 0.08, 0);
+const safeDisc = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.48, 0.14, 28), mat(0xF8FAFC, 0.35)), 1.04);
+const safeRing = new THREE.Mesh(new THREE.RingGeometry(0.45, 0.51, 32), new THREE.MeshBasicMaterial({ color: 0x0FA968, side: THREE.DoubleSide }));
+safeRing.rotation.x = -Math.PI / 2; safeRing.position.y = 0.075;
+const safeBottle = buildCleaningBottle('bleach', 1.38);
+safeBottle.position.set(0, 0.08, 0);
+const safeCheck = buildCheckBadge(0x0FA968, 0.88);
+safeCheck.position.set(0, 1.34, 0.05);
+safePed.add(safeDisc, safeRing, safeBottle, safeCheck);
+compareStageGroup.add(safePed);
+
+// Right Danger Pedestal (2 Bottles Mixed -> Toxic Cl2 Plume!)
+const dangerPed = new THREE.Group();
+dangerPed.position.set(0.50, 0.08, 0);
+const dangerDisc = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.48, 0.14, 28), mat(0x1E293B, 0.42)), 1.04);
+const dangerRing = new THREE.Mesh(new THREE.RingGeometry(0.45, 0.51, 32), new THREE.MeshBasicMaterial({ color: 0xEF5F18, side: THREE.DoubleSide }));
+dangerRing.rotation.x = -Math.PI / 2; dangerRing.position.y = 0.075;
+const dBleach = buildCleaningBottle('bleach', 0.96);
+dBleach.position.set(-0.27, 0.44, 0); dBleach.rotation.z = -0.40;
+const dAcid = buildCleaningBottle('acid', 0.96);
+dAcid.position.set(0.27, 0.44, 0); dAcid.rotation.z = 0.40;
+const dPool = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.03, 24), mat(0xB8DC24, 0.18, 0.05, 0x99C41E, 0.35));
+dPool.position.y = 0.085;
+const dangerCross = buildCrossBadge(0xEF5F18, 0.84);
+dangerCross.position.set(0, 1.34, 0.08);
+const comparePlume = [];
+for (let i = 0; i < 10; i++) {
+  const sp = new THREE.Mesh(new THREE.SphereGeometry(0.10 + (i % 3) * 0.035, 12, 10), gasCloudMat);
+  sp.userData = { a: i * 1.1, phase: i / 10 };
+  dangerPed.add(sp);
+  comparePlume.push(sp);
+}
+dangerPed.add(dangerDisc, dangerRing, dBleach, dAcid, dPool, dangerCross);
+compareStageGroup.add(dangerPed);
+
+/* ============ 8. STAGE 3: STUDIO MEDIS IGD + JAM DELAYED ONSET (S14) ============ */
+const igdStageGroup = new THREE.Group();
+scene.add(igdStageGroup);
+
+// Crisp 3D IGD Medical Card Emblem (Left-Center)
+function makeIgdCardTex() {
+  const cv = document.createElement('canvas');
+  cv.width = 512; cv.height = 512;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, 512, 512);
+  ctx.fillStyle = '#EF5F18';
+  ctx.beginPath(); ctx.roundRect(204, 62, 104, 244, 18); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(134, 132, 244, 104, 18); ctx.fill();
+  ctx.fillStyle = '#261A66';
+  ctx.beginPath(); ctx.roundRect(68, 342, 376, 112, 24); ctx.fill();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '800 76px "Space Grotesk", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('IGD · 24J', 256, 424);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+const igdBadgeGroup = new THREE.Group();
+igdBadgeGroup.position.set(-0.46, 1.24, 0.04);
+const igdBox = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.84, 0.84, 0.16, 5, 0.14), mat(0x261A66, 0.35)), 1.045);
+const igdFace = new THREE.Mesh(new THREE.PlaneGeometry(0.74, 0.74), new THREE.MeshBasicMaterial({ map: makeIgdCardTex() }));
+igdFace.position.z = 0.085;
+igdBadgeGroup.add(igdBox, igdFace);
+igdStageGroup.add(igdBadgeGroup);
+
+// 3D Delayed-Onset Clock (Right-Top) + Miniature Translucent Lung Capsule Filling Later!
+const delayClockGroup = new THREE.Group();
+delayClockGroup.position.set(0.48, 1.62, 0.04);
+const clockCase = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.12, 32), mat(0x261A66, 0.35)), 1.05);
+clockCase.rotation.x = Math.PI / 2;
+const clockDial = new THREE.Mesh(new THREE.CircleGeometry(0.29, 32), new THREE.MeshBasicMaterial({ color: 0xFFFFFF }));
+clockDial.position.z = 0.065;
+// Hour markers
+for (let h = 0; h < 12; h++) {
+  const a = (h / 12) * Math.PI * 2;
+  const tick = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.052, 0.01), new THREE.MeshBasicMaterial({ color: 0x261A66 }));
+  tick.position.set(Math.sin(a) * 0.225, Math.cos(a) * 0.225, 0.072);
+  tick.rotation.z = -a;
+  delayClockGroup.add(tick);
+}
+const clockHandH = new THREE.Group(); clockHandH.position.z = 0.08;
+const hMesh = new THREE.Mesh(new RoundedBoxGeometry(0.036, 0.15, 0.016, 2, 0.008), new THREE.MeshBasicMaterial({ color: 0x261A66 }));
+hMesh.position.y = 0.06; clockHandH.add(hMesh);
+const clockHandM = new THREE.Group(); clockHandM.position.z = 0.09;
+const mMesh = new THREE.Mesh(new RoundedBoxGeometry(0.024, 0.21, 0.016, 2, 0.008), new THREE.MeshBasicMaterial({ color: 0xEF5F18 }));
+mMesh.position.y = 0.085; clockHandM.add(mMesh);
+delayClockGroup.add(clockCase, clockDial, clockHandH, clockHandM);
+igdStageGroup.add(delayClockGroup);
+
+// Downward arrow from Clock -> Delayed-Fluid Lung Tank
+const delayArrow = new THREE.Group();
+delayArrow.position.set(0.48, 1.15, 0.08);
+const daSh = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.14, 0.04), new THREE.MeshBasicMaterial({ color: 0xEF5F18 }));
+const daHd = new THREE.Mesh(new THREE.ConeGeometry(0.095, 0.12, 12), new THREE.MeshBasicMaterial({ color: 0xEF5F18 }));
+daHd.rotation.x = Math.PI; daHd.position.y = -0.10;
+delayArrow.add(daSh, daHd);
+igdStageGroup.add(delayArrow);
+
+// Miniature Delayed-Fluid Lung Tank below Clock
+const delayLungTank = new THREE.Group();
+delayLungTank.position.set(0.48, 0.66, 0.04);
+const dlShell = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.66, 0.68, 0.34, 6, 0.16),
+  new THREE.MeshStandardMaterial({ color: 0xFDA4AF, roughness: 0.25, transparent: true, opacity: 0.36, depthWrite: false })), 1.05);
+const dlFluidPivot = new THREE.Group(); dlFluidPivot.position.y = -0.30;
+const dlFluid = new THREE.Mesh(new RoundedBoxGeometry(0.56, 0.52, 0.26, 5, 0.10),
+  new THREE.MeshStandardMaterial({ color: 0xEF5F18, roughness: 0.18, transparent: true, opacity: 0.84, emissive: 0xEF5F18, emissiveIntensity: 0.28 }));
+dlFluid.position.y = 0.26;
+dlFluidPivot.add(dlFluid);
+delayLungTank.add(dlShell, dlFluidPivot);
+igdStageGroup.add(delayLungTank);
+
+/* ============ 9. RIG KARAKTER EKSPRESIF: MAS RAKA (5 EKSPRESI + 360° QUIFF HAIR + 5-FINGER STOP PALM) ============ */
+const faceCanvas = document.createElement('canvas');
+faceCanvas.width = 512; faceCanvas.height = 512;
+const faceCtx = faceCanvas.getContext('2d');
+const faceTexture = new THREE.CanvasTexture(faceCanvas);
+faceTexture.colorSpace = THREE.SRGBColorSpace;
+let lastFaceKey = '';
+
+function updateRakaFace(mood = 'alert', isBlinking = false) {
+  const key = `${mood}_${isBlinking ? 1 : 0}`;
+  if (key === lastFaceKey) return;
+  lastFaceKey = key;
+  const ctx = faceCtx;
+  ctx.clearRect(0, 0, 512, 512);
+  ctx.fillStyle = '#181E26'; ctx.strokeStyle = '#181E26';
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+
+  // Eyebrows
+  ctx.lineWidth = 20;
+  ctx.beginPath();
+  if (mood === 'panic') {
+    ctx.moveTo(108, 182); ctx.quadraticCurveTo(156, 145, 206, 152);
+    ctx.moveTo(306, 152); ctx.quadraticCurveTo(356, 145, 404, 182);
+  } else if (mood === 'cough') {
+    ctx.moveTo(108, 178); ctx.quadraticCurveTo(158, 162, 208, 188);
+    ctx.moveTo(304, 188); ctx.quadraticCurveTo(354, 162, 404, 178);
+  } else if (mood === 'focused') {
+    ctx.moveTo(110, 162); ctx.quadraticCurveTo(158, 158, 208, 176);
+    ctx.moveTo(304, 176); ctx.quadraticCurveTo(354, 158, 402, 162);
+  } else if (mood === 'smile') {
+    ctx.moveTo(112, 174); ctx.quadraticCurveTo(156, 156, 204, 170);
+    ctx.moveTo(308, 170); ctx.quadraticCurveTo(356, 156, 400, 174);
+  } else {
+    ctx.moveTo(110, 168); ctx.quadraticCurveTo(156, 146, 204, 164);
+    ctx.moveTo(308, 164); ctx.quadraticCurveTo(356, 146, 402, 168);
+  }
+  ctx.stroke();
+
+  // Eyes (including > < wince for cough / stinging eyes!)
+  [158, 354].forEach((cx, idx) => {
+    if (mood === 'cough') {
+      ctx.lineWidth = 18; ctx.beginPath();
+      if (idx === 0) {
+        ctx.moveTo(cx - 26, 228); ctx.lineTo(cx + 22, 252); ctx.lineTo(cx - 26, 276);
+      } else {
+        ctx.moveTo(cx + 26, 228); ctx.lineTo(cx - 22, 252); ctx.lineTo(cx + 26, 276);
+      }
+      ctx.stroke();
+    } else if (isBlinking) {
+      ctx.lineWidth = 16; ctx.beginPath();
+      ctx.moveTo(cx - 24, 252); ctx.quadraticCurveTo(cx, 260, cx + 24, 252); ctx.stroke();
+    } else {
+      const eyeH = mood === 'panic' ? 64 : 56, eyeW = mood === 'panic' ? 48 : 44;
+      ctx.fillStyle = '#181E26'; ctx.beginPath(); ctx.roundRect(cx - eyeW / 2, 222, eyeW, eyeH, 21); ctx.fill();
+      ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(cx - 7, 240, mood === 'panic' ? 10.5 : 9, 0, Math.PI * 2); ctx.fill();
+    }
+  });
+
+  // Subtle warm cheeks
+  ctx.fillStyle = 'rgba(233, 138, 120, 0.28)';
+  ctx.beginPath(); ctx.ellipse(118, 304, 26, 15, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(394, 304, 26, 15, 0, 0, Math.PI * 2); ctx.fill();
+
+  // Nose
+  ctx.strokeStyle = 'rgba(145, 92, 58, 0.78)'; ctx.lineWidth = 10;
+  ctx.beginPath(); ctx.moveTo(256, 238); ctx.lineTo(248, 288); ctx.lineTo(268, 292); ctx.stroke();
+
+  // Mouth
+  ctx.strokeStyle = '#181E26'; ctx.fillStyle = '#181E26'; ctx.lineWidth = 14;
+  ctx.beginPath();
+  if (mood === 'panic') { ctx.roundRect(228, 328, 56, 42, 20); ctx.fill(); }
+  else if (mood === 'cough') { ctx.moveTo(212, 354); ctx.quadraticCurveTo(256, 326, 300, 354); ctx.stroke(); }
+  else if (mood === 'alert') { ctx.moveTo(214, 352); ctx.quadraticCurveTo(256, 336, 298, 352); ctx.stroke(); }
+  else if (mood === 'focused') { ctx.moveTo(212, 346); ctx.quadraticCurveTo(256, 352, 302, 342); ctx.stroke(); }
+  else { ctx.moveTo(204, 344); ctx.quadraticCurveTo(258, 376, 312, 334); ctx.stroke(); }
+  faceTexture.needsUpdate = true;
+}
+updateRakaFace('alert', false);
+
+function buildMasRaka() {
+  const root = new THREE.Group();
+  const bodyPivot = new THREE.Group();
+  bodyPivot.position.y = 0.72;
+  root.add(bodyPivot);
+
+  const skinMat = mat(0xF1C29B, 0.36);
+  const innerTee = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.68, 0.82, 0.44, 6, 0.11), mat(0xFFFFFF, 0.32)), 1.07);
+  innerTee.position.y = 0.41; innerTee.castShadow = true; bodyPivot.add(innerTee);
+  [-0.21, 0.21].forEach(px => {
+    const panel = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.28, 0.83, 0.47, 5, 0.07), mat(0xD95D39, 0.38)), 1.06);
+    panel.position.set(px, 0.41, 0.01); panel.castShadow = true; bodyPivot.add(panel);
+  });
+  const backPanel = new THREE.Mesh(new RoundedBoxGeometry(0.70, 0.83, 0.24, 5, 0.07), mat(0xD95D39, 0.38));
+  backPanel.position.set(0, 0.41, -0.12); bodyPivot.add(backPanel);
+  [-0.16, 0.16].forEach((cx, idx) => {
+    const collar = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.20, 0.12, 0.26, 4, 0.03), mat(0xD95D39, 0.36)), 1.06);
+    collar.position.set(cx, 0.81, 0.12); collar.rotation.z = idx === 0 ? 0.35 : -0.35; bodyPivot.add(collar);
+  });
+  const pocket = new THREE.Mesh(new RoundedBoxGeometry(0.16, 0.18, 0.04, 3, 0.015), mat(0xB84627, 0.4));
+  pocket.position.set(-0.22, 0.56, 0.245); bodyPivot.add(pocket);
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.22, 16), skinMat);
+  neck.position.set(0, 0.86, 0); bodyPivot.add(neck);
+
+  const headPivot = new THREE.Group();
+  headPivot.position.y = 0.90; bodyPivot.add(headPivot);
+  const head = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.74, 0.74, 0.70, 8, 0.21), skinMat), 1.065);
+  head.position.y = 0.37; head.castShadow = true; headPivot.add(head);
+  const facePlane = new THREE.Mesh(new THREE.PlaneGeometry(0.64, 0.64), new THREE.MeshBasicMaterial({ map: faceTexture, transparent: true }));
+  facePlane.position.set(0, 0.37, 0.356); headPivot.add(facePlane);
+
+  // Full 360° Sculpted Side-Part Quiff Hair (Indoor EP06 — NO HELMET!)
+  const hairGroup = new THREE.Group(); headPivot.add(hairGroup);
+  const hairDark = mat(0x241A14, 0.36), hairMid = mat(0x2E221A, 0.34);
+  const hairBase = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.785, 0.27, 0.72, 10, 0.13), hairDark), 1.045);
+  hairBase.position.set(0, 0.65, -0.035); hairBase.rotation.x = -0.05;
+  const sideBackTaper = new THREE.Mesh(new RoundedBoxGeometry(0.762, 0.28, 0.58, 10, 0.11), hairDark);
+  sideBackTaper.position.set(0, 0.535, -0.075); sideBackTaper.rotation.x = 0.04;
+  const waveRightMain = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.47, 0.20, 0.70, 10, 0.095), hairMid), 1.045);
+  waveRightMain.position.set(0.135, 0.735, 0.015); waveRightMain.rotation.set(-0.09, -0.06, -0.13);
+  const frontCommaR = new THREE.Mesh(new RoundedBoxGeometry(0.38, 0.165, 0.36, 8, 0.08), hairMid);
+  frontCommaR.position.set(0.155, 0.705, 0.22); frontCommaR.rotation.set(-0.20, -0.14, -0.18);
+  const waveLeftPart = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.27, 0.16, 0.67, 10, 0.078), hairDark), 1.045);
+  waveLeftPart.position.set(-0.235, 0.70, 0.005); waveLeftPart.rotation.set(-0.06, 0.05, 0.15);
+  const topStrand = new THREE.Mesh(new RoundedBoxGeometry(0.24, 0.11, 0.48, 8, 0.052), hairMid);
+  topStrand.position.set(0.05, 0.785, 0.06); topStrand.rotation.set(-0.12, -0.10, -0.08);
+  hairGroup.add(hairBase, sideBackTaper, waveRightMain, frontCommaR, waveLeftPart, topStrand);
+
+  const sleeveMat = mat(0xD95D39, 0.36);
+  function makeArm(side) {
+    const p = new THREE.Group();
+    p.position.set(side * 0.42, 0.72, 0.02);
+    const upperSleeve = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.24, 0.44, 0.25, 5, 0.08), sleeveMat), 1.08);
+    upperSleeve.position.y = -0.18;
+    const cuffRoll = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.26, 0.08, 0.27, 4, 0.03), mat(0xFFFFFF, 0.30)), 1.07);
+    cuffRoll.position.y = -0.38;
+    p.add(upperSleeve, cuffRoll);
+
+    const forearmPivot = new THREE.Group(); forearmPivot.position.set(0, -0.40, 0); p.add(forearmPivot);
+    const forearm = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.20, 0.40, 0.21, 5, 0.07), skinMat), 1.08);
+    forearm.position.y = -0.20; forearmPivot.add(forearm);
+    // Iconic Black Wristwatch on Left Wrist (side === 1 is Mas Raka's left!)
+    if (side === 1) {
+      const watchStrap = new THREE.Mesh(new RoundedBoxGeometry(0.22, 0.065, 0.23, 4, 0.02), mat(0x181E26, 0.3));
+      watchStrap.position.y = -0.32; forearmPivot.add(watchStrap);
+      const watchDial = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.03, 14), mat(0xFFFFFF, 0.2));
+      watchDial.rotation.x = Math.PI / 2; watchDial.position.set(0, -0.32, 0.11);
+      forearmPivot.add(watchDial);
+    }
+
+    const handPivot = new THREE.Group(); handPivot.position.set(0, -0.42, 0); forearmPivot.add(handPivot);
+    const hand = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.115, 16, 16), skinMat), 1.08);
+    const fingers = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.125, 0.065, 0.13, 3, 0.024), skinMat), 1.08);
+    fingers.position.set(0, -0.025, 0.085);
+
+    // Sculpted 5-Finger Open STOP Palm (toggled cleanly for STOP gesture in S01 & S12!)
+    const stopPalm = new THREE.Group();
+    const palmCore = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.19, 0.19, 0.065, 4, 0.025), skinMat), 1.08);
+    stopPalm.add(palmCore);
+    [-0.072, -0.024, 0.024, 0.072].forEach((fx, idx) => {
+      const len = idx === 1 || idx === 2 ? 0.165 : 0.135;
+      const f = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.042, len, 0.048, 3, 0.018), skinMat), 1.08);
+      f.position.set(fx, 0.10 + len * 0.42, 0);
+      stopPalm.add(f);
+    });
+    const thumb = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.045, 0.12, 0.048, 3, 0.018), skinMat), 1.08);
+    thumb.position.set(-side * 0.115, 0.01, 0);
+    thumb.rotation.z = side * 0.55;
+    stopPalm.add(thumb);
+    stopPalm.position.set(0, -0.06, 0.04);
+    stopPalm.visible = false;
+
+    handPivot.add(hand, fingers, stopPalm);
+    bodyPivot.add(p);
+    return { root: p, forearmPivot, handPivot, hand, fingers, stopPalm };
+  }
+  const armL = makeArm(1);
+  const armR = makeArm(-1);
+
+  function makeLeg(side) {
+    const p = new THREE.Group();
+    p.position.set(side * 0.17, 0.72, 0);
+    const leg = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.27, 0.60, 0.30, 5, 0.07), mat(0x212B38, 0.45)), 1.08);
+    leg.position.y = -0.28;
+    const shoe = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.29, 0.16, 0.40, 4, 0.05), mat(0xF8FAFC, 0.3)), 1.08);
+    shoe.position.set(0, -0.56, 0.06);
+    const sole = new THREE.Mesh(new RoundedBoxGeometry(0.30, 0.045, 0.41, 3, 0.015), mat(0xD95D39, 0.5));
+    sole.position.set(0, -0.625, 0.06);
+    p.add(leg, shoe, sole);
+    root.add(p);
+    return p;
+  }
+  const legL = makeLeg(1);
+  const legR = makeLeg(-1);
+
+  return { root, bodyPivot, headPivot, hairGroup, armL, armR, legL, legR };
+}
+
+const RAKA = buildMasRaka();
+scene.add(RAKA.root);
+
+/* ============ 10. CHOREOGRAPHY TIMELINE (EP06 — 80.31s, OUTRO AT 76.121s) ============ */
+const OUTRO_START = 76.121;
+const DURATION = 80.31;
+
+const S = {
+  stageIdx: 0, // 0=Bathroom/Corridor, 1=MacroChem, 2=LungXRay, 3=DensityColumns, 4=CompareSplit, 5=IGDStudio
+  camX: 0.4, camY: 2.35, camZ: 6.2,
+  lookX: 0.0, lookY: 1.05, lookZ: -0.35,
+  fov: 24,
+
+  // Stage 0 Bathroom & Corridor Props
+  doorOpen: 0.0,       // 0=closed shut, 1=wide open outward into corridor
+  doorLockAlpha: 0.0,
+  puddleAlpha: 0.0,
+  gasDensity: 0.0,     // 0=clear, 1=thick low yellow-green Cl2 blanket at crouching height
+  gasClearPush: 0.0,   // 0=trapped inside, 1=pushed out by fresh air arrows
+  ventRingAlpha: 0.0,
+  heightGuideAlpha: 0.0,
+  gayungLift: 0.0,
+  gayungCrossAlpha: 0.0,
+  freshAirAlpha: 0.0,
+  noEntryAlpha: 0.0,
+  faucetOn: 0.0,
+  timer15Alpha: 0.0,
+  pourBathProg: 0.0,
+
+  // Stage 1A Macro Chemistry
+  macroPour: 0.0,
+  cl2Release: 0.0,
+  hazardShield: 0.0,
+
+  // Stage 1B Lung X-Ray
+  lungGasIn: 0.0,
+  acidConvert: 0.0,    // 0=yellow-green Cl2, 1=orange HCl droplets on blue moisture film
+  lungBurn: 0.0,
+  airwayTight: 0.0,
+  lungFluid: 0.0,      // 0=empty, 1=filled lower alveoli fluid
+
+  // Stage 2A Density Columns
+  densityTilt: 0.0,
+
+  // Stage 3 IGD Studio
+  clockSweep: 0.0,
+  delayFluid: 0.0,
+
+  // Mas Raka Transform, Pose & Expression
+  rakaX: 0.0, rakaY: 0.04, rakaZ: 0.15, rakaYaw: 0.0,
+  rakaPose: 0,         // 0=hookSTOP, 1=crouchPourScrub, 2=crouchCoughGas, 3=recoilGayung, 4=evacuateWalk, 5=outsideDoorSTOP, 6=rinseSink, 7=heroStand, 8=outro
+  rakaMood: 0,         // 0=alert, 1=panic, 2=cough, 3=focused, 4=smile
+  rakaHeadPitch: 0.0,
+  rakaHeadYaw: 0.0,
+  rakaHeadRoll: 0.0,
+  rakaWave: 0.0,
+
+  // 3D Callout Alphas
+  c1Alpha: 0.0, c2Alpha: 0.0, c3Alpha: 0.0, c4Alpha: 0.0,
+
+  // Outro States
+  outroWipeO: 0, outroWipeI: 0, outroWipeW: 0,
+  outroCircleScale: 0, outroHeadTilt: 0,
+  outroBarProg: 0, outroCursorProg: 0, outroClickProg: 0, outroNod: 0,
+  outroLiftY: -1.05
+};
+
+const tl = gsap.timeline({ paused: true });
+
+// S01 (0.00 - 3.72s): Hook — Frame 0 Active! Mas Raka crouching in bathroom between bleach & WC cleaner, 5-finger STOP palm!
+tl.fromTo(S, {
+  stageIdx: 0,
+  camX: 0.45, camY: 2.55, camZ: 8.75,
+  lookX: 0.02, lookY: 1.04, lookZ: -0.20, fov: 24,
+  doorOpen: 0.0, doorLockAlpha: 0.0, puddleAlpha: 0.40, gasDensity: 0.24, gasClearPush: 0.0,
+  ventRingAlpha: 0.0, heightGuideAlpha: 0.0, gayungLift: 0.0, gayungCrossAlpha: 0.0,
+  freshAirAlpha: 0.0, noEntryAlpha: 0.0, faucetOn: 0.0, timer15Alpha: 0.0, pourBathProg: 0.0,
+  rakaX: -0.02, rakaY: 0.04, rakaZ: 0.05, rakaYaw: 0.12,
+  rakaPose: 0, rakaMood: 0, rakaHeadPitch: 0.03, rakaHeadYaw: 0.04, rakaWave: 0.0,
+  c1Alpha: 0.0, c2Alpha: 0.0, c3Alpha: 0.0, c4Alpha: 0.0
+}, {
+  camX: 0.28, camY: 2.42, camZ: 8.15,
+  gasDensity: 0.36,
+  duration: 3.60, ease: 'sine.inOut'
+}, 0);
+
+// S02 (3.72 - 7.72s): Flash Tease X-Ray Paru-Paru — Gas klorin masuk trakea & membakar paru-paru!
+tl.set(S, {
+  stageIdx: 2,
+  camX: 0.0, camY: 1.48, camZ: 7.55,
+  lookX: 0.0, lookY: 1.32, lookZ: 0.0, fov: 24,
+  lungGasIn: 0.55, acidConvert: 0.4, lungBurn: 0.25, airwayTight: 0.0, lungFluid: 0.0,
+  c1Alpha: 0.0
+}, 3.72);
+tl.to(S, {
+  camZ: 6.85, lungGasIn: 1.0, acidConvert: 1.0, lungBurn: 1.0, airwayTight: 0.55,
+  duration: 2.10, ease: 'power2.inOut'
+}, 3.85);
+tl.to(S, { c1Alpha: 1.0, duration: 0.35, ease: 'back.out(2)' }, 5.40);
+tl.to(S, { c1Alpha: 0.0, duration: 0.25 }, 7.45);
+
+// S03 (7.72 - 13.20s): Micro-Scenario — Jongkok nyikat lantai, pintu ketutup, tuang dua-duanya!
+tl.set(S, {
+  stageIdx: 0,
+  camX: 1.85, camY: 2.95, camZ: 9.65,
+  lookX: -0.88, lookY: 1.15, lookZ: -0.15, fov: 26,
+  doorOpen: 0.0, doorLockAlpha: 0.0, puddleAlpha: 0.25, gasDensity: 0.15,
+  pourBathProg: 0.0,
+  rakaX: 0.05, rakaY: 0.04, rakaZ: 0.20, rakaYaw: -0.35,
+  rakaPose: 1, rakaMood: 3, rakaHeadPitch: 0.26, rakaHeadYaw: -0.05
+}, 7.72);
+tl.to(S, {
+  camX: 1.55, camY: 2.82, camZ: 9.15,
+  doorLockAlpha: 1.0, c1Alpha: 1.0,
+  duration: 2.15, ease: 'sine.inOut'
+}, 9.50);
+tl.to(S, {
+  pourBathProg: 1.0, puddleAlpha: 1.0, gasDensity: 0.55,
+  duration: 1.95, ease: 'power2.out'
+}, 10.85);
+tl.to(S, { c1Alpha: 0.0, doorLockAlpha: 0.0, duration: 0.25 }, 12.92);
+
+// S04 (13.20 - 18.50s): INTERRUPT ~0:13 -> Stage 1A Studio Macro Botol NaOCl + HCl
+tl.set(S, {
+  stageIdx: 1,
+  camX: 0.0, camY: 1.32, camZ: 8.10,
+  lookX: 0.0, lookY: 0.96, lookZ: 0.0, fov: 24,
+  macroPour: 0.0, cl2Release: 0.0, hazardShield: 0.0,
+  c3Alpha: 0.0, c1Alpha: 0.0
+}, 13.20);
+tl.to(S, { camZ: 7.45, c3Alpha: 1.0, duration: 0.65, ease: 'power2.out' }, 13.65);
+tl.to(S, { c1Alpha: 1.0, duration: 0.45, ease: 'back.out(1.8)' }, 16.00);
+tl.to(S, { c3Alpha: 0.0, c1Alpha: 0.0, duration: 0.24 }, 18.24);
+
+// S05A (18.50 - 21.40s): Reaksi Cairan Bertemu -> Lepas Gas Klorin Cl2
+tl.to(S, {
+  camY: 1.52, camZ: 7.75, lookY: 1.12,
+  macroPour: 1.0, cl2Release: 1.0, c1Alpha: 1.0,
+  duration: 1.15, ease: 'power2.inOut'
+}, 18.50);
+tl.to(S, { c1Alpha: 0.0, duration: 0.20 }, 21.18);
+
+// S05B (21.40 - 23.65s): Zat Senjata Kimia + 3D Hazard Shield Emblem
+tl.to(S, {
+  camY: 1.72, camZ: 8.35, lookY: 1.38,
+  hazardShield: 1.0, c1Alpha: 1.0,
+  duration: 0.55, ease: 'back.out(1.8)'
+}, 21.40);
+tl.to(S, { c1Alpha: 0.0, hazardShield: 0.0, duration: 0.22 }, 23.42);
+
+// S06 (23.65 - 27.55s): Stage 2A Split-View Massa Jenis — Udara 1x vs Klorin 2,5x Lebih Berat
+tl.set(S, {
+  stageIdx: 3,
+  camX: 0.0, camY: 1.35, camZ: 8.55,
+  lookX: 0.0, lookY: 1.12, lookZ: 0.0, fov: 24,
+  densityTilt: 0.0, c3Alpha: 0.0, c2Alpha: 0.0
+}, 23.65);
+tl.to(S, {
+  camZ: 8.15, densityTilt: 1.0, c3Alpha: 1.0, c2Alpha: 1.0,
+  duration: 1.10, ease: 'back.out(1.6)'
+}, 24.45);
+tl.to(S, { c3Alpha: 0.0, c2Alpha: 0.0, duration: 0.24 }, 27.30);
+
+// S07 (27.55 - 32.52s): Architectural Cutaway Kamar Mandi — Ventilasi Atas Kosong, Cl2 Ngumpul Setinggi Wajah Jongkok!
+tl.set(S, {
+  stageIdx: 0,
+  camX: 0.25, camY: 1.85, camZ: 8.65,
+  lookX: 0.05, lookY: 1.56, lookZ: -1.10, fov: 25,
+  doorOpen: 0.0, puddleAlpha: 1.0, gasDensity: 1.0, gasClearPush: 0.0,
+  ventRingAlpha: 1.0, heightGuideAlpha: 1.0, pourBathProg: 0.0,
+  rakaX: 0.05, rakaY: 0.04, rakaZ: -0.10, rakaYaw: 0.20,
+  rakaPose: 2, rakaMood: 2, rakaHeadPitch: 0.06, rakaHeadYaw: -0.08,
+  c3Alpha: 1.0, c1Alpha: 0.0
+}, 27.55);
+tl.to(S, {
+  camZ: 8.05, c1Alpha: 1.0,
+  duration: 1.65, ease: 'sine.inOut'
+}, 29.40);
+tl.to(S, { c3Alpha: 0.0, c1Alpha: 0.0, ventRingAlpha: 0.0, heightGuideAlpha: 0.0, duration: 0.25 }, 32.25);
+
+// S08 (32.52 - 37.82s): Extreme Macro X-Ray Bronkus — Cl2 Ketemu Air (H2O) -> Berubah Jadi Asam Klorida (HCl)!
+tl.set(S, {
+  stageIdx: 2,
+  camX: -0.28, camY: 1.40, camZ: 4.55,
+  lookX: -0.32, lookY: 1.32, lookZ: 0.0, fov: 23,
+  lungGasIn: 1.0, acidConvert: 0.0, lungBurn: 0.15, airwayTight: 0.0, lungFluid: 0.0,
+  c1Alpha: 0.0
+}, 32.52);
+tl.to(S, {
+  camX: -0.32, camY: 1.34, camZ: 4.10,
+  acidConvert: 1.0, lungBurn: 0.65, c1Alpha: 1.0,
+  duration: 1.85, ease: 'power2.inOut'
+}, 34.80);
+tl.to(S, { c1Alpha: 0.0, duration: 0.24 }, 37.55);
+
+// S09 (37.82 - 43.38s): Saluran Napas Terbakar + Dada Sesak + Paru Terisi Cairan (Pulmonary Edema)
+tl.to(S, {
+  camX: 0.0, camY: 1.40, camZ: 7.35,
+  lookX: 0.0, lookY: 1.24, lookZ: 0.0, fov: 24,
+  lungBurn: 1.0, airwayTight: 1.0, acidConvert: 1.0, c1Alpha: 1.0,
+  duration: 0.90, ease: 'power2.out'
+}, 37.82);
+tl.to(S, {
+  lungFluid: 1.0, c2Alpha: 1.0,
+  duration: 2.25, ease: 'power2.inOut'
+}, 40.25);
+tl.to(S, { c1Alpha: 0.0, c2Alpha: 0.0, duration: 0.25 }, 43.10);
+
+// S10 (43.38 - 46.62s): Hero Reset Cerah — Mas Raka Fokus di Depan Pintu Kamar Mandi ("lakukan 3 langkah ini")
+tl.set(S, {
+  stageIdx: 0,
+  camX: -3.25, camY: 2.15, camZ: 8.85,
+  lookX: -3.25, lookY: 1.48, lookZ: 0.15, fov: 24,
+  doorOpen: 0.0, puddleAlpha: 0.8, gasDensity: 0.72, gasClearPush: 0.0,
+  gayungLift: 0.0, gayungCrossAlpha: 0.0, freshAirAlpha: 0.0, noEntryAlpha: 0.0,
+  faucetOn: 0.0, timer15Alpha: 0.0,
+  rakaX: -3.25, rakaY: 0.04, rakaZ: 0.35, rakaYaw: 0.05,
+  rakaPose: 7, rakaMood: 3, rakaHeadPitch: 0.0, rakaHeadYaw: 0.0, rakaWave: 0.0
+}, 43.38);
+tl.to(S, { camZ: 8.35, duration: 3.0, ease: 'sine.inOut' }, 43.45);
+
+// S11A (46.62 - 48.80s): Langkah 1A — "Pertama, jangan disiram dulu." (Close-up Bak & Gayung + X Oranye)
+tl.set(S, {
+  stageIdx: 0,
+  camX: 0.85, camY: 2.48, camZ: 6.45,
+  lookX: -0.62, lookY: 1.08, lookZ: -0.85, fov: 25,
+  doorOpen: 0.0, puddleAlpha: 1.0, gasDensity: 0.62,
+  gayungLift: 0.0, gayungCrossAlpha: 0.0,
+  rakaX: 0.22, rakaY: 0.04, rakaZ: -0.45, rakaYaw: -0.85,
+  rakaPose: 3, rakaMood: 3, rakaHeadPitch: 0.10, rakaHeadYaw: -0.10
+}, 46.62);
+tl.to(S, {
+  gayungLift: 1.0, gayungCrossAlpha: 1.0, c1Alpha: 1.0,
+  duration: 0.48, ease: 'back.out(2.0)'
+}, 47.00);
+tl.to(S, { c1Alpha: 0.0, gayungCrossAlpha: 0.0, gayungLift: 0.0, duration: 0.22 }, 48.58);
+
+// S11B (48.80 - 51.95s): Langkah 1B — "Tahan napas, lalu langsung keluar ke udara segar."
+tl.set(S, {
+  stageIdx: 0,
+  camX: -1.65, camY: 2.45, camZ: 8.95,
+  lookX: -1.65, lookY: 1.28, lookZ: 0.25, fov: 25,
+  doorOpen: 0.35, gasDensity: 0.78, gasClearPush: 0.0,
+  rakaX: -0.85, rakaY: 0.04, rakaZ: 0.42, rakaYaw: -1.52,
+  rakaPose: 4, rakaMood: 2, rakaHeadPitch: 0.04, rakaHeadYaw: 0.0,
+  c3Alpha: 0.0
+}, 48.80);
+tl.to(S, {
+  doorOpen: 0.95,
+  rakaX: -3.25, rakaZ: 0.46,
+  camX: -3.35, lookX: -3.05,
+  c3Alpha: 1.0,
+  duration: 2.55, ease: 'power2.inOut'
+}, 49.00);
+tl.to(S, { c3Alpha: 0.0, duration: 0.22 }, 51.72);
+
+// S12 (51.95 - 56.70s): Langkah 2 — "Kedua, buka pintu dari luar supaya gas keluar, dan larang orang lain masuk."
+tl.set(S, {
+  stageIdx: 0,
+  camX: -2.65, camY: 2.48, camZ: 9.45,
+  lookX: -2.20, lookY: 1.28, lookZ: 0.25, fov: 25,
+  doorOpen: 0.45, gasDensity: 0.80, gasClearPush: 0.0,
+  freshAirAlpha: 0.0, noEntryAlpha: 0.0,
+  rakaX: -2.92, rakaY: 0.04, rakaZ: 0.85, rakaYaw: 0.35,
+  rakaPose: 5, rakaMood: 3, rakaHeadPitch: 0.0, rakaHeadYaw: 0.12,
+  c3Alpha: 0.0, c1Alpha: 0.0
+}, 51.95);
+tl.to(S, {
+  doorOpen: 1.0, freshAirAlpha: 1.0, gasClearPush: 1.0, gasDensity: 0.25, c3Alpha: 1.0,
+  duration: 2.40, ease: 'power2.out'
+}, 52.35);
+tl.to(S, {
+  noEntryAlpha: 1.0, c1Alpha: 1.0,
+  duration: 0.45, ease: 'back.out(1.8)'
+}, 54.85);
+tl.to(S, { c3Alpha: 0.0, c1Alpha: 0.0, freshAirAlpha: 0.0, noEntryAlpha: 0.0, duration: 0.25 }, 56.45);
+
+// S13 (56.70 - 60.52s): Langkah 3A — "Ketiga, kalau mata perih, bilas air mengalir 15 menit."
+tl.set(S, {
+  stageIdx: 0,
+  camX: -2.45, camY: 2.25, camZ: 5.45,
+  lookX: -3.72, lookY: 1.48, lookZ: -1.65, fov: 26,
+  doorOpen: 1.0, gasDensity: 0.0,
+  faucetOn: 1.0, timer15Alpha: 0.0,
+  rakaX: -4.48, rakaY: 0.04, rakaZ: -1.52, rakaYaw: 1.32,
+  rakaPose: 6, rakaMood: 2, rakaHeadPitch: 0.26, rakaHeadYaw: -0.18,
+  c4Alpha: 0.0
+}, 56.70);
+tl.to(S, {
+  camX: -2.60, camZ: 4.95, timer15Alpha: 1.0, c4Alpha: 1.0,
+  duration: 1.15, ease: 'back.out(1.6)'
+}, 57.65);
+tl.to(S, { c4Alpha: 0.0, timer15Alpha: 0.0, faucetOn: 0.0, duration: 0.24 }, 60.28);
+
+// S14 (60.52 - 65.20s): Langkah 3B — Stage 3 Studio IGD + Jam Delayed Onset ("segera ke IGD, cairan paru muncul belakangan")
+tl.set(S, {
+  stageIdx: 5,
+  camX: 0.0, camY: 1.38, camZ: 8.65,
+  lookX: 0.0, lookY: 1.18, lookZ: 0.0, fov: 24,
+  clockSweep: 0.0, delayFluid: 0.05, c1Alpha: 0.0
+}, 60.52);
+tl.to(S, {
+  camZ: 8.10, clockSweep: 1.0, delayFluid: 1.0, c1Alpha: 1.0,
+  duration: 2.85, ease: 'power2.inOut'
+}, 61.55);
+tl.to(S, { c1Alpha: 0.0, duration: 0.25 }, 64.95);
+
+// S15 (65.20 - 70.30s): Contrast Payoff — Stage 2B Split Aman (1 Botol) vs Bahaya (2 Botol Dicampur)
+tl.set(S, {
+  stageIdx: 4,
+  camX: 0.0, camY: 1.48, camZ: 8.70,
+  lookX: 0.0, lookY: 0.96, lookZ: 0.0, fov: 24,
+  c3Alpha: 0.0, c1Alpha: 0.0
+}, 65.20);
+tl.to(S, { c3Alpha: 1.0, duration: 0.45, ease: 'back.out(1.8)' }, 65.65);
+tl.to(S, { camZ: 8.20, c1Alpha: 1.0, duration: 0.55, ease: 'back.out(1.8)' }, 67.85);
+tl.to(S, { c3Alpha: 0.0, c1Alpha: 0.0, duration: 0.25 }, 70.05);
+
+// S16 (70.30 - 73.65s): CTA Komen — Hero Close-Up Mas Raka Ramah di Koridor Cerah
+tl.set(S, {
+  stageIdx: 0,
+  camX: -3.55, camY: 2.10, camZ: 8.15,
+  lookX: -3.55, lookY: 1.56, lookZ: 0.10, fov: 24,
+  doorOpen: 1.0, gasDensity: 0.0, puddleAlpha: 0.0,
+  rakaX: -3.55, rakaY: 0.04, rakaZ: 0.25, rakaYaw: 0.08,
+  rakaPose: 7, rakaMood: 4, rakaHeadPitch: 0.0, rakaHeadYaw: -0.06, rakaHeadRoll: 0.04, rakaWave: 0.0
+}, 70.30);
+tl.to(S, { camZ: 7.65, duration: 3.1, ease: 'sine.inOut' }, 70.38);
+
+// S17 (73.65 - 76.12s): Sign-Off — "Jadi... jangan panik dulu." (Senyum Tenang + Wave!)
+tl.to(S, {
+  rakaMood: 4, rakaWave: 1.0, rakaHeadYaw: 0.0, rakaHeadRoll: 0.0,
+  camZ: 7.45,
+  duration: 2.1, ease: 'power2.out'
+}, 73.65);
+
+// S18 (76.121 - 80.31s): Standard Brand Outro CTA (4.19s)
+function buildOutroTimeline(tl, t0) {
+  tl.to(S, { outroWipeO: 1.15, duration: 0.65, ease: 'expo.inOut' }, t0 + 0.45);
+  tl.to(S, { outroWipeI: 1.15, duration: 0.65, ease: 'expo.inOut' }, t0 + 0.57);
+  tl.to(S, { outroWipeW: 1.15, duration: 0.65, ease: 'expo.inOut' }, t0 + 0.69);
+
+  tl.set(S, {
+    camX: 0, camY: 1.65, camZ: 15.6, lookX: 0, lookY: 1.15, lookZ: 0, fov: 22,
+    rakaPose: 8, rakaMood: 4, rakaWave: 0,
+    outroHeadTilt: 0.12, outroLiftY: -1.05
+  }, t0 + 1.05);
+  tl.to(S, { outroCircleScale: 1, duration: 0.50, ease: 'power3.out' }, t0 + 1.05);
+
+  tl.to(S, { outroLiftY: 0.0, duration: 0.65, ease: 'power4.out' }, t0 + 1.30);
+  tl.to(S, { outroHeadTilt: 0, duration: 0.50, ease: 'power2.out' }, t0 + 1.36);
+  tl.to(S, { rakaWave: 1.0, duration: 0.55, ease: 'power3.out' }, t0 + 1.38);
+
+  tl.to(S, { outroBarProg: 1, duration: 0.50, ease: 'power3.out' }, t0 + 1.75);
+  tl.to(S, { outroCursorProg: 1, duration: 0.48, ease: 'power2.inOut' }, t0 + 2.25);
+  tl.to(S, { outroClickProg: 1, duration: 0.38, ease: 'power2.out' }, t0 + 2.73);
+  tl.to(S, { outroNod: 1, duration: 0.45, ease: 'sine.inOut' }, t0 + 2.73);
+}
+buildOutroTimeline(tl, OUTRO_START);
+tl.to({}, { duration: 0.01 }, DURATION);
+
+/* ============ 11. HUD, VERBATIM ACOUSTIC KARAOKE SUBTITLES & 3D CALLOUTS ============ */
+function easeOutBack(x) { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); }
+function easeInQuad(x) { return x * x; }
+function easeOutCubic(x) { return 1 - Math.pow(1 - x, 3); }
+
+function getWindowMotion(t, tIn, tOut, enterDur = 0.32, exitDur = 0.24) {
+  if (t < tIn || t > tOut) return { alpha: 0, y: -22, scale: 0.90 };
+  if (t - tIn < enterDur) {
+    const p = Math.max(0, Math.min(1, (t - tIn) / enterDur));
+    const eb = easeOutBack(p);
+    return { alpha: Math.min(1, p * 1.35), y: (1 - eb) * -22, scale: 0.88 + 0.12 * eb };
+  }
+  if (tOut - t < exitDur) {
+    const p = Math.max(0, Math.min(1, (tOut - t) / exitDur));
+    const eq = 1 - easeInQuad(1 - p);
+    return { alpha: eq, y: (1 - eq) * -18, scale: 0.94 + 0.06 * eq };
+  }
+  return { alpha: 1, y: 0, scale: 1 };
+}
+
+// 100% VERBATIM ACOUSTIC-ALIGNED CAPTION CHUNKS FOR EP06 (vo_ep06.mp3 = 76.121s, 41 acoustic bursts)
+const CAPTION_CHUNKS = [
+  { s: 0.11,  e: 3.50,  words: ['Kenapa', 'kamu', 'dilarang', 'keras', 'nyampur', 'pemutih', 'baju', 'sama', 'pembersih', 'WC?'] },
+  { s: 3.94,  e: 7.50,  words: ['Karena', 'keduanya', 'langsung', 'jadi', 'gas', 'beracun', 'yang', 'membakar', 'paru-paru.'] },
+
+  { s: 7.92,  e: 10.68, words: ['Misalnya', 'lagi', 'jongkok', 'nyikat', 'lantai,', 'pintu', 'ketutup,'],
+    clauses: [
+      { s: 7.92,  e: 9.72,  words: ['Misalnya', 'lagi', 'jongkok', 'nyikat', 'lantai,'] },
+      { s: 10.00, e: 10.68, words: ['pintu', 'ketutup,'] }
+    ]
+  },
+  { s: 10.99, e: 13.02, words: ['kamu', 'tuang', 'dua-duanya', 'biar', 'cepat', 'bersih.'] },
+
+  { s: 13.39, e: 15.58, words: ['Pemutih', 'baju', 'mengandung', 'natrium', 'hipoklorit,'] },
+  { s: 15.94, e: 18.35, words: ['sedangkan', 'pembersih', 'kerak', 'WC', 'bersifat', 'asam.'] },
+
+  { s: 18.63, e: 21.24, words: ['Begitu', 'ketemu,', 'keduanya', 'melepas', 'gas', 'klorin,'],
+    clauses: [
+      { s: 18.63, e: 19.47, words: ['Begitu', 'ketemu,'] },
+      { s: 19.66, e: 21.24, words: ['keduanya', 'melepas', 'gas', 'klorin,'] }
+    ]
+  },
+  { s: 21.51, e: 23.39, words: ['zat', 'yang', 'dulu', 'jadi', 'senjata', 'kimia.'] },
+
+  { s: 23.85, e: 27.37, words: ['Masalahnya,', 'gas', 'klorin', '2,5', 'kali', 'lebih', 'berat', 'dari', 'udara.'],
+    clauses: [
+      { s: 23.85, e: 24.56, words: ['Masalahnya,'] },
+      { s: 24.73, e: 27.37, words: ['gas', 'klorin', '2,5', 'kali', 'lebih', 'berat', 'dari', 'udara.'] }
+    ]
+  },
+
+  { s: 27.76, e: 29.40, words: ['Gasnya', 'nggak', 'naik', 'ke', 'ventilasi,'] },
+  { s: 29.63, e: 32.34, words: ['tapi', 'ngumpul', 'di', 'lantai', 'setinggi', 'wajahmu', 'saat', 'jongkok.'] },
+
+  { s: 32.71, e: 35.55, words: ['Begitu', 'terhirup,', 'gas', 'klorin', 'ketemu', 'air', 'di', 'paru-paru,'],
+    clauses: [
+      { s: 32.71, e: 33.49, words: ['Begitu', 'terhirup,'] },
+      { s: 33.70, e: 35.55, words: ['gas', 'klorin', 'ketemu', 'air', 'di', 'paru-paru,'] }
+    ]
+  },
+  { s: 35.81, e: 37.65, words: ['lalu', 'berubah', 'jadi', 'asam', 'klorida.'] },
+
+  { s: 38.00, e: 40.32, words: ['Asam', 'itu', 'membakar', 'saluran', 'napas', 'dari', 'dalam,'] },
+  { s: 40.57, e: 43.14, words: ['sampai', 'dada', 'sesak', 'dan', 'paru', 'terisi', 'cairan.'],
+    clauses: [
+      { s: 40.57, e: 41.49, words: ['sampai', 'dada', 'sesak'] },
+      { s: 41.74, e: 43.14, words: ['dan', 'paru', 'terisi', 'cairan.'] }
+    ]
+  },
+
+  { s: 43.60, e: 46.42, words: ['Kalau', 'terlanjur', 'kecampur,', 'lakukan', '3', 'langkah', 'ini.'],
+    clauses: [
+      { s: 43.60, e: 44.86, words: ['Kalau', 'terlanjur', 'kecampur,'] },
+      { s: 45.05, e: 46.42, words: ['lakukan', '3', 'langkah', 'ini.'] }
+    ]
+  },
+
+  { s: 46.82, e: 48.62, words: ['Pertama,', 'jangan', 'disiram', 'dulu.'],
+    clauses: [
+      { s: 46.82, e: 47.34, words: ['Pertama,'] },
+      { s: 47.54, e: 48.62, words: ['jangan', 'disiram', 'dulu.'] }
+    ]
+  },
+  { s: 48.99, e: 51.71, words: ['Tahan', 'napas,', 'lalu', 'langsung', 'keluar', 'ke', 'udara', 'segar.'],
+    clauses: [
+      { s: 48.99, e: 49.72, words: ['Tahan', 'napas,'] },
+      { s: 49.95, e: 51.71, words: ['lalu', 'langsung', 'keluar', 'ke', 'udara', 'segar.'] }
+    ]
+  },
+
+  { s: 52.14, e: 54.94, words: ['Kedua,', 'buka', 'pintu', 'dari', 'luar', 'supaya', 'gas', 'keluar,'],
+    clauses: [
+      { s: 52.14, e: 52.58, words: ['Kedua,'] },
+      { s: 52.77, e: 54.94, words: ['buka', 'pintu', 'dari', 'luar', 'supaya', 'gas', 'keluar,'] }
+    ]
+  },
+  { s: 55.17, e: 56.51, words: ['dan', 'larang', 'orang', 'lain', 'masuk.'] },
+
+  { s: 56.84, e: 60.35, words: ['Ketiga,', 'kalau', 'mata', 'perih,', 'bilas', 'air', 'mengalir', '15', 'menit.'],
+    clauses: [
+      { s: 56.84, e: 57.33, words: ['Ketiga,'] },
+      { s: 57.55, e: 58.34, words: ['kalau', 'mata', 'perih,'] },
+      { s: 58.57, e: 60.35, words: ['bilas', 'air', 'mengalir', '15', 'menit.'] }
+    ]
+  },
+
+  { s: 60.68, e: 62.73, words: ['Kalau', 'dada', 'sesak,', 'segera', 'ke', 'IGD,'],
+    clauses: [
+      { s: 60.68, e: 61.47, words: ['Kalau', 'dada', 'sesak,'] },
+      { s: 61.72, e: 62.73, words: ['segera', 'ke', 'IGD,'] }
+    ]
+  },
+  { s: 63.01, e: 65.01, words: ['karena', 'cairan', 'paru', 'bisa', 'muncul', 'belakangan.'] },
+
+  { s: 65.38, e: 67.64, words: ['Jadi', 'yang', 'bikin', 'keracunan', 'bukan', 'pembersihnya,'] },
+  { s: 67.87, e: 70.07, words: ['tapi', 'dua', 'cairan', 'yang', 'kita', 'campur', 'sendiri.'] },
+
+  { s: 70.48, e: 73.41, words: ['Pernah', 'nyampur', 'keduanya', 'pas', 'nyikat', 'WC?', 'Ceritain', 'di', 'komen.'],
+    clauses: [
+      { s: 70.48, e: 72.29, words: ['Pernah', 'nyampur', 'keduanya', 'pas', 'nyikat', 'WC?'] },
+      { s: 72.64, e: 73.41, words: ['Ceritain', 'di', 'komen.'] }
+    ]
+  },
+
+  {
+    s: 73.80, e: 75.93,
+    words: ['Jadi...', 'jangan', 'panik', 'dulu.'],
+    customTimes: [
+      { word: 'Jadi...', ws: 73.80, we: 74.48 },
+      { word: 'jangan',  ws: 74.68, we: 75.08 },
+      { word: 'panik',   ws: 75.08, we: 75.48 },
+      { word: 'dulu.',   ws: 75.48, we: 75.93 }
+    ]
+  }
+];
+
+const SPOKEN_WEIGHT_OVERRIDES = {
+  'WC?': 4, 'WC': 4, '2,5': 11, '3': 4, '15': 9, 'IGD,': 6,
+  'paru-paru.': 9, 'dua-duanya': 9, 'hipoklorit,': 10
+};
+function distributeWords(words, s, e) {
+  const weights = words.map(w => SPOKEN_WEIGHT_OVERRIDES[w] || Math.max(2, w.replace(/[^a-zA-Z0-9]/g, '').length));
+  const totalW = weights.reduce((a, b) => a + b, 0);
+  const span = Math.max(0.10, (e - s) * 0.96);
+  let cursor = s + 0.01;
+  return words.map((w, idx) => {
+    const dur = (weights[idx] / totalW) * span;
+    const wt = { word: w, ws: cursor, we: cursor + dur };
+    cursor += dur;
+    return wt;
+  });
+}
+CAPTION_CHUNKS.forEach(ch => {
+  if (ch.customTimes) { ch.wordTimes = ch.customTimes; return; }
+  if (ch.clauses) {
+    ch.wordTimes = ch.clauses.flatMap(cl => distributeWords(cl.words, cl.s, cl.e));
+    return;
+  }
+  ch.wordTimes = distributeWords(ch.words, ch.s, ch.e);
+});
+
+const capOpt = Q.get('caption') || '1';
+document.body.classList.add(`cap-opt-${capOpt}`);
+
+const TOP_SEGMENTS = [
+  { s: 0.00,  e: 3.62,  type: 'hook',   hTitle: 'KLORIN 2,5×', hPill: 'LEBIH BERAT!' },
+  { s: 13.20, e: 18.50, type: 'metric', badge: '',  title: 'NaOCl + Asam (HCl / Cuka)', showDots: false },
+  { s: 18.50, e: 21.40, type: 'metric', badge: '',  title: 'Reaksi → Gas Klorin (Cl₂)', showDots: false },
+  { s: 21.40, e: 23.65, type: 'metric', badge: '',  title: 'Gas Klorin = Senjata Kimia', showDots: false },
+  { s: 23.65, e: 27.55, type: 'metric', badge: '',  title: 'Massa jenis: 2,5× udara', showDots: false },
+  { s: 27.55, e: 32.52, type: 'metric', badge: '',  title: 'Mengendap setinggi wajah', showDots: false },
+  { s: 32.52, e: 37.82, type: 'metric', badge: '',  title: 'Cl₂ + Air → Asam Klorida', showDots: false },
+  { s: 37.82, e: 43.38, type: 'metric', badge: '',  title: 'Risiko: cairan di paru', showDots: false },
+  { s: 43.38, e: 46.62, type: 'metric', badge: '',  title: '3 langkah saat terlanjur campur', showDots: false },
+  { s: 46.62, e: 48.80, type: 'step',   badge: '1', title: 'Jangan disiram dulu!', showDots: true, prog: 1 },
+  { s: 48.80, e: 51.95, type: 'step',   badge: '1', title: 'Tahan napas & keluar', showDots: true, prog: 1 },
+  { s: 51.95, e: 56.70, type: 'step',   badge: '2', title: 'Buka pintu & larang masuk', showDots: true, prog: 2 },
+  { s: 56.70, e: 60.52, type: 'step',   badge: '3', title: 'Bilas air mengalir 15 menit', showDots: true, prog: 3 },
+  { s: 60.52, e: 65.20, type: 'step',   badge: '3', title: 'Dada sesak → segera ke IGD', showDots: true, prog: 3 },
+  { s: 70.30, e: 73.65, type: 'metric', badge: '',  title: 'Pernah nyampur? Tulis di komen', showDots: false }
+];
+
+function setCalloutLine(lineId, dotId, callEl, worldTarget, offsetX, offsetY, alpha) {
+  const line = $(lineId), dot = $(dotId);
+  if (alpha <= 0.01) {
+    callEl.style.opacity = '0';
+    line.setAttribute('opacity', '0');
+    dot.setAttribute('opacity', '0');
+    return;
+  }
+  const v = worldTarget.clone().project(camera);
+  const px = (v.x * 0.5 + 0.5) * W;
+  const py = (-v.y * 0.5 + 0.5) * H;
+  const cx = Math.max(210, Math.min(870, px + offsetX));
+  const cy = Math.max(335, Math.min(1275, py + offsetY));
+
+  const lineProg = easeOutCubic(Math.min(1, alpha * 1.35));
+  const badgeProg = easeOutBack(Math.max(0, Math.min(1, (alpha - 0.18) / 0.82)));
+  const badgeAlpha = Math.max(0, Math.min(1, (alpha - 0.15) / 0.65));
+
+  line.setAttribute('x1', px.toFixed(1));
+  line.setAttribute('y1', py.toFixed(1));
+  line.setAttribute('x2', (px + (cx - px) * lineProg).toFixed(1));
+  line.setAttribute('y2', (py + (cy - py) * lineProg).toFixed(1));
+  line.setAttribute('opacity', Math.min(1, alpha * 1.4).toFixed(2));
+
+  dot.setAttribute('cx', px.toFixed(1));
+  dot.setAttribute('cy', py.toFixed(1));
+  dot.setAttribute('r', (7 * Math.min(1.12, easeOutBack(Math.min(1, alpha * 1.5)))).toFixed(1));
+  dot.setAttribute('opacity', Math.min(1, alpha * 1.5).toFixed(2));
+
+  callEl.style.left = `${cx}px`;
+  callEl.style.top = `${cy}px`;
+  callEl.style.opacity = badgeAlpha.toFixed(2);
+  const sc = (0.85 + 0.15 * badgeProg).toFixed(3);
+  const ty = ((1 - badgeProg) * 12).toFixed(1);
+  callEl.style.transform = `translate(-50%, calc(-50% + ${ty}px)) scale(${sc})`;
+}
+
+function updateHUD(t) {
+  const hook = $('#hook-card'), tracker = $('#step-tracker'), subCard = $('#sub-card');
+  const hookTitle = $('#hook-title'), hookPill = $('#hook-pill');
+  const pillBox = $('#step-pill-box'), badgeEl = $('#tr-badge'), titleEl = $('#tr-title');
+  const progWrap = $('#prog-wrap');
+  const segs = [$('#seg1'), $('#seg2'), $('#seg3')];
+
+  const seg = TOP_SEGMENTS.find(x => t >= x.s && t <= x.e);
+  if (!seg) {
+    hook.style.opacity = '0';
+    tracker.style.opacity = '0';
+  } else if (seg.type === 'hook') {
+    const m = getWindowMotion(t, seg.s, seg.e, 0.32, 0.24);
+    tracker.style.opacity = '0';
+    hook.style.opacity = m.alpha.toFixed(3);
+    hook.style.transform = `translate3d(0, ${m.y.toFixed(1)}px, 0) scale(${m.scale.toFixed(3)})`;
+    hookTitle.textContent = seg.hTitle;
+    hookPill.textContent = seg.hPill;
+  } else {
+    const m = getWindowMotion(t, seg.s, seg.e, 0.30, 0.22);
+    hook.style.opacity = '0';
+    tracker.style.opacity = m.alpha.toFixed(3);
+    tracker.style.transform = `translate3d(0, ${m.y.toFixed(1)}px, 0) scale(${m.scale.toFixed(3)})`;
+    if (seg.badge) {
+      badgeEl.style.display = 'flex';
+      badgeEl.textContent = seg.badge;
+      pillBox.classList.remove('text-only');
+    } else {
+      badgeEl.style.display = 'none';
+      pillBox.classList.add('text-only');
+    }
+    titleEl.textContent = seg.title;
+    progWrap.style.display = seg.showDots ? 'flex' : 'none';
+    if (seg.showDots) segs.forEach((el, i) => el.classList.toggle('on', i < seg.prog));
+  }
+
+  // Callout copy per scene
+  if (t < 7.72)        $('#call1-text').textContent = 'gas pembakar paru-paru';
+  else if (t < 13.20)  $('#call1-text').textContent = 'pintu tertutup rapat';
+  else if (t < 18.50)  { $('#call3-text').textContent = 'pemutih (NaOCl)'; $('#call1-text').textContent = 'pembersih asam (HCl)'; }
+  else if (t < 21.40)  $('#call1-text').textContent = 'gas klorin (Cl₂) terlepas';
+  else if (t < 23.65)  $('#call1-text').textContent = 'zat senjata kimia';
+  else if (t < 27.55)  { $('#call3-text').textContent = 'udara naik ringan'; $('#call2-text').textContent = 'klorin 2,5× lebih berat'; }
+  else if (t < 32.52)  { $('#call3-text').textContent = 'ventilasi atas kosong'; $('#call1-text').textContent = 'ngumpul setinggi wajah'; }
+  else if (t < 37.82)  $('#call1-text').textContent = 'Cl₂ + air → asam klorida';
+  else if (t < 43.38)  { $('#call1-text').textContent = 'saluran napas terbakar'; $('#call2-text').textContent = 'paru terisi cairan'; }
+  else if (t < 48.80)  $('#call1-text').textContent = 'siram = gas makin banyak';
+  else if (t < 51.95)  $('#call3-text').textContent = 'segera ke udara segar';
+  else if (t < 56.70)  { $('#call3-text').textContent = 'dorong gas keluar'; $('#call1-text').textContent = 'larang orang masuk'; }
+  else if (t < 60.52)  $('#call4-text').textContent = 'air mengalir 15 menit';
+  else if (t < 65.20)  $('#call1-text').textContent = 'cairan paru muncul belakangan';
+  else                 { $('#call3-text').textContent = '1 pembersih = aman'; $('#call1-text').textContent = 'dicampur = gas klorin!'; }
+
+  // Verbatim Karaoke Subtitle Bar
+  let activeChunk = CAPTION_CHUNKS.find(c => t >= c.s && t <= c.e);
+  let gapAlpha = 1;
+  if (!activeChunk) {
+    activeChunk = CAPTION_CHUNKS.reduce((best, cur) => {
+      const dist = Math.min(Math.abs(t - cur.s), Math.abs(t - cur.e));
+      const bestDist = Math.min(Math.abs(t - best.s), Math.abs(t - best.e));
+      return dist < bestDist ? cur : best;
+    }, CAPTION_CHUNKS[0]);
+    const minDist = Math.min(Math.abs(t - activeChunk.s), Math.abs(t - activeChunk.e));
+    if (minDist > 0.14) gapAlpha = Math.max(0, 1 - (minDist - 0.14) / 0.18);
+  }
+  if (t >= OUTRO_START - 0.05) gapAlpha = 0;
+
+  const dtChunk = Math.max(0, t - activeChunk.s);
+  const popEase = easeOutBack(Math.min(1, dtChunk / 0.16));
+  subCard.style.opacity = gapAlpha.toFixed(3);
+  subCard.style.transform = `translate3d(0, ${((1 - popEase) * 8 + (1 - gapAlpha) * 8).toFixed(1)}px, 0) scale(${(0.97 + 0.03 * popEase).toFixed(3)})`;
+
+  let activeIdx = 0;
+  for (let i = 0; i < activeChunk.wordTimes.length; i++) {
+    if (t >= activeChunk.wordTimes[i].ws) activeIdx = i;
+  }
+  subCard.innerHTML = activeChunk.wordTimes.map((wt, idx) => {
+    const cls = idx < activeIdx ? 'w past' : (idx === activeIdx ? 'w active' : 'w future');
+    return `<span class="${cls}">${wt.word}</span>`;
+  }).join(' ');
+}
+
+// Standardized World Anchor Helper (fixes EP05 rig-wrapper lesson!)
+const NAMED_ANCHORS = {
+  handR: () => RAKA.armR.handPivot,
+  handL: () => RAKA.armL.handPivot,
+  head: () => RAKA.headPivot,
+  bleachBottle: () => bathBleachBottle,
+  acidBottle: () => bathAcidBottle,
+  gayung: () => gayungPivot,
+  faucet: () => faucetWaterGroup,
+  door: () => doorPivot,
+  vent: () => ventGroup,
+  lungs: () => lungStageGroup,
+  igd: () => igdBadgeGroup
+};
+function getWorldAnchor(objOrName, localVec = new THREE.Vector3()) {
+  const obj = typeof objOrName === 'string' ? (NAMED_ANCHORS[objOrName]?.() || RAKA.root) : objOrName;
+  scene.updateMatrixWorld(true);
+  return localVec.clone().applyMatrix4(obj.matrixWorld);
+}
+
+function render(t) {
+  updateHUD(t);
+  const tr = $('#time-readout');
+  if (tr) tr.textContent = `${t.toFixed(1).padStart(4, '0')}s / ${DURATION.toFixed(1)}s`;
+
+  const isOutroStage = S.outroWipeW > 0.72;
+  const stageIdx = Math.round(S.stageIdx);
+  stage.classList.toggle('outro-active', isOutroStage);
+  stage.classList.toggle('xray-bg', !isOutroStage && stageIdx >= 1);
+  stage.classList.toggle('safe-bg', !isOutroStage && stageIdx === 0 && t >= 43.38 && t < 65.20);
+
+  bathroomStageGroup.visible  = !isOutroStage && stageIdx === 0;
+  chemStageGroup.visible      = !isOutroStage && stageIdx === 1;
+  lungStageGroup.visible      = !isOutroStage && stageIdx === 2;
+  densityStageGroup.visible   = !isOutroStage && stageIdx === 3;
+  compareStageGroup.visible   = !isOutroStage && stageIdx === 4;
+  igdStageGroup.visible       = !isOutroStage && stageIdx === 5;
+  studioBackdropGroup.visible = !isOutroStage && stageIdx >= 1;
+  RAKA.root.visible           = isOutroStage || stageIdx === 0;
+
+  // Dynamic Atmospheric Fog
+  if (isOutroStage) {
+    scene.fog.near = 100; scene.fog.far = 200;
+  } else if (stageIdx === 0) {
+    const isSafeBg = t >= 43.38;
+    scene.fog.color.setHex(isSafeBg ? 0xDCF0F0 : 0xD8E8F3);
+    scene.fog.near = 13.0; scene.fog.far = 31.0;
+  } else {
+    scene.fog.color.setHex(0xEAF2FA);
+    scene.fog.near = 8.8; scene.fog.far = 18.0;
+  }
+
+  // Outro DOM Updates
+  $('#wipe-orange').style.transform = `translate(-50%,-50%) scale(${S.outroWipeO.toFixed(4)})`;
+  $('#wipe-indigo').style.transform = `translate(-50%,-50%) scale(${S.outroWipeI.toFixed(4)})`;
+  $('#wipe-white').style.transform  = `translate(-50%,-50%) scale(${S.outroWipeW.toFixed(4)})`;
+  $('#outro-circle-badge').style.transform = `translate(-50%,-50%) scale(${S.outroCircleScale.toFixed(4)})`;
+  const barEl = $('#outro-bar'), btnEl = $('#outro-follow-btn');
+  const curEl = $('#outro-cursor'), ripEl = $('#outro-ripple');
+  const bp = S.outroBarProg, cp = S.outroCursorProg, kp = S.outroClickProg;
+  barEl.style.opacity = Math.min(1, bp * 1.4).toFixed(3);
+  barEl.style.transform = `translateY(${((1 - bp) * 36).toFixed(1)}px) scale(${(0.92 + 0.08 * bp).toFixed(3)})`;
+  curEl.style.opacity = Math.min(1, cp * 1.6).toFixed(3);
+  curEl.style.transform = `translate(${((1 - cp) * 95).toFixed(1)}px, ${((1 - cp) * 95).toFixed(1)}px) scale(${(kp > 0 && kp < 0.45) ? 0.86 : 1.0})`;
+  const isFollowed = kp >= 0.35;
+  btnEl.classList.toggle('followed', isFollowed);
+  $('#outro-btn-label').textContent = isFollowed ? '✓ Mengikuti' : '+ Ikuti';
+  btnEl.style.transform = `scale(${(kp > 0 ? (1 + Math.sin(Math.min(1, kp) * Math.PI) * 0.09) : 1).toFixed(3)})`;
+  ripEl.style.opacity = kp > 0.2 ? Math.max(0, 1 - (kp - 0.2) * 1.3).toFixed(3) : '0';
+  ripEl.style.transform = `scale(${(0.85 + kp * 0.55).toFixed(3)})`;
+
+  // Camera
+  camera.fov = S.fov;
+  camera.updateProjectionMatrix();
+  camera.position.set(S.camX, S.camY, S.camZ);
+  camera.lookAt(S.lookX, S.lookY, S.lookZ);
+  camera.updateMatrixWorld(true);
+  camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
+
+  // Reset point lights by default
+  toxicLight.intensity = 0;
+  burnLight.intensity = 0;
+
+  // --- STAGE 0 UPDATES (Bathroom, Door, Puddle, Heavy Gas Blanket, Gayung, Fresh Air, Wastafel) ---
+  if (bathroomStageGroup.visible) {
+    // Door swings outward into corridor (-X, toward -Z so never blocking front view!)
+    doorPivot.rotation.y = S.doorOpen * 1.85;
+    doorLockRingMat.opacity = S.doorLockAlpha * (0.72 + 0.28 * Math.sin(t * 9.0));
+
+    // Bathroom bottles animate tilt when pouring in S03
+    if (S.pourBathProg > 0.05) {
+      bathBleachBottle.position.set(-0.32, 0.44, -0.35);
+      bathBleachBottle.rotation.set(0, 0, -0.82 * S.pourBathProg);
+      bathAcidBottle.position.set(0.36, 0.44, -0.38);
+      bathAcidBottle.rotation.set(0, 0, 0.82 * S.pourBathProg);
+    } else if (Math.round(S.rakaPose) === 0) {
+      // S01 Hero Framing: Solidly grounded on bathroom tiles behind subtitle bar, both labels crisp!
+      bathBleachBottle.position.set(-0.68, 0.04, -0.38);
+      bathBleachBottle.rotation.set(0, 0.28, 0);
+      bathAcidBottle.position.set(0.68, 0.04, -0.40);
+      bathAcidBottle.rotation.set(0, -0.28, 0);
+    } else {
+      bathBleachBottle.position.set(-0.56, 0.04, -0.45);
+      bathBleachBottle.rotation.set(0, 0.25, 0);
+      bathAcidBottle.position.set(0.54, 0.04, -0.48);
+      bathAcidBottle.rotation.set(0, -0.22, 0);
+    }
+
+    // Bubbling Puddle
+    puddleGroup.visible = S.puddleAlpha > 0.02;
+    puddlePoolMat.opacity = S.puddleAlpha * 0.82;
+    puddleBubbles.forEach(b => {
+      const cyc = (b.userData.phase + t * 1.45) % 1.0;
+      b.position.set(b.userData.x, 0.01 + cyc * 0.14, b.userData.z);
+      b.scale.setScalar(Math.sin(cyc * Math.PI) * S.puddleAlpha);
+    });
+
+    // Heavy Low-Lying Cl2 Blanket
+    floorGasGroup.visible = S.gasDensity > 0.02;
+    gasCloudMat.opacity = S.gasDensity * 0.44;
+    gasLayerMat.opacity = S.gasDensity * 0.22;
+    gasPuffs.forEach(p => {
+      const driftX = Math.sin(t * 1.3 + p.userData.phase) * p.userData.amp - S.gasClearPush * 2.2;
+      const driftY = Math.cos(t * 1.6 + p.userData.phase) * 0.045;
+      p.position.set(p.userData.bx + driftX, p.userData.by + driftY, p.userData.bz);
+      p.scale.setScalar((0.88 + 0.14 * Math.sin(t * 2.2 + p.userData.phase)) * Math.min(1, S.gasDensity * 1.25));
+    });
+    if (S.gasDensity > 0.2) {
+      toxicLight.position.set(0.05, 0.85, 0.10);
+      toxicLight.intensity = S.gasDensity * 1.65;
+    }
+
+    // Vent Clear Ring & S07 Elevation Guide
+    ventClearRingMat.opacity = S.ventRingAlpha * (0.75 + 0.25 * Math.sin(t * 7.5));
+    heightGuideGroup.visible = S.heightGuideAlpha > 0.1;
+
+    // Gayung Lift & Prohibition X (S11A)
+    gayungPivot.position.set(0.28 + S.gayungLift * 0.22, 0.78 + S.gayungLift * 0.24, 0.34 + S.gayungLift * 0.18);
+    gayungPivot.rotation.z = -S.gayungLift * 0.35;
+    gayungCross.visible = S.gayungCrossAlpha > 0.05;
+    gayungCross.scale.setScalar((0.75 + 0.32 * S.gayungCrossAlpha) * (1 + 0.05 * Math.sin(t * 10)));
+
+    // Fresh Air Flow Arrows (S12)
+    freshAirGroup.visible = S.freshAirAlpha > 0.05;
+    airArrows.forEach(a => {
+      const cyc = (a.userData.phase + t * 0.85) % 1.0;
+      a.position.set(-2.90 + cyc * 2.55, a.userData.y, a.userData.z);
+      a.scale.setScalar(Math.sin(cyc * Math.PI) * S.freshAirAlpha);
+    });
+    noEntryStripMat.opacity = S.noEntryAlpha * (0.70 + 0.25 * Math.sin(t * 8.0));
+
+    // Outdoor Wastafel Running Water & 15-Minute Timer (S13)
+    faucetWaterGroup.visible = S.faucetOn > 0.05;
+    faucetStream.scale.set(1 + 0.08 * Math.sin(t * 24), 1, 1 + 0.08 * Math.cos(t * 24));
+    splashDrops.forEach(d => {
+      const cyc = (d.userData.phase + t * 2.1) % 1.0;
+      d.position.set(Math.cos(d.userData.a) * cyc * 0.16, -0.24 + Math.sin(cyc * Math.PI) * 0.11, Math.sin(d.userData.a) * cyc * 0.16);
+      d.scale.setScalar((1 - cyc) * S.faucetOn);
+    });
+    timer15Group.visible = S.timer15Alpha > 0.05;
+    timer15Group.scale.setScalar(0.5 + 0.5 * S.timer15Alpha);
+    timer15Group.position.y = 2.22 + Math.sin(t * 3.5) * 0.03;
+  }
+
+  // --- STAGE 1A UPDATES (Macro Chemistry & Cl2 Release) ---
+  if (chemStageGroup.visible) {
+    const p = S.macroPour;
+    macroBleachPivot.position.set(-0.48 - p * 0.22, 0.22 + p * 0.68, 0);
+    macroBleachPivot.rotation.set(0, 0.14, -p * 0.96);
+    macroAcidPivot.position.set(0.48 + p * 0.22, 0.22 + p * 0.68, 0);
+    macroAcidPivot.rotation.set(0, -0.14, p * 0.96);
+
+    streamBleachMesh.visible = p > 0.25;
+    streamAcidMesh.visible = p > 0.25;
+    reactDishPoolMat.opacity = Math.min(0.92, p * 0.95);
+
+    cl2MoleculeGroup.visible = S.cl2Release > 0.05;
+    cl2Molecules.forEach(m => {
+      const cyc = (m.userData.phase + t * 0.42) % 1.0;
+      m.position.set(
+        m.userData.x * (0.35 + cyc * 0.85) + Math.sin(t * 2.5 + m.userData.phase * 6) * 0.06,
+        0.26 + cyc * 1.95,
+        m.userData.z
+      );
+      m.rotation.set(t * m.userData.spin, t * 0.8, 0);
+      m.scale.setScalar(Math.sin(cyc * Math.PI) * S.cl2Release * 0.95);
+    });
+    if (S.cl2Release > 0.1) {
+      toxicLight.position.set(0, 1.15, 0.8);
+      toxicLight.intensity = S.cl2Release * 2.2;
+    }
+
+    hazardShieldGroup.visible = S.hazardShield > 0.05;
+    hazardShieldGroup.scale.setScalar(0.4 + 0.6 * S.hazardShield);
+    hazardShieldGroup.rotation.y = Math.sin(t * 2.0) * 0.12;
+  }
+
+  // --- STAGE 1B UPDATES (X-Ray Lungs, Acid Conversion & Pulmonary Edema) ---
+  if (lungStageGroup.visible) {
+    const burnPulse = S.lungBurn * (0.78 + 0.22 * Math.sin(t * 9.5));
+    airwayMat.emissiveIntensity = burnPulse * 0.88;
+    lungShellMat.emissiveIntensity = burnPulse * 0.55;
+    lungL.alvMat.emissiveIntensity = burnPulse * 0.85;
+    lungR.alvMat.emissiveIntensity = burnPulse * 0.85;
+
+    // Breathing + constriction during "dada sesak"
+    const chestBreath = 1.0 + Math.sin(t * 3.2) * 0.025 * (1 - S.airwayTight * 0.6) - S.airwayTight * 0.07;
+    lungLGroup.scale.set(chestBreath, 1.0, chestBreath);
+    lungRGroup.scale.set(chestBreath, 1.0, chestBreath);
+
+    // Rising pulmonary edema fluid in both lower lungs (S09)
+    const fl = Math.max(0.001, S.lungFluid);
+    lungL.fluidPivot.visible = S.lungFluid > 0.02;
+    lungR.fluidPivot.visible = S.lungFluid > 0.02;
+    lungL.fluidPivot.scale.set(1, fl, 1);
+    lungR.fluidPivot.scale.set(1, fl, 1);
+
+    // Moisture film visibility
+    moistureMat.opacity = 0.25 + (1 - S.lungFluid) * 0.35;
+
+    // Cl2 -> HCl particles flowing down trachea into left & right bronchi
+    lungParticles.forEach(pm => {
+      pm.visible = S.lungGasIn > 0.05;
+      const u = (pm.userData.phase + t * 0.52) % 1.0;
+      if (u < 0.36) {
+        // Descending trachea
+        const v = u / 0.36;
+        pm.position.set(pm.userData.offX, 2.46 - v * 0.80, pm.userData.offZ);
+      } else {
+        // Flowing along left or right bronchus curve
+        const v = (u - 0.36) / 0.64;
+        const curve = pm.userData.side < 0 ? bronchusCurveL : bronchusCurveR;
+        const pt = curve.getPointAt(Math.min(1, v));
+        pm.position.set(pt.x + pm.userData.offX * 0.5, pt.y, pt.z + pm.userData.offZ * 0.5);
+      }
+      // Morph from lime-yellow Cl2 to glowing Signal Orange HCl once touching bronchial moisture!
+      const isAcid = u > 0.32 && S.acidConvert > 0.20;
+      pm.material.color.setHex(isAcid ? 0xEF5F18 : 0xC8E22E);
+      pm.material.emissive.setHex(isAcid ? 0xFF4500 : 0x9EC218);
+      pm.material.emissiveIntensity = isAcid ? 0.95 : 0.42;
+      pm.scale.setScalar((isAcid ? 1.48 : 1.05) * S.lungGasIn);
+    });
+
+    if (S.lungBurn > 0.1) {
+      burnLight.position.set(0, 1.30, 0.85);
+      burnLight.intensity = burnPulse * 3.0;
+    }
+  }
+
+  // --- STAGE 2A UPDATES (Density Columns: Udara 1x vs Klorin 2,5x) ---
+  if (densityStageGroup.visible) {
+    colAir.orbs.forEach(o => {
+      o.position.set(
+        o.userData.nx + Math.sin(t * 2.6 + o.userData.phase) * 0.035,
+        o.userData.ny + Math.cos(t * 2.2 + o.userData.phase) * 0.055,
+        o.userData.nz
+      );
+    });
+    colCl2.orbs.forEach(m => {
+      m.position.set(
+        m.userData.nx + Math.sin(t * 1.4 + m.userData.phase) * 0.015,
+        m.userData.ny + Math.sin(t * 2.0 + m.userData.phase) * 0.018,
+        m.userData.nz
+      );
+      m.rotation.set(0.3, t * 0.7 + m.userData.phase, 0.2);
+    });
+    colAir.arrow.position.y = -0.22 + Math.sin(t * 5.0) * 0.05;
+    colCl2.arrow.position.y = 0.24 - Math.sin(t * 5.0) * 0.06;
+    scaleBar.rotation.z = -S.densityTilt * 0.24;
+  }
+
+  // --- STAGE 2B UPDATES (Payoff Split Comparison) ---
+  if (compareStageGroup.visible) {
+    safePed.rotation.y = Math.sin(t * 1.3) * 0.14;
+    dangerPed.rotation.y = -Math.sin(t * 1.3) * 0.14;
+    comparePlume.forEach(sp => {
+      const cyc = (sp.userData.phase + t * 0.65) % 1.0;
+      sp.position.set(Math.cos(sp.userData.a + t) * 0.22 * cyc, 0.16 + cyc * 0.96, Math.sin(sp.userData.a + t) * 0.16 * cyc);
+      sp.scale.setScalar(Math.sin(cyc * Math.PI) * 1.15);
+    });
+  }
+
+  // --- STAGE 3 UPDATES (Medical IGD + Delayed Onset Clock) ---
+  if (igdStageGroup.visible) {
+    igdBadgeGroup.rotation.y = Math.sin(t * 1.8) * 0.10;
+    clockHandH.rotation.z = -S.clockSweep * Math.PI * 1.15;
+    clockHandM.rotation.z = -S.clockSweep * Math.PI * 6.0;
+    dlFluidPivot.scale.set(1, Math.max(0.04, S.delayFluid), 1);
+  }
+
+  // --- MAS RAKA RIG & PHYSICAL ACTING CHOREOGRAPHY ---
+  const moodNames = ['alert', 'panic', 'cough', 'focused', 'smile'];
+  const curMood = isOutroStage ? 'smile' : (moodNames[Math.round(S.rakaMood)] || 'alert');
+  const blinkCycle = ((t + 0.85) % 3.4);
+  const isBlinking = curMood !== 'panic' && curMood !== 'cough' && (blinkCycle > 3.18 && blinkCycle < 3.32);
+  updateRakaFace(curMood, isBlinking);
+
+  const breath = Math.sin(t * 3.2) * 0.008;
+  const pose = isOutroStage ? 8 : Math.round(S.rakaPose);
+
+  // Default hand states (standard rounded hand unless STOP palm active)
+  const setStopPalm = (arm, on) => {
+    arm.stopPalm.visible = on;
+    arm.hand.visible = !on;
+    arm.fingers.visible = !on;
+  };
+  setStopPalm(RAKA.armL, false);
+  setStopPalm(RAKA.armR, false);
+  RAKA.armL.handPivot.rotation.set(0, 0, 0);
+  RAKA.armR.handPivot.rotation.set(0, 0, 0);
+
+  if (pose === 8) {
+    // Outro Bust Centered inside Separated Circle Badge
+    RAKA.root.position.set(0, 0.42 + S.outroLiftY + breath, 0);
+    RAKA.root.rotation.set(0, 0, 0);
+    RAKA.bodyPivot.position.set(0, 0.72, 0);
+    RAKA.bodyPivot.rotation.set(0, 0, 0);
+    RAKA.legL.rotation.set(0, 0, 0); RAKA.legR.rotation.set(0, 0, 0);
+    RAKA.armL.root.rotation.set(-0.25, 0, -0.14); RAKA.armL.forearmPivot.rotation.set(0, 0, 0);
+    RAKA.armR.root.rotation.set(-0.30, 0, -2.25 - Math.sin(t * 7.5) * 0.10); RAKA.armR.forearmPivot.rotation.set(-0.22, 0, -0.18);
+    RAKA.headPivot.rotation.set(Math.sin(S.outroNod * Math.PI) * 0.16, Math.sin(t * 2.2) * 0.04, S.outroHeadTilt);
+  } else if (pose === 0) {
+    // S01 Hero Hook: Crouching by Toilet/Bottles with Authoritative 5-Finger STOP Palm Forward!
+    RAKA.root.position.set(S.rakaX, S.rakaY - 0.14 + breath, S.rakaZ);
+    RAKA.root.rotation.set(0, S.rakaYaw, 0);
+    RAKA.bodyPivot.position.set(0, 0.56, 0);
+    RAKA.bodyPivot.rotation.set(0.14, 0, 0);
+    RAKA.legL.rotation.set(-1.12, 0.16, 0); RAKA.legR.rotation.set(-1.12, -0.16, 0);
+    // Right arm raised cleanly forward in STOP palm!
+    setStopPalm(RAKA.armR, true);
+    RAKA.armR.root.rotation.set(-1.38, -0.12, 0.10);
+    RAKA.armR.forearmPivot.rotation.set(-0.18, 0, 0);
+    RAKA.armR.handPivot.rotation.set(1.52, 0, 0);
+    // Left hand steadying near bleach bottle
+    RAKA.armL.root.rotation.set(-0.55, 0.25, -0.22);
+    RAKA.armL.forearmPivot.rotation.set(-0.42, 0, 0);
+    RAKA.headPivot.rotation.set(S.rakaHeadPitch, S.rakaHeadYaw, 0);
+  } else if (pose === 1) {
+    // S03 Crouching Scrubbing & Pouring Two Bottles
+    const scrub = Math.sin(t * 8.5) * 0.12 * (1 - S.pourBathProg);
+    RAKA.root.position.set(S.rakaX, S.rakaY - 0.16 + breath, S.rakaZ);
+    RAKA.root.rotation.set(0, S.rakaYaw, 0);
+    RAKA.bodyPivot.position.set(0, 0.52, 0);
+    RAKA.bodyPivot.rotation.set(0.32, 0, scrub * 0.25);
+    RAKA.legL.rotation.set(-1.18, 0.12, 0); RAKA.legR.rotation.set(-1.18, -0.12, 0);
+    RAKA.armL.root.rotation.set(-0.98 - S.pourBathProg * 0.25, -0.22, -0.16);
+    RAKA.armL.forearmPivot.rotation.set(-0.45, 0, 0);
+    RAKA.armR.root.rotation.set(-1.05 + scrub, 0.18, 0.14);
+    RAKA.armR.forearmPivot.rotation.set(-0.40, 0, 0);
+    RAKA.headPivot.rotation.set(S.rakaHeadPitch, S.rakaHeadYaw, 0);
+  } else if (pose === 2) {
+    // S07 Crouching Trapped Inside Low Heavy Cl2 Cloud — Coughing & Covering Mouth!
+    const coughShake = Math.sin(t * 14.0) * 0.015;
+    RAKA.root.position.set(S.rakaX, S.rakaY - 0.22 + breath, S.rakaZ);
+    RAKA.root.rotation.set(0, S.rakaYaw, 0);
+    RAKA.bodyPivot.position.set(0, 0.44, 0); // Head sits right inside y = 0.85..1.30m gas layer!
+    RAKA.bodyPivot.rotation.set(0.18 + coughShake, 0, 0);
+    RAKA.legL.rotation.set(-1.22, 0.14, 0); RAKA.legR.rotation.set(-1.22, -0.14, 0);
+    // Right hand raised covering nose/mouth!
+    RAKA.armR.root.rotation.set(-1.22, 0.58, 0.35);
+    RAKA.armR.forearmPivot.rotation.set(-1.15, 0, 0);
+    RAKA.armL.root.rotation.set(-0.62, -0.18, -0.24);
+    RAKA.armL.forearmPivot.rotation.set(-0.55, 0, 0);
+    RAKA.headPivot.rotation.set(0.12 + coughShake * 2, S.rakaHeadYaw, 0.06);
+  } else if (pose === 3) {
+    // S11A Pulling Back from Gayung (No-Rinse!)
+    RAKA.root.position.set(S.rakaX, S.rakaY + breath, S.rakaZ);
+    RAKA.root.rotation.set(0, S.rakaYaw, 0);
+    RAKA.bodyPivot.position.set(0, 0.72, 0);
+    RAKA.bodyPivot.rotation.set(-0.10 * S.gayungCrossAlpha, 0, 0);
+    RAKA.legL.rotation.set(0.12, 0, 0); RAKA.legR.rotation.set(-0.12, 0, 0);
+    setStopPalm(RAKA.armR, true);
+    RAKA.armR.root.rotation.set(-1.15, 0.18, 0.22);
+    RAKA.armR.forearmPivot.rotation.set(-0.35, 0, 0);
+    RAKA.armR.handPivot.rotation.set(1.35, 0, 0);
+    RAKA.armL.root.rotation.set(-0.42, 0, -0.22); RAKA.armL.forearmPivot.rotation.set(-0.45, 0, 0);
+    RAKA.headPivot.rotation.set(S.rakaHeadPitch, S.rakaHeadYaw, 0);
+  } else if (pose === 4) {
+    // S11B Brisk Evacuation Walk-Cycle Holding Breath Out of Bathroom!
+    const walkPhase = t * 9.5;
+    const bounce = Math.abs(Math.sin(walkPhase)) * 0.055;
+    RAKA.root.position.set(S.rakaX, S.rakaY + bounce, S.rakaZ);
+    RAKA.root.rotation.set(0, S.rakaYaw, 0);
+    RAKA.bodyPivot.position.set(0, 0.72, 0);
+    RAKA.bodyPivot.rotation.set(0.16, 0, Math.sin(walkPhase) * 0.045);
+    RAKA.legL.rotation.set(Math.sin(walkPhase) * 0.58, 0, 0);
+    RAKA.legR.rotation.set(-Math.sin(walkPhase) * 0.58, 0, 0);
+    // Right hand holding breath over nose/mouth while left arm swings briskly!
+    RAKA.armR.root.rotation.set(-1.25, 0.52, 0.30);
+    RAKA.armR.forearmPivot.rotation.set(-1.12, 0, 0);
+    RAKA.armL.root.rotation.set(-Math.sin(walkPhase) * 0.45 - 0.20, 0, -0.15);
+    RAKA.armL.forearmPivot.rotation.set(-0.45, 0, 0);
+    RAKA.headPivot.rotation.set(0.05, 0.08, 0);
+  } else if (pose === 5) {
+    // S12 Outside Corridor: Right hand holding open door, Left hand raised in STOP palm blocking others!
+    RAKA.root.position.set(S.rakaX, S.rakaY + breath, S.rakaZ);
+    RAKA.root.rotation.set(0, S.rakaYaw, 0);
+    RAKA.bodyPivot.position.set(0, 0.72, 0);
+    RAKA.bodyPivot.rotation.set(0.05, 0, 0);
+    RAKA.legL.rotation.set(0.06, 0, 0); RAKA.legR.rotation.set(-0.06, 0, 0);
+    // Right arm extended pushing door open
+    RAKA.armR.root.rotation.set(-1.05, -0.45, 0.35);
+    RAKA.armR.forearmPivot.rotation.set(-0.22, 0, 0);
+    // Left arm raised with 5-finger STOP palm toward camera/hallway!
+    setStopPalm(RAKA.armL, true);
+    RAKA.armL.root.rotation.set(-1.35, 0.18, -0.16);
+    RAKA.armL.forearmPivot.rotation.set(-0.18, 0, 0);
+    RAKA.armL.handPivot.rotation.set(1.50, 0, 0);
+    RAKA.headPivot.rotation.set(0.0, 0.14, 0);
+  } else if (pose === 6) {
+    // S13 Leaning Over Outdoor Sink Rinsing Eyes under Running Water!
+    const rinse = Math.sin(t * 6.5) * 0.08;
+    RAKA.root.position.set(S.rakaX, S.rakaY + breath, S.rakaZ);
+    RAKA.root.rotation.set(0, S.rakaYaw, 0);
+    RAKA.bodyPivot.position.set(0, 0.70, 0);
+    RAKA.bodyPivot.rotation.set(0.42, 0, 0);
+    RAKA.legL.rotation.set(0.05, 0, 0); RAKA.legR.rotation.set(-0.05, 0, 0);
+    RAKA.armL.root.rotation.set(-1.28 + rinse, -0.22, -0.18);
+    RAKA.armL.forearmPivot.rotation.set(-0.95, 0, 0);
+    RAKA.armR.root.rotation.set(-1.28 - rinse, 0.22, 0.18);
+    RAKA.armR.forearmPivot.rotation.set(-0.95, 0, 0);
+    RAKA.headPivot.rotation.set(0.32, 0, 0);
+  } else {
+    // Pose 7: Calm Standing Hero Pose (S10 Reset, S16 CTA, S17 Sign-Off Wave)
+    RAKA.root.position.set(S.rakaX, S.rakaY + breath, S.rakaZ);
+    RAKA.root.rotation.set(0, S.rakaYaw, 0);
+    RAKA.bodyPivot.position.set(0, 0.72, 0);
+    RAKA.bodyPivot.rotation.set(0, 0, 0);
+    RAKA.legL.rotation.set(0, 0, 0); RAKA.legR.rotation.set(0, 0, 0);
+    RAKA.armL.root.rotation.set(-0.24, 0, -0.15); RAKA.armL.forearmPivot.rotation.set(-0.30, 0, 0);
+    if (S.rakaWave > 0.5) {
+      RAKA.armR.root.rotation.set(-0.32, 0, -2.10 - Math.sin(t * 5.8) * 0.10);
+      RAKA.armR.forearmPivot.rotation.set(-0.24, 0, -0.18);
+    } else {
+      RAKA.armR.root.rotation.set(-0.34, 0.15, 0.16);
+      RAKA.armR.forearmPivot.rotation.set(-0.38, 0, 0);
+    }
+    RAKA.headPivot.rotation.set(S.rakaHeadPitch, S.rakaHeadYaw, S.rakaHeadRoll);
+  }
+
+  // --- DYNAMIC 3D CALLOUT TARGET ANCHORS ---
+  let c1T = new THREE.Vector3(), c1Ox = 165, c1Oy = -140;
+  let c2T = new THREE.Vector3(), c2Ox = 165, c2Oy = -140;
+  let c3T = new THREE.Vector3(), c3Ox = -165, c3Oy = -140;
+  let c4T = getWorldAnchor(timer15Group, new THREE.Vector3(0, 0.25, 0));
+
+  if (t < 7.72) {
+    c1T = getWorldAnchor(lungRGroup, new THREE.Vector3(0, 0.25, 0.2)); c1Ox = 85; c1Oy = -155;
+  } else if (t < 13.20) {
+    c1T = getWorldAnchor(doorPivot, new THREE.Vector3(0.08, 1.35, 0.75)); c1Ox = 135; c1Oy = -135;
+  } else if (t < 18.50) {
+    c3T = getWorldAnchor(macroBleachPivot, new THREE.Vector3(0, 0.96, 0)); c3Ox = -10; c3Oy = -130;
+    c1T = getWorldAnchor(macroAcidPivot, new THREE.Vector3(0, 0.96, 0));   c1Ox = 15;  c1Oy = -130;
+  } else if (t < 21.40) {
+    c1T = getWorldAnchor(reactDish, new THREE.Vector3(0, 0.95, 0.1)); c1Ox = 130; c1Oy = -145;
+  } else if (t < 23.65) {
+    c1T = getWorldAnchor(hazardShieldGroup, new THREE.Vector3(0.32, 0.20, 0.1)); c1Ox = 135; c1Oy = -95;
+  } else if (t < 27.55) {
+    c3T = getWorldAnchor(colAir.g, new THREE.Vector3(0, 0.55, 0.2)); c3Ox = -15; c3Oy = -140;
+    c2T = getWorldAnchor(colCl2.g, new THREE.Vector3(0, -0.42, 0.25)); c2Ox = 25; c2Oy = -135;
+  } else if (t < 32.52) {
+    c3T = getWorldAnchor(ventGroup, new THREE.Vector3(0, 0, 0.15)); c3Ox = 135; c3Oy = -85;
+    c1T = getWorldAnchor(RAKA.headPivot, new THREE.Vector3(0.28, 0.30, 0.1)); c1Ox = 195; c1Oy = -95;
+  } else if (t < 37.82) {
+    c1T = getWorldAnchor(moistureCoatL, new THREE.Vector3(-0.42, 1.24, 0.08)); c1Ox = 145; c1Oy = -135;
+  } else if (t < 43.38) {
+    c1T = getWorldAnchor(tracheaTube, new THREE.Vector3(0, -0.15, 0.12)); c1Ox = 155; c1Oy = -105;
+    c2T = getWorldAnchor(lungRGroup, new THREE.Vector3(0.05, -0.35, 0.25)); c2Ox = 80; c2Oy = 120;
+  } else if (t < 48.80) {
+    c1T = getWorldAnchor(gayungCross, new THREE.Vector3(0, 0.12, 0.1)); c1Ox = 60; c1Oy = -135;
+  } else if (t < 51.95) {
+    c3T = getWorldAnchor(RAKA.headPivot, new THREE.Vector3(0, 0.50, 0)); c3Ox = 95; c3Oy = -140;
+  } else if (t < 56.70) {
+    c3T = getWorldAnchor(doorGroup, new THREE.Vector3(0.45, 1.35, 0.2)); c3Ox = 140; c3Oy = -145;
+    c1T = getWorldAnchor(RAKA.armL.handPivot, new THREE.Vector3(0, 0.15, 0)); c1Ox = -25; c1Oy = -145;
+  } else if (t < 60.52) {
+    c4T = getWorldAnchor(timer15Group, new THREE.Vector3(0, 0.28, 0.05));
+  } else if (t < 65.20) {
+    c1T = getWorldAnchor(delayLungTank, new THREE.Vector3(0, 0.05, 0.18)); c1Ox = -15; c1Oy = 155;
+  } else {
+    c3T = getWorldAnchor(safeCheck, new THREE.Vector3(0, 0.12, 0)); c3Ox = -10; c3Oy = -130;
+    c1T = getWorldAnchor(dangerCross, new THREE.Vector3(0, 0.12, 0)); c1Ox = 15; c1Oy = -130;
+  }
+
+  setCalloutLine('#line-c1', '#dot-c1', $('#call1'), c1T, c1Ox, c1Oy, S.c1Alpha);
+  setCalloutLine('#line-c2', '#dot-c2', $('#call2'), c2T, c2Ox, c2Oy, S.c2Alpha);
+  setCalloutLine('#line-c3', '#dot-c3', $('#call3'), c3T, c3Ox, c3Oy, S.c3Alpha);
+  setCalloutLine('#line-c4', '#dot-c4', $('#call4'), c4T, -95, -135, S.c4Alpha);
+
+  renderer.render(scene, camera);
+}
+
+/* ============ 12. FIT, PLAYBACK & DETERMINISTIC CAPTURE HOOKS ============ */
+const stage = $('#stage');
+const fit = () => {
+  const s = Math.min(innerWidth / W, innerHeight / H);
+  stage.style.transform = `translate(-50%,-50%) scale(${s})`;
+};
+addEventListener('resize', fit);
+fit();
+
+const audioEl = $('#vo-audio');
+let isPlaying = false;
+const isDeterministicCapture = Q.has('clean') || Q.has('capture');
+
+if (!isDeterministicCapture) {
+  (function frame() {
+    if (!window.THUMB_LOCK) {
+      if (isPlaying && !audioEl.paused) {
+        tl.time(audioEl.currentTime, false);
+      }
+      render(tl.time());
+    }
+    requestAnimationFrame(frame);
+  })();
+}
+
+$('#btn-play').onclick = () => {
+  if (audioEl.paused) {
+    isPlaying = true;
+    audioEl.play();
+    tl.play(audioEl.currentTime);
+    $('#btn-play').textContent = '⏸ Pause';
+  } else {
+    isPlaying = false;
+    audioEl.pause();
+    tl.pause();
+    $('#btn-play').textContent = '▶ Play Master';
+  }
+};
+
+document.querySelectorAll('#switcher button[data-t]').forEach(btn => {
+  btn.onclick = () => {
+    const t = parseFloat(btn.dataset.t);
+    isPlaying = false;
+    audioEl.pause();
+    audioEl.currentTime = t;
+    tl.pause(t);
+    render(t);
+    $('#btn-play').textContent = '▶ Play Master';
+  };
+});
+
+const seek = (t) => {
+  document.body.classList.add('clean-snap');
+  isPlaying = false;
+  tl.pause();
+  tl.time(t, false);
+  if (gsap.ticker.tick) gsap.ticker.tick();
+  render(t);
+  const gl = renderer.getContext();
+  if (gl && gl.finish) gl.finish();
+  return new Promise((resolve) => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => resolve(true));
+    });
+  });
+};
+
+window.OPENER = {
+  tl, DURATION, OUTRO_START, W, H, seek, S, render, RAKA, renderer, scene, camera,
+  getWorldAnchor,
+  bathroomStageGroup, chemStageGroup, lungStageGroup, densityStageGroup, compareStageGroup, igdStageGroup,
+  ready: false
+};
+
+const avatarImg = $('#outro-avatar-img');
+const avatarReady = avatarImg && avatarImg.decode ? avatarImg.decode().catch(() => {}) : Promise.resolve();
+Promise.all([document.fonts.ready, avatarReady]).then(() => {
+  window.OPENER.ready = true;
+  if (!Q.has('clean')) render(0);
+});
+</script>
+</body>
+</html>
