@@ -4,7 +4,7 @@ tags:
   - moc
   - janganpanikdulu
   - production-system
-updated: 2026-11-19
+updated: 2026-12-01
 status: active
 ---
 
@@ -38,4 +38,5 @@ Selamat datang di **Single Source of Truth (SSOT)** untuk produksi konten **Code
 - **[[05-Episodes/EP03-Rem-Matic-Blong-Di-Turunan|EP03 — Rem Motor Matic Blong di Turunan? Jangan Matikan Mesin!]]** *(Locked Backlog for Episode 3)*
 - **[[05-Episodes/EP04-Digigit-Ular-Jangan-Ikat-Dan-Sedot|EP04 - Digigit Ular? Jangan Diikat Kencang!]]** *(VO Synced & 25-Scene Storyboard Ready)*
 - **[[05-Episodes/EP05-Motor-Matic-Mogok-Banjir|EP05 - Motor Matic Mogok di Banjir? Jangan Pencet Starter!]]** *(Master 1080p, 3 Thumbnail & Publish Kit Ready)*
-- **[[05-Episodes/EP06-Jangan-Campur-Pemutih-Pembersih-WC|EP06 - Jangan Campur Pemutih dan Pembersih WC!]]** *(Script, ElevenLabs VO Kit & 18-Beat Storyboard Ready)*
+- **[[05-Episodes/EP06-Jangan-Campur-Pemutih-Pembersih-WC|EP06 - Jangan Campur Pemutih dan Pembersih WC!]]** *(Master 1080p, 3 Thumbnail & Publish Kit Ready)*
+- **[[05-Episodes/EP07-Cara-Manasin-Motor-Pagi-Hari|EP07 - Cara Manasin Motor Pagi Hari? Jangan Langsung Geber!]]** *(Visual Engine v2 Blueprint, Script Opsi C & Blender Storyboard Ready)*
