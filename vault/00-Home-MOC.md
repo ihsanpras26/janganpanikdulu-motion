@@ -39,4 +39,11 @@ Selamat datang di **Single Source of Truth (SSOT)** untuk produksi konten **Code
 - **[[05-Episodes/EP04-Digigit-Ular-Jangan-Ikat-Dan-Sedot|EP04 - Digigit Ular? Jangan Diikat Kencang!]]** *(VO Synced & 25-Scene Storyboard Ready)*
 - **[[05-Episodes/EP05-Motor-Matic-Mogok-Banjir|EP05 - Motor Matic Mogok di Banjir? Jangan Pencet Starter!]]** *(Master 1080p, 3 Thumbnail & Publish Kit Ready)*
 - **[[05-Episodes/EP06-Jangan-Campur-Pemutih-Pembersih-WC|EP06 - Jangan Campur Pemutih dan Pembersih WC!]]** *(Master 1080p, 3 Thumbnail & Publish Kit Ready)*
-- **[[05-Episodes/EP07-Cara-Manasin-Motor-Pagi-Hari|EP07 - Cara Manasin Motor Pagi Hari? Jangan Langsung Geber!]]** *(Visual Engine v2 Blueprint, Script Opsi C & Blender Storyboard Ready)*
+- **[[05-Episodes/EP07-Mimisan-Jangan-Dongakkan-Kepala|EP07 - Mimisan? Jangan Dongakkan Kepala!]]** *(Local Master 1080p & Publish Kit)*
+- **[[05-Episodes/EP08-Anak-Demam-Stop-Kompres-Dingin|EP08 - Anak Demam? Stop Kompres Dingin!]]** *(Local Master 1080p & Publish Kit)*
+- **[[05-Episodes/EP09-Ban-Tubeless-Kena-Paku-Jangan-Dicabut|EP09 - Ban Tubeless Kena Paku? Jangan Dicabut!]]** *(Local Master 1080p & Publish Kit)*
+- **[[05-Episodes/EP10-Tidur-Di-Mobil-AC-Nyala|EP10 - Tidur di Mobil AC Nyala?]]** *(Local Master 1080p & Publish Kit)*
+- **[[05-Episodes/EP11-Tersedak-Bakso-Jangan-Minum-Air|EP11 - Tersedak Bakso? Jangan Minum Air!]]** *(Local Master 1080p & Publish Kit)*
+- **[[05-Episodes/EP12-Jalan-Lurus-Tapi-Selalu-Balik-Ke-Tempat-Yang-Sama|EP12 - Jalan Lurus di Hutan Selalu Berputar?]]** *(Local Master 1080p & Publish Kit)*
+- **[[05-Episodes/EP13-Cuci-Steam-Motor-Saat-Mesin-Panas|EP13 - Cuci Steam Motor Saat Mesin Panas?]]** *(Local Master 1080p & Publish Kit)*
+- **[[05-Episodes/EP14-Cara-Manasin-Motor-Pagi-Hari|EP14 - Cara Manasin Motor Pagi Hari? Jangan Langsung Geber!]]** *(Visual Engine v2: Blender 4.2.16 LTS Deep Indigo + Rim Orange, VO & Master Audio Ready)*

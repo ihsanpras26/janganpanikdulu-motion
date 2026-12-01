@@ -19,11 +19,11 @@ STUDIO_PRESETS = {
         "rim_color": (0.85, 0.95, 1.0),
     },
     "indigo_jpd": {
-        "center": (0.11, 0.08, 0.34, 1.0),
-        "edge": (0.025, 0.02, 0.09, 1.0),
-        "key_color": (1.0, 0.97, 0.94),
-        "fill_color": (0.72, 0.80, 1.0),
-        "rim_color": (1.0, 0.65, 0.40),
+        "center": (0.13, 0.08, 0.39, 1.0),
+        "edge": (0.022, 0.014, 0.085, 1.0),
+        "key_color": (1.0, 0.98, 0.96),
+        "fill_color": (0.64, 0.72, 1.0),
+        "rim_color": (1.0, 0.34, 0.05),
     },
     "warm_macro": {
         "center": (0.45, 0.30, 0.16, 1.0),
@@ -276,9 +276,15 @@ def setup_studio(style="cyan_tech", key_energy=180.0, fill_energy=75.0, rim_ener
 
     key = _add_softbox("Key_Softbox", (-2.6, -3.0, 2.4), 2.4, 3.2, key_energy, preset["key_color"], 90.0)
     fill = _add_softbox("Fill_Softbox", (3.1, -2.4, 0.7), 3.2, 2.6, fill_energy, preset["fill_color"], 115.0)
-    rim = _add_softbox("Rim_Softbox", (1.2, 3.2, 2.6), 2.8, 1.4, rim_energy, preset["rim_color"], 70.0)
+    rim = _add_softbox("Rim_Softbox", (1.8, 3.0, 2.4), 2.8, 1.6, rim_energy, preset["rim_color"], 72.0)
 
-    return {"world": world, "key": key, "fill": fill, "rim": rim, "aim": target}
+    out_lights = {"world": world, "key": key, "fill": fill, "rim": rim, "aim": target}
+    if style == "indigo_jpd":
+        rim_kick = _add_softbox(
+            "Rim_Kick_Orange", (-2.7, 2.2, 0.5), 2.2, 2.0, rim_energy * 0.85, preset["rim_color"], 75.0
+        )
+        out_lights["rim_kick"] = rim_kick
+    return out_lights
 
 
 def setup_camera(location=(0.0, -3.2, 0.25), target=(0.0, 0.0, 0.0), lens=65.0, fstop=None):
@@ -417,6 +423,56 @@ def make_material(preset="brushed_steel", name=None, **overrides):
         _set_bsdf(bsdf, "Roughness", overrides.get("roughness", 0.78))
         _set_bsdf(bsdf, "Specular IOR Level", 0.25)
 
+    elif preset == "cast_aluminum":
+        _set_bsdf(bsdf, "Base Color", overrides.get("base_color", (0.48, 0.51, 0.56, 1.0)))
+        _set_bsdf(bsdf, "Metallic", overrides.get("metallic", 0.88))
+        tc = nt.nodes.new("ShaderNodeTexCoord")
+        tc.location = (-720, -100)
+        noise = nt.nodes.new("ShaderNodeTexNoise")
+        noise.inputs["Scale"].default_value = overrides.get("grain_scale", 140.0)
+        noise.inputs["Detail"].default_value = 10.0
+        noise.inputs["Roughness"].default_value = 0.7
+        noise.location = (-440, -60)
+        mr = nt.nodes.new("ShaderNodeMapRange")
+        mr.inputs["From Min"].default_value = 0.28
+        mr.inputs["From Max"].default_value = 0.74
+        mr.inputs["To Min"].default_value = overrides.get("rough_min", 0.30)
+        mr.inputs["To Max"].default_value = overrides.get("rough_max", 0.44)
+        mr.location = (-120, 40)
+        bump = nt.nodes.new("ShaderNodeBump")
+        bump.inputs["Strength"].default_value = overrides.get("bump_strength", 0.14)
+        bump.inputs["Distance"].default_value = 0.0025
+        bump.location = (-120, -180)
+        nt.links.new(tc.outputs["Object"], noise.inputs["Vector"])
+        nt.links.new(noise.outputs["Fac"], mr.inputs["Value"])
+        nt.links.new(mr.outputs["Result"], bsdf.inputs["Roughness"])
+        nt.links.new(noise.outputs["Fac"], bump.inputs["Height"])
+        nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+
+    elif preset == "engine_oil_amber":
+        _set_bsdf(bsdf, "Base Color", overrides.get("base_color", (0.86, 0.44, 0.04, 1.0)))
+        _set_bsdf(bsdf, "Metallic", 0.0)
+        _set_bsdf(bsdf, "Roughness", overrides.get("roughness", 0.045))
+        _set_bsdf(bsdf, "IOR", overrides.get("ior", 1.47))
+        _set_bsdf(bsdf, "Transmission Weight", overrides.get("transmission", 0.72))
+        _set_bsdf(bsdf, "Coat Weight", 1.0)
+        _set_bsdf(bsdf, "Coat Roughness", 0.02)
+
+    elif preset == "overheat_metal":
+        col = overrides.get("base_color", (0.95, 0.24, 0.06, 1.0))
+        _set_bsdf(bsdf, "Base Color", col)
+        _set_bsdf(bsdf, "Metallic", 0.45)
+        _set_bsdf(bsdf, "Roughness", 0.32)
+        _set_bsdf(bsdf, "Emission Color", col)
+        _set_bsdf(bsdf, "Emission Strength", overrides.get("emission_strength", 2.2))
+
+    elif preset == "clean_white_ui":
+        _set_bsdf(bsdf, "Base Color", overrides.get("base_color", (0.95, 0.96, 0.98, 1.0)))
+        _set_bsdf(bsdf, "Metallic", 0.0)
+        _set_bsdf(bsdf, "Roughness", overrides.get("roughness", 0.22))
+        _set_bsdf(bsdf, "Emission Color", (1.0, 1.0, 1.0, 1.0))
+        _set_bsdf(bsdf, "Emission Strength", overrides.get("emission_strength", 0.28))
+
     elif preset in ("emissive_orange", "emissive_danger", "emissive_safe"):
         palette = {
             "emissive_orange": (0.937, 0.373, 0.094, 1.0),  # #EF5F18
@@ -532,6 +588,9 @@ def create_helical_spring(
 
     bpy.data.objects.remove(curve_obj, do_unlink=True)
     bpy.data.curves.remove(curve_data, do_unlink=True)
+    for fnt in list(bpy.data.fonts):
+        if fnt.users == 0:
+            bpy.data.fonts.remove(fnt)
 
     shade_smooth(mesh_obj)
     if material is not None:
@@ -623,18 +682,84 @@ def create_3d_pointer_arrow(
     return arrow
 
 
+def create_3d_text(
+    name="Text3D",
+    text="TEXT",
+    location=(0.0, 0.0, 0.0),
+    rotation_deg=(90.0, 0.0, 0.0),
+    size=0.35,
+    extrude=0.04,
+    bevel_depth=0.007,
+    color_preset="clean_white_ui",
+    collection="JPD_Callouts",
+    **mat_overrides,
+):
+    """Create bold 3D extruded typography converted to Mesh for 100% Colab font parity."""
+    import os
+
+    curve_data = bpy.data.curves.new(name=f"{name}_Curve", type="FONT")
+    curve_data.body = str(text)
+    curve_data.align_x = "CENTER"
+    curve_data.align_y = "CENTER"
+    curve_data.size = float(size)
+    curve_data.extrude = float(extrude)
+    curve_data.bevel_depth = float(bevel_depth)
+    curve_data.bevel_resolution = 3
+    curve_data.space_character = 1.02
+
+    for fpath in (
+        r"C:\Windows\Fonts\segoeuib.ttf",
+        r"C:\Windows\Fonts\arialbd.ttf",
+        r"C:\Windows\Fonts\calibrib.ttf",
+    ):
+        if os.path.exists(fpath):
+            try:
+                curve_data.font = bpy.data.fonts.load(fpath, check_existing=True)
+                break
+            except Exception:
+                pass
+
+    curve_obj = bpy.data.objects.new(f"{name}_Tmp", curve_data)
+    curve_obj.location = location
+    curve_obj.rotation_euler = tuple(math.radians(a) for a in rotation_deg)
+    link_to_collection(curve_obj, collection)
+
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    eval_obj = curve_obj.evaluated_get(depsgraph)
+    mesh = bpy.data.meshes.new_from_object(eval_obj)
+    mesh_obj = bpy.data.objects.new(name, mesh)
+    mesh_obj.location = location
+    mesh_obj.rotation_euler = curve_obj.rotation_euler
+    link_to_collection(mesh_obj, collection)
+
+    bpy.data.objects.remove(curve_obj, do_unlink=True)
+    bpy.data.curves.remove(curve_data, do_unlink=True)
+    for fnt in list(bpy.data.fonts):
+        if fnt.users == 0:
+            bpy.data.fonts.remove(fnt)
+
+    shade_smooth(mesh_obj)
+    mat = make_material(color_preset, name=f"Mat_{name}", **mat_overrides)
+    assign_material(mesh_obj, mat)
+    return mesh_obj
+
+
 def Matrix_Translation(xyz):
     from mathutils import Matrix
     return Matrix.Translation(Vector(xyz))
 
 
 def pack_and_save(filepath):
-    """Pack any external dependencies safely and save the .blend file."""
+    """Purge orphan fonts/datablocks, pack any external dependencies, and save compressed .blend."""
     import os
     os.makedirs(os.path.dirname(os.path.abspath(filepath)), exist_ok=True)
+    try:
+        bpy.ops.outliner.orphans_purge(do_local_ids=True, do_linked_ids=True, do_recursive=True)
+    except Exception:
+        pass
     try:
         bpy.ops.file.pack_all()
     except Exception:
         pass
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(filepath))
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(filepath), compress=True)
     return filepath

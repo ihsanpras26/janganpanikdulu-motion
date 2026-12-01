@@ -1,16 +1,17 @@
 ---
-title: "EP07 - Cara Manasin Motor Pagi Hari? Jangan Langsung Geber!"
-episode: 7
+title: "EP14 - Cara Manasin Motor Pagi Hari? Jangan Langsung Geber!"
+episode: 14
 topic: "Mekanika Pelumasan Cold-Start Mesin Motor 4-Tak (Bahaya Langsung Geber vs Mitos Manasin 10 Menit)"
 pillar: "Pilar B - Otomotif & Keselamatan Berkendara"
 visual_engine: "Visual Engine v2 (Blender 4.2.16 LTS PBR Cutaway + Google Colab Cycles GPU)"
 mascot: "Opsional (Zero-Character Realistic Mechanical Cutaway Hero)"
 palette: "[[01-Brand-Identity-Orange-Blue|Option 2: White x Deep Indigo #261A66 x Solid Orange #EF5F18]]"
+studio_backdrop: "indigo_jpd (Deep Indigo #261A66 + Rim Orange #EF5F18)"
 playbook: "[[07-Scriptwriting-DNA-Playbook]]"
-status: blueprint-ready-for-blender-v2
+status: production-ready-colab-render
 ---
 
-# EP07 — Cara Manasin Motor Pagi Hari? Jangan Langsung Geber! (SCRIPT, ELEVENLABS VO KIT & BLENDER v2 STORYBOARD)
+# EP14 — Cara Manasin Motor Pagi Hari? Jangan Langsung Geber! (SCRIPT, MASTER AUDIO & BLENDER v2 STORYBOARD)
 
 ## 1. Riset & Validasi Mekanis (Faktual, Tanpa Angka Karangan)
 
@@ -38,14 +39,12 @@ status: blueprint-ready-for-blender-v2
 | Elemen | DNA Referensi | Adaptasi Branding `@janganpanikdulu` (EP07) |
 | :--- | :--- | :--- |
 | **Detail Visual 3D** | Material PBR logam anisotropik, tekstur *cast metal*, krom reflektif, cairan minyak glossy, cincin glow & teks 3D extrude. | Cutaway **blok mesin 1-silinder 4-tak**: blok *cast aluminum* bertekstur, piston & ring baja *brushed*, klep + pegas katup krom, **cairan oli amber glossy** di saluran oli, **cincin glow 3D** (`#EF5F18` / `#E11D48` saat gesek kering → `#0FA968` saat oli merata), serta **teks 3D extrude** (`"10 MENIT"` & `"30-60 DETIK"`). |
-| **Pacing** | Tempo nyaman, **~3–6 detik per sudut kamera** mengikuti jeda klausa narasi. | Durasi target **~55–58 detik** (`174` kata + `4,19s` outro), perpindahan sudut tiap **4–6 detik** agar retensi terjaga tanpa terasa terburu-buru. |
-| **Camera & Transisi** | Kamera stabil saat part internal bergerak + *slow push-in* lembut ke titik macro; **100% direct crisp cut**. | Direct cut sinkron jeda kalimat: **3/4 Isometric Cutaway → Low Macro Bak Oli → Side Cutaway Pompa Oli → Extreme Macro Piston & Ring → Isometric ECU → Sequence 3 Langkah → Hero Orbit**. |
-| **Caption / Subtitle** | Lower-third (~75% ke bawah), font sans tebal putih + outline hitam, tanpa kotak background, **2–4 kata/tampilan**. | **Plus Jakarta Sans ExtraBold** putih `#FFFFFF` + outline gelap tegas (`#18142E` / `#121212`), **2–4 kata per frasa** di lower-third, aksen warna brand **Signal Orange (`#EF5F18`)** pada kata kunci penting, dan watermark tipis `@janganpanikdulu` (`composite_overlay.py --style clean_minimal`). |
+| **Pacing** | Tempo nyaman, **~3–6 detik per sudut kamera** mengikuti jeda klausa narasi. | Durasi terukur **`68,21s` VO + `4,19s` outro = `72,40s` (`2172` frame @ `30 fps`)**, perpindahan sudut langsung mengikuti jeda kalimat. |
+| **Camera & Transisi** | Kamera stabil saat part internal bergerak + *slow push-in* lembut ke titik macro; **100% direct crisp cut**. | Direct cut sinkron jeda kalimat: **3/4 Isometric Cutaway → Low Macro Bak Oli → Side Cutaway Pompa Oli → Extreme Macro Piston & Ring → Isometric ECU → Sequence 3 Langkah → Hero Orbit → Clean Brand Outro**. |
+| **Caption / Subtitle** | Lower-third (~75% ke bawah), font sans tebal putih + outline hitam, tanpa kotak background, **2–4 kata/tampilan**. | **Plus Jakarta Sans ExtraBold** putih `#FFFFFF` + outline gelap tegas (`#18142E` / `#121212`), **2–5 kata per frasa** di lower-third, aksen warna brand **Signal Orange (`#EF5F18`)** pada kata kunci penting, dan watermark tipis `@janganpanikdulu` (`composite_overlay.py --style clean_minimal`). |
 
 > [!NOTE]
-> **Keputusan Kreatif Sebelum Render di Device Berikutnya:** Pilih warna *studio cyclorama backdrop* di `jpd_studio.setup_studio(style=...)`:
-> - `cyan_tech` (biru-cyan bersih & cerah seperti Referensi Video 2), atau
-> - `indigo_jpd` (Deep Indigo `#261A66` khas brand `@janganpanikdulu` dengan *rim light* oranye `#EF5F18`).
+> **Keputusan Visual Terkunci (EP14):** Memakai *studio cyclorama backdrop* **`indigo_jpd`** (Deep Indigo `#261A66` + *rim light* Signal Orange `#EF5F18`) di `jpd_studio.setup_studio(style="indigo_jpd")`.
 
 ---
 
@@ -138,36 +137,49 @@ Ketiga, jalan pelan dengan bukaan gas rendah di beberapa menit awal.
 
 ---
 
-## 5. Storyboard Shot-by-Shot Blender 4.2.16 LTS (`7 Shot`)
+## 5. Storyboard Director's Cut Blender 4.2.16 LTS (`18 Scene / 5 Set 3D` | `2172 Frame @ 30fps`)
 
 > [!IMPORTANT]
-> **Aturan Tajam 100% (`DoF Purity Gate`)**: Frame 0 / Hook (`Shot 1`) dan seluruh shot cutaway mekanis utama wajib `blur: 0.0` (tanpa DoF buram pada subjek utama).
+> **Aturan Tajam 100% (`DoF Purity Gate`)**: Frame 0 / Hook (`S01`) dan seluruh shot mekanis/motor wajib `blur: 0.0` (tanpa DoF buram pada subjek utama). Pergantian antar-shot tiap `2.5–5.5` detik memakai direct cut sinkron jeda VO dengan `Studio_Light_Rig` bergerak mengikuti setiap set (`indigo_jpd`: Deep Indigo `#261A66` + Rim Orange `#EF5F18`).
 
-1. **Shot 1 (`0–7s` | Hook — 3/4 Isometric Cutaway, 100% Tajam):**
-   Potongan cutaway blok mesin 4-tak dingin tampil langsung sejak Frame 0. Di latar melayang **teks 3D extrude `"10 MENIT"`** lalu meredup saat kamera melakukan *slow push-in* ke bagian dalam blok silinder.
-2. **Shot 2 (`7–14s` | Bak Oli Bawah — Low Macro):**
-   Kamera turun ke karter bawah: terlihat genangan **oli amber-emas kental mengilap** diam tenang di dasar mesin, sementara piston dan noken as di atas tampak kering.
-3. **Shot 3 (`14–21s` | Pompa Oli Mulai Kerja — Side Cutaway):**
-   Kruk as mulai berputar, pompa oli menyedot cairan amber naik perlahan melewati saluran sempit (*oil gallery*) menuju bagian atas.
-4. **Shot 4 (`21–29s` | Bahaya Geber Tinggi — Extreme Macro Dinding Silinder):**
-   Piston melesat cepat naik-turun sebelum aliran oli sampai ke atas. Muncul **cincin glow oranye-merah (`#EF5F18` / `#E11D48`)** di celah ring piston & dinding silinder yang bergesekan kering.
-5. **Shot 5 (`29–39s` | Mitos 10 Menit & ECU — Isometric Clean + Teks 3D):**
-   Potongan modul **ECU / injektor** menyala singkat mengatur semprotan stabil; tampilan **teks 3D `"10 MENIT"`** memunculkan indikator panas berlebih merah-oranye pada blok silinder yang diam statis.
-6. **Shot 6 (`39–51s` | 3 Langkah Aman — Sequence Cutaway Halus):**
-   - **Pertama**: Piston idle tenang stabil tanpa lonjakan RPM.
-   - **Kedua**: Teks 3D **`"30-60 DETIK"`** + aliran oli amber naik penuh membasahi dinding silinder hingga **noken as & pegas katup krom** di atas; muncul **cincin glow hijau (`#0FA968`)**.
-   - **Ketiga**: Putaran mesin naik halus dan stabil dengan lapisan oli mengilap merata.
-7. **Shot 7 (`51–58s` | Payoff & Sign-Off — Hero Orbit Pelan):**
-   Kamera mundur pelan menampilkan keseluruhan mesin cutaway yang bekerja mulus terlumasi rapi → lanjut ke outro `@janganpanikdulu` (`vo_outro_cta.mp3`).
+- **Set 1 (`X = 0`) — Motor 3D Realistis (Honda Vario 150) di Garasi Pagi Reflektif:**
+  - `S01` (`0.00–2.80s` | `1–84`): Hero push-in motor 3D **Honda Vario 150** (*Pearl Metallic White × Signal Orange* kaliper & shock + lampu sorot LED depan) di lantai epoksi garasi reflektif (`indigo_jpd`).
+  - `S02` (`2.80–5.29s` | `85–158`): Rear 3/4 kepulan uap asap knalpot halus keluar tepat dari ujung muffler kanan + Stopwatch 3D `"10:00"` (`#EF5F18` / gelap).
+  - `S03` (`5.29–7.13s` | `159–214`): Snap zoom + palang silang merah 3D `"X"` menghantam `"10:00"`.
+  - `S04` (`7.13–10.27s` | `215–308`): Kamera menukik masuk ke blok mesin motor bagian bawah.
+  - `S11` (`32.07–35.76s` | `963–1072`): Motor menyala stasioner di garasi + teks `"10 MENIT"` dicoret garis merah.
+  - `S17` (`59.22–68.21s` | `1777–2046`): Hero orbit penuh di sekitar motor 3D (*"Jadi... jangan panik dulu."*).
+- **Set 2 (`X = 12`) — Kokpit Motor Macro (Stang, Starter, Tuas Gas, Speedometer Digital):**
+  - `S07` (`17.40–18.94s` | `523–568`): Tombol starter elektrik ditekan masuk + dashboard digital menyala.
+  - `S09` (`23.82–25.76s` | `715–772`): Grip gas dipuntir `65°` + 10 bar takometer melesat ke REDLINE `"8500 RPM"`.
+  - `S13a` (`40.35–42.33s` | `1211–1270`): Indikator bar bensin (`FUEL`) merosot cepat ke bar merah.
+  - `S14` (`44.29–50.94s` | `1329–1528`): Badge `"1"` + starter ditekan halus sementara grip gas tetap diam (`#0FA968` safe ring).
+- **Set 3 (`X = 24`) — Cutaway Mesin 4-Tak Organik (Silinder, Busi, Pompa Oli, Percikan Api):**
+  - `S05` (`10.27–14.92s` | `309–447`): Tetesan oli amber jatuh mengikuti gravitasi menuju bak bawah.
+  - `S06` (`14.92–17.40s` | `448–522`): Low macro genangan oli kental dingin di bak karter.
+  - `S08` (`18.94–23.82s` | `569–714`): Dua roda gigi kuningan pompa oli berputar mendorong aliran oli naik ke galeri samping.
+  - `S10` (`25.76–32.07s` | `773–962`): Piston melesat kencang kering + **percikan api gesekan 3D** + cincin merah `#E11D48`.
+  - `S15` (`50.94–55.07s` | `1529–1652`): Badge `"2"` + `"30-60 DETIK"` + aliran oli amber membanjiri seluruh kepala silinder & noken as (`#0FA968`).
+- **Set 4 (`X = 36`) — Sistem Injeksi EFI (Modul ECU, Pulsa Data, Kabut Injektor & Silinder Panas):**
+  - `S12` (`35.76–40.35s` | `1073–1210`): Modul `ECU` mengirim pulsa hijau ke nozel injektor yang menyemprotkan kabut bensin halus ke intake port.
+  - `S13b` (`42.33–44.29s` | `1271–1328`): Blok silinder statis memanas tidak merata di sirip bagian atas.
+- **Set 5 (`X = 48`) — Jalan Aspal Pagi (`S16`):**
+  - `S16` (`55.07–59.22s` | `1653–1776`): Badge `"3"` + **Honda Vario 150** melaju halus di atas jalan aspal bertekstur (*micro-bob* suspensi, roda depan/belakang + cakram rem berputar, tiang reflektor & marka garis putus-putus bergerak).
+- **Outro (`X = 60`) — Brand Lockup `@janganpanikdulu` (`S18`):**
+  - `S18` (`68.21–72.40s` | `2047–2172`): Panggung 3D `@janganpanikdulu` + pill `#EF5F18` sinkron dengan `vo_outro_cta.mp3`.
+
+> [!NOTE]
+> **Aset & Atribusi 3D Hero Motor:**
+> - **File Lokal:** `blender_pipeline/assets/motor_hero.glb` (`3.33 MB`, hasil optimasi & deklimasi aman `900.571 → 74.928 faces`, panjang ternormalisasi `1.93 m`, pivot roda depan/belakang terpisah, finishing custom JPD Pearl White × Signal Orange). Mengganti file `.glb` lain di path tersebut otomatis ter-load oleh `load_hero_motorcycle()`.
+> - **Kredit Lisensi (CC Attribution):** *"Honda Vario 150 0"* by **seenkonkgrng** (`@idnafaakn`), berlisensi **CC Attribution** — https://sketchfab.com/3d-models/honda-vario-150-0-7092ec8980ff4190845fd441918d89f5
 
 ---
 
-## 6. Checklist Eksekusi di Device Berikutnya
+## 6. Checklist Eksekusi EP14
 
-1. `git pull origin main`
-2. Kunci pilihan backdrop studio (`cyan_tech` vs `indigo_jpd`) dan finalisasi bila ada revisi kalimat naskah.
-3. Generate `vo_ep07.mp3` di ElevenLabs dan bangun `audio_ep07_master.wav` (termasuk `vo_outro_cta.mp3`).
-4. Buat script scene `blender_pipeline/scenes/ep07_cold_start_engine.py` di atas `blender_pipeline/jpd_studio.py` dan simpan `.blend` mode `cycles_colab`.
-5. Render **3 frame preview lokal (`540×960`, 24 samples + OIDN)** untuk QA visual sebelum render penuh.
-6. Render seluruh frame (`1080×1920`, 64 samples) via GPU lokal atau Google Colab (`blender_pipeline/colab/JPD_Blender_Cycles_Colab.ipynb`).
-7. Komposit video + master audio + subtitle lower-third via `blender_pipeline/scripts/composite_overlay.py --style clean_minimal`.
+1. [x] Perbaiki kode episode ke `EP14` di Vault & MOC + kunci backdrop `indigo_jpd`.
+2. [x] Ingest `vo_ep14.mp3` (`68.206s`) dan bangun `audio_ep14_master.wav/.mp3` (`72.40s`, `-14 LUFS`, termasuk `vo_outro_cta.mp3`) via `scripts/build_master_audio_ep14.py`.
+3. [x] Impor & optimasi aset 3D **Honda Vario 150** via Blender MCP Sketchfab (`blender_pipeline/assets/motor_hero.glb`, `74.928` faces, `3.33 MB`) serta integrasikan ke Set 1 & Set 5 di `blender_pipeline/scenes/ep14_cold_start_engine.py` (`ep14_cold_start_engine.blend`, `8.36 MB`, mode `cycles_colab`).
+4. [x] Render preview lokal (`540×960`, 20 samples + OIDN) + contact sheet `ep14_v2_contact_sheet.jpg` & verifikasi visual (Vario realistis, asap knalpot uap lembut, roda berputar).
+5. [ ] Render seluruh frame (`1–2172`, `1080×1920`) via Google Colab (`blender_pipeline/colab/JPD_Blender_Cycles_Colab.ipynb`) atau PC GPU lain.
+6. [ ] Komposit video + `audio_ep14_master.wav` + `blender_pipeline/output/ep14_subs.json` via `blender_pipeline/scripts/composite_overlay.py --style clean_minimal`.

@@ -9,6 +9,8 @@ def _ensure_mcp_server():
 
     if hasattr(scene, "blendermcp_auto_start_server"):
         scene.blendermcp_auto_start_server = True
+    if hasattr(scene, "blendermcp_use_sketchfab"):
+        scene.blendermcp_use_sketchfab = True
 
     server = getattr(bpy.types, "blendermcp_server", None)
     if server is not None and server.is_serving():
