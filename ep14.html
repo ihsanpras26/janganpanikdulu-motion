@@ -1,0 +1,2188 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Jangan Panik Dulu — EP14: Cara Manasin Motor Pagi Hari? Jangan Langsung Geber!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<script type="importmap">
+{"imports":{
+  "three":"./vendor/three.module.js"
+}}
+</script>
+<style>
+@font-face {
+  font-family: "MontserratLocal";
+  src: url("./blender_pipeline/assets/fonts/Montserrat-ExtraBold.ttf") format("truetype");
+  font-weight: 800;
+  font-style: normal;
+}
+@font-face {
+  font-family: "MontserratLocal";
+  src: url("./blender_pipeline/assets/fonts/Montserrat-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+}
+
+:root {
+  --brand-orange: #EF5F18;
+  --brand-indigo: #261A66;
+  --brand-white: #FFFFFF;
+  --safe: #0FA968;
+  --danger: #E11D48;
+  --amber: #F59E0B;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body {
+  width: 100%; height: 100%;
+  background: #080A14;
+  overflow: hidden;
+  font-family: "Plus Jakarta Sans", "MontserratLocal", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+#stage {
+  position: fixed;
+  left: 50%; top: 50%;
+  width: 1080px; height: 1920px;
+  transform: translate(-50%, -50%) scale(1);
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 44%, #252968 0%, #141740 52%, #090B1F 100%);
+  transition: background 0.35s ease;
+}
+
+#gl {
+  position: absolute;
+  inset: 0;
+  width: 1080px;
+  height: 1920px;
+  display: block;
+  z-index: 1;
+}
+
+/* Subtle vignette + readability scrims (never harsh or distracting) */
+.scrim-top {
+  position: absolute; left: 0; right: 0; top: 0; height: 280px; z-index: 3; pointer-events: none;
+  background: linear-gradient(180deg, rgba(8,10,26,0.58) 0%, rgba(8,10,26,0.18) 55%, rgba(8,10,26,0) 100%);
+}
+.scrim-bottom {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 520px; z-index: 3; pointer-events: none;
+  background: linear-gradient(0deg, rgba(8,10,26,0.72) 0%, rgba(8,10,26,0.28) 52%, rgba(8,10,26,0) 100%);
+}
+
+#hud {
+  position: absolute; inset: 0; z-index: 5; pointer-events: none;
+}
+
+/* Hairline progress bar at top edge */
+.prog-track {
+  position: absolute; left: 0; right: 0; top: 0; height: 6px;
+  background: rgba(255,255,255,0.14);
+}
+.prog-fill {
+  height: 100%; width: 0%;
+  background: var(--brand-orange);
+  box-shadow: 0 0 12px rgba(239,95,24,0.65);
+}
+
+/* Clean minimal watermark top-left */
+.account-tag {
+  position: absolute; left: 46px; top: 44px;
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 9px 20px 9px 14px;
+  border-radius: 999px;
+  background: rgba(15, 18, 44, 0.72);
+  border: 1.5px solid rgba(255,255,255,0.18);
+  color: rgba(255,255,255,0.92);
+  font-size: 21px; font-weight: 800; letter-spacing: -0.01em;
+}
+.account-dot {
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--brand-orange);
+  box-shadow: 0 0 8px rgba(239,95,24,0.8);
+}
+
+/* Hook Lockup (S01 only, crisp & high-contrast, never overlapping bike) */
+#hook-card {
+  position: absolute; left: 48px; right: 48px; top: 158px;
+  display: flex; flex-direction: column; align-items: center; gap: 14px;
+  opacity: 0; transform: translateY(-16px);
+}
+.hook-kicker {
+  background: var(--brand-orange);
+  color: #FFFFFF;
+  font-size: 26px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 8px 24px; border-radius: 999px;
+  box-shadow: 0 8px 24px rgba(239,95,24,0.42);
+}
+.hook-title {
+  font-size: 76px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.04;
+  color: #FFFFFF; text-align: center;
+  -webkit-text-stroke: 12px #1B1347; paint-order: stroke fill;
+  text-shadow: 0 12px 28px rgba(7,9,24,0.55);
+}
+.hook-pill {
+  background: #261A66;
+  color: #FFFFFF;
+  font-size: 34px; font-weight: 800; letter-spacing: -0.015em;
+  padding: 12px 30px; border-radius: 16px;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 8px 0 var(--brand-orange), 0 18px 34px rgba(8,10,26,0.48);
+}
+
+/* Clean Single Top Pill for Steps & Technical Focus */
+#focus-pill-wrap {
+  position: absolute; left: 48px; right: 48px; top: 138px;
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  opacity: 0; transform: translateY(-10px);
+}
+.focus-pill {
+  display: inline-flex; align-items: center; gap: 14px;
+  background: #FFFFFF;
+  color: var(--brand-indigo);
+  padding: 10px 28px 10px 12px;
+  border-radius: 999px;
+  border: 3px solid var(--brand-indigo);
+  box-shadow: 0 10px 28px rgba(8,10,26,0.38);
+  font-size: 28px; font-weight: 800; letter-spacing: -0.015em;
+}
+.focus-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 44px; height: 44px; padding: 0 14px;
+  border-radius: 999px;
+  background: var(--brand-orange);
+  color: #FFFFFF;
+  font-family: "Space Grotesk", "Plus Jakarta Sans", sans-serif;
+  font-size: 24px; font-weight: 700;
+}
+.focus-pill.is-safe { border-color: var(--safe); }
+.focus-pill.is-safe .focus-badge { background: var(--safe); }
+.focus-pill.is-danger { border-color: var(--danger); }
+.focus-pill.is-danger .focus-badge { background: var(--danger); }
+
+.step-dots {
+  display: flex; align-items: center; gap: 10px;
+}
+.step-dot {
+  width: 36px; height: 8px; border-radius: 999px;
+  background: rgba(255,255,255,0.28);
+}
+.step-dot.active { background: var(--safe); box-shadow: 0 0 10px rgba(15,169,104,0.7); }
+.step-dot.done { background: rgba(15,169,104,0.65); }
+
+/* Clean 3D-style Floating Metric Readout (e.g. 30-60 DETIK, 10 MENIT X) */
+#metric-chip {
+  position: absolute; left: 50%; top: 274px;
+  transform: translateX(-50%);
+  display: inline-flex; align-items: center; gap: 12px;
+  padding: 10px 26px;
+  border-radius: 16px;
+  background: rgba(15, 18, 44, 0.88);
+  border: 2.5px solid rgba(255,255,255,0.25);
+  color: #FFFFFF;
+  font-family: "Space Grotesk", "Plus Jakarta Sans", sans-serif;
+  font-size: 32px; font-weight: 700; letter-spacing: 0.02em;
+  box-shadow: 0 12px 30px rgba(6,8,20,0.45);
+  opacity: 0;
+}
+#metric-chip.danger { border-color: var(--danger); color: #FFE4E6; }
+#metric-chip.safe { border-color: var(--safe); color: #D1FAE5; }
+#metric-chip.amber { border-color: var(--amber); color: #FEF3C7; }
+
+/* Lower-Third Clean Minimal Subtitles (@iqbalsuryapr comfort x @janganpanikdulu Signal Orange) */
+#sub-wrap {
+  position: absolute;
+  left: 64px; right: 64px; bottom: 268px;
+  display: flex; justify-content: center; align-items: center;
+  min-height: 140px;
+  text-align: center;
+}
+#sub-text {
+  font-family: "Plus Jakarta Sans", "MontserratLocal", sans-serif;
+  font-size: 56px;
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  color: #FFFFFF;
+  -webkit-text-stroke: 12px #141029;
+  paint-order: stroke fill;
+  text-shadow: 0 8px 24px rgba(6, 7, 18, 0.78);
+  max-width: 940px;
+}
+#sub-text .hl {
+  color: #FF7624;
+  -webkit-text-stroke: 12px #141029;
+  paint-order: stroke fill;
+}
+
+/* Brand Outro Overlay (S18: 68.21s - 72.40s) */
+#outro-layer {
+  position: absolute; inset: 0; z-index: 8;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 28px;
+  background: radial-gradient(circle at 50% 42%, rgba(38,26,102,0.94) 0%, rgba(15,12,46,0.98) 78%);
+  opacity: 0;
+}
+.outro-mark {
+  width: 144px; height: 144px; border-radius: 36px;
+  background: var(--brand-orange);
+  border: 5px solid #FFFFFF;
+  box-shadow: 0 18px 48px rgba(239,95,24,0.45);
+  display: flex; align-items: center; justify-content: center;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 56px; font-weight: 700; color: #FFFFFF; letter-spacing: -0.04em;
+}
+.outro-handle {
+  font-size: 62px; font-weight: 800; letter-spacing: -0.03em; color: #FFFFFF;
+}
+.outro-tagline {
+  font-size: 32px; font-weight: 600; color: rgba(255,255,255,0.82);
+}
+.outro-cta {
+  margin-top: 12px;
+  background: var(--brand-orange);
+  color: #FFFFFF;
+  font-size: 36px; font-weight: 800; letter-spacing: -0.015em;
+  padding: 20px 44px; border-radius: 999px;
+  border: 4px solid #FFFFFF;
+  box-shadow: 0 14px 36px rgba(239,95,24,0.48);
+}
+
+/* Interactive preview bar (hidden when ?clean=1) */
+#controls {
+  position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%);
+  z-index: 30;
+  display: flex; align-items: center; gap: 12px;
+  background: rgba(15,18,44,0.9); color: #fff;
+  padding: 10px 18px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.2);
+  font-size: 14px; font-weight: 700;
+}
+#controls button {
+  background: var(--brand-orange); color: #fff; border: 0;
+  padding: 6px 16px; border-radius: 999px; font-weight: 800; cursor: pointer;
+}
+#controls input[type="range"] { width: 280px; accent-color: var(--brand-orange); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl" width="1080" height="1920"></canvas>
+  <div class="scrim-top"></div>
+  <div class="scrim-bottom"></div>
+
+  <div id="hud">
+    <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+
+    <div class="account-tag" id="account-tag">
+      <span class="account-dot"></span>
+      <span>@janganpanikdulu</span>
+    </div>
+
+    <div id="hook-card">
+      <div class="hook-kicker">FAKTA MESIN MOTOR</div>
+      <div class="hook-title">MANASIN MOTOR?</div>
+      <div class="hook-pill">2 KEBIASAAN INI KELIRU!</div>
+    </div>
+
+    <div id="focus-pill-wrap">
+      <div class="focus-pill" id="focus-pill">
+        <span class="focus-badge" id="focus-badge">1</span>
+        <span id="focus-label">Nyalakan Tanpa Putar Gas</span>
+      </div>
+      <div class="step-dots" id="step-dots">
+        <span class="step-dot" id="sd1"></span>
+        <span class="step-dot" id="sd2"></span>
+        <span class="step-dot" id="sd3"></span>
+      </div>
+    </div>
+
+    <div id="metric-chip">30–60 DETIK</div>
+
+    <div id="sub-wrap">
+      <div id="sub-text"></div>
+    </div>
+
+    <div id="outro-layer">
+      <div class="outro-mark">jpd</div>
+      <div class="outro-handle">@janganpanikdulu</div>
+      <div class="outro-tagline">Edukasi Sains &amp; Mekanika Harian</div>
+      <div class="outro-cta">Follow dulu, biar nggak panikan!</div>
+    </div>
+  </div>
+</div>
+
+<div id="controls">
+  <button id="btn-play">Play</button>
+  <input id="scrubber" type="range" min="0" max="72.40" step="0.033" value="0">
+  <span id="time-label">0.00 / 72.40s</span>
+</div>
+
+<audio id="bgm-audio" src="./audio_ep14_master.wav" preload="auto"></audio>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from './vendor/GLTFLoader.js';
+import { RoomEnvironment } from './vendor/RoomEnvironment.js';
+import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
+
+const params = new URLSearchParams(location.search);
+const IS_CLEAN = params.get('clean') === '1';
+if (IS_CLEAN) document.getElementById('controls').style.display = 'none';
+
+const DURATION = 72.40;
+const stageEl = document.getElementById('stage');
+const canvas = document.getElementById('gl');
+
+function fitStage() {
+  if (IS_CLEAN) return;
+  const s = Math.min(window.innerWidth / 1080, (window.innerHeight - 68) / 1920);
+  stageEl.style.transform = `translate(-50%,-50%) scale(${s.toFixed(4)})`;
+}
+window.addEventListener('resize', fitStage);
+fitStage();
+
+// =========================================================================
+// 1. RENDERER & REALISTIC PBR STUDIO ENVIRONMENT (ACES Filmic + Softboxes)
+// =========================================================================
+const renderer = new THREE.WebGLRenderer({
+  canvas,
+  antialias: true,
+  alpha: true,
+  powerPreference: 'high-performance',
+  preserveDrawingBuffer: true
+});
+renderer.setSize(1080, 1920, false);
+renderer.setPixelRatio(1);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.04;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+const roomEnv = new RoomEnvironment(renderer);
+scene.environment = pmrem.fromScene(roomEnv, 0.04).texture;
+roomEnv.dispose();
+pmrem.dispose();
+
+const camera = new THREE.PerspectiveCamera(42, 1080 / 1920, 0.05, 80);
+camera.position.set(-1.6, 0.85, 4.3);
+camera.lookAt(0, 0.55, 0);
+
+// Moving Studio 3-Point Light Rig (tracks active set X cleanly)
+const lightRig = new THREE.Group();
+scene.add(lightRig);
+
+const hemiLight = new THREE.HemisphereLight(0xdce8ff, 0x151435, 0.55);
+lightRig.add(hemiLight);
+
+const keyLight = new THREE.DirectionalLight(0xfff9f2, 1.95);
+keyLight.position.set(2.8, 4.6, 4.2);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(2048, 2048);
+keyLight.shadow.camera.near = 0.5;
+keyLight.shadow.camera.far = 18;
+const dShadow = 3.2;
+keyLight.shadow.camera.left = -dShadow;
+keyLight.shadow.camera.right = dShadow;
+keyLight.shadow.camera.top = dShadow;
+keyLight.shadow.camera.bottom = -dShadow;
+keyLight.shadow.bias = -0.0005;
+keyLight.shadow.normalBias = 0.018;
+lightRig.add(keyLight);
+lightRig.add(keyLight.target);
+
+const fillLight = new THREE.DirectionalLight(0xa8c8ff, 0.95);
+fillLight.position.set(-4.2, 2.2, 2.6);
+lightRig.add(fillLight);
+
+const rimLight = new THREE.DirectionalLight(0xff8c42, 1.85);
+rimLight.position.set(-2.6, 2.4, -3.4);
+lightRig.add(rimLight);
+
+const accentPoint = new THREE.PointLight(0xff7426, 0, 5.5, 1.8);
+accentPoint.position.set(0, 0.8, 1.2);
+lightRig.add(accentPoint);
+
+// =========================================================================
+// 2. PROCEDURAL REALISTIC PBR CANVAS TEXTURES (ZERO EXTERNAL DEPS)
+// =========================================================================
+function makeCastMetalBump() {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 256;
+  const ctx = c.getContext('2d');
+  const img = ctx.createImageData(256, 256);
+  let seed = 4219;
+  const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  for (let i = 0; i < img.data.length; i += 4) {
+    const v = 110 + Math.floor(rand() * 42);
+    img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
+    img.data[i + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(4, 4);
+  return t;
+}
+
+function makeBrushedMetalBump() {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#808080';
+  ctx.fillRect(0, 0, 256, 256);
+  let seed = 9871;
+  const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  for (let y = 0; y < 256; y++) {
+    const v = 104 + Math.floor(rand() * 52);
+    ctx.fillStyle = `rgb(${v},${v},${v})`;
+    ctx.fillRect(0, y, 256, 1);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(2, 3);
+  return t;
+}
+
+function makeAsphaltTextures() {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 512;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#252730';
+  ctx.fillRect(0, 0, 512, 512);
+  let seed = 1337;
+  const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  for (let i = 0; i < 18000; i++) {
+    const x = rand() * 512, y = rand() * 512;
+    const v = 24 + Math.floor(rand() * 44);
+    ctx.fillStyle = `rgb(${v},${v},${v + 5})`;
+    ctx.fillRect(x, y, 2.2, 2.2);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(6, 3);
+  return t;
+}
+
+function makeSoftSmokeTexture() {
+  const c = document.createElement('canvas');
+  c.width = 128; c.height = 128;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(64, 64, 6, 64, 64, 62);
+  g.addColorStop(0, 'rgba(230,238,255,0.68)');
+  g.addColorStop(0.45, 'rgba(205,218,245,0.30)');
+  g.addColorStop(1, 'rgba(180,200,235,0.0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(c);
+}
+
+const castBump = makeCastMetalBump();
+const brushedBump = makeBrushedMetalBump();
+const asphaltTex = makeAsphaltTextures();
+const smokeTex = makeSoftSmokeTexture();
+
+// Shared High-Craft PBR Materials
+const MAT = {
+  castAlu: new THREE.MeshStandardMaterial({
+    color: 0xcbd2dd, metalness: 0.84, roughness: 0.34,
+    bumpMap: castBump, bumpScale: 0.008, envMapIntensity: 1.25
+  }),
+  castAluDark: new THREE.MeshStandardMaterial({
+    color: 0x3b4252, metalness: 0.72, roughness: 0.42,
+    bumpMap: castBump, bumpScale: 0.007, envMapIntensity: 1.15
+  }),
+  cutFace: new THREE.MeshStandardMaterial({
+    color: 0xe6ebf3, metalness: 0.92, roughness: 0.16,
+    bumpMap: brushedBump, bumpScale: 0.002, envMapIntensity: 1.4
+  }),
+  brushedSteel: new THREE.MeshStandardMaterial({
+    color: 0xd4dbe5, metalness: 0.94, roughness: 0.22,
+    bumpMap: brushedBump, bumpScale: 0.004, envMapIntensity: 1.35
+  }),
+  pistonAlu: new THREE.MeshStandardMaterial({
+    color: 0xe1e6ee, metalness: 0.92, roughness: 0.18,
+    bumpMap: brushedBump, bumpScale: 0.003, envMapIntensity: 1.4
+  }),
+  chrome: new THREE.MeshStandardMaterial({
+    color: 0xf4f7fb, metalness: 1.0, roughness: 0.06, envMapIntensity: 1.65
+  }),
+  brass: new THREE.MeshStandardMaterial({
+    color: 0xd9a74a, metalness: 0.94, roughness: 0.22,
+    bumpMap: brushedBump, bumpScale: 0.003, envMapIntensity: 1.35
+  }),
+  darkRubber: new THREE.MeshStandardMaterial({
+    color: 0x1b1e26, metalness: 0.05, roughness: 0.82,
+    bumpMap: castBump, bumpScale: 0.006
+  }),
+  ceramic: new THREE.MeshPhysicalMaterial({
+    color: 0xf5f6fa, metalness: 0.0, roughness: 0.12, clearcoat: 0.9
+  }),
+  oilAmber: new THREE.MeshPhysicalMaterial({
+    color: 0xc26506, emissive: 0x3a1600, emissiveIntensity: 0.24,
+    metalness: 0.06, roughness: 0.06, clearcoat: 1.0, clearcoatRoughness: 0.04,
+    transparent: true, opacity: 0.94, envMapIntensity: 1.25
+  }),
+  oilCold: new THREE.MeshPhysicalMaterial({
+    color: 0xa65404, emissive: 0x260e00, emissiveIntensity: 0.16,
+    metalness: 0.06, roughness: 0.09, clearcoat: 1.0, transparent: true, opacity: 0.96
+  }),
+  glassClear: new THREE.MeshPhysicalMaterial({
+    color: 0xeef6ff, metalness: 0.0, roughness: 0.06,
+    transparent: true, opacity: 0.22, clearcoat: 1.0, depthWrite: false
+  }),
+  orangeBrand: new THREE.MeshStandardMaterial({
+    color: 0xef5f18, metalness: 0.28, roughness: 0.28, envMapIntensity: 1.2
+  }),
+  glowDanger: new THREE.MeshBasicMaterial({
+    color: 0xff3b30, transparent: true, opacity: 0.95
+  }),
+  glowOrange: new THREE.MeshBasicMaterial({
+    color: 0xff7624, transparent: true, opacity: 0.95
+  }),
+  glowSafe: new THREE.MeshBasicMaterial({
+    color: 0x10d481, transparent: true, opacity: 0.95
+  }),
+  glowCyan: new THREE.MeshBasicMaterial({
+    color: 0x38e8ff, transparent: true, opacity: 0.95
+  }),
+  sparkGold: new THREE.MeshBasicMaterial({ color: 0xffcf56 }),
+};
+
+function makeShadow(obj) {
+  obj.traverse(n => {
+    if (n.isMesh) { n.castShadow = true; n.receiveShadow = true; }
+  });
+  return obj;
+}
+
+// Helper: True Procedural Helical Spring (TubeGeometry)
+function createHelicalSpring(radius, height, turns, wireRadius, mat) {
+  const pts = [];
+  const segs = turns * 22;
+  for (let i = 0; i <= segs; i++) {
+    const u = i / segs;
+    const ang = u * turns * Math.PI * 2;
+    pts.push(new THREE.Vector3(Math.cos(ang) * radius, u * height, Math.sin(ang) * radius));
+  }
+  const curve = new THREE.CatmullRomCurve3(pts);
+  const geo = new THREE.TubeGeometry(curve, segs, wireRadius, 10, false);
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.castShadow = true;
+  return mesh;
+}
+
+// Helper: True Procedural Spur Gear (ExtrudeGeometry)
+function createGearMesh(radius, teeth, thickness, mat) {
+  const shape = new THREE.Shape();
+  const innerR = radius * 0.78;
+  const outerR = radius;
+  const step = (Math.PI * 2) / teeth;
+  for (let i = 0; i < teeth; i++) {
+    const a0 = i * step;
+    const a1 = a0 + step * 0.22;
+    const a2 = a0 + step * 0.34;
+    const a3 = a0 + step * 0.64;
+    const a4 = a0 + step * 0.76;
+    const p0 = [Math.cos(a0) * innerR, Math.sin(a0) * innerR];
+    const p1 = [Math.cos(a1) * innerR, Math.sin(a1) * innerR];
+    const p2 = [Math.cos(a2) * outerR, Math.sin(a2) * outerR];
+    const p3 = [Math.cos(a3) * outerR, Math.sin(a3) * outerR];
+    const p4 = [Math.cos(a4) * innerR, Math.sin(a4) * innerR];
+    if (i === 0) shape.moveTo(p0[0], p0[1]); else shape.lineTo(p0[0], p0[1]);
+    shape.lineTo(p1[0], p1[1]);
+    shape.lineTo(p2[0], p2[1]);
+    shape.lineTo(p3[0], p3[1]);
+    shape.lineTo(p4[0], p4[1]);
+  }
+  shape.closePath();
+  const hole = new THREE.Path();
+  hole.absarc(0, 0, radius * 0.28, 0, Math.PI * 2, true);
+  shape.holes.push(hole);
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: thickness, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.006, bevelSegments: 2
+  });
+  geo.center();
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.castShadow = true;
+  return mesh;
+}
+
+// =========================================================================
+// 3. SET 1 (X = 0): GARAGE HERO MOTORCYCLE (HONDA VARIO 150 GLB) + STOPWATCH
+// =========================================================================
+const set1 = new THREE.Group();
+set1.position.set(0, 0, 0);
+scene.add(set1);
+
+// Reflective dark studio epoxy floor
+const garageFloor = new THREE.Mesh(
+  new THREE.CircleGeometry(6.5, 64),
+  new THREE.MeshStandardMaterial({
+    color: 0x161935, metalness: 0.38, roughness: 0.24,
+    bumpMap: castBump, bumpScale: 0.002, envMapIntensity: 1.1
+  })
+);
+garageFloor.rotation.x = -Math.PI / 2;
+garageFloor.receiveShadow = true;
+set1.add(garageFloor);
+
+// Subtle glowing studio floor horizon accent line
+const garageHorizon = new THREE.Mesh(
+  new THREE.PlaneGeometry(8, 0.03),
+  new THREE.MeshBasicMaterial({ color: 0xff8a3d, transparent: true, opacity: 0.55 })
+);
+garageHorizon.position.set(0, 0.02, -1.65);
+set1.add(garageHorizon);
+
+const garageBikeHolder = new THREE.Group();
+set1.add(garageBikeHolder);
+
+// Headlight spotlight + soft cone beam on garage floor
+const bikeSpot = new THREE.SpotLight(0xeef6ff, 18, 6.5, Math.PI * 0.26, 0.72, 1.4);
+bikeSpot.position.set(0.76, 0.78, 0);
+bikeSpot.target.position.set(2.8, 0.0, 0);
+set1.add(bikeSpot);
+set1.add(bikeSpot.target);
+
+// Glowing cutaway target ring on bike engine casing (for S04 transition)
+const s04TargetRing = new THREE.Mesh(
+  new THREE.TorusGeometry(0.20, 0.014, 16, 48),
+  MAT.glowOrange.clone()
+);
+s04TargetRing.position.set(-0.22, 0.36, 0.28);
+s04TargetRing.visible = false;
+set1.add(s04TargetRing);
+
+// Exhaust smoke puffs (S02 & S11)
+const smokeGroup = new THREE.Group();
+const smokePuffs = [];
+for (let i = 0; i < 9; i++) {
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: smokeTex, transparent: true, opacity: 0, depthWrite: false
+  }));
+  smokeGroup.add(sp);
+  smokePuffs.push(sp);
+}
+set1.add(smokeGroup);
+
+// 3D Modern Stopwatch "10:00" + Red Cross "X" (S02 & S03)
+const stopwatchGroup = new THREE.Group();
+stopwatchGroup.position.set(-0.42, 1.46, 0.05);
+set1.add(stopwatchGroup);
+
+const swBody = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.42, 0.42, 0.11, 48),
+  MAT.orangeBrand
+);
+swBody.rotation.x = Math.PI / 2;
+stopwatchGroup.add(swBody);
+
+const swBezel = new THREE.Mesh(
+  new THREE.TorusGeometry(0.41, 0.032, 18, 48),
+  MAT.chrome
+);
+swBezel.position.z = 0.045;
+stopwatchGroup.add(swBezel);
+
+const swCrown = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.06, 0.06, 0.12, 20),
+  MAT.chrome
+);
+swCrown.position.set(0, 0.48, 0);
+stopwatchGroup.add(swCrown);
+
+// Stopwatch dynamic face canvas
+const swCanvas = document.createElement('canvas');
+swCanvas.width = 512; swCanvas.height = 512;
+const swCtx = swCanvas.getContext('2d');
+const swTex = new THREE.CanvasTexture(swCanvas);
+swTex.colorSpace = THREE.SRGBColorSpace;
+function drawStopwatch(text = '10:00', danger = false) {
+  const ctx = swCtx;
+  ctx.clearRect(0, 0, 512, 512);
+  const g = ctx.createRadialGradient(256, 230, 30, 256, 256, 250);
+  g.addColorStop(0, '#2a3048');
+  g.addColorStop(1, '#121526');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(256, 256, 250, 0, Math.PI * 2); ctx.fill();
+  // Tick marks
+  for (let i = 0; i < 60; i++) {
+    const a = (i / 60) * Math.PI * 2 - Math.PI / 2;
+    const major = i % 5 === 0;
+    const r0 = major ? 202 : 216;
+    const r1 = 232;
+    ctx.strokeStyle = major ? 'rgba(255,255,255,0.75)' : 'rgba(255,255,255,0.28)';
+    ctx.lineWidth = major ? 5 : 2.5;
+    ctx.beginPath();
+    ctx.moveTo(256 + Math.cos(a) * r0, 256 + Math.sin(a) * r0);
+    ctx.lineTo(256 + Math.cos(a) * r1, 256 + Math.sin(a) * r1);
+    ctx.stroke();
+  }
+  // Label
+  ctx.fillStyle = danger ? '#fb7185' : '#ff8c42';
+  ctx.font = '800 32px "Plus Jakarta Sans", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('MANASIN MESIN', 256, 178);
+  // Time readout
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '700 116px "Space Grotesk", sans-serif';
+  ctx.fillText(text, 256, 300);
+  ctx.fillStyle = 'rgba(255,255,255,0.55)';
+  ctx.font = '700 28px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('MENIT', 256, 355);
+  swTex.needsUpdate = true;
+}
+drawStopwatch('10:00', false);
+
+const swFace = new THREE.Mesh(
+  new THREE.CircleGeometry(0.385, 48),
+  new THREE.MeshBasicMaterial({ map: swTex })
+);
+swFace.position.z = 0.058;
+stopwatchGroup.add(swFace);
+
+// 3D Red Cross "X" slamming over stopwatch in S03
+const swCross = new THREE.Group();
+swCross.position.z = 0.12;
+const crossMat = new THREE.MeshStandardMaterial({
+  color: 0xe11d48, emissive: 0x880a28, emissiveIntensity: 0.45, metalness: 0.2, roughness: 0.25
+});
+const cb1 = new THREE.Mesh(new RoundedBoxGeometry(0.92, 0.13, 0.07, 4, 0.025), crossMat);
+cb1.rotation.z = Math.PI / 4;
+const cb2 = new THREE.Mesh(new RoundedBoxGeometry(0.92, 0.13, 0.07, 4, 0.025), crossMat);
+cb2.rotation.z = -Math.PI / 4;
+swCross.add(cb1, cb2);
+swCross.scale.setScalar(0.001);
+stopwatchGroup.add(swCross);
+
+// =========================================================================
+// 4. SET 2 (X = 16): REALISTIC COCKPIT MACRO (LCD + STARTER + THROTTLE GRIP)
+// =========================================================================
+const set2 = new THREE.Group();
+set2.position.set(16, 0, 0);
+scene.add(set2);
+
+// Brushed chrome handlebar rod
+const handlebar = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.055, 0.055, 3.4, 32),
+  MAT.chrome
+);
+handlebar.rotation.z = Math.PI / 2;
+handlebar.position.set(0, 0.08, 0);
+set2.add(handlebar);
+
+// Right switch housing (cast matte dark metal)
+const switchHousing = new THREE.Mesh(
+  new RoundedBoxGeometry(0.46, 0.44, 0.34, 5, 0.05),
+  MAT.castAluDark
+);
+switchHousing.position.set(-0.34, 0.08, 0.02);
+set2.add(switchHousing);
+
+// Electric Starter Button (orange anodized accent ring + pushable button)
+const starterBezel = new THREE.Mesh(
+  new THREE.TorusGeometry(0.098, 0.016, 16, 36),
+  MAT.chrome
+);
+starterBezel.position.set(-0.34, 0.08, 0.19);
+set2.add(starterBezel);
+
+const starterBtn = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.088, 0.092, 0.08, 32),
+  MAT.orangeBrand
+);
+starterBtn.rotation.x = Math.PI / 2;
+starterBtn.position.set(-0.34, 0.08, 0.21);
+set2.add(starterBtn);
+
+// Starter icon badge on button
+const btnIconCanvas = document.createElement('canvas');
+btnIconCanvas.width = 128; btnIconCanvas.height = 128;
+const bCtx = btnIconCanvas.getContext('2d');
+bCtx.strokeStyle = '#ffffff'; bCtx.lineWidth = 10; bCtx.lineCap = 'round';
+bCtx.beginPath(); bCtx.arc(64, 64, 34, 0.4, Math.PI * 2 - 0.4); bCtx.stroke();
+bCtx.fillStyle = '#ffffff';
+bCtx.beginPath(); bCtx.moveTo(68, 36); bCtx.lineTo(50, 68); bCtx.lineTo(66, 68); bCtx.lineTo(60, 96); bCtx.lineTo(80, 60); bCtx.lineTo(64, 60); bCtx.closePath(); bCtx.fill();
+const btnIconTex = new THREE.CanvasTexture(btnIconCanvas);
+const starterIcon = new THREE.Mesh(
+  new THREE.CircleGeometry(0.068, 32),
+  new THREE.MeshBasicMaterial({ map: btnIconTex, transparent: true })
+);
+starterIcon.position.set(0, 0.042, 0);
+starterIcon.rotation.x = -Math.PI / 2;
+starterBtn.add(starterIcon);
+
+// Throttle Grip Pivot (rotates around X axis when revved in S09!)
+const throttleGroup = new THREE.Group();
+throttleGroup.position.set(0.46, 0.08, 0);
+set2.add(throttleGroup);
+
+const gripCollar = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.115, 0.115, 0.06, 32),
+  MAT.orangeBrand
+);
+gripCollar.rotation.z = Math.PI / 2;
+gripCollar.position.x = -0.44;
+throttleGroup.add(gripCollar);
+
+const gripCore = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.102, 0.102, 0.86, 32),
+  MAT.darkRubber
+);
+gripCore.rotation.z = Math.PI / 2;
+throttleGroup.add(gripCore);
+
+// Tactile rubber grip ribs (shows rotation clearly!)
+for (let i = 0; i < 10; i++) {
+  const ang = (i / 10) * Math.PI * 2;
+  const rib = new THREE.Mesh(
+    new THREE.BoxGeometry(0.76, 0.016, 0.018),
+    i === 0 ? MAT.orangeBrand : MAT.castAluDark
+  );
+  rib.position.set(0, Math.cos(ang) * 0.102, Math.sin(ang) * 0.102);
+  rib.rotation.x = -ang;
+  throttleGroup.add(rib);
+}
+
+const barEnd = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.088, 0.095, 0.12, 32),
+  MAT.chrome
+);
+barEnd.rotation.z = Math.PI / 2;
+barEnd.position.x = 0.49;
+throttleGroup.add(barEnd);
+
+// Safe ring around throttle grip for S14 ("tanpa putar gas")
+const s14SafeRing = new THREE.Mesh(
+  new THREE.TorusGeometry(0.24, 0.016, 16, 48),
+  MAT.glowSafe.clone()
+);
+s14SafeRing.position.set(0.46, 0.08, 0.12);
+s14SafeRing.visible = false;
+set2.add(s14SafeRing);
+
+// Digital LCD Instrument Cluster (above handlebar)
+const dashGroup = new THREE.Group();
+dashGroup.position.set(0.04, 0.78, -0.06);
+dashGroup.rotation.x = 0.08;
+set2.add(dashGroup);
+
+const dashHousing = new THREE.Mesh(
+  new RoundedBoxGeometry(1.66, 0.76, 0.16, 5, 0.06),
+  MAT.castAluDark
+);
+dashGroup.add(dashHousing);
+
+const dashRim = new THREE.Mesh(
+  new RoundedBoxGeometry(1.56, 0.66, 0.17, 4, 0.045),
+  MAT.chrome
+);
+dashGroup.add(dashRim);
+
+// Live Dynamic LCD CanvasTexture
+const lcdCanvas = document.createElement('canvas');
+lcdCanvas.width = 768; lcdCanvas.height = 340;
+const lcdCtx = lcdCanvas.getContext('2d');
+const lcdTex = new THREE.CanvasTexture(lcdCanvas);
+lcdTex.colorSpace = THREE.SRGBColorSpace;
+
+let lastLcdKey = '';
+function updateLcd({ power = 1, rpm = 1400, fuel = 6, mode = 'IDLE' }) {
+  const key = `${power.toFixed(2)}_${Math.round(rpm / 100)}_${fuel}_${mode}`;
+  if (key === lastLcdKey) return;
+  lastLcdKey = key;
+  const ctx = lcdCtx;
+  ctx.fillStyle = '#090d1a';
+  ctx.fillRect(0, 0, 768, 340);
+
+  if (power <= 0.05) {
+    lcdTex.needsUpdate = true;
+    return;
+  }
+
+  ctx.globalAlpha = Math.min(1, power);
+  // Subtle dark blue LCD backlight gradient
+  const bg = ctx.createLinearGradient(0, 0, 0, 340);
+  bg.addColorStop(0, '#0f1c38');
+  bg.addColorStop(1, '#080e1f');
+  ctx.fillStyle = bg;
+  ctx.fillRect(14, 14, 740, 312);
+
+  // Header status pills
+  ctx.fillStyle = mode === 'REDLINE' ? '#e11d48' : (mode === 'SAFE' ? '#0fa968' : '#38bdf8');
+  ctx.font = '800 24px "Space Grotesk", sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(mode === 'REDLINE' ? '⚠ COLD REV WARNING' : (mode === 'SAFE' ? '✓ EFI COLD IDLE OK' : 'EFI SYSTEM READY'), 36, 58);
+
+  // 10-bar Tachometer
+  const activeBars = Math.min(10, Math.max(0, Math.round((rpm / 9000) * 10)));
+  for (let i = 0; i < 10; i++) {
+    const bx = 36 + i * 50;
+    const bh = 38 + i * 11;
+    const by = 228 - bh;
+    const on = i < activeBars;
+    if (on) {
+      ctx.fillStyle = i >= 7 ? '#ff334b' : (i >= 5 ? '#f59e0b' : '#22d3ee');
+    } else {
+      ctx.fillStyle = 'rgba(255,255,255,0.10)';
+    }
+    ctx.beginPath();
+    ctx.roundRect(bx, by, 38, bh, 6);
+    ctx.fill();
+  }
+
+  // Big RPM digital readout
+  ctx.fillStyle = rpm >= 6500 ? '#ff4d63' : '#ffffff';
+  ctx.font = '700 66px "Space Grotesk", sans-serif';
+  ctx.fillText(`${Math.round(rpm)}`, 36, 304);
+  ctx.fillStyle = 'rgba(255,255,255,0.6)';
+  ctx.font = '700 26px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('RPM', 230, 302);
+
+  // Right-side 6-bar FUEL gauge
+  ctx.fillStyle = fuel <= 1 ? '#ff4d63' : 'rgba(255,255,255,0.85)';
+  ctx.font = '800 24px "Space Grotesk", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('FUEL', 654, 62);
+
+  for (let i = 0; i < 6; i++) {
+    const segIdx = 5 - i; // 0 is bottom
+    const fy = 82 + i * 36;
+    const on = segIdx < fuel;
+    ctx.fillStyle = on ? (segIdx === 0 ? '#ef4444' : '#f8fafc') : 'rgba(255,255,255,0.10)';
+    ctx.beginPath();
+    ctx.roundRect(592, fy, 124, 26, 6);
+    ctx.fill();
+  }
+  ctx.fillStyle = fuel <= 1 ? '#ff4d63' : 'rgba(255,255,255,0.5)';
+  ctx.font = '700 20px "Space Grotesk", sans-serif';
+  ctx.fillText(fuel <= 1 ? 'LOW' : 'E — F', 654, 316);
+
+  ctx.globalAlpha = 1;
+  lcdTex.needsUpdate = true;
+}
+updateLcd({ power: 1, rpm: 1400, fuel: 6, mode: 'IDLE' });
+
+const dashScreen = new THREE.Mesh(
+  new THREE.PlaneGeometry(1.48, 0.58),
+  new THREE.MeshBasicMaterial({ map: lcdTex })
+);
+dashScreen.position.z = 0.088;
+dashGroup.add(dashScreen);
+
+// Glass reflection glaze over LCD
+const dashGlass = new THREE.Mesh(
+  new THREE.PlaneGeometry(1.50, 0.60),
+  MAT.glassClear
+);
+dashGlass.position.z = 0.092;
+dashGroup.add(dashGlass);
+
+// =========================================================================
+// 5. SET 3 (X = 32): PRECISION 4-STROKE SINGLE-CYLINDER PBR CUTAWAY ENGINE
+// =========================================================================
+const set3 = new THREE.Group();
+set3.position.set(32, 0, 0);
+scene.add(set3);
+
+const engine = new THREE.Group();
+set3.add(engine);
+
+// Back dark cast crankcase + cylinder housing wall (gives real 3D cavity depth!)
+const backWall = new THREE.Mesh(
+  new RoundedBoxGeometry(1.58, 2.38, 0.24, 4, 0.04),
+  MAT.castAluDark
+);
+backWall.position.set(0, 0.58, -0.34);
+engine.add(backWall);
+
+// Left & Right Cast Aluminum Cylinder Walls + Cooling Fins (clean cutaway front!)
+const leftWall = new THREE.Mesh(new RoundedBoxGeometry(0.24, 1.48, 0.54, 3, 0.025), MAT.castAlu);
+leftWall.position.set(-0.62, 0.64, -0.06);
+const rightWall = new THREE.Mesh(new RoundedBoxGeometry(0.24, 1.48, 0.54, 3, 0.025), MAT.castAlu);
+rightWall.position.set(0.62, 0.64, -0.06);
+engine.add(leftWall, rightWall);
+
+// Bright machined cutaway faces on front edges (signature @iqbalsuryapr crisp section!)
+const cutLeft = new THREE.Mesh(new THREE.PlaneGeometry(0.21, 1.44), MAT.cutFace);
+cutLeft.position.set(-0.62, 0.64, 0.212);
+const cutRight = new THREE.Mesh(new THREE.PlaneGeometry(0.21, 1.44), MAT.cutFace);
+cutRight.position.set(0.62, 0.64, 0.212);
+engine.add(cutLeft, cutRight);
+
+// 8 Horizontal Cast Aluminum Cooling Fins (both sides)
+for (let i = 0; i < 8; i++) {
+  const fy = 0.06 + i * 0.165;
+  const finL = new THREE.Mesh(new RoundedBoxGeometry(0.28, 0.048, 0.50, 2, 0.012), MAT.castAlu);
+  finL.position.set(-0.84, fy, -0.06);
+  const finR = new THREE.Mesh(new RoundedBoxGeometry(0.28, 0.048, 0.50, 2, 0.012), MAT.castAlu);
+  finR.position.set(0.84, fy, -0.06);
+  engine.add(finL, finR);
+}
+
+// Cylinder Head Top Cap
+const headTop = new THREE.Mesh(new RoundedBoxGeometry(1.66, 0.22, 0.58, 3, 0.03), MAT.castAlu);
+headTop.position.set(0, 1.78, -0.06);
+engine.add(headTop);
+
+// Head side walls enclosing camshaft + valve springs chamber
+const headSideL = new THREE.Mesh(new RoundedBoxGeometry(0.22, 0.52, 0.54, 3, 0.02), MAT.castAlu);
+headSideL.position.set(-0.66, 1.46, -0.06);
+const headSideR = new THREE.Mesh(new RoundedBoxGeometry(0.22, 0.52, 0.54, 3, 0.02), MAT.castAlu);
+headSideR.position.set(0.66, 1.46, -0.06);
+engine.add(headSideL, headSideR);
+
+// Honed Brushed-Steel Cylinder Liner (OPEN front cutaway toward +Z! thetaStart=PI/2 sweeps +X -> -Z -> -X)
+const linerMat = new THREE.MeshStandardMaterial({
+  color: 0x8f9aa8, metalness: 0.88, roughness: 0.28,
+  bumpMap: brushedBump, bumpScale: 0.004, envMapIntensity: 1.15,
+  side: THREE.DoubleSide
+});
+const cylinderLiner = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.47, 0.47, 1.24, 48, 1, true, Math.PI * 0.5, Math.PI),
+  linerMat
+);
+cylinderLiner.position.set(0, 0.58, -0.04);
+engine.add(cylinderLiner);
+
+// Lubricated Oil Sheen Film inside liner (fades in during S15, open front!)
+const oilSheenMat = new THREE.MeshPhysicalMaterial({
+  color: 0xd97a06, emissive: 0x6b3200, emissiveIntensity: 0.25,
+  metalness: 0.1, roughness: 0.06, transparent: true, opacity: 0.0,
+  side: THREE.DoubleSide, depthWrite: false
+});
+const linerOilFilm = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.458, 0.458, 1.18, 40, 1, true, Math.PI * 0.54, Math.PI * 0.92),
+  oilSheenMat
+);
+linerOilFilm.position.set(0, 0.58, -0.04);
+engine.add(linerOilFilm);
+
+// Spark Plug at top center of cylinder head
+const sparkGroup = new THREE.Group();
+sparkGroup.position.set(0, 1.90, -0.04);
+engine.add(sparkGroup);
+const spNut = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.09, 6), MAT.chrome);
+const spCeramic = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.062, 0.28, 24), MAT.ceramic);
+spCeramic.position.y = 0.16;
+const spTip = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.07, 16), MAT.chrome);
+spTip.position.y = 0.32;
+const spElectrode = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.18, 16), MAT.brushedSteel);
+spElectrode.position.y = -0.14;
+sparkGroup.add(spNut, spCeramic, spTip, spElectrode);
+
+// Overhead Camshaft + Cam Lobes + Dual Helical Chrome Valve Springs + Valves
+const camGroup = new THREE.Group();
+camGroup.position.set(0, 1.54, -0.04);
+engine.add(camGroup);
+
+const camShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 1.18, 28), MAT.chrome);
+camShaft.rotation.z = Math.PI / 2;
+camGroup.add(camShaft);
+
+const camLobeL = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.08, 24), MAT.brushedSteel);
+camLobeL.rotation.z = Math.PI / 2;
+camLobeL.scale.set(1, 1, 1.38);
+camLobeL.position.set(-0.28, 0, 0.022);
+const camLobeR = camLobeL.clone();
+camLobeR.position.set(0.28, 0, -0.022);
+camGroup.add(camLobeL, camLobeR);
+
+const valveL = new THREE.Group();
+valveL.position.set(-0.28, 1.16, -0.04);
+const valveR = new THREE.Group();
+valveR.position.set(0.28, 1.16, -0.04);
+engine.add(valveL, valveR);
+
+function buildValveAssembly(vGroup) {
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.42, 20), MAT.chrome);
+  stem.position.y = 0.15;
+  const head = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.04, 0.045, 28), MAT.brushedSteel);
+  head.position.y = -0.04;
+  const retainer = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.088, 0.028, 24), MAT.castAlu);
+  retainer.position.y = 0.34;
+  const spring = createHelicalSpring(0.072, 0.31, 6, 0.014, MAT.chrome);
+  spring.position.y = 0.02;
+  vGroup.add(stem, head, retainer, spring);
+  return { spring, stem, head, retainer };
+}
+const vAsmL = buildValveAssembly(valveL);
+const vAsmR = buildValveAssembly(valveR);
+
+// Piston Assembly (Machined Aluminum + 3 Chrome Rings + Wrist Pin)
+const pistonGroup = new THREE.Group();
+pistonGroup.position.set(0, 0.65, -0.04);
+engine.add(pistonGroup);
+
+const pistonBody = new THREE.Mesh(new THREE.CylinderGeometry(0.435, 0.435, 0.42, 48), MAT.pistonAlu);
+pistonGroup.add(pistonBody);
+
+// 3 Precision Chrome Piston Rings
+for (let r = 0; r < 3; r++) {
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.440, 0.011, 14, 52), MAT.chrome);
+  ring.rotation.x = Math.PI / 2;
+  ring.position.y = 0.145 - r * 0.048;
+  pistonGroup.add(ring);
+}
+
+// Recessed wrist pin bore + chrome pin
+const pinBoss = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.88, 28), MAT.castAluDark);
+pinBoss.rotation.x = Math.PI / 2;
+pinBoss.position.set(0, -0.05, 0.01);
+const wristPin = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.078, 0.90, 28), MAT.chrome);
+wristPin.rotation.x = Math.PI / 2;
+wristPin.position.set(0, -0.05, 0.01);
+pistonGroup.add(pinBoss, wristPin);
+
+// Crankcase Lower Cavity + Counterweighted Crankshaft + Connecting Rod
+const crankcaseL = new THREE.Mesh(new RoundedBoxGeometry(0.24, 0.86, 0.56, 3, 0.03), MAT.castAluDark);
+crankcaseL.position.set(-0.70, -0.44, -0.06);
+const crankcaseR = new THREE.Mesh(new RoundedBoxGeometry(0.24, 0.86, 0.56, 3, 0.03), MAT.castAluDark);
+crankcaseR.position.set(0.70, -0.44, -0.06);
+const sumpFloor = new THREE.Mesh(new RoundedBoxGeometry(1.66, 0.16, 0.58, 3, 0.03), MAT.castAluDark);
+sumpFloor.position.set(0, -0.92, -0.06);
+engine.add(crankcaseL, crankcaseR, sumpFloor);
+
+const crankCenterY = -0.34;
+const crankRadius = 0.24;
+const rodLength = 0.86;
+
+const crankGroup = new THREE.Group();
+crankGroup.position.set(0, crankCenterY, -0.04);
+engine.add(crankGroup);
+
+const crankWeb = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.12, 36), MAT.brushedSteel);
+crankWeb.rotation.x = Math.PI / 2;
+crankWeb.position.z = -0.06;
+const crankHub = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.24, 24), MAT.chrome);
+crankHub.rotation.x = Math.PI / 2;
+const crankPin = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.22, 24), MAT.chrome);
+crankPin.rotation.x = Math.PI / 2;
+crankPin.position.set(0, crankRadius, 0.04);
+crankGroup.add(crankWeb, crankHub, crankPin);
+
+// Connecting Rod (pivots cleanly between crankPin and piston wrist pin)
+const conRod = new THREE.Group();
+engine.add(conRod);
+const rodBeam = new THREE.Mesh(new RoundedBoxGeometry(0.11, rodLength, 0.07, 2, 0.015), MAT.brushedSteel);
+rodBeam.position.y = rodLength * 0.5;
+const rodBigEnd = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.10, 24), MAT.castAlu);
+rodBigEnd.rotation.x = Math.PI / 2;
+conRod.add(rodBeam, rodBigEnd);
+
+// Oil Sump Pool (Glossy Golden-Amber Oil at Bottom)
+const oilPool = new THREE.Mesh(
+  new RoundedBoxGeometry(1.18, 0.28, 0.48, 4, 0.04),
+  MAT.oilAmber
+);
+oilPool.position.set(0, -0.71, -0.04);
+engine.add(oilPool);
+
+// Transparent cutaway front glass over oil sump
+const sumpGlass = new THREE.Mesh(
+  new THREE.PlaneGeometry(1.22, 0.34),
+  MAT.glassClear
+);
+sumpGlass.position.set(0, -0.69, 0.22);
+engine.add(sumpGlass);
+
+// Meshing Brass Oil Pump Gears (bottom right!)
+const pumpGear1 = createGearMesh(0.135, 10, 0.07, MAT.brass);
+pumpGear1.position.set(0.56, -0.58, 0.14);
+const pumpGear2 = createGearMesh(0.135, 10, 0.07, MAT.brass);
+pumpGear2.position.set(0.56, -0.34, 0.14);
+engine.add(pumpGear1, pumpGear2);
+
+// Side Oil Gallery Channel (glass tube on right side of cylinder showing rising oil!)
+const galleryTube = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.056, 0.056, 1.98, 20),
+  MAT.glassClear
+);
+galleryTube.position.set(0.62, 0.54, 0.16);
+engine.add(galleryTube);
+
+// Rising continuous oil column inside side gallery
+const oilColumnGeo = new THREE.CylinderGeometry(0.042, 0.042, 1.0, 20);
+oilColumnGeo.translate(0, 0.5, 0); // origin at bottom!
+const oilColumn = new THREE.Mesh(oilColumnGeo, MAT.oilAmber);
+oilColumn.position.set(0.62, -0.44, 0.16);
+oilColumn.scale.y = 0.01;
+engine.add(oilColumn);
+
+// Animated oil droplets (falling by gravity in S05, rising beads in S08/S15)
+const oilDrops = [];
+for (let i = 0; i < 12; i++) {
+  const d = new THREE.Mesh(new THREE.SphereGeometry(0.034, 16, 16), MAT.oilAmber);
+  d.scale.set(0.85, 1.35, 0.85);
+  d.visible = false;
+  engine.add(d);
+  oilDrops.push(d);
+}
+
+// Overhead oil mist/film coating droplets on camshaft (S15)
+const headOilBeads = [];
+for (let i = 0; i < 8; i++) {
+  const b = new THREE.Mesh(new THREE.SphereGeometry(0.028, 14, 14), MAT.oilAmber);
+  b.position.set(-0.42 + i * 0.12, 1.54 + (i % 2 === 0 ? 0.05 : -0.05), 0.05);
+  b.visible = false;
+  engine.add(b);
+  headOilBeads.push(b);
+}
+
+// S10 Dry Friction Ring & Micro-Sparks
+const frictionRing = new THREE.Mesh(
+  new THREE.TorusGeometry(0.52, 0.022, 16, 56),
+  MAT.glowDanger.clone()
+);
+frictionRing.position.set(0, 0.72, 0.28);
+frictionRing.visible = false;
+engine.add(frictionRing);
+
+const frictionSparks = [];
+for (let i = 0; i < 18; i++) {
+  const sp = new THREE.Mesh(new THREE.OctahedronGeometry(0.022, 0), MAT.sparkGold);
+  sp.visible = false;
+  engine.add(sp);
+  frictionSparks.push(sp);
+}
+
+// S15 Safe Lubrication Emerald Ring around Camshaft & Valves
+const safeCamRing = new THREE.Mesh(
+  new THREE.TorusGeometry(0.46, 0.020, 16, 56),
+  MAT.glowSafe.clone()
+);
+safeCamRing.position.set(0, 1.42, 0.28);
+safeCamRing.visible = false;
+engine.add(safeCamRing);
+
+// =========================================================================
+// 6. SET 4 (X = 48): EFI ECU + FUEL INJECTOR MIST (S12) & UNEVEN HEAT (S13b)
+// =========================================================================
+const set4 = new THREE.Group();
+set4.position.set(48, 0, 0);
+scene.add(set4);
+
+// ECU Module (Left)
+const ecuGroup = new THREE.Group();
+ecuGroup.position.set(-0.58, 0.56, 0);
+set4.add(ecuGroup);
+
+const ecuBox = new THREE.Mesh(new RoundedBoxGeometry(0.76, 0.86, 0.18, 4, 0.035), MAT.castAluDark);
+ecuGroup.add(ecuBox);
+for (let i = 0; i < 4; i++) {
+  const fin = new THREE.Mesh(new RoundedBoxGeometry(0.64, 0.032, 0.04, 2, 0.008), MAT.brushedSteel);
+  fin.position.set(0, 0.28 - i * 0.075, 0.10);
+  ecuGroup.add(fin);
+}
+
+// ECU Front Label Plate
+const ecuCanvas = document.createElement('canvas');
+ecuCanvas.width = 256; ecuCanvas.height = 128;
+const eCtx = ecuCanvas.getContext('2d');
+eCtx.fillStyle = '#1e2436'; eCtx.fillRect(0, 0, 256, 128);
+eCtx.fillStyle = '#ffffff'; eCtx.font = '800 54px "Space Grotesk", sans-serif';
+eCtx.textAlign = 'center'; eCtx.fillText('ECU', 128, 66);
+eCtx.fillStyle = '#38e8ff'; eCtx.font = '700 22px "Plus Jakarta Sans", sans-serif';
+eCtx.fillText('AUTO EFI CONTROL', 128, 102);
+const ecuTex = new THREE.CanvasTexture(ecuCanvas);
+ecuTex.colorSpace = THREE.SRGBColorSpace;
+const ecuLabel = new THREE.Mesh(new THREE.PlaneGeometry(0.58, 0.28), new THREE.MeshBasicMaterial({ map: ecuTex }));
+ecuLabel.position.set(0, -0.14, 0.095);
+ecuGroup.add(ecuLabel);
+
+const ecuLed = new THREE.Mesh(new THREE.SphereGeometry(0.032, 16, 16), MAT.glowSafe);
+ecuLed.position.set(0.24, -0.32, 0.098);
+ecuGroup.add(ecuLed);
+
+// Data wire harness connecting ECU -> Injector
+const wireMesh = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.022, 0.022, 0.96, 16),
+  MAT.darkRubber
+);
+wireMesh.rotation.z = Math.PI / 2;
+wireMesh.position.set(0.08, 0.62, 0);
+set4.add(wireMesh);
+
+// Animated emerald-cyan ECU signal pulses
+const ecuPulses = [];
+for (let i = 0; i < 5; i++) {
+  const p = new THREE.Mesh(new THREE.SphereGeometry(0.044, 16, 16), MAT.glowCyan);
+  p.position.set(-0.2 + i * 0.16, 0.62, 0.03);
+  set4.add(p);
+  ecuPulses.push(p);
+}
+
+// Angled Fuel Injector + Brushed Cutaway Intake Port
+const injectorGroup = new THREE.Group();
+injectorGroup.position.set(0.62, 0.56, 0);
+injectorGroup.rotation.z = -0.46;
+set4.add(injectorGroup);
+
+const injCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.16, 24), MAT.orangeBrand);
+injCollar.position.y = 0.24;
+const injBody = new THREE.Mesh(new THREE.CylinderGeometry(0.076, 0.068, 0.34, 24), MAT.castAluDark);
+const injNozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.032, 0.16, 24), MAT.chrome);
+injNozzle.position.y = -0.22;
+const fuelRail = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.65, 20), MAT.chrome);
+fuelRail.position.set(0, 0.56, 0);
+injectorGroup.add(injCollar, injBody, injNozzle, fuelRail);
+
+// Cutaway Intake Runner (OPEN toward +Z camera so fuel mist is 100% visible inside!)
+const intakePort = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.30, 0.30, 0.92, 32, 1, true, Math.PI * 0.5, Math.PI),
+  new THREE.MeshStandardMaterial({
+    color: 0x9aa4b2, metalness: 0.86, roughness: 0.26,
+    bumpMap: brushedBump, bumpScale: 0.004, side: THREE.DoubleSide
+  })
+);
+intakePort.position.set(0.76, -0.02, -0.04);
+intakePort.rotation.z = 0.52;
+set4.add(intakePort);
+
+// Atomized Fuel Mist Spray Particles
+const fuelMist = [];
+for (let i = 0; i < 26; i++) {
+  const m = new THREE.Mesh(
+    new THREE.SphereGeometry(0.018 + (i % 3) * 0.006, 10, 10),
+    new THREE.MeshBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.78 })
+  );
+  set4.add(m);
+  fuelMist.push(m);
+}
+
+// S13b: Static Overheated Air-Cooled Cylinder Block (X = +4.6 relative to Set 4)
+const heatBlock = new THREE.Group();
+heatBlock.position.set(4.6, 0.45, 0);
+set4.add(heatBlock);
+
+const heatCoreMat = MAT.castAlu.clone();
+const heatCore = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.44, 1.26, 36), heatCoreMat);
+heatBlock.add(heatCore);
+
+const heatFins = [];
+for (let i = 0; i < 9; i++) {
+  const fm = MAT.castAlu.clone();
+  const fin = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.68, 0.045, 36), fm);
+  fin.position.y = -0.48 + i * 0.125;
+  heatBlock.add(fin);
+  heatFins.push({ mesh: fin, mat: fm, ratio: i / 8 }); // 0 = cool bottom, 1 = scorching top!
+}
+const heatBase = new THREE.Mesh(new RoundedBoxGeometry(1.12, 0.36, 0.84, 4, 0.04), MAT.castAluDark);
+heatBase.position.y = -0.78;
+heatBlock.add(heatBase);
+
+// =========================================================================
+// 7. SET 5 (X = 64): MORNING ASPHALT ROAD CRUISING SCENE (S16)
+// =========================================================================
+const set5 = new THREE.Group();
+set5.position.set(64, 0, 0);
+scene.add(set5);
+
+const roadMesh = new THREE.Mesh(
+  new THREE.PlaneGeometry(18, 6.5),
+  new THREE.MeshStandardMaterial({
+    map: asphaltTex, roughness: 0.76, metalness: 0.06, envMapIntensity: 0.6
+  })
+);
+roadMesh.rotation.x = -Math.PI / 2;
+roadMesh.receiveShadow = true;
+set5.add(roadMesh);
+
+// Scrolling white dashed center lane markings
+const roadDashes = [];
+for (let i = 0; i < 9; i++) {
+  const dash = new THREE.Mesh(
+    new THREE.BoxGeometry(0.92, 0.012, 0.14),
+    new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.55 })
+  );
+  dash.position.set(-7.5 + i * 2.1, 0.008, 0.62);
+  set5.add(dash);
+  roadDashes.push(dash);
+}
+
+// Roadside morning reflector posts scrolling past
+const roadPosts = [];
+for (let i = 0; i < 7; i++) {
+  const postG = new THREE.Group();
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.048, 0.85, 16), MAT.ceramic);
+  pole.position.y = 0.425;
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.046, 0.14, 16), MAT.orangeBrand);
+  band.position.y = 0.68;
+  postG.add(pole, band);
+  postG.position.set(-8 + i * 2.8, 0, -1.45);
+  set5.add(postG);
+  roadPosts.push(postG);
+}
+
+const roadBikeHolder = new THREE.Group();
+set5.add(roadBikeHolder);
+
+// Warm morning sunrise spotlight on road bike
+const roadHeadlight = new THREE.SpotLight(0xfff4d8, 22, 8, Math.PI * 0.28, 0.72, 1.4);
+roadHeadlight.position.set(0.8, 0.78, 0);
+roadHeadlight.target.position.set(3.4, 0, 0);
+set5.add(roadHeadlight);
+set5.add(roadHeadlight.target);
+
+// =========================================================================
+// 8. LOAD REALISTIC HONDA VARIO 150 GLB INTO SET 1 & SET 5
+// =========================================================================
+let garageBikeRefs = { frontWheel: null, rearWheel: null, root: null };
+let roadBikeRefs = { frontWheel: null, rearWheel: null, root: null };
+
+function prepLoadedBike(gltfScene, holder) {
+  const root = gltfScene;
+  root.traverse(obj => {
+    if (obj.isMesh) {
+      obj.castShadow = true;
+      obj.receiveShadow = true;
+      if (obj.material) {
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        mats.forEach(m => {
+          const lowName = (m.name || '').toLowerCase();
+          if (!m.map && m.color) {
+            const c = m.color;
+            if (lowName.startsWith('1bodiputi') && c.b > 0.15) {
+              // Fairing body panels -> JPD Pearl Metallic White
+              m.color.setHex(0xebeef5);
+              m.metalness = 0.22;
+              m.roughness = 0.14;
+            } else if (
+              lowName.startsWith('titan') ||
+              (lowName.startsWith('1silv') && c.b > 0.40 && c.g < 0.15) ||
+              (lowName.startsWith('1bodiputi') && c.b < 0.08) ||
+              (c.r > 0.45 && c.b > 0.35 && c.g < 0.25)
+            ) {
+              // Calipers & anodized shock/hub hardware -> JPD Signal Orange metallic
+              m.color.setHex(0xef5f18);
+              m.metalness = 0.82;
+              m.roughness = 0.22;
+            }
+          }
+          if ('envMapIntensity' in m) m.envMapIntensity = 1.25;
+          m.needsUpdate = true;
+        });
+      }
+    }
+  });
+
+  // Auto-ground exact Y = 0 and normalize length to ~1.93m along X
+  root.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(root);
+  const size = new THREE.Vector3();
+  const center = new THREE.Vector3();
+  box.getSize(size);
+  box.getCenter(center);
+
+  // If bike extends more along Z than X, rotate to face +X
+  if (size.z > size.x * 1.15) {
+    root.rotation.y = Math.PI / 2;
+    root.updateMatrixWorld(true);
+    box.setFromObject(root);
+    box.getSize(size);
+    box.getCenter(center);
+  }
+
+  const scale = 1.93 / Math.max(0.1, size.x);
+  root.scale.setScalar(scale);
+  root.updateMatrixWorld(true);
+  const box2 = new THREE.Box3().setFromObject(root);
+  const c2 = new THREE.Vector3();
+  box2.getCenter(c2);
+  root.position.set(-c2.x, -box2.min.y, -c2.z);
+
+  holder.add(root);
+
+  let frontWheel = null, rearWheel = null;
+  root.traverse(o => {
+    const n = (o.name || '').toLowerCase();
+    if (!frontWheel && (n.includes('jpd_frontwheel_pivot') || n.includes('frontwheel') || n.includes('wheel_front'))) frontWheel = o;
+    if (!rearWheel && (n.includes('jpd_rearwheel_pivot') || n.includes('rearwheel') || n.includes('wheel_rear'))) rearWheel = o;
+  });
+  return { root, frontWheel, rearWheel };
+}
+
+function loadHeroMotorcycleGLB() {
+  return new Promise((resolve, reject) => {
+    const loader = new GLTFLoader();
+    loader.load(
+      './blender_pipeline/assets/motor_hero.glb',
+      (gltf) => {
+        const cloneForRoad = gltf.scene.clone(true);
+        garageBikeRefs = prepLoadedBike(gltf.scene, garageBikeHolder);
+        roadBikeRefs = prepLoadedBike(cloneForRoad, roadBikeHolder);
+        resolve();
+      },
+      undefined,
+      (err) => {
+        console.error('Failed to load motor_hero.glb:', err);
+        reject(err);
+      }
+    );
+  });
+}
+
+// =========================================================================
+// 9. EXACT TIMED SUBTITLES (1:1 FROM ep14_subs.json)
+// =========================================================================
+const SUBS = [
+  { start: 0.00, end: 1.25, text: "Katanya motor injeksi", highlight: "injeksi" },
+  { start: 1.25, end: 2.45, text: "nggak perlu dipanasin,", highlight: "dipanasin" },
+  { start: 2.80, end: 3.90, text: "tapi ada juga yang manasin" },
+  { start: 3.90, end: 4.90, text: "sampai 10 menit.", highlight: "10 menit" },
+  { start: 5.29, end: 6.75, text: "Dua-duanya keliru.", highlight: "keliru" },
+  { start: 7.13, end: 8.45, text: "Lihat apa yang terjadi" },
+  { start: 8.45, end: 9.85, text: "di dalam mesinmu pagi hari.", highlight: "mesinmu" },
+  { start: 10.27, end: 11.75, text: "Semalaman motor mati," },
+  { start: 11.75, end: 13.15, text: "hampir seluruh oli", highlight: "oli" },
+  { start: 13.15, end: 14.55, text: "turun ke dasar mesin.", highlight: "dasar mesin" },
+  { start: 14.92, end: 17.05, text: "Saat dingin, oli lebih kental.", highlight: "lebih kental" },
+  { start: 17.40, end: 18.85, text: "Begitu starter ditekan,", highlight: "starter" },
+  { start: 18.85, end: 20.65, text: "pompa butuh beberapa detik", highlight: "beberapa detik" },
+  { start: 20.65, end: 23.60, text: "dorong oli ke silinder & noken as.", highlight: "silinder" },
+  { start: 23.82, end: 25.65, text: "Kalau gas langsung geber tinggi,", highlight: "geber tinggi" },
+  { start: 25.65, end: 28.45, text: "piston melesat sebelum oli merata.", highlight: "piston" },
+  { start: 28.72, end: 30.05, text: "Gesekan logam jadi berat,", highlight: "Gesekan logam" },
+  { start: 30.05, end: 31.80, text: "mesin lebih cepat aus.", highlight: "cepat aus" },
+  { start: 32.07, end: 33.75, text: "Sebaliknya, manasin 10 menit", highlight: "10 menit" },
+  { start: 33.75, end: 35.45, text: "juga nggak perlu." },
+  { start: 35.76, end: 37.80, text: "Motor injeksi punya ECU", highlight: "ECU" },
+  { start: 37.80, end: 40.10, text: "atur putaran mesin saat dingin." },
+  { start: 40.35, end: 42.15, text: "Diam lama bikin bensin boros", highlight: "boros" },
+  { start: 42.15, end: 44.00, text: "dan panas tidak merata.", highlight: "tidak merata" },
+  { start: 44.29, end: 45.48, text: "Jadi pagi hari," },
+  { start: 45.48, end: 47.25, text: "cukup lakukan tiga langkah ini.", highlight: "tiga langkah" },
+  { start: 47.58, end: 50.68, text: "Pertama, nyalakan tanpa putar gas.", highlight: "Pertama" },
+  { start: 50.94, end: 52.85, text: "Kedua, tunggu 30-60 detik", highlight: "30-60 detik" },
+  { start: 52.85, end: 54.80, text: "agar oli naik penuh.", highlight: "oli naik" },
+  { start: 55.07, end: 57.05, text: "Ketiga, jalan pelan gas rendah", highlight: "Ketiga" },
+  { start: 57.05, end: 58.98, text: "di beberapa menit awal." },
+  { start: 59.22, end: 62.25, text: "Bikin mesin aus bukan lupa manasin lama," },
+  { start: 62.25, end: 65.65, text: "tapi dipaksa saat oli belum naik.", highlight: "oli belum naik" },
+  { start: 65.80, end: 68.20, text: "Jadi... jangan panik dulu.", highlight: "jangan panik dulu" }
+];
+
+// =========================================================================
+// 10. DETERMINISTIC TIMELINE & DIRECTOR'S CUT CHOREOGRAPHY (0.00s - 72.40s)
+// =========================================================================
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * clamp(t, 0, 1);
+const easeOutCubic = t => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+const easeInOutSine = t => -(Math.cos(Math.PI * clamp(t, 0, 1)) - 1) / 2;
+
+const domProg = document.getElementById('prog-fill');
+const domHook = document.getElementById('hook-card');
+const domFocusWrap = document.getElementById('focus-pill-wrap');
+const domFocusPill = document.getElementById('focus-pill');
+const domFocusBadge = document.getElementById('focus-badge');
+const domFocusLabel = document.getElementById('focus-label');
+const domStepDots = document.getElementById('step-dots');
+const domMetric = document.getElementById('metric-chip');
+const domSub = document.getElementById('sub-text');
+const domOutro = document.getElementById('outro-layer');
+const domAccount = document.getElementById('account-tag');
+
+function setStageMood(mood) {
+  const map = {
+    indigo: 'radial-gradient(circle at 50% 44%, #272b6c 0%, #141740 52%, #090b1f 100%)',
+    cold:   'radial-gradient(circle at 50% 44%, #1e355c 0%, #101d38 52%, #080e1d 100%)',
+    danger: 'radial-gradient(circle at 50% 44%, #4b1a36 0%, #231029 52%, #0d0818 100%)',
+    ecu:    'radial-gradient(circle at 50% 44%, #193654 0%, #0f1b38 52%, #070d1d 100%)',
+    safe:   'radial-gradient(circle at 50% 44%, #14444a 0%, #0f2536 52%, #08101c 100%)',
+    morning:'radial-gradient(circle at 50% 38%, #343472 0%, #1a1a46 52%, #0b0c22 100%)'
+  };
+  stageEl.style.background = map[mood] || map.indigo;
+}
+
+function updateSubtitle(t) {
+  let active = null;
+  for (let i = 0; i < SUBS.length; i++) {
+    if (t >= SUBS[i].start && t < SUBS[i].end) { active = SUBS[i]; break; }
+  }
+  if (!active) {
+    domSub.innerHTML = '';
+    return;
+  }
+  const safeText = active.text.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  if (active.highlight && active.text.includes(active.highlight)) {
+    const safeHl = active.highlight.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    domSub.innerHTML = safeText.replace(safeHl, `<span class="hl">${safeHl}</span>`);
+  } else {
+    domSub.innerHTML = safeText;
+  }
+}
+
+function setFocusPill(visible, badge, label, styleClass = '', activeStep = 0) {
+  domFocusWrap.style.opacity = visible ? '1' : '0';
+  domFocusWrap.style.transform = visible ? 'translateY(0px)' : 'translateY(-10px)';
+  if (!visible) return;
+  domFocusBadge.textContent = badge;
+  domFocusLabel.textContent = label;
+  domFocusPill.className = 'focus-pill' + (styleClass ? ' ' + styleClass : '');
+  domStepDots.style.display = activeStep > 0 ? 'flex' : 'none';
+  if (activeStep > 0) {
+    for (let i = 1; i <= 3; i++) {
+      const el = document.getElementById('sd' + i);
+      el.className = 'step-dot' + (i === activeStep ? ' active' : (i < activeStep ? ' done' : ''));
+    }
+  }
+}
+
+function setMetric(visible, text = '', cls = '') {
+  domMetric.style.opacity = visible ? '1' : '0';
+  if (!visible) return;
+  domMetric.textContent = text;
+  domMetric.className = cls;
+}
+
+// Engine crank-slider physics helper
+function updateEngineKinematics(crankAngle) {
+  crankGroup.rotation.z = -crankAngle;
+  const sinA = Math.sin(crankAngle);
+  const cosA = Math.cos(crankAngle);
+  const pinX = crankRadius * sinA;
+  const pinY = crankCenterY + crankRadius * cosA;
+
+  const dy = Math.sqrt(Math.max(0.01, rodLength * rodLength - pinX * pinX));
+  const wristY = pinY + dy;
+
+  // Piston moves smoothly inside cylinder liner
+  pistonGroup.position.y = wristY + 0.05;
+
+  // Connecting rod connects crankPin -> wristPin
+  conRod.position.set(pinX, pinY, -0.02);
+  conRod.rotation.z = Math.atan2(pinX, dy);
+
+  // Camshaft rotates at half crankshaft speed (true 4-stroke 1:2 ratio!)
+  const camAng = crankAngle * 0.5;
+  camGroup.rotation.x = camAng;
+
+  const liftL = Math.max(0, Math.sin(camAng)) * 0.11;
+  const liftR = Math.max(0, Math.sin(camAng + Math.PI)) * 0.11;
+  valveL.position.y = 1.16 - liftL;
+  valveR.position.y = 1.16 - liftR;
+  vAsmL.spring.scale.y = 1 - liftL * 2.1;
+  vAsmR.spring.scale.y = 1 - liftR * 2.1;
+}
+
+function setEngineVisuals(t) {
+  // Determine crank speed, oil level, friction state per scene
+  let crankAngle = 0.25;
+  let oilColRatio = 0.02;
+  let oilFilmOpacity = 0.0;
+  let showGravityDrops = false;
+  let showRisingBeads = false;
+  let showFriction = false;
+  let showSafeCam = false;
+  let pumpSpeed = 0;
+
+  if (t >= 10.27 && t < 14.92) {
+    // S05: Engine OFF overnight — oil dripping down to bottom sump
+    crankAngle = 0.22;
+    oilColRatio = 0.01;
+    showGravityDrops = true;
+  } else if (t >= 14.92 && t < 17.40) {
+    // S06: Cold thick oil pooled in bottom sump
+    crankAngle = 0.22;
+    oilColRatio = 0.01;
+  } else if (t >= 18.94 && t < 23.82) {
+    // S08: Starter pressed, oil pump gears spin & push oil up gallery
+    const u = (t - 18.94) / (23.82 - 18.94);
+    crankAngle = u * Math.PI * 10;
+    pumpSpeed = u * 16;
+    oilColRatio = lerp(0.05, 0.72, easeInOutSine(u));
+    showRisingBeads = true;
+  } else if (t >= 25.76 && t < 32.07) {
+    // S10: Premature HIGH-RPM revving! Piston races dry before oil reaches upper liner!
+    const u = (t - 25.76) / (32.07 - 25.76);
+    crankAngle = u * Math.PI * 52; // fast piston slam!
+    pumpSpeed = u * 22;
+    oilColRatio = lerp(0.18, 0.30, u); // stalled low!
+    showFriction = true;
+  } else if (t >= 50.94 && t < 55.07) {
+    // S15: Step 2 — Wait 30-60s calm idle -> full oil floods cylinder & camshaft!
+    const u = (t - 50.94) / (55.07 - 50.94);
+    crankAngle = u * Math.PI * 12; // gentle steady idle
+    pumpSpeed = u * 14;
+    oilColRatio = lerp(0.35, 1.0, easeOutCubic(Math.min(1, u * 1.35)));
+    oilFilmOpacity = lerp(0.0, 0.52, easeOutCubic(u));
+    showRisingBeads = true;
+    showSafeCam = u > 0.25;
+  }
+
+  updateEngineKinematics(crankAngle);
+  pumpGear1.rotation.z = pumpSpeed;
+  pumpGear2.rotation.z = -pumpSpeed + 0.31;
+
+  oilColumn.scale.y = Math.max(0.01, oilColRatio * 1.96);
+  oilSheenMat.opacity = oilFilmOpacity;
+
+  // Cylinder liner warm friction glow in S10
+  linerMat.emissive.setHex(showFriction ? 0x6b1500 : 0x000000);
+  linerMat.emissiveIntensity = showFriction ? (0.45 + 0.25 * Math.sin(t * 22)) : 0;
+
+  // Oil pool subtle viscous ripple
+  oilPool.position.y = -0.71 + Math.sin(t * 2.5) * 0.008;
+
+  // Gravity droplets (S05) vs Rising gallery beads (S08/S15)
+  for (let i = 0; i < oilDrops.length; i++) {
+    const d = oilDrops[i];
+    if (showGravityDrops) {
+      d.visible = true;
+      const cycle = ((t - 10.27) * 0.52 + i * 0.19) % 1.0;
+      const laneX = [-0.36, -0.18, 0.0, 0.22, 0.38][i % 5];
+      d.position.set(laneX, lerp(1.38, -0.62, cycle * cycle), 0.08 + (i % 2) * 0.05);
+      d.scale.set(0.85, 1.2 + cycle * 0.45, 0.85);
+    } else if (showRisingBeads) {
+      d.visible = true;
+      const cycle = (t * 0.95 + i * 0.14) % 1.0;
+      const maxH = -0.42 + oilColRatio * 1.88;
+      const y = lerp(-0.44, maxH, cycle);
+      d.position.set(0.62, y, 0.17);
+      d.scale.set(0.95, 1.35, 0.95);
+    } else {
+      d.visible = false;
+    }
+  }
+
+  headOilBeads.forEach((b, i) => {
+    b.visible = showSafeCam;
+    if (showSafeCam) {
+      b.scale.setScalar(0.8 + 0.35 * Math.sin(t * 6 + i));
+    }
+  });
+
+  // Friction ring + micro-sparks (S10)
+  frictionRing.visible = showFriction;
+  if (showFriction) {
+    frictionRing.position.y = pistonGroup.position.y + 0.08;
+    const pulse = 1.0 + 0.06 * Math.sin(t * 24);
+    frictionRing.scale.setScalar(pulse);
+    frictionRing.material.opacity = 0.78 + 0.22 * Math.sin(t * 20);
+  }
+  frictionSparks.forEach((sp, i) => {
+    sp.visible = showFriction;
+    if (showFriction) {
+      const cyc = ((t * 3.8 + i * 0.17) % 1.0);
+      const side = i % 2 === 0 ? -1 : 1;
+      const spreadX = side * (0.43 + cyc * 0.36);
+      const spreadY = pistonGroup.position.y + 0.12 + Math.sin(i * 2.1) * 0.16 - cyc * cyc * 0.28;
+      const spreadZ = 0.16 + Math.cos(i * 1.7) * 0.14 * cyc;
+      sp.position.set(spreadX, spreadY, spreadZ);
+      sp.scale.setScalar((1.0 - cyc) * 1.35);
+      sp.rotation.set(t * 8 + i, t * 6, i);
+    }
+  });
+
+  // Safe Camshaft Ring (S15)
+  safeCamRing.visible = showSafeCam;
+  if (showSafeCam) {
+    const p = 1 + 0.04 * Math.sin(t * 8);
+    safeCamRing.scale.setScalar(p);
+  }
+}
+
+function updateSmoke(t, active) {
+  smokePuffs.forEach((sp, i) => {
+    if (!active) { sp.material.opacity = 0; return; }
+    const cyc = (t * 0.48 + i * 0.111) % 1.0;
+    // Exhaust tip near rear-right of Vario
+    sp.position.set(
+      -0.86 - cyc * 0.85,
+      0.48 + cyc * 0.44 + Math.sin(cyc * 5 + i) * 0.04,
+      0.18 + Math.cos(cyc * 4 + i) * 0.06
+    );
+    const sc = 0.12 + cyc * 0.46;
+    sp.scale.set(sc, sc, 1);
+    sp.material.opacity = Math.sin(cyc * Math.PI) * 0.42;
+  });
+}
+
+function renderAtTime(t) {
+  t = clamp(t, 0, DURATION);
+  domProg.style.width = `${((t / DURATION) * 100).toFixed(2)}%`;
+  updateSubtitle(t);
+
+  // Default HUD resets
+  domHook.style.opacity = '0';
+  domHook.style.transform = 'translateY(-16px)';
+  domOutro.style.opacity = '0';
+  domAccount.style.opacity = '1';
+  setFocusPill(false);
+  setMetric(false);
+  stopwatchGroup.visible = false;
+  swCross.scale.setScalar(0.001);
+  s04TargetRing.visible = false;
+  s14SafeRing.visible = false;
+  accentPoint.intensity = 0;
+  rimLight.color.setHex(0xff8c42);
+  rimLight.intensity = 1.75;
+  camera.fov = 42;
+
+  let activeSetX = 0;
+  let camPos = new THREE.Vector3(-1.55, 0.88, 4.35);
+  let camTgt = new THREE.Vector3(0.0, 0.56, 0.0);
+  let smokeOn = false;
+
+  if (t < 2.80) {
+    // S01 (0.00–2.80s): HERO HONDA VARIO 150 + HOOK LOCKUP (Full bike cleanly framed!)
+    const u = easeOutCubic(t / 2.80);
+    setStageMood('morning');
+    activeSetX = 0;
+    camPos.set(lerp(1.45, 1.05, u), lerp(0.95, 0.86, u), lerp(4.75, 4.35, u));
+    camTgt.set(0.0, 0.62, 0.0);
+    domHook.style.opacity = String(clamp(t / 0.25, 0, 1));
+    domHook.style.transform = `translateY(${lerp(-16, 0, easeOutCubic(t / 0.35))}px)`;
+  } else if (t < 5.29) {
+    // S02 (2.80–5.29s): REAR 3/4 EXHAUST MIST + 10:00 STOPWATCH
+    const u = (t - 2.80) / (5.29 - 2.80);
+    setStageMood('indigo');
+    activeSetX = 0;
+    smokeOn = true;
+    stopwatchGroup.visible = true;
+    const swS = easeOutCubic(Math.min(1, u * 3.5)) * 0.80;
+    stopwatchGroup.scale.setScalar(swS);
+    stopwatchGroup.position.set(-0.28, 1.38 + Math.sin(t * 2.5) * 0.015, 0.05);
+    drawStopwatch('10:00', false);
+    camPos.set(lerp(-1.55, -1.25, u), lerp(0.96, 1.04, u), lerp(3.85, 3.55, u));
+    camTgt.set(-0.26, 0.88, 0.0);
+  } else if (t < 7.13) {
+    // S03 (5.29–7.13s): "Dua-duanya keliru." — RED X SLAMS STOPWATCH (full watch inside frame)
+    const u = (t - 5.29) / (7.13 - 5.29);
+    setStageMood('danger');
+    activeSetX = 0;
+    smokeOn = true;
+    stopwatchGroup.visible = true;
+    stopwatchGroup.scale.setScalar(0.92);
+    stopwatchGroup.position.set(-0.28, 1.38, 0.05);
+    drawStopwatch('10:00', true);
+    const slam = easeOutCubic(Math.min(1, u * 4.2));
+    swCross.scale.setScalar(lerp(2.0, 0.92, slam));
+    const shake = u < 0.35 ? Math.sin(u * 55) * (0.35 - u) * 0.07 : 0;
+    camPos.set(-0.28 + shake, 1.38 + shake * 0.5, lerp(2.85, 2.55, u));
+    camTgt.set(-0.28, 1.38, 0.05);
+    rimLight.color.setHex(0xff3355);
+  } else if (t < 10.27) {
+    // S04 (7.13–10.27s): GLIDE INTO LOWER ENGINE BLOCK + GLOW TARGET RING
+    const u = easeInOutSine((t - 7.13) / (10.27 - 7.13));
+    setStageMood('indigo');
+    activeSetX = 0;
+    s04TargetRing.visible = true;
+    s04TargetRing.scale.setScalar(0.92 + 0.14 * Math.sin(t * 9));
+    camPos.set(lerp(-0.95, -0.30, u), lerp(0.86, 0.44, u), lerp(3.05, 1.68, u));
+    camTgt.set(lerp(-0.18, -0.22, u), lerp(0.50, 0.38, u), 0.12);
+    setFocusPill(true, 'X-RAY', 'Di Dalam Mesin Saat Pagi', '', 0);
+  } else if (t < 14.92) {
+    // S05 (10.27–14.92s): CUTAWAY ENGINE HERO — GRAVITY PULLS OIL DOWN
+    const u = (t - 10.27) / (14.92 - 10.27);
+    setStageMood('cold');
+    activeSetX = 32;
+    camPos.set(32 + lerp(-0.48, 0.32, easeInOutSine(u)), lerp(0.58, 0.34, u), lerp(4.75, 4.45, u));
+    camTgt.set(32, 0.46, 0.0);
+    setFocusPill(true, 'OLI', 'Turun ke Dasar Mesin', '', 0);
+    rimLight.color.setHex(0x60a5fa);
+  } else if (t < 17.40) {
+    // S06 (14.92–17.40s): LOW MACRO COLD VISCOUS OIL SUMP
+    const u = (t - 14.92) / (17.40 - 14.92);
+    setStageMood('cold');
+    activeSetX = 32;
+    camPos.set(32 + lerp(-0.22, 0.22, u), -0.46, lerp(2.75, 2.48, u));
+    camTgt.set(32, -0.62, 0.0);
+    setFocusPill(true, '❄', 'Oli Dingin Lebih Kental', '', 0);
+    rimLight.color.setHex(0x38bdf8);
+    accentPoint.color.setHex(0xf59e0b);
+    accentPoint.position.set(0, -0.5, 0.9);
+    accentPoint.intensity = 1.6;
+  } else if (t < 18.94) {
+    // S07 (17.40–18.94s): COCKPIT MACRO — FULL LCD + STARTER + THROTTLE INSIDE FRAME
+    const u = (t - 17.40) / (18.94 - 17.40);
+    setStageMood('indigo');
+    activeSetX = 16;
+    const press = Math.sin(clamp(u * 2.2, 0, 1) * Math.PI);
+    starterBtn.position.z = 0.21 - press * 0.036;
+    throttleGroup.rotation.x = 0;
+    updateLcd({ power: easeOutCubic(clamp((u - 0.12) * 2.6, 0, 1)), rpm: 1400, fuel: 6, mode: 'IDLE' });
+    camPos.set(16 + lerp(-0.18, 0.04, u), 0.46, lerp(4.15, 3.88, u));
+    camTgt.set(16 + 0.06, 0.44, 0.0);
+    setFocusPill(true, '⚡', 'Tombol Starter Ditekan', '', 0);
+  } else if (t < 23.82) {
+    // S08 (18.94–23.82s): SIDE CUTAWAY OIL PUMP GEARS & RISING OIL GALLERY
+    const u = (t - 18.94) / (23.82 - 18.94);
+    setStageMood('indigo');
+    activeSetX = 32;
+    camPos.set(32 + lerp(0.45, 0.32, u), lerp(-0.15, 0.62, easeInOutSine(u)), lerp(3.75, 4.15, u));
+    camTgt.set(32 + 0.25, lerp(-0.15, 0.56, easeInOutSine(u)), 0.04);
+    setFocusPill(true, '⚙', 'Pompa Mendorong Oli Naik', '', 0);
+    accentPoint.color.setHex(0xf59e0b);
+    accentPoint.position.set(0.65, 0.1, 0.9);
+    accentPoint.intensity = 1.9;
+  } else if (t < 25.76) {
+    // S09 (23.82–25.76s): COCKPIT MACRO — THROTTLE TWIST 65° & REDLINE 8500 RPM!
+    const u = (t - 23.82) / (25.76 - 23.82);
+    setStageMood('danger');
+    activeSetX = 16;
+    const rev = easeOutCubic(Math.min(1, u * 1.45));
+    starterBtn.position.z = 0.21;
+    throttleGroup.rotation.x = rev * (65 * Math.PI / 180);
+    updateLcd({ power: 1, rpm: lerp(1500, 8600, rev), fuel: 6, mode: 'REDLINE' });
+    camPos.set(16 + lerp(0.10, 0.18, u), 0.46, lerp(4.05, 3.72, u));
+    camTgt.set(16 + 0.08, 0.44, 0.0);
+    setFocusPill(true, '⚠', 'Gas Langsung Digeber Tinggi', 'is-danger', 0);
+    rimLight.color.setHex(0xff334b);
+  } else if (t < 32.07) {
+    // S10 (25.76–32.07s): EXTREME MACRO DRY PISTON FRICTION + SPARKS + GLOW RING
+    const u = (t - 25.76) / (32.07 - 25.76);
+    setStageMood('danger');
+    activeSetX = 32;
+    const microShake = Math.sin(t * 36) * 0.010;
+    camPos.set(32 + lerp(-0.18, 0.18, u) + microShake, 0.72 + microShake * 0.5, lerp(3.45, 3.15, u));
+    camTgt.set(32, 0.72, 0.0);
+    setFocusPill(true, '!', 'Gesekan Logam Kering', 'is-danger', 0);
+    setMetric(true, 'OLI BELUM MERATA', 'danger');
+    rimLight.color.setHex(0xff3b2f);
+    accentPoint.color.setHex(0xff4422);
+    accentPoint.position.set(0, 0.72, 1.0);
+    accentPoint.intensity = 2.6;
+  } else if (t < 35.76) {
+    // S11 (32.07–35.76s): GARAGE MOTOR IDLING + 10 MENIT CROSSED OUT (clean gap below pill!)
+    const u = (t - 32.07) / (35.76 - 32.07);
+    setStageMood('indigo');
+    activeSetX = 0;
+    smokeOn = true;
+    stopwatchGroup.visible = true;
+    stopwatchGroup.scale.setScalar(0.72);
+    stopwatchGroup.position.set(-0.22, 1.36, 0.0);
+    drawStopwatch('10:00', true);
+    swCross.scale.setScalar(easeOutCubic(Math.min(1, u * 3)) * 0.92);
+    camPos.set(lerp(-1.45, -1.05, u), 1.02, lerp(4.55, 4.25, u));
+    camTgt.set(-0.08, 0.76, 0.0);
+    setFocusPill(true, '✕', 'Manasin 10 Menit Tidak Perlu', 'is-danger', 0);
+  } else if (t < 40.35) {
+    // S12 (35.76–40.35s): MODERN EFI ECU + DATA PULSES + FUEL INJECTOR MIST (full framed!)
+    const u = (t - 35.76) / (40.35 - 35.76);
+    setStageMood('ecu');
+    activeSetX = 48;
+    ecuPulses.forEach((p, i) => {
+      const cyc = (t * 1.45 + i * 0.2) % 1.0;
+      p.position.set(lerp(-0.22, 0.44, cyc), 0.62, 0.035);
+      p.scale.setScalar(0.75 + 0.45 * Math.sin(cyc * Math.PI));
+    });
+    fuelMist.forEach((m, i) => {
+      const cyc = (t * 2.2 + i * 0.075) % 1.0;
+      const spread = (i % 7 - 3) * 0.042 * cyc;
+      m.position.set(
+        0.54 + cyc * 0.46 + spread,
+        0.34 - cyc * 0.56 + (i % 3 - 1) * 0.02,
+        ((i % 5) - 2) * 0.035 * cyc
+      );
+      m.material.opacity = Math.sin(cyc * Math.PI) * 0.88;
+    });
+    camPos.set(48 + lerp(-0.10, 0.14, u), 0.36, lerp(5.15, 4.85, u));
+    camTgt.set(48 + 0.02, 0.34, 0.0);
+    setFocusPill(true, 'ECU', 'Atur Putaran Otomatis Saat Dingin', '', 0);
+    rimLight.color.setHex(0x38e8ff);
+  } else if (t < 42.33) {
+    // S13a (40.35–42.33s): FUEL GAUGE DRAINING FAST ON COCKPIT
+    const u = (t - 40.35) / (42.33 - 40.35);
+    setStageMood('danger');
+    activeSetX = 16;
+    const fuelBars = Math.max(1, 6 - Math.floor(u * 5.6));
+    throttleGroup.rotation.x = 0;
+    updateLcd({ power: 1, rpm: 1400, fuel: fuelBars, mode: 'IDLE' });
+    camPos.set(16 + 0.26, 0.78, lerp(2.75, 2.48, u));
+    camTgt.set(16 + 0.24, 0.78, 0.0);
+    setFocusPill(true, '⛽', 'Bensin Terbuang Percuma', 'is-danger', 0);
+  } else if (t < 44.29) {
+    // S13b (42.33–44.29s): STATIC UNEVEN HEAT ON AIR-COOLED CYLINDER BLOCK (rich thermal contrast!)
+    const u = (t - 42.33) / (44.29 - 42.33);
+    setStageMood('danger');
+    activeSetX = 48 + 4.6;
+    heatFins.forEach(f => {
+      const hot = Math.pow(f.ratio, 2.0);
+      // Cool blue-slate bottom -> fiery red-orange scorching upper fins!
+      f.mat.color.setRGB(
+        lerp(0.32, 0.95, hot),
+        lerp(0.42, 0.22, hot),
+        lerp(0.58, 0.08, hot)
+      );
+      f.mat.emissive.setRGB(hot * (0.95 + u * 0.45), hot * 0.16, 0.01);
+      f.mat.emissiveIntensity = 1.05;
+    });
+    heatCoreMat.color.setHex(0x475569);
+    heatCoreMat.emissive.setRGB(0.48 * (0.5 + u * 0.5), 0.06, 0.01);
+    camPos.set(52.6 + lerp(-0.5, 0.5, u), 0.42, lerp(3.95, 3.65, u));
+    camTgt.set(52.6, 0.18, 0.0);
+    setFocusPill(true, '🌡', 'Panas Mesin Tidak Merata', 'is-danger', 0);
+    rimLight.color.setHex(0xff4518);
+  } else if (t < 50.94) {
+    // S14 (44.29–50.94s): STEP 1 — NYALAKAN TANPA PUTAR GAS (Full cockpit cleanly framed!)
+    const u = (t - 44.29) / (50.94 - 44.29);
+    setStageMood('safe');
+    activeSetX = 16;
+    const press = (u > 0.35 && u < 0.68) ? Math.sin(((u - 0.35) / 0.33) * Math.PI) : 0;
+    starterBtn.position.z = 0.21 - press * 0.036;
+    throttleGroup.rotation.x = 0; // 100% STILL!
+    updateLcd({ power: 1, rpm: 1400, fuel: 6, mode: 'SAFE' });
+    s14SafeRing.visible = u > 0.38;
+    s14SafeRing.scale.setScalar(1 + 0.05 * Math.sin(t * 7));
+    camPos.set(16 + lerp(-0.10, 0.14, easeInOutSine(u)), 0.46, lerp(4.15, 3.85, u));
+    camTgt.set(16 + 0.06, 0.44, 0.0);
+    setFocusPill(true, '1', 'Nyalakan Tanpa Putar Gas', 'is-safe', 1);
+    rimLight.color.setHex(0x10d481);
+  } else if (t < 55.07) {
+    // S15 (50.94–55.07s): STEP 2 — TUNGGU 30-60 DETIK AGAR OLI NAIK PENUH
+    const u = (t - 50.94) / (55.07 - 50.94);
+    setStageMood('safe');
+    activeSetX = 32;
+    camPos.set(32 + lerp(0.32, -0.22, easeInOutSine(u)), lerp(0.65, 1.05, easeInOutSine(u)), lerp(4.45, 4.05, u));
+    camTgt.set(32, lerp(0.62, 0.98, easeInOutSine(u)), 0.0);
+    setFocusPill(true, '2', 'Tunggu 30–60 Detik', 'is-safe', 2);
+    setMetric(true, '✓ OLI MELUMASI PENUH', 'safe');
+    rimLight.color.setHex(0x10d481);
+    accentPoint.color.setHex(0xf59e0b);
+    accentPoint.position.set(0.2, 1.1, 1.0);
+    accentPoint.intensity = 2.0;
+  } else if (t < 59.22) {
+    // S16 (55.07–59.22s): STEP 3 — JALAN PELAN GAS RENDAH (FULL HONDA VARIO CRUISING!)
+    const u = (t - 55.07) / (59.22 - 55.07);
+    setStageMood('morning');
+    activeSetX = 64;
+    const speed = 4.2;
+    if (roadBikeRefs.frontWheel) roadBikeRefs.frontWheel.rotation.z = -t * speed * 2.2;
+    if (roadBikeRefs.rearWheel) roadBikeRefs.rearWheel.rotation.z = -t * speed * 2.2;
+    roadBikeHolder.position.y = Math.sin(t * 11) * 0.009;
+    roadBikeHolder.rotation.z = Math.sin(t * 5.5) * 0.008;
+    roadDashes.forEach((d, i) => {
+      d.position.x = ((-7.5 + i * 2.1 - t * speed) % 18.9 + 18.9) % 18.9 - 9.45;
+    });
+    roadPosts.forEach((p, i) => {
+      p.position.x = ((-8 + i * 2.8 - t * speed) % 19.6 + 19.6) % 19.6 - 9.8;
+    });
+    camPos.set(64 + lerp(1.35, 0.92, u), 0.90, lerp(4.65, 4.35, u));
+    camTgt.set(64 + 0.05, 0.56, 0.0);
+    setFocusPill(true, '3', 'Jalan Pelan Gas Rendah', 'is-safe', 3);
+    rimLight.color.setHex(0xffb454);
+  } else if (t < 68.21) {
+    // S17 (59.22–68.21s): CONTRAST PAYOFF & SIGN-OFF HERO ORBIT (Full bike framed!)
+    const u = (t - 59.22) / (68.21 - 59.22);
+    setStageMood('morning');
+    activeSetX = 0;
+    const ang = lerp(-0.55, 0.65, easeInOutSine(u));
+    const r = lerp(4.65, 4.35, u);
+    camPos.set(Math.sin(ang) * r, lerp(0.95, 0.84, u), Math.cos(ang) * r);
+    camTgt.set(0, 0.56, 0);
+    if (t >= 65.80) {
+      setMetric(true, 'JANGAN PANIK DULU.', 'amber');
+    }
+  } else {
+    // S18 (68.21–72.40s): CLEAN BRAND OUTRO CTA (vo_outro_cta.mp3)
+    const u = (t - 68.21) / (72.40 - 68.21);
+    setStageMood('indigo');
+    activeSetX = 0;
+    domOutro.style.opacity = String(easeOutCubic(Math.min(1, u * 4.5)));
+    domAccount.style.opacity = '0';
+    domSub.innerHTML = '';
+    camPos.set(0.8, 0.85, 3.4);
+    camTgt.set(0, 0.56, 0);
+  }
+
+  // Update engine kinematics & smoke
+  setEngineVisuals(t);
+  updateSmoke(t, smokeOn);
+
+  // Move studio light rig cleanly to active set X
+  lightRig.position.set(activeSetX, 0, 0);
+  keyLight.target.position.set(0, 0.45, 0);
+  keyLight.target.updateMatrixWorld();
+
+  camera.position.copy(camPos);
+  camera.lookAt(camTgt);
+  camera.updateProjectionMatrix();
+  renderer.render(scene, camera);
+}
+
+// =========================================================================
+// 11. BOOTSTRAP + DETERMINISTIC RENDER API (window.OPENER)
+// =========================================================================
+window.OPENER = {
+  ready: false,
+  duration: DURATION,
+  renderer,
+  seek(t) {
+    renderAtTime(t);
+    return Promise.resolve(true);
+  }
+};
+
+// Interactive playback controls (for manual preview in browser)
+const audioEl = document.getElementById('bgm-audio');
+const btnPlay = document.getElementById('btn-play');
+const scrubber = document.getElementById('scrubber');
+const timeLabel = document.getElementById('time-label');
+let playing = false;
+let curTime = 0;
+let lastPerf = 0;
+
+function syncUiTime(t) {
+  scrubber.value = t.toFixed(3);
+  timeLabel.textContent = `${t.toFixed(2)} / ${DURATION.toFixed(2)}s`;
+}
+
+btnPlay.addEventListener('click', () => {
+  playing = !playing;
+  btnPlay.textContent = playing ? 'Pause' : 'Play';
+  if (playing) {
+    audioEl.currentTime = curTime;
+    audioEl.play().catch(() => {});
+    lastPerf = performance.now();
+  } else {
+    audioEl.pause();
+  }
+});
+
+scrubber.addEventListener('input', () => {
+  curTime = parseFloat(scrubber.value);
+  if (playing) audioEl.currentTime = curTime;
+  renderAtTime(curTime);
+  syncUiTime(curTime);
+});
+
+function tick(now) {
+  requestAnimationFrame(tick);
+  if (!window.OPENER.ready || IS_CLEAN) return;
+  if (playing) {
+    if (!audioEl.paused && !isNaN(audioEl.currentTime)) {
+      curTime = audioEl.currentTime;
+    } else {
+      curTime += (now - lastPerf) * 0.001;
+    }
+    lastPerf = now;
+    if (curTime >= DURATION) {
+      curTime = 0;
+      playing = false;
+      btnPlay.textContent = 'Play';
+      audioEl.pause();
+    }
+    renderAtTime(curTime);
+    syncUiTime(curTime);
+  }
+}
+
+await loadHeroMotorcycleGLB();
+if (document.fonts && document.fonts.ready) {
+  await document.fonts.ready.catch(() => {});
+}
+renderAtTime(0);
+window.OPENER.ready = true;
+if (!IS_CLEAN) requestAnimationFrame(tick);
+</script>
+</body>
+</html>
