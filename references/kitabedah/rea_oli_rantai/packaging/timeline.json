@@ -1,0 +1,75 @@
+{
+  "text": [],
+  "stickers": [
+    {
+      "kind": "static_sticker",
+      "kind_zh": "static sticker / image",
+      "t0": 57.1,
+      "t1": 58.5,
+      "bbox": [
+        0.1,
+        0.114,
+        0.4,
+        0.114
+      ],
+      "animated": true,
+      "loop_period_s": null,
+      "looping": false,
+      "activity": 4.1,
+      "appears_mid_shot": true,
+      "disappears_mid_shot": false,
+      "crosses_cut": false,
+      "confidence": "confirmed",
+      "evidence": "the picture around it moves while this block holds still with a clean edge",
+      "id": "sticker_02",
+      "image": "packaging/sticker_02.jpg",
+      "confirmed": true,
+      "what": "Compact dark rounded summary checklist pill at top-left (57-60s)"
+    },
+    {
+      "id": "sticker_agent_01",
+      "kind": "static_sticker",
+      "kind_zh": "Word-by-word yellow pill (#FDE047) karaoke captions inside dark charcoal bar + thin-pin yellow pill 3D callouts + top-left manual card inset",
+      "t0": 0.0,
+      "t1": 60.4,
+      "bbox": null,
+      "where": "top-left and lower-third safe zone",
+      "confidence": "confirmed",
+      "source": "agent",
+      "persistent": {
+        "cuts": 1
+      }
+    }
+  ],
+  "sfx": [
+    {
+      "t": 47.438,
+      "type": "pop",
+      "description": null,
+      "source": "deterministic_anchored",
+      "confidence": "low",
+      "on": null
+    },
+    {
+      "t": 48.228,
+      "type": "whoosh",
+      "description": null,
+      "source": "deterministic_anchored",
+      "confidence": "low",
+      "on": null
+    },
+    {
+      "t": 57.086,
+      "type": "whoosh",
+      "description": null,
+      "source": "deterministic_anchored",
+      "confidence": "low",
+      "on": {
+        "type": "sticker_in",
+        "what": "static sticker / image appears",
+        "dt": 0.014,
+        "ref": "sticker_02"
+      }
+    }
+  ]
+}

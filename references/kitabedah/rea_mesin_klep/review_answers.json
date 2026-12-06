@@ -1,0 +1,103 @@
+{
+  "by": "antigravity",
+  "shots": [
+    {
+      "id": "shot_001",
+      "time": "0.00-63.53",
+      "label_probs": { "cg_3d": 0.97, "ai_video": 0.03 },
+      "image_source": "graphic",
+      "evidence": [
+        "100% consistent CAD-grade 3D CGI engine cylinder-head cutaway across 63.5s featuring crisp 45-degree diagonal grey cross-section hatch stripes on sliced housing walls.",
+        "Seamless camera flight from microscopic valve seat glow out to a complete multi-room 3D Indonesian motorcycle workshop with blue hydraulic bike lift, red BeAT with live cutaway engine, fire extinguisher, bench, and exterior street bay at 48-51s.",
+        "Clean composited vector overlays: yellow pill 3D callouts with white pins ('sekrup', 'celah', 'dudukan'), 'ILUSTRASI' yellow ribbon pills, dark BeAT service manual schedule card at 52-55s, and yellow pill word-by-word karaoke subtitles."
+      ],
+      "description": "Continuous 3D CGI mechanical explainer inside a warm sunlit engine cutaway and motorcycle workshop. Opens on an overheated glowing valve failing to close properly, transitions smoothly via a 3D mascot badge to the camshaft/rocker arm/tappet screw mechanism explaining thermal expansion and mandatory valve lash clearance ('celah'), zooms back to the overheating valve face showing fire leakage and burnt valve rim, briefly pulls all the way out at 48-51s into a full multi-room workshop showing a Honda BeAT on a blue hydraulic lift with exposed engine cutaway, then dives back in with a feeler gauge and BeAT manual schedule overlay ('Jarak Renggang Klep 4.000 km').",
+      "narrative": {
+        "role": "info",
+        "point": "Open with the painful consequence of over-tightening (burnt valve seat), visually dissect thermal expansion and clearance physics in 3D CAD cutaway, show real overhaul cost in a full workshop context, then resolve with exact factory service intervals."
+      },
+      "embedded_assets": [
+        {
+          "kind": "graphic",
+          "description": "Service schedule inset card quoting Honda BeAT (2022) p. 56 valve clearance interval (4.000 km)",
+          "is_real_material": false
+        }
+      ],
+      "ai_edits": [],
+      "same_clip_as": null,
+      "replication": {
+        "image_prompt": "True 3D CAD-style CGI engine cylinder head cutaway with crisp 45-degree diagonal grey hatch stripes on cross-sectioned aluminum casing, warm metallic brass and machined steel rocker arm, valve spring, and tappet adjuster screw, warm tungsten workshop lighting, shallow depth of field.",
+        "video_prompt": "Continuous 3D CGI camera gliding inside a CAD-sectioned engine head showing glowing valve thermal leak, moving across rocker arm and tappet screw gap expansion, pulling out to a bright multi-room motorcycle workshop with scooter on blue lift, and returning to feeler gauge adjustment.",
+        "video_prompt_en": "Continuous 3D CGI camera gliding inside a CAD-sectioned engine head showing glowing valve thermal leak, moving across rocker arm and tappet screw gap expansion, pulling out to a bright multi-room motorcycle workshop with scooter on blue lift, and returning to feeler gauge adjustment.",
+        "motion_prompt": "Smooth continuous orbital push-in, cross-section zoom to tappet clearance gap, dramatic pull-back reveal into full workshop bay, and precision feeler-gauge insertion.",
+        "motion_prompt_en": "Smooth continuous orbital push-in, cross-section zoom to tappet clearance gap, dramatic pull-back reveal into full workshop bay, and precision feeler-gauge insertion."
+      },
+      "performance": null
+    }
+  ],
+  "aspects": {
+    "camera": {
+      "setups": "Single continuous 3D CGI virtual camera performing orbital macro inspections inside CAD engine cutaway and one dramatic pull-back reveal to a wide 3/4 workshop shot.",
+      "gear_guess": "Blender 3D / CAD-to-CGI pipeline (not camera footage)."
+    },
+    "lighting": {
+      "lighting_overall": "Warm amber/tungsten metallic workshop lighting on machined gold/steel parts paired with realistic multi-room architectural daylight spilling from the open workshop bay onto tiled concrete floor."
+    },
+    "grade": {
+      "grade_overall": "Clean warm commercial 3D grade with glowing thermal orange highlights on hot combustion gas/valve rim and high-contrast yellow/dark UI accents."
+    },
+    "editing": {
+      "editing": "Continuous seamless 3D choreography (~63.5s) punctuated by micro UI pop-ins, manual book schedule inset, and fast word-by-word karaoke caption highlights."
+    },
+    "format": {
+      "format": "3D CGI mechanical CAD-cutaway explainer (9:16 vertical, 1080x1920 @ 30fps)."
+    }
+  },
+  "story": {
+    "summary": "Debunks the myth of setting tappet clearance too tight to silence engine ticking noise, showing thermal expansion mechanics and valve burn in 3D CAD cutaway + full workshop scene.",
+    "hook": "0.0-5.0s starts immediately with a slow-motion cross-section of a glowing valve leaking combustion fire and burning its rim ('Klep disetel rapat biar halus?'), creating instant mechanical curiosity.",
+    "highlights": [
+      "Signature CAD 45-degree grey diagonal cross-section hatching on every sliced casing edge makes internal walls effortlessly distinguishable from moving pistons/valves/springs.",
+      "48-51s full workshop reveal (hydraulic lift, Honda BeAT with live engine cutaway, floor tiles, open bay showing street outside) grounds macro mechanics in rich real-world spatial depth.",
+      "52-55s displays exact Honda BeAT 2022 manual book page 56 data card + feeler gauge insertion for actionable trust."
+    ]
+  },
+  "cast": {
+    "style": "Clean unoutlined 3D CGI PBR metallic engineering cutaway with 45-degree CAD section hatching + rich architectural Indonesian motorcycle workshop background, warm metallic amber & brushed steel palette, glowing volumetric combustion embers, crisp yellow (#FDE047) floating pills.",
+    "characters": [
+      {
+        "id": "A",
+        "name": "KitaBedah Mascot Cube",
+        "kind": "other",
+        "look": "Small white/yellow hexagonal 3D transition icon at 10s",
+        "role": "Transition beat icon",
+        "voice": "Off-screen Indonesian male narration",
+        "shots": [1]
+      }
+    ],
+    "scenes": [
+      {
+        "id": "S1",
+        "where": "Macro CAD cutaway cylinder head embedded inside a full multi-room motorcycle service workshop with blue lift table and open street bay",
+        "when": "Daylight workshop / warm service bay light",
+        "look": "Warm brushed aluminum, golden metallic valves, grey diagonal hatch section cuts, tiled workshop floor, exterior street curb in depth",
+        "shots": [1]
+      }
+    ],
+    "props": [
+      { "name": "Cutaway Cylinder Head, Valves, Springs, Rocker Arm & Tappet Screw", "note": "45-deg hatched aluminum walls + glowing hot exhaust edge", "shots": [1] },
+      { "name": "Honda BeAT on Blue Hydraulic Lift Table", "note": "Full scooter in workshop bay with live exposed cutaway engine", "shots": [1] },
+      { "name": "Feeler Gauge Blade & BeAT Manual Card", "note": "Thin steel feeler gauge + 4.000 km service schedule card", "shots": [1] }
+    ]
+  },
+  "packaging": {
+    "stickers": [
+      { "id": "sticker_01", "is_overlay": false, "what": "Karaoke yellow-pill word highlight inside lower-third caption lane (not a sticker)" },
+      { "id": "sticker_02", "is_overlay": false, "what": "Karaoke yellow-pill word highlight inside lower-third caption lane (not a sticker)" }
+    ],
+    "text": [],
+    "missed": [
+      { "t0": 0.0, "t1": 63.5, "what": "Top-left borderless hook title, yellow pill 'ILUSTRASI' tags, yellow pill leader-line callouts ('sekrup', 'celah', 'dudukan'), manual book inset, and yellow pill karaoke captions", "where": "top-left, object anchors, and lower-third safe zone" }
+    ]
+  }
+}

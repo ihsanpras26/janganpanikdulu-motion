@@ -1,0 +1,2015 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Jangan Panik Dulu - EP12: Jalan Lurus di Hutan, Kok Malah Balik ke Tempat yang Sama?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+<script src="./vendor/gsap.min.js"></script>
+<script type="importmap">
+{"imports":{
+  "three":"./vendor/three.module.js"
+}}
+</script>
+<style>
+:root{
+  --brand-orange:#EF5F18;
+  --brand-blue:#261A66;
+  --brand-white:#FFFFFF;
+  --scrim-rgb:12,16,32;
+
+  --hook-stroke:#261A66;
+  --hook-pill-bg:#261A66; --hook-pill-ink:#FFFFFF; --hook-pill-shadow:#EF5F18;
+
+  --safe:#0FA968; --danger:#EF5F18;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{
+  width:100%;height:100%;background:#0B0E17;overflow:hidden;
+  font-family:"Plus Jakarta Sans",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+#stage{
+  position:fixed;left:50%;top:50%;width:1080px;height:1920px;
+  transform:translate(-50%,-50%) scale(1);overflow:hidden;
+  background:linear-gradient(180deg,#101B33 0%,#1E2F4F 52%,#142238 100%);
+}
+#gl{position:absolute;inset:0;width:1080px;height:1920px;display:block;z-index:1}
+#hud{position:absolute;inset:0;pointer-events:none;z-index:6}
+
+.scrim-top{
+  position:absolute;left:0;right:0;top:0;height:280px;
+  background:linear-gradient(180deg,rgba(var(--scrim-rgb),.38) 0%,rgba(var(--scrim-rgb),.08) 54%,rgba(var(--scrim-rgb),0) 100%);
+}
+.scrim-bottom{
+  position:absolute;left:0;right:0;bottom:0;height:540px;
+  background:linear-gradient(0deg,rgba(var(--scrim-rgb),.36) 0%,rgba(var(--scrim-rgb),.08) 56%,rgba(var(--scrim-rgb),0) 100%);
+}
+
+/* ZONA 1: Clean Frosted Brand Pill */
+.account-card{
+  position:absolute;left:44px;top:46px;
+  display:inline-flex;align-items:center;gap:10px;
+  background:rgba(255,255,255,.86);
+  backdrop-filter:blur(24px) saturate(185%);
+  -webkit-backdrop-filter:blur(24px) saturate(185%);
+  padding:8px 20px 9px 14px;
+  border-radius:999px;
+  border:1.5px solid rgba(255,255,255,.95);
+  box-shadow:0 10px 24px rgba(10,8,30,.24), inset 0 1px 0 rgba(255,255,255,.95);
+  font-size:21px;font-weight:800;letter-spacing:-.015em;
+  color:var(--brand-blue);
+}
+.account-dot{
+  width:9px;height:9px;border-radius:50%;
+  background:var(--brand-orange);
+  display:inline-block;
+  box-shadow:0 0 8px rgba(239,95,24,.55);
+}
+
+/* ZONA 2: HOOK LOCKUP (Strictly 0.15s - 3.10s) */
+#hook-card{
+  position:absolute;left:46px;right:46px;top:236px;
+  display:flex;flex-direction:column;align-items:center;gap:12px;
+  opacity:0;will-change:transform,opacity;
+}
+.hook-title{
+  font-size:70px;font-weight:800;letter-spacing:-.035em;line-height:1.02;
+  color:#FFFFFF;text-align:center;
+  -webkit-text-stroke:14px var(--hook-stroke);paint-order:stroke fill;
+  text-shadow:0 10px 26px rgba(10,8,30,.46);
+}
+.hook-pill{
+  background:var(--hook-pill-bg);color:var(--hook-pill-ink);
+  font-size:32px;font-weight:800;letter-spacing:-.02em;
+  padding:12px 30px;border-radius:16px;transform:rotate(-1.0deg);
+  border:3.5px solid #FFFFFF;
+  box-shadow:0 9px 0 var(--hook-pill-shadow), 0 16px 30px rgba(10,8,30,.38);
+}
+
+/* MINIMAL IN-WORLD RESEARCH & SAR BADGES */
+#stage-pill{
+  position:absolute;left:50%;top:238px;
+  transform:translateX(-50%);
+  padding:10px 24px 11px;border-radius:999px;
+  font-family:"Space Grotesk","Plus Jakarta Sans",sans-serif;
+  font-size:22px;font-weight:700;letter-spacing:.04em;white-space:nowrap;
+  background:rgba(255,255,255,.94);color:#261A66;
+  border:3px solid #261A66;
+  box-shadow:0 10px 24px rgba(10,8,30,.28), 0 5px 0 #EF5F18;
+  opacity:0;will-change:transform,opacity;
+}
+#world-tag{
+  position:absolute;left:0;top:0;
+  transform:translate(-50%,-50%);
+  padding:8px 18px 9px;border-radius:999px;
+  font-family:"Space Grotesk","Plus Jakarta Sans",sans-serif;
+  font-size:23px;font-weight:700;letter-spacing:.03em;white-space:nowrap;
+  background:#FFFFFF;color:#EF5F18;
+  border:3px solid #261A66;
+  box-shadow:0 10px 22px rgba(10,8,30,.32), 0 4px 0 #EF5F18;
+  opacity:0;will-change:transform,opacity;
+}
+
+/* MINIMAL 3-WHISTLE KINETIC PIPS (Strictly S15) */
+#count-pips{
+  position:absolute;left:50%;top:244px;transform:translateX(-50%);
+  display:inline-flex;align-items:center;gap:14px;
+  padding:10px 24px;border-radius:999px;
+  background:rgba(255,255,255,.94);
+  border:2.5px solid #261A66;
+  box-shadow:0 12px 26px rgba(10,8,30,.28);
+  opacity:0;will-change:transform,opacity;
+}
+.pip-dot{
+  width:40px;height:40px;border-radius:50%;
+  background:rgba(38,26,102,.12);
+  border:2.5px solid rgba(38,26,102,.28);
+  color:rgba(38,26,102,.48);
+  font-family:"Space Grotesk",sans-serif;font-size:20px;font-weight:800;
+  display:inline-flex;align-items:center;justify-content:center;
+}
+.pip-dot.on{
+  background:#EF5F18;color:#FFFFFF;border-color:#261A66;
+  transform:scale(1.12);box-shadow:0 4px 12px rgba(239,95,24,.45);
+}
+
+/* ZONA 4: LARGE & SHORT VERBATIM SUBTITLES (50px | 1-4 Words Max | Strictly Clear Above Bottom 430px Chrome) */
+#sub-wrap{
+  position:absolute;left:46px;right:46px;bottom:436px;
+  display:flex;justify-content:center;align-items:center;
+}
+.sub-card{
+  max-width:940px;
+  padding:15px 30px 17px;
+  border-radius:22px;
+  font-size:50px;font-weight:800;letter-spacing:-.02em;line-height:1.22;
+  text-align:center;
+  display:inline-block;
+  font-variant-numeric:tabular-nums;
+  will-change:transform;
+  background:#FFFFFF;
+  border:3px solid #261A66;
+  box-shadow:0 12px 28px rgba(10,8,30,.28), 0 6px 0 #261A66;
+}
+.sub-card .w{display:inline-block;padding:0;margin:0;background:transparent;position:relative}
+.sub-card .w.past{color:#261A66;opacity:1}
+.sub-card .w.active{color:#EF5F18;opacity:1;transform:translateY(-2px)}
+.sub-card .w.future{color:rgba(38,26,102,.56)}
+
+/* ZONA 5: COMPACT 3.24s OUTRO TRIPLE-WIPE + UNIFIED PROFILE FOLLOW BAR */
+#outro-wipe{
+  position:absolute;inset:0;pointer-events:none;z-index:16;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+.wipe-ring{
+  position:absolute;left:50%;top:50%;width:2400px;height:2400px;
+  border-radius:50%;transform:translate(-50%,-50%) scale(0);
+  will-change:transform;
+}
+#wipe-orange{background:#EF5F18;}
+#wipe-indigo{background:#261A66;}
+#wipe-white{background:#FFFFFF;}
+#outro-circle-badge{
+  position:absolute;left:50%;top:740px;width:460px;height:460px;
+  border-radius:50%;background:#261A66;border:12px solid #EF5F18;
+  box-shadow:0 22px 48px rgba(38,26,102,.18);
+  transform:translate(-50%,-50%) scale(0);
+  will-change:transform,opacity;
+}
+#stage.outro-active #gl{
+  z-index:17;
+  clip-path:path('M 0 0 H 1080 V 740 H 758 A 218 218 0 0 1 322 740 H 0 Z');
+}
+#stage.outro-active #hud{opacity:0;}
+
+#outro-ui{
+  position:absolute;left:0;right:0;top:1090px;z-index:19;
+  display:flex;flex-direction:column;align-items:center;pointer-events:none;
+}
+#outro-bar{
+  width:880px;height:156px;border-radius:999px;
+  background:#FFFFFF;border:4px solid #261A66;
+  box-shadow:0 20px 46px rgba(38,26,102,.15), 0 8px 0 #261A66;
+  padding:0 26px 0 24px;
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+  opacity:0;transform:translateY(36px) scale(.92);
+  will-change:transform,opacity;
+}
+.outro-avatar-wrap{
+  width:118px;height:118px;border-radius:50%;flex-shrink:0;
+  border:4px solid #EF5F18;padding:3px;background:#FFFFFF;
+  box-shadow:0 6px 16px rgba(239,95,24,.22);
+}
+.outro-avatar{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.outro-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.outro-handle-txt{font-size:35px;font-weight:800;letter-spacing:-.025em;color:#261A66;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.outro-sub-txt{font-size:23px;font-weight:700;letter-spacing:-.01em;color:rgba(38,26,102,.68)}
+#outro-follow-btn{
+  position:relative;flex-shrink:0;height:86px;padding:0 38px;border-radius:999px;
+  background:#EF5F18;color:#FFFFFF;border:3.5px solid #261A66;
+  font-size:30px;font-weight:800;letter-spacing:-.015em;
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  box-shadow:0 6px 0 #261A66;
+  will-change:transform,background-color;
+}
+#outro-follow-btn.followed{background:#261A66;color:#FFFFFF;box-shadow:0 4px 0 #EF5F18}
+#outro-ripple{position:absolute;inset:-8px;border-radius:999px;border:4px solid #EF5F18;opacity:0;transform:scale(.85);pointer-events:none}
+#outro-cursor{
+  position:absolute;right:116px;top:110px;width:58px;height:58px;
+  opacity:0;transform:translate(95px,95px) scale(1);
+  filter:drop-shadow(0 8px 14px rgba(20,14,54,.30));
+  will-change:transform,opacity;
+}
+
+/* Safe-Zone Debug Guides (?safe=1) */
+#safe-guides{display:none;position:absolute;inset:0;z-index:60;pointer-events:none}
+body.show-safe #safe-guides{display:block}
+.safe-band{position:absolute;background:rgba(239,95,24,.18);border:2px dashed rgba(239,95,24,.75);color:#FFFFFF;font:800 18px/1 "Space Grotesk",monospace;display:flex;align-items:center;justify-content:center}
+.safe-top{left:0;right:0;top:0;height:230px}
+.safe-bottom{left:0;right:0;bottom:0;height:430px}
+.safe-right{right:0;top:230px;bottom:430px;width:150px;writing-mode:vertical-rl}
+
+#switcher{
+  position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:80;
+  display:flex;gap:5px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:1060px;
+  background:rgba(20,25,36,.94);padding:8px 10px;border-radius:14px;color:#fff;font-size:11px;
+}
+body.clean-snap #switcher{display:none !important}
+#switcher button{background:#2D3748;color:#fff;border:none;padding:5px 8px;border-radius:7px;font:700 11px inherit;cursor:pointer}
+#switcher button.active{background:#EF5F18}
+#time-readout{font-family:"Space Grotesk",monospace;font-size:12px;font-weight:700;color:#90E0EF;min-width:96px;text-align:center}
+</style>
+</head>
+<body>
+
+<div id="stage">
+  <canvas id="gl"></canvas>
+
+  <div id="hud">
+    <div class="scrim-top"></div>
+    <div class="scrim-bottom"></div>
+
+    <div class="account-card"><span class="account-dot"></span>@janganpanikdulu</div>
+
+    <div id="hook-card">
+      <h1 class="hook-title">JALAN LURUS?</h1>
+      <div class="hook-pill">DATA GPS: PASTI MEMUTAR!</div>
+    </div>
+
+    <div id="stage-pill">MAX PLANCK (2009)</div>
+    <div id="world-tag">DIAMETER &lt; 20 METER</div>
+
+    <div id="count-pips">
+      <span class="pip-dot" id="pip1">1</span>
+      <span class="pip-dot" id="pip2">2</span>
+      <span class="pip-dot" id="pip3">3</span>
+    </div>
+
+    <div id="sub-wrap">
+      <div class="sub-card" id="sub-card"></div>
+    </div>
+  </div>
+
+  <div id="outro-wipe">
+    <div class="wipe-ring" id="wipe-orange"></div>
+    <div class="wipe-ring" id="wipe-indigo"></div>
+    <div class="wipe-ring" id="wipe-white"></div>
+    <div id="outro-circle-badge"></div>
+  </div>
+  <div id="outro-ui">
+    <div id="outro-bar">
+      <div class="outro-avatar-wrap">
+        <img class="outro-avatar" id="outro-avatar-img" src="./pp_janganpanikdulu_final.png" alt="@janganpanikdulu">
+      </div>
+      <div class="outro-meta">
+        <div class="outro-handle-txt">@janganpanikdulu</div>
+        <div class="outro-sub-txt">Sains &amp; Tips Darurat</div>
+      </div>
+      <div id="outro-follow-btn">
+        <span id="outro-btn-label">+ Ikuti</span>
+        <span id="outro-ripple"></span>
+      </div>
+      <svg id="outro-cursor" viewBox="0 0 36 36" fill="none">
+        <path d="M7 4L29 17.5L18.5 20.5L13.5 30.5L7 4Z" fill="#FFFFFF" stroke="#261A66" stroke-width="3" stroke-linejoin="round"/>
+      </svg>
+    </div>
+  </div>
+
+  <div id="safe-guides">
+    <div class="safe-band safe-top">TOP APP CHROME (230px)</div>
+    <div class="safe-band safe-right">RIGHT ICONS (150px)</div>
+    <div class="safe-band safe-bottom">BOTTOM CAPTION / UI CHROME (430px)</div>
+  </div>
+</div>
+
+<audio id="vo-audio" src="./audio_ep12_master.mp3" preload="auto"></audio>
+
+<div id="switcher">
+  <button id="btn-play">▶ Play Master</button>
+  <span id="time-readout">00.0s / 61.2s</span>
+  <button data-t="1.40">S01 Hook</button>
+  <button data-t="5.50">S02 LoopCut</button>
+  <button data-t="8.60">S03 Walk</button>
+  <button data-t="11.40">S04 Mist</button>
+  <button data-t="14.10">S05 Yakin</button>
+  <button data-t="16.80">S06 Pohon</button>
+  <button data-t="21.00">S07 Riset</button>
+  <button data-t="25.50">S08 Lurus</button>
+  <button data-t="29.40">S09 &lt;20m</button>
+  <button data-t="33.80">S10 Melenceng</button>
+  <button data-t="37.40">S11 Patokan</button>
+  <button data-t="42.10">S12 Lingkar</button>
+  <button data-t="47.20">S13 SAR</button>
+  <button data-t="51.20">S14 Senter</button>
+  <button data-t="53.30">S15 Peluit3x</button>
+  <button data-t="56.40">S16 Lega</button>
+  <button data-t="59.80">S18 Outro</button>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
+import { createStudioEnv, createOrbitalRig } from './vendor/cinematic-rig.js';
+
+const $ = s => document.querySelector(s);
+const Q = new URLSearchParams(location.search);
+if (Q.has('clean') || Q.has('capture')) document.body.classList.add('clean-snap');
+if (Q.has('safe')) document.body.classList.add('show-safe');
+
+/* ============ 1. RENDERER & MISTY PINE FOREST STUDIO LIGHTING ============ */
+const W = 1080, H = 1920;
+const renderer = new THREE.WebGLRenderer({
+  canvas: $('#gl'),
+  antialias: true,
+  alpha: true,
+  logarithmicDepthBuffer: true,
+  preserveDrawingBuffer: true
+});
+renderer.setPixelRatio(1);
+renderer.setSize(W, H, false);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+renderer.localClippingEnabled = true;
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0x1B2B44, 10.0, 28.0);
+scene.environment = createStudioEnv(renderer);
+scene.environmentIntensity = 0.28;
+
+const camera = new THREE.PerspectiveCamera(24, W / H, 0.15, 180);
+
+const hemi = new THREE.HemisphereLight(0xFFEBD0, 0x2E433B, 1.42);
+hemi.position.set(0, 20, 0);
+scene.add(hemi);
+
+const sun = new THREE.DirectionalLight(0xFFF3DE, 2.25);
+sun.position.set(6.5, 12.0, 9.0);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.radius = 4;
+const sd = 8.5;
+sun.shadow.camera.left = -sd; sun.shadow.camera.right = sd;
+sun.shadow.camera.top = sd;   sun.shadow.camera.bottom = -sd;
+sun.shadow.bias = -0.0004;
+sun.shadow.normalBias = 0.02;
+scene.add(sun, sun.target);
+
+const rim = new THREE.DirectionalLight(0x7EC8E3, 1.15);
+rim.position.set(-7.5, 6.5, -5.5);
+scene.add(rim);
+
+const flashlightSpot = new THREE.PointLight(0xFFF3C4, 0.0, 7.5, 1.5);
+scene.add(flashlightSpot);
+
+const rig = createOrbitalRig(renderer, scene, camera, {
+  W, H, keyLight: sun, coupleKeyLight: true, maxBlur: 0.22
+});
+
+const mat = (hex, rough = 0.44, metal = 0.04, emissive = 0x000000, emInt = 0) =>
+  new THREE.MeshStandardMaterial({ color: hex, roughness: rough, metalness: metal, emissive, emissiveIntensity: emInt });
+
+const outlineMat = new THREE.MeshBasicMaterial({ color: 0x161B24, side: THREE.BackSide });
+function withOutline(mesh, scale = 1.055) {
+  const out = new THREE.Mesh(mesh.geometry, outlineMat);
+  out.scale.setScalar(scale);
+  mesh.add(out);
+  return mesh;
+}
+
+/* ============ 2. 3D MISTY PINE FOREST DIORAMA + IN-WORLD SCIENCE PROPS ============ */
+const forestGroup = new THREE.Group();
+scene.add(forestGroup);
+
+// Layered Forest Floor + Packed-Earth Trail Clearing
+const groundMat = mat(0x2B4237, 0.90);
+const groundFloor = new THREE.Mesh(new THREE.CylinderGeometry(28, 28, 0.5, 48), groundMat);
+groundFloor.position.y = -0.25;
+groundFloor.receiveShadow = true;
+forestGroup.add(groundFloor);
+
+const clearingPatch = new THREE.Mesh(
+  new THREE.CylinderGeometry(5.6, 5.9, 0.04, 42),
+  mat(0x4E4234, 0.92)
+);
+clearingPatch.position.set(0.2, 0.015, 0.0);
+clearingPatch.receiveShadow = true;
+forestGroup.add(clearingPatch);
+
+const dirtPath = new THREE.Mesh(
+  new THREE.BoxGeometry(1.45, 0.03, 9.2),
+  mat(0x6B543E, 0.90)
+);
+dirtPath.position.set(0.0, 0.028, 0.6);
+dirtPath.receiveShadow = true;
+forestGroup.add(dirtPath);
+
+// Sahara Desert Dune Mound (Opaque, rises smoothly from below in S07!)
+const desertGroup = new THREE.Group();
+forestGroup.add(desertGroup);
+const sandMat = mat(0xD99B52, 0.86);
+const sandWarmMat = mat(0xE6B16A, 0.84);
+const duneMain = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.9, 0.42, 32), sandMat);
+duneMain.position.set(3.45, 0.21, -0.3);
+duneMain.scale.set(1.0, 1.0, 1.35);
+duneMain.receiveShadow = true;
+const duneCrest = new THREE.Mesh(new THREE.SphereGeometry(2.6, 24, 16), sandWarmMat);
+duneCrest.scale.set(1.35, 0.34, 1.65);
+duneCrest.position.set(4.1, 0.24, -1.6);
+duneCrest.receiveShadow = true;
+const duneCrest2 = new THREE.Mesh(new THREE.SphereGeometry(2.0, 20, 14), sandMat);
+duneCrest2.scale.set(1.2, 0.28, 1.4);
+duneCrest2.position.set(2.4, 0.16, 1.4);
+const cactusMat = mat(0x2F7356, 0.65);
+[[3.9, 0.35, -1.8], [4.5, 0.30, 0.9]].forEach(([cx, cy, cz]) => {
+  const cStem = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.095, 0.72, 10), cactusMat), 1.05);
+  cStem.position.set(cx, cy + 0.36, cz);
+  const cArm = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.06, 0.30, 8), cactusMat), 1.05);
+  cArm.position.set(cx + 0.12, cy + 0.42, cz); cArm.rotation.z = -0.55;
+  desertGroup.add(cStem, cArm);
+});
+desertGroup.add(duneMain, duneCrest, duneCrest2);
+desertGroup.visible = false;
+
+// Helper to Build Stylized Sculpted Pine Trees
+function makePineTree(hScale = 1.0, isHero = false, colShift = 0) {
+  const g = new THREE.Group();
+  const trunkMat = mat(0x523421, 0.82);
+  const leafPalette = [0x1F4D3F, 0x265C4A, 0x1A4236];
+  const leafMat = mat(leafPalette[colShift % leafPalette.length], 0.72);
+  const leafTopMat = mat(0x2C6B55, 0.68);
+
+  const trunkH = (isHero ? 2.85 : 2.35) * hScale;
+  const trunkR = (isHero ? 0.25 : 0.18) * hScale;
+  const trunk = withOutline(
+    new THREE.Mesh(new THREE.CylinderGeometry(trunkR * 0.78, trunkR * 1.15, trunkH, 12), trunkMat),
+    isHero ? 1.045 : 1.03
+  );
+  trunk.position.y = trunkH * 0.5;
+  trunk.castShadow = true; trunk.receiveShadow = true;
+  g.add(trunk);
+
+  const tiers = [
+    { y: 1.95 * hScale, r: 1.02 * hScale, h: 1.45 * hScale, m: leafMat },
+    { y: 2.75 * hScale, r: 0.82 * hScale, h: 1.25 * hScale, m: leafMat },
+    { y: 3.45 * hScale, r: 0.60 * hScale, h: 1.05 * hScale, m: leafTopMat }
+  ];
+  tiers.forEach(tr => {
+    const cone = withOutline(new THREE.Mesh(new THREE.ConeGeometry(tr.r, tr.h, 12), tr.m), 1.03);
+    cone.position.y = tr.y + tr.h * 0.35;
+    cone.castShadow = true;
+    g.add(cone);
+  });
+
+  if (isHero) {
+    // Eye-level Signal Orange Trail Ribbon Wrapped Tightly Around Landmark Pine Trunk
+    const ribMat = mat(0xEF5F18, 0.32, 0.05, 0x7C2D12, 0.25);
+    const ribBand = withOutline(
+      new THREE.Mesh(new THREE.CylinderGeometry(trunkR * 0.96, trunkR * 0.99, 0.22, 16), ribMat),
+      1.05
+    );
+    ribBand.position.y = 1.48;
+    const ribTail1 = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.11, 0.42, 0.035, 3, 0.01), ribMat), 1.08);
+    ribTail1.position.set(0.15, 1.32, trunkR * 0.95);
+    ribTail1.rotation.set(0.18, 0.12, 0.22);
+    const ribTail2 = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.10, 0.36, 0.035, 3, 0.01), ribMat), 1.08);
+    ribTail2.position.set(0.06, 1.34, trunkR * 0.98);
+    ribTail2.rotation.set(0.24, -0.08, -0.16);
+    g.add(ribBand, ribTail1, ribTail2);
+  }
+  return g;
+}
+
+// HERO ORANGE-RIBBON PINE TREE (Origin landmark at (-0.85, 0, -1.65))
+const landmarkTree = makePineTree(1.12, true, 1);
+landmarkTree.position.set(-0.85, 0, -1.65);
+forestGroup.add(landmarkTree);
+
+// Perimeter Pine Forest (kept wide around clearing so ground + high aerial shots are 100% unobstructed!)
+const treePlacements = [
+  [-5.2, -3.4, 1.15], [-3.8, -5.0, 1.25], [-1.8, -5.8, 1.32], [0.4, -6.2, 1.22],
+  [2.6, -5.6, 1.18],  [4.8, -4.4, 1.28],  [-6.2, -0.6, 1.10], [-5.8, 2.2, 1.15],
+  [-4.8, 4.6, 1.08],  [5.4, -1.5, 1.14],  [5.8, 1.6, 1.10],   [4.9, 4.4, 1.06],
+  [-7.6, -5.6, 1.40], [7.2, -6.0, 1.36],  [-8.0, 3.8, 1.22],  [7.6, 3.6, 1.20],
+  [-0.4, -8.5, 1.48], [-4.5, -8.2, 1.42], [4.2, -8.0, 1.42],  [-7.8, -2.6, 1.30],
+  [7.8, -2.4, 1.30]
+];
+const outerTrees = [];
+treePlacements.forEach(([tx, tz, sc], idx) => {
+  const tMesh = makePineTree(sc, false, idx);
+  tMesh.position.set(tx, 0, tz);
+  tMesh.rotation.y = (idx * 1.17) % (Math.PI * 2);
+  forestGroup.add(tMesh);
+  outerTrees.push({ mesh: tMesh, z: tz, x: tx });
+});
+
+// Stylized Mossy Boulders & Ferns on Clearing Edge
+const rockMat = mat(0x5B6472, 0.78);
+[[-2.5, -2.2, 0.42], [-1.9, 1.9, 0.34], [2.4, -2.8, 0.38], [-3.2, 0.6, 0.45], [2.1, 3.1, 0.32]].forEach(([rx, rz, rs], idx) => {
+  const rMesh = withOutline(new THREE.Mesh(new THREE.DodecahedronGeometry(rs, 1), rockMat), 1.04);
+  rMesh.scale.set(1.25, 0.72, 1.05);
+  rMesh.position.set(rx, rs * 0.30, rz);
+  rMesh.rotation.y = idx * 0.9;
+  rMesh.castShadow = true; rMesh.receiveShadow = true;
+  forestGroup.add(rMesh);
+});
+
+const fernMat = mat(0x2F7356, 0.62);
+[[-2.2, -1.6], [-2.9, -0.5], [-1.6, -2.8], [0.8, -2.9], [-2.7, 2.5], [1.9, -2.4], [2.8, 2.2], [-0.9, 3.1]].forEach(([fx, fz], idx) => {
+  const f = new THREE.Group();
+  for (let b = 0; b < 5; b++) {
+    const blade = new THREE.Mesh(new RoundedBoxGeometry(0.11, 0.04, 0.42, 2, 0.015), fernMat);
+    const a = (b / 5) * Math.PI * 2 + idx;
+    blade.position.set(Math.cos(a) * 0.16, 0.14, Math.sin(a) * 0.16);
+    blade.rotation.set(-0.42, -a, 0);
+    f.add(blade);
+  }
+  f.position.set(fx, 0.02, fz);
+  forestGroup.add(f);
+});
+
+// Distant Sun Orb & Volumetric Translucent Sunbeams
+const sunOrbGroup = new THREE.Group();
+sunOrbGroup.position.set(2.15, 3.85, -8.2);
+forestGroup.add(sunOrbGroup);
+
+const sunOrbMat = new THREE.MeshBasicMaterial({ color: 0xFFE699, transparent: true, opacity: 0.95 });
+const sunOrb = new THREE.Mesh(new THREE.SphereGeometry(0.72, 24, 24), sunOrbMat);
+const sunHaloMat = new THREE.MeshBasicMaterial({ color: 0xFBBF24, transparent: true, opacity: 0.34, depthWrite: false });
+const sunHalo = new THREE.Mesh(new THREE.SphereGeometry(1.32, 24, 24), sunHaloMat);
+sunOrbGroup.add(sunOrb, sunHalo);
+
+const sunBeams = [];
+[[-1.6, 3.8, -3.2], [0.2, 4.1, -2.8], [2.0, 3.7, -3.0]].forEach(([bx, by, bz]) => {
+  const bMat = new THREE.MeshBasicMaterial({
+    color: 0xFFE8A3, transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide
+  });
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 1.25, 8.2, 16, 1, true), bMat);
+  beam.position.set(bx, by, bz);
+  beam.rotation.set(0.22, 0, -0.18);
+  beam.renderOrder = 6;
+  forestGroup.add(beam);
+  sunBeams.push(beam);
+});
+
+// Silky Radial-Gradient Mist Sprites Around Canopy & Background Perimeter (NEVER slice center characters!)
+const fogCanvas = document.createElement('canvas');
+fogCanvas.width = 256; fogCanvas.height = 256;
+const fCtx = fogCanvas.getContext('2d');
+const fGrad = fCtx.createRadialGradient(128, 128, 8, 128, 128, 126);
+fGrad.addColorStop(0.0, 'rgba(216, 228, 244, 0.55)');
+fGrad.addColorStop(0.45, 'rgba(200, 216, 236, 0.25)');
+fGrad.addColorStop(1.0, 'rgba(185, 206, 232, 0.0)');
+fCtx.fillStyle = fGrad;
+fCtx.fillRect(0, 0, 256, 256);
+const fogTex = new THREE.CanvasTexture(fogCanvas);
+fogTex.colorSpace = THREE.SRGBColorSpace;
+
+const mistClouds = [];
+const mistSpecs = [
+  [-3.8, 4.9, -7.2, 6.2, 2.2, true],  [0.2, 5.1, -7.6, 6.8, 2.3, true],
+  [4.0, 4.8, -7.0, 6.0, 2.2, true],   [-1.8, 4.5, -5.8, 5.4, 2.0, true],
+  [-4.6, 1.6, -3.4, 5.2, 2.4, false], [-2.2, 1.4, -4.4, 5.5, 2.3, false],
+  [0.8, 1.5, -4.8, 5.8, 2.4, false],  [3.6, 1.5, -4.0, 5.4, 2.3, false],
+  [5.0, 1.6, -2.6, 5.0, 2.2, false],  [-4.8, 1.3, 1.2, 4.8, 2.2, false],
+  [5.0, 1.3, 1.0, 4.8, 2.2, false],   [-3.4, 2.3, -6.2, 5.6, 2.5, false]
+];
+mistSpecs.forEach(([bx, by, bz, sw, sh, isHigh], i) => {
+  const mMat = new THREE.SpriteMaterial({
+    map: fogTex, transparent: true, opacity: 0.0, depthWrite: false
+  });
+  const m = new THREE.Sprite(mMat);
+  m.position.set(bx, by, bz);
+  m.scale.set(sw, sh, 1);
+  m.userData = { baseX: bx, baseY: by, baseZ: bz, speed: 0.14 + (i % 4) * 0.05, phase: i * 1.1, isHigh };
+  m.renderOrder = 7;
+  m.visible = false;
+  forestGroup.add(m);
+  mistClouds.push(m);
+});
+
+/* ============ 3. IN-WORLD SCIENCE VISUALIZATIONS (GPS LOOP, <20M RING, DRIFT, SIGHTLINE, SAR) ============ */
+const vfxGroup = new THREE.Group();
+scene.add(vfxGroup);
+
+// A. GPS Glowing Loop Path on Forest Clearing Floor (starts near landmarkTree, curves wide, cuts across itself!)
+const loopCurvePts = [];
+const loopCenterX = 0.72, loopCenterZ = 0.55;
+for (let k = 0; k <= 48; k++) {
+  const u = k / 48;
+  const ang = -Math.PI * 0.72 + u * Math.PI * 2.18; // extends slightly past intersection so self-cut is clear!
+  const rx = 2.05 + 0.18 * Math.sin(ang * 2);
+  const rz = 2.20 + 0.12 * Math.cos(ang);
+  loopCurvePts.push(new THREE.Vector3(
+    loopCenterX + Math.cos(ang) * rx,
+    0.07,
+    loopCenterZ + Math.sin(ang) * rz
+  ));
+}
+const gpsLoopNodes = [];
+const gpsBeaconMat = new THREE.MeshBasicMaterial({ color: 0xEF5F18, transparent: true, opacity: 0.94, depthWrite: false });
+const gpsGlowMat = new THREE.MeshBasicMaterial({ color: 0xFDE047, transparent: true, opacity: 0.65, depthWrite: false });
+for (let i = 0; i < loopCurvePts.length; i++) {
+  const b = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 10), gpsBeaconMat.clone());
+  b.position.copy(loopCurvePts[i]);
+  b.renderOrder = 9;
+  b.visible = false;
+  vfxGroup.add(b);
+  gpsLoopNodes.push(b);
+}
+const gpsHeadCone = new THREE.Mesh(new THREE.ConeGeometry(0.20, 0.42, 12), gpsGlowMat.clone());
+gpsHeadCone.rotation.x = Math.PI / 2;
+gpsHeadCone.renderOrder = 10;
+gpsHeadCone.visible = false;
+vfxGroup.add(gpsHeadCone);
+
+// B. Straight Sun-Guided Cyan GPS Trail (for S08: "Selama matahari terlihat, jalur tetap lurus")
+const straightNodes = [];
+for (let i = 0; i < 24; i++) {
+  const b = new THREE.Mesh(
+    new THREE.SphereGeometry(0.075, 10, 10),
+    new THREE.MeshBasicMaterial({ color: 0x38BDF8, transparent: true, opacity: 0.92, depthWrite: false })
+  );
+  b.position.set(0.20, 0.08, 2.9 - i * 0.30);
+  b.renderOrder = 9;
+  b.visible = false;
+  vfxGroup.add(b);
+  straightNodes.push(b);
+}
+
+// C. Blindfold < 20m Glowing Ground Ring & Crossbar (S09)
+const ring20mGroup = new THREE.Group();
+ring20mGroup.position.set(0.25, 0.07, 0.15);
+vfxGroup.add(ring20mGroup);
+const ring20mTorus = new THREE.Mesh(
+  new THREE.TorusGeometry(1.52, 0.055, 10, 48),
+  new THREE.MeshBasicMaterial({ color: 0xEF5F18, transparent: true, opacity: 0.94, depthWrite: false })
+);
+ring20mTorus.rotation.x = Math.PI / 2;
+ring20mTorus.renderOrder = 10;
+const ring20mInner = new THREE.Mesh(
+  new THREE.CircleGeometry(1.48, 36),
+  new THREE.MeshBasicMaterial({ color: 0xEF5F18, transparent: true, opacity: 0.14, depthWrite: false })
+);
+ring20mInner.rotation.x = -Math.PI / 2;
+ring20mInner.renderOrder = 8;
+const ringCrossbar = new THREE.Mesh(
+  new THREE.BoxGeometry(3.0, 0.015, 0.065),
+  new THREE.MeshBasicMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.85, depthWrite: false })
+);
+ringCrossbar.renderOrder = 10;
+ring20mGroup.add(ring20mTorus, ring20mInner, ringCrossbar);
+ring20mGroup.visible = false;
+
+const ringTagAnchor = new THREE.Object3D();
+ringTagAnchor.position.set(1.25, 0.20, -0.50);
+vfxGroup.add(ringTagAnchor);
+
+// D. Footstep Drift Visualization (S10: Dashed True-Straight Reference + Gradually Veering Prints)
+const driftGroup = new THREE.Group();
+vfxGroup.add(driftGroup);
+const refDashNodes = [];
+for (let i = 0; i < 12; i++) {
+  const dash = new THREE.Mesh(
+    new THREE.BoxGeometry(0.06, 0.02, 0.24),
+    new THREE.MeshBasicMaterial({ color: 0x38BDF8, transparent: true, opacity: 0.85, depthWrite: false })
+  );
+  dash.position.set(0.0, 0.06, 2.4 - i * 0.44);
+  dash.renderOrder = 8;
+  driftGroup.add(dash);
+  refDashNodes.push(dash);
+}
+const driftPrints = [];
+for (let i = 0; i < 12; i++) {
+  const fp = new THREE.Mesh(
+    new RoundedBoxGeometry(0.18, 0.03, 0.34, 2, 0.01),
+    new THREE.MeshBasicMaterial({ color: 0xEF5F18, transparent: true, opacity: 0.95, depthWrite: false })
+  );
+  const tNorm = i / 11;
+  const xCurve = Math.pow(tNorm, 1.65) * 1.45;
+  const sideOffset = (i % 2 === 0 ? -0.14 : 0.14);
+  fp.position.set(xCurve + sideOffset, 0.065, 2.35 - i * 0.40);
+  fp.rotation.y = -tNorm * 0.58;
+  fp.renderOrder = 9;
+  driftGroup.add(fp);
+  driftPrints.push(fp);
+}
+driftGroup.visible = false;
+
+// E. Eye-to-Sun Sightline Ray (S11) + "Perceived Straight" Arrow (S12)
+const sightRayMat = new THREE.MeshBasicMaterial({ color: 0x38BDF8, transparent: true, opacity: 0.88, depthWrite: false });
+const sightRay = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 1.0, 10), sightRayMat);
+sightRay.renderOrder = 10;
+sightRay.visible = false;
+vfxGroup.add(sightRay);
+
+const perceivedArrow = new THREE.Group();
+const pArrowMat = new THREE.MeshBasicMaterial({ color: 0xFBBF24, transparent: true, opacity: 0.92, depthWrite: false });
+const pShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.72, 10), pArrowMat);
+pShaft.rotation.x = Math.PI / 2;
+pShaft.position.z = 0.40;
+pShaft.renderOrder = 11;
+const pTip = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.28, 12), pArrowMat);
+pTip.rotation.x = Math.PI / 2;
+pTip.position.z = 0.88;
+pTip.renderOrder = 11;
+perceivedArrow.add(pShaft, pTip);
+perceivedArrow.visible = false;
+vfxGroup.add(perceivedArrow);
+
+// F. SAR Shrinking Search Radius Ring + Emerald Safe Spot Ring + Whistle Soundwave Rings (S13-S15)
+const sarSearchRing = new THREE.Mesh(
+  new THREE.TorusGeometry(2.6, 0.05, 10, 48),
+  new THREE.MeshBasicMaterial({ color: 0xEF5F18, transparent: true, opacity: 0.85, depthWrite: false })
+);
+sarSearchRing.rotation.x = Math.PI / 2;
+sarSearchRing.position.set(-0.15, 0.08, -0.75);
+sarSearchRing.renderOrder = 9;
+sarSearchRing.visible = false;
+vfxGroup.add(sarSearchRing);
+
+const sarSafeRing = new THREE.Mesh(
+  new THREE.TorusGeometry(1.05, 0.055, 10, 40),
+  new THREE.MeshBasicMaterial({ color: 0x10B981, transparent: true, opacity: 0.92, depthWrite: false })
+);
+sarSafeRing.rotation.x = Math.PI / 2;
+sarSafeRing.position.set(-0.15, 0.08, -0.75);
+sarSafeRing.renderOrder = 10;
+sarSafeRing.visible = false;
+vfxGroup.add(sarSafeRing);
+
+const whistleRings = [];
+for (let i = 0; i < 3; i++) {
+  const wr = new THREE.Mesh(
+    new THREE.TorusGeometry(0.18, 0.022, 10, 28),
+    new THREE.MeshBasicMaterial({ color: 0xEF5F18, transparent: true, opacity: 0.0, depthWrite: false })
+  );
+  wr.renderOrder = 12;
+  wr.visible = false;
+  vfxGroup.add(wr);
+  whistleRings.push(wr);
+}
+
+/* ============ 4. CHARACTERS: MAS RAKA & DITO (HIKING OUTFITS + PROPS) ============ */
+const rakaFaceCanvas = document.createElement('canvas');
+rakaFaceCanvas.width = 512; rakaFaceCanvas.height = 512;
+const rakaFaceCtx = rakaFaceCanvas.getContext('2d');
+const rakaFaceTex = new THREE.CanvasTexture(rakaFaceCanvas);
+rakaFaceTex.colorSpace = THREE.SRGBColorSpace;
+let lastRakaKey = '';
+
+function updateRakaFace(mood = 'smile', isBlinking = false) {
+  const key = `${mood}_${isBlinking ? 1 : 0}`;
+  if (key === lastRakaKey) return;
+  lastRakaKey = key;
+  const ctx = rakaFaceCtx;
+  ctx.clearRect(0, 0, 512, 512);
+  ctx.fillStyle = '#181E26'; ctx.strokeStyle = '#181E26';
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+
+  ctx.lineWidth = 20;
+  ctx.beginPath();
+  if (mood === 'concerned') {
+    ctx.moveTo(108, 178); ctx.quadraticCurveTo(156, 146, 206, 156);
+    ctx.moveTo(306, 156); ctx.quadraticCurveTo(356, 146, 404, 178);
+  } else if (mood === 'focused') {
+    ctx.moveTo(110, 162); ctx.quadraticCurveTo(158, 158, 208, 176);
+    ctx.moveTo(304, 176); ctx.quadraticCurveTo(354, 158, 402, 162);
+  } else if (mood === 'smile') {
+    ctx.moveTo(112, 174); ctx.quadraticCurveTo(156, 156, 204, 170);
+    ctx.moveTo(308, 170); ctx.quadraticCurveTo(356, 156, 400, 174);
+  } else {
+    ctx.moveTo(110, 168); ctx.quadraticCurveTo(156, 146, 204, 164);
+    ctx.moveTo(308, 164); ctx.quadraticCurveTo(356, 146, 402, 168);
+  }
+  ctx.stroke();
+
+  [158, 354].forEach(cx => {
+    if (isBlinking) {
+      ctx.lineWidth = 16; ctx.beginPath();
+      ctx.moveTo(cx - 26, 256); ctx.quadraticCurveTo(cx, 268, cx + 26, 256); ctx.stroke();
+    } else {
+      const eyeH = mood === 'concerned' ? 62 : 56, eyeW = mood === 'concerned' ? 46 : 44;
+      ctx.fillStyle = '#181E26'; ctx.beginPath(); ctx.roundRect(cx - eyeW / 2, 222, eyeW, eyeH, 21); ctx.fill();
+      ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(cx - 7, 240, 9.5, 0, Math.PI * 2); ctx.fill();
+    }
+  });
+
+  ctx.strokeStyle = 'rgba(145, 92, 58, 0.78)'; ctx.lineWidth = 10;
+  ctx.beginPath(); ctx.moveTo(256, 238); ctx.lineTo(248, 288); ctx.lineTo(268, 292); ctx.stroke();
+
+  ctx.strokeStyle = '#181E26'; ctx.fillStyle = '#181E26'; ctx.lineWidth = 14;
+  ctx.beginPath();
+  if (mood === 'concerned') { ctx.roundRect(228, 336, 56, 32, 16); ctx.fill(); }
+  else if (mood === 'focused') { ctx.moveTo(212, 348); ctx.quadraticCurveTo(256, 354, 302, 344); ctx.stroke(); }
+  else if (mood === 'smile') { ctx.moveTo(204, 342); ctx.quadraticCurveTo(256, 376, 310, 334); ctx.stroke(); }
+  else { ctx.moveTo(214, 352); ctx.quadraticCurveTo(256, 342, 298, 352); ctx.stroke(); }
+  rakaFaceTex.needsUpdate = true;
+}
+updateRakaFace('smile', false);
+
+function makeBackpack(packColor, accentColor) {
+  const g = new THREE.Group();
+  const bag = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.50, 0.62, 0.28, 5, 0.08), mat(packColor, 0.58)), 1.055);
+  bag.castShadow = true;
+  const pocket = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.36, 0.24, 0.10, 3, 0.04), mat(accentColor, 0.45)), 1.06);
+  pocket.position.set(0, -0.10, -0.15);
+  const topFlap = new THREE.Mesh(new RoundedBoxGeometry(0.46, 0.14, 0.26, 4, 0.05), mat(accentColor, 0.45));
+  topFlap.position.set(0, 0.26, -0.02);
+  g.add(bag, pocket, topFlap);
+  g.position.set(0, 0.43, -0.34);
+  return g;
+}
+
+function buildMasRaka() {
+  const root = new THREE.Group();
+  const bodyPivot = new THREE.Group();
+  bodyPivot.position.y = 0.72;
+  root.add(bodyPivot);
+
+  const skinMat = mat(0xF1C29B, 0.36);
+  const innerTee = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.68, 0.82, 0.44, 6, 0.11), mat(0xFFFFFF, 0.32)), 1.07);
+  innerTee.position.y = 0.41; innerTee.castShadow = true; bodyPivot.add(innerTee);
+  [-0.21, 0.21].forEach(px => {
+    const panel = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.28, 0.83, 0.47, 5, 0.07), mat(0xD95D39, 0.38)), 1.06);
+    panel.position.set(px, 0.41, 0.01); panel.castShadow = true; bodyPivot.add(panel);
+  });
+  const backPanel = new THREE.Mesh(new RoundedBoxGeometry(0.70, 0.83, 0.24, 5, 0.07), mat(0xD95D39, 0.38));
+  backPanel.position.set(0, 0.41, -0.12); bodyPivot.add(backPanel);
+  [-0.16, 0.16].forEach((cx, idx) => {
+    const collar = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.20, 0.12, 0.26, 4, 0.03), mat(0xD95D39, 0.36)), 1.06);
+    collar.position.set(cx, 0.81, 0.12); collar.rotation.z = idx === 0 ? 0.35 : -0.35; bodyPivot.add(collar);
+  });
+  const pocket = new THREE.Mesh(new RoundedBoxGeometry(0.16, 0.18, 0.04, 3, 0.015), mat(0xB84627, 0.4));
+  pocket.position.set(-0.22, 0.56, 0.245); bodyPivot.add(pocket);
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.22, 16), skinMat);
+  neck.position.set(0, 0.86, 0); bodyPivot.add(neck);
+
+  const backpack = makeBackpack(0x261A66, 0xEF5F18);
+  bodyPivot.add(backpack);
+
+  const headPivot = new THREE.Group();
+  headPivot.position.y = 0.90; bodyPivot.add(headPivot);
+  const head = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.74, 0.74, 0.70, 8, 0.21), skinMat), 1.065);
+  head.position.y = 0.37; head.castShadow = true; headPivot.add(head);
+  const facePlane = new THREE.Mesh(new THREE.PlaneGeometry(0.64, 0.64), new THREE.MeshBasicMaterial({ map: rakaFaceTex, transparent: true }));
+  facePlane.position.set(0, 0.37, 0.356); headPivot.add(facePlane);
+
+  const hairGroup = new THREE.Group(); headPivot.add(hairGroup);
+  const hairDark = mat(0x241A14, 0.36), hairMid = mat(0x2E221A, 0.34);
+  const hairBase = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.785, 0.27, 0.72, 10, 0.13), hairDark), 1.045);
+  hairBase.position.set(0, 0.65, -0.035); hairBase.rotation.x = -0.05;
+  const sideBackTaper = new THREE.Mesh(new RoundedBoxGeometry(0.762, 0.28, 0.58, 10, 0.11), hairDark);
+  sideBackTaper.position.set(0, 0.535, -0.075); sideBackTaper.rotation.x = 0.04;
+  const waveRightMain = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.47, 0.20, 0.70, 10, 0.095), hairMid), 1.045);
+  waveRightMain.position.set(0.135, 0.735, 0.015); waveRightMain.rotation.set(-0.09, -0.06, -0.13);
+  const frontCommaR = new THREE.Mesh(new RoundedBoxGeometry(0.38, 0.165, 0.36, 8, 0.08), hairMid);
+  frontCommaR.position.set(0.155, 0.705, 0.22); frontCommaR.rotation.set(-0.20, -0.14, -0.18);
+  const waveLeftPart = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.27, 0.16, 0.67, 10, 0.078), hairDark), 1.045);
+  waveLeftPart.position.set(-0.235, 0.70, 0.005); waveLeftPart.rotation.set(-0.06, 0.05, 0.15);
+  const topStrand = new THREE.Mesh(new RoundedBoxGeometry(0.24, 0.11, 0.48, 8, 0.052), hairMid);
+  topStrand.position.set(0.05, 0.785, 0.06); topStrand.rotation.set(-0.12, -0.10, -0.08);
+  hairGroup.add(hairBase, sideBackTaper, waveRightMain, frontCommaR, waveLeftPart, topStrand);
+
+  const sleeveMat = mat(0xD95D39, 0.36);
+  function makeArm(side) {
+    const p = new THREE.Group();
+    p.position.set(side * 0.42, 0.72, 0.02);
+    const upperSleeve = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.24, 0.44, 0.25, 5, 0.08), sleeveMat), 1.08);
+    upperSleeve.position.y = -0.18;
+    const cuffRoll = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.26, 0.08, 0.27, 4, 0.03), sleeveMat), 1.07);
+    cuffRoll.position.y = -0.38;
+    p.add(upperSleeve, cuffRoll);
+
+    const forearmPivot = new THREE.Group(); forearmPivot.position.set(0, -0.40, 0); p.add(forearmPivot);
+    const forearm = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.20, 0.40, 0.21, 5, 0.07), skinMat), 1.08);
+    forearm.position.y = -0.20; forearmPivot.add(forearm);
+    if (side === -1) {
+      const watchStrap = new THREE.Mesh(new RoundedBoxGeometry(0.22, 0.06, 0.23, 4, 0.02), mat(0x181E26, 0.3));
+      watchStrap.position.y = -0.32; forearmPivot.add(watchStrap);
+    }
+    const handPivot = new THREE.Group(); handPivot.position.set(0, -0.42, 0); forearmPivot.add(handPivot);
+    const hand = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.118, 20, 20), skinMat), 1.07);
+    hand.scale.set(0.96, 1.05, 0.90);
+    handPivot.add(hand);
+
+    bodyPivot.add(p);
+    return { root: p, forearmPivot, handPivot };
+  }
+  const armL = makeArm(1);
+  const armR = makeArm(-1);
+
+  // 3D Tactical Flashlight inside Mas Raka's Right Hand
+  const flashlight = new THREE.Group();
+  const fBody = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.048, 0.26, 14), mat(0x1E293B, 0.35, 0.65)), 1.06);
+  fBody.rotation.x = Math.PI / 2;
+  const fHead = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.074, 0.058, 0.07, 14), mat(0xEF5F18, 0.35, 0.3)), 1.06);
+  fHead.rotation.x = Math.PI / 2; fHead.position.z = 0.14;
+  const fLens = new THREE.Mesh(new THREE.CircleGeometry(0.062, 16), new THREE.MeshBasicMaterial({ color: 0xFFF7D6 }));
+  fLens.position.z = 0.178;
+  const beamMat = new THREE.MeshBasicMaterial({
+    color: 0xFEF08A, transparent: true, opacity: 0.24, depthWrite: false, side: THREE.DoubleSide
+  });
+  const beamCone = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.72, 3.6, 20, 1, true), beamMat);
+  beamCone.rotation.x = -Math.PI / 2;
+  beamCone.position.z = 1.98;
+  beamCone.renderOrder = 11;
+  flashlight.add(fBody, fHead, fLens, beamCone);
+  flashlight.position.set(0, -0.02, 0.10);
+  flashlight.visible = false;
+  armR.handPivot.add(flashlight);
+
+  function makeLeg(side) {
+    const hip = new THREE.Group();
+    hip.position.set(side * 0.17, 0.72, 0);
+    const pantsMat = mat(0x1E293B, 0.45);
+    const thigh = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.27, 0.34, 0.30, 5, 0.07), pantsMat), 1.07);
+    thigh.position.y = -0.16; hip.add(thigh);
+    const knee = new THREE.Group(); knee.position.set(0, -0.32, 0); hip.add(knee);
+    const kneeCap = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.135, 14, 14), pantsMat), 1.06);
+    const shin = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.25, 0.30, 0.27, 5, 0.07), pantsMat), 1.07);
+    shin.position.y = -0.15;
+    const shoe = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.29, 0.16, 0.40, 4, 0.05), mat(0xF8FAFC, 0.3)), 1.08);
+    shoe.position.set(0, -0.31, 0.06);
+    knee.add(kneeCap, shin, shoe);
+    root.add(hip);
+    return { hip, knee };
+  }
+  const legL = makeLeg(1);
+  const legR = makeLeg(-1);
+
+  return { root, bodyPivot, headPivot, armL, armR, legL, legR, backpack, flashlight, beamCone };
+}
+
+const RAKA = buildMasRaka();
+scene.add(RAKA.root);
+
+/* ============ CHARACTER 2: DITO (OUTDOOR HOODIE + HIKING PACK + BLINDFOLD + WHISTLE) ============ */
+const ditoFaceCanvas = document.createElement('canvas');
+ditoFaceCanvas.width = 512; ditoFaceCanvas.height = 512;
+const ditoFaceCtx = ditoFaceCanvas.getContext('2d');
+const ditoFaceTex = new THREE.CanvasTexture(ditoFaceCanvas);
+ditoFaceTex.colorSpace = THREE.SRGBColorSpace;
+let lastDitoKey = '';
+
+function updateDitoFace(mood = 'happy', isBlinking = false) {
+  const key = `${mood}_${isBlinking ? 1 : 0}`;
+  if (key === lastDitoKey) return;
+  lastDitoKey = key;
+  const ctx = ditoFaceCtx;
+  ctx.clearRect(0, 0, 512, 512);
+
+  ctx.fillStyle = 'rgba(239, 95, 24, 0.14)';
+  ctx.beginPath(); ctx.ellipse(136, 306, 38, 20, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(376, 306, 38, 20, 0, 0, Math.PI * 2); ctx.fill();
+
+  ctx.fillStyle = '#181E26'; ctx.strokeStyle = '#181E26';
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+
+  ctx.lineWidth = 18;
+  ctx.beginPath();
+  if (mood === 'shock') {
+    ctx.moveTo(106, 178); ctx.quadraticCurveTo(156, 134, 206, 152);
+    ctx.moveTo(306, 152); ctx.quadraticCurveTo(356, 134, 406, 178);
+  } else if (mood === 'confident') {
+    ctx.moveTo(110, 166); ctx.quadraticCurveTo(158, 152, 206, 170);
+    ctx.moveTo(306, 170); ctx.quadraticCurveTo(354, 152, 402, 166);
+  } else {
+    ctx.moveTo(114, 164); ctx.quadraticCurveTo(158, 144, 204, 162);
+    ctx.moveTo(308, 162); ctx.quadraticCurveTo(354, 144, 398, 164);
+  }
+  ctx.stroke();
+
+  [160, 352].forEach(cx => {
+    if (isBlinking) {
+      ctx.lineWidth = 16; ctx.beginPath();
+      ctx.moveTo(cx - 26, 256); ctx.quadraticCurveTo(cx, 268, cx + 26, 256); ctx.stroke();
+    } else if (mood === 'shock') {
+      ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(cx, 250, 32, 0, Math.PI * 2); ctx.fill();
+      ctx.lineWidth = 8; ctx.strokeStyle = '#181E26'; ctx.stroke();
+      ctx.fillStyle = '#181E26'; ctx.beginPath(); ctx.arc(cx, 252, 15, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(cx - 5, 246, 5.5, 0, Math.PI * 2); ctx.fill();
+    } else {
+      ctx.fillStyle = '#181E26'; ctx.beginPath(); ctx.roundRect(cx - 22, 224, 44, 54, 20); ctx.fill();
+      ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(cx - 6, 240, 9.5, 0, Math.PI * 2); ctx.fill();
+    }
+  });
+
+  ctx.strokeStyle = 'rgba(145, 92, 58, 0.76)'; ctx.lineWidth = 10;
+  ctx.beginPath(); ctx.moveTo(256, 238); ctx.lineTo(250, 286); ctx.lineTo(266, 290); ctx.stroke();
+
+  ctx.strokeStyle = '#181E26'; ctx.fillStyle = '#181E26'; ctx.lineWidth = 14;
+  ctx.beginPath();
+  if (mood === 'happy') {
+    ctx.moveTo(206, 336); ctx.quadraticCurveTo(256, 384, 306, 336); ctx.closePath();
+    ctx.fillStyle = '#B91C1C'; ctx.fill(); ctx.stroke();
+  } else if (mood === 'shock') {
+    ctx.roundRect(228, 336, 56, 42, 20); ctx.fill();
+  } else if (mood === 'blow') {
+    ctx.ellipse(256, 356, 20, 18, 0, 0, Math.PI * 2); ctx.fill();
+  } else {
+    ctx.moveTo(208, 342); ctx.quadraticCurveTo(256, 372, 304, 338); ctx.stroke();
+  }
+  ditoFaceTex.needsUpdate = true;
+}
+updateDitoFace('happy', false);
+
+function buildDito() {
+  const root = new THREE.Group();
+  const bodyPivot = new THREE.Group();
+  bodyPivot.position.y = 0.72;
+  root.add(bodyPivot);
+
+  const skinMat = mat(0xE8B48A, 0.38);
+  const hoodieMat = mat(0xF4EFE6, 0.44);
+  const jacketMat = mat(0x2B6777, 0.40);
+  const jacketDarkMat = mat(0x1E4C59, 0.45);
+  const hairDark = mat(0x1D192B, 0.38);
+  const hairHighlight = mat(0x2C2640, 0.35);
+
+  const hoodieTorso = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.64, 0.80, 0.42, 6, 0.11), hoodieMat), 1.07);
+  hoodieTorso.position.y = 0.40; hoodieTorso.castShadow = true; bodyPivot.add(hoodieTorso);
+
+  [-0.20, 0.20].forEach(px => {
+    const jPanel = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.26, 0.82, 0.45, 5, 0.07), jacketMat), 1.06);
+    jPanel.position.set(px, 0.41, 0.01); jPanel.castShadow = true; bodyPivot.add(jPanel);
+  });
+  const jBack = new THREE.Mesh(new RoundedBoxGeometry(0.66, 0.82, 0.22, 5, 0.07), jacketMat);
+  jBack.position.set(0, 0.41, -0.12); bodyPivot.add(jBack);
+  [-0.15, 0.15].forEach((cx, idx) => {
+    const collar = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.18, 0.11, 0.24, 4, 0.03), jacketMat), 1.06);
+    collar.position.set(cx, 0.80, 0.12); collar.rotation.z = idx === 0 ? 0.32 : -0.32; bodyPivot.add(collar);
+  });
+  const pocketL = new THREE.Mesh(new RoundedBoxGeometry(0.15, 0.16, 0.035, 3, 0.015), jacketDarkMat);
+  pocketL.position.set(0.20, 0.54, 0.238);
+  const pocketR = pocketL.clone(); pocketR.position.x = -0.20;
+  bodyPivot.add(pocketL, pocketR);
+
+  const hoodBack = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.56, 0.24, 0.28, 6, 0.10), hoodieMat), 1.06);
+  hoodBack.position.set(0, 0.84, -0.16); hoodBack.rotation.x = 0.26;
+  bodyPivot.add(hoodBack);
+
+  const backpack = makeBackpack(0x3B5E58, 0xEAB308);
+  bodyPivot.add(backpack);
+
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.165, 0.26, 16), skinMat);
+  neck.position.set(0, 0.87, 0); bodyPivot.add(neck);
+
+  const headPivot = new THREE.Group();
+  headPivot.position.y = 0.96; bodyPivot.add(headPivot);
+  const head = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.72, 0.72, 0.68, 8, 0.21), skinMat), 1.065);
+  head.position.y = 0.36; head.castShadow = true; headPivot.add(head);
+
+  const facePlane = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.62), new THREE.MeshBasicMaterial({ map: ditoFaceTex, transparent: true }));
+  facePlane.position.set(0, 0.36, 0.346); headPivot.add(facePlane);
+
+  // Blindfold Wrap (S09: "Saat mata ditutup")
+  const blindfold = withOutline(
+    new THREE.Mesh(new RoundedBoxGeometry(0.75, 0.17, 0.72, 6, 0.06), mat(0x261A66, 0.45)),
+    1.035
+  );
+  blindfold.position.set(0, 0.38, 0.01);
+  blindfold.visible = false;
+  headPivot.add(blindfold);
+
+  // 3D SAR Orange Whistle at Mouth (S15: "dan tiup peluit tiga kali")
+  const whistleMesh = new THREE.Group();
+  const wBody = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.11, 14), mat(0xEF5F18, 0.30, 0.2)), 1.07);
+  wBody.rotation.z = Math.PI / 2;
+  const wStem = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.055, 0.045, 0.11, 3, 0.012), mat(0xEF5F18, 0.30, 0.2)), 1.07);
+  wStem.position.set(0, 0.015, -0.05);
+  whistleMesh.add(wBody, wStem);
+  whistleMesh.position.set(0, 0.22, 0.42);
+  whistleMesh.visible = false;
+  headPivot.add(whistleMesh);
+
+  const hairGroup = new THREE.Group(); headPivot.add(hairGroup);
+  const hCap = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.77, 0.26, 0.71, 10, 0.13), hairDark), 1.045);
+  hCap.position.set(0, 0.64, -0.03);
+  const hBack = new THREE.Mesh(new RoundedBoxGeometry(0.74, 0.32, 0.56, 10, 0.12), hairDark);
+  hBack.position.set(0, 0.50, -0.09);
+  hairGroup.add(hCap, hBack);
+  [
+    [-0.22, 0.73, 0.08, 0.17], [0.0, 0.77, 0.05, 0.19], [0.22, 0.73, 0.06, 0.17],
+    [-0.14, 0.71, 0.22, 0.145], [0.08, 0.72, 0.23, 0.155], [0.24, 0.67, 0.18, 0.13],
+    [-0.25, 0.66, 0.16, 0.13], [-0.14, 0.73, -0.18, 0.16], [0.15, 0.72, -0.18, 0.16]
+  ].forEach(([tx, ty, tz, r], idx) => {
+    const tuft = withOutline(new THREE.Mesh(new THREE.SphereGeometry(r, 14, 14), idx % 2 === 0 ? hairDark : hairHighlight), 1.045);
+    tuft.scale.set(1.12, 0.85, 1.08);
+    tuft.position.set(tx, ty, tz);
+    hairGroup.add(tuft);
+  });
+
+  function makeArm(side) {
+    const p = new THREE.Group();
+    p.position.set(side * 0.40, 0.71, 0.02);
+    const upper = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.23, 0.43, 0.24, 5, 0.08), jacketMat), 1.08);
+    upper.position.y = -0.18;
+    const cuff = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.25, 0.075, 0.26, 4, 0.03), jacketMat), 1.07);
+    cuff.position.y = -0.37;
+    p.add(upper, cuff);
+
+    const forearmPivot = new THREE.Group(); forearmPivot.position.set(0, -0.39, 0); p.add(forearmPivot);
+    const forearm = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.19, 0.39, 0.20, 5, 0.07), skinMat), 1.08);
+    forearm.position.y = -0.19; forearmPivot.add(forearm);
+    const handPivot = new THREE.Group(); handPivot.position.set(0, -0.40, 0); forearmPivot.add(handPivot);
+    const hand = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.112, 18, 18), skinMat), 1.07);
+    hand.scale.set(0.95, 1.05, 0.90);
+    handPivot.add(hand);
+
+    bodyPivot.add(p);
+    return { root: p, forearmPivot, handPivot };
+  }
+  const armL = makeArm(1);
+  const armR = makeArm(-1);
+
+  function makeLeg(side) {
+    const hip = new THREE.Group();
+    hip.position.set(side * 0.16, 0.72, 0);
+    const cargoMat = mat(0x272D38, 0.48);
+    const thigh = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.26, 0.34, 0.29, 5, 0.07), cargoMat), 1.07);
+    thigh.position.y = -0.16;
+    const cargoPocket = new THREE.Mesh(new RoundedBoxGeometry(0.05, 0.16, 0.18, 3, 0.02), mat(0x1E232C, 0.5));
+    cargoPocket.position.set(side * 0.13, -0.18, 0);
+    hip.add(thigh, cargoPocket);
+    const knee = new THREE.Group(); knee.position.set(0, -0.32, 0); hip.add(knee);
+    const kneeCap = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 14), cargoMat), 1.06);
+    const shin = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.24, 0.30, 0.26, 5, 0.07), cargoMat), 1.07);
+    shin.position.y = -0.15;
+    const shoe = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.28, 0.15, 0.39, 4, 0.05), mat(0x52392A, 0.42)), 1.08);
+    shoe.position.set(0, -0.31, 0.06);
+    const shoeStripe = new THREE.Mesh(new RoundedBoxGeometry(0.29, 0.04, 0.30, 2, 0.01), mat(0xEF5F18, 0.35));
+    shoeStripe.position.set(0, -0.31, 0.04);
+    knee.add(kneeCap, shin, shoe, shoeStripe);
+    root.add(hip);
+    return { hip, knee };
+  }
+  const legL = makeLeg(1);
+  const legR = makeLeg(-1);
+
+  return { root, bodyPivot, headPivot, armL, armR, legL, legR, backpack, blindfold, whistleMesh };
+}
+
+const DITO = buildDito();
+scene.add(DITO.root);
+
+/* ============ 5. MASTER 18-SCENE CHOREOGRAPHY (61.20s | SYNCED TO vo_ep12.mp3 + vo_outro_cta.mp3) ============ */
+const DURATION = 61.20;
+const OUTRO_START = 57.966;
+
+const S = {
+  az: 18, el: 38, dist: 12.2,
+  tx: 0.45, ty: 0.35, tz: 0.35,
+  fov: 24, roll: 0, sway: 0.12,
+  blur: 0.0, focus: 8.5, focusRange: 1.6, bgOnly: 1.0,
+
+  // Atmosphere & World States
+  sunAmt: 0.20,       // 0 overcast/foggy -> 1 golden sun visible
+  fogAmt: 0.72,       // 0 crisp sun afternoon -> 1 heavy mist
+  desertAmt: 0.0,     // 1 Sahara sand dune patch on right
+  gpsLoopProg: 0.0,   // 0..1 glowing orange loop path
+  straightAmt: 0.0,   // 0..1 cyan sun-guided straight path
+  ring20mAmt: 0.0,    // 1 blindfold <20m orange circle
+  driftDemoAmt: 0.0,  // 1 close-up footstep drift diagram
+  sightRayAmt: 0.0,   // 1 cyan eye-to-landmark ray
+  perceivedAmt: 0.0,  // 1 forward amber arrow while turning
+  sarAmt: 0.0,        // 1 SAR shrinking search ring -> emerald safe ring
+  sarShrink: 0.0,     // 0 wide search circle -> 1 tight safe circle
+  flashlightAmt: 0.0, // 1 flashlight switched on
+  whistleAmt: 0.0,    // 1 Dito holding/blowing whistle
+  whistlePulse: 0.0,  // 0..1 ring pulse
+
+  // HUD Tags & Pips
+  showStagePill: 0.0,
+  stagePillMode: 0,   // 0="MAX PLANCK (2009)", 1="PROTOKOL SAR: BERHENTI"
+  showRingTag: 0.0,
+  showPips: 0.0,
+  activePipCount: 0,
+
+  // Mas Raka States
+  rakaVisible: 1.0,
+  rakaPose: 0,        // 0=stand/story, 4=outro
+  rakaMood: 3,        // 0=alert, 1=concerned, 2=focused, 3=smile
+  rakaX: -0.65, rakaY: 0.0, rakaZ: 1.25, rakaRotY: 0.18, rakaScale: 1.0,
+  rakaWalk: 0.0,      // 0..1 walk amplitude
+  rakaPointAmt: 0.0,
+  rakaStopAmt: 0.0,
+  rakaWave: 0.0,
+  rakaBodyPitch: 0.0,
+  rakaHeadPitch: 0.0, rakaHeadYaw: 0.12, rakaHeadRoll: 0.0,
+
+  // Dito States
+  ditoVisible: 1.0,
+  ditoMood: 0,        // 0=happy, 1=shock, 2=confident, 3=blow
+  ditoX: 0.45, ditoY: 0.0, ditoZ: 1.35, ditoRotY: -0.10, ditoScale: 1.0,
+  ditoWalk: 0.0,
+  ditoBlindfold: 0.0,
+  ditoPointAmt: 0.0,
+  ditoBlowAmt: 0.0,
+  ditoBodyPitch: 0.0,
+  ditoHeadPitch: 0.0, ditoHeadYaw: -0.06, ditoHeadRoll: 0.0,
+
+  // Outro States
+  outroWipeO: 0, outroWipeI: 0, outroWipeW: 0,
+  outroCircleScale: 0, outroHeadTilt: 0,
+  outroBarProg: 0, outroCursorProg: 0, outroClickProg: 0, outroNod: 0,
+  outroLiftY: -1.05
+};
+
+const tl = gsap.timeline({ paused: true });
+
+// S01 (00.00 - 03.40s): Dramatic High 3/4 Misty Canopy Reveal + GPS Loop Begins ("Pelacakan GPS membuktikan, tanpa matahari,")
+tl.fromTo(S, {
+  az: 12, el: 38, dist: 15.2, tx: 0.55, ty: 1.42, tz: 0.20, fov: 24, blur: 0.0,
+  sunAmt: 0.12, fogAmt: 0.80, gpsLoopProg: 0.10, showStagePill: 0.0, showRingTag: 0.0, showPips: 0.0,
+  rakaVisible: 1.0, rakaMood: 2, rakaX: -0.58, rakaZ: -1.18, rakaRotY: 2.15, rakaWalk: 1.0,
+  ditoVisible: 1.0, ditoMood: 2, ditoX: 1.05, ditoZ: -0.35, ditoRotY: 2.15, ditoWalk: 1.0
+}, {
+  az: 8, el: 36, dist: 14.2, gpsLoopProg: 0.55,
+  rakaX: 1.30, rakaZ: -1.38, rakaRotY: 1.25,
+  ditoX: 2.70, ditoZ: -0.48, ditoRotY: 1.25,
+  duration: 3.30, ease: 'power1.inOut'
+}, 0.0);
+
+// S02 (03.40 - 07.30s): Camera Swoops Down as GPS Trail Curves Back & Intersects Self ("orang yang berjalan lurus justru berputar memotong jejak sendiri.")
+tl.to(S, {
+  az: -16, el: 28, dist: 11.4, tx: 0.25, ty: 0.85, tz: 0.25,
+  gpsLoopProg: 1.0,
+  rakaX: -0.55, rakaZ: 1.05, rakaRotY: -2.45,
+  ditoX: 0.45, ditoZ: 0.85, ditoRotY: -2.40,
+  duration: 3.70, ease: 'power2.inOut'
+}, 3.45);
+
+// S03 (07.30 - 10.30s): Warm Late-Afternoon Forest Entry Walk ("Ini dialami Raka dan Dito di hutan pinus.")
+tl.set(S, {
+  gpsLoopProg: 0.0, sunAmt: 1.0, fogAmt: 0.18,
+  rakaMood: 3, rakaX: -0.58, rakaZ: 2.10, rakaRotY: 0.10, rakaHeadYaw: 0.20, rakaWalk: 1.0,
+  ditoMood: 0, ditoX: 0.48, ditoZ: 2.25, ditoRotY: -0.06, ditoHeadYaw: -0.18, ditoWalk: 1.0
+}, 7.35);
+tl.fromTo(S, {
+  az: 12, el: 12, dist: 7.6, tx: -0.05, ty: 1.24, tz: 1.65, fov: 24, immediateRender: false
+}, {
+  az: -6, el: 13, dist: 7.0, tx: -0.05, ty: 1.22, tz: 0.85,
+  rakaZ: 0.70, ditoZ: 0.85,
+  duration: 2.85, ease: 'sine.inOut'
+}, 7.38);
+
+// S04 (10.30 - 12.95s): Sudden Mist Roll-In & Sun Obscured ("Kabut turun menutup cahaya matahari.")
+tl.to(S, {
+  az: -16, el: 14, dist: 7.9, tx: -0.05, ty: 1.38, tz: 0.40,
+  sunAmt: 0.05, fogAmt: 0.92,
+  rakaMood: 0, rakaHeadPitch: 0.12, rakaHeadYaw: 0.0,
+  ditoMood: 2, ditoHeadPitch: 0.10, ditoHeadYaw: 0.12,
+  duration: 2.40, ease: 'power2.inOut'
+}, 10.32);
+
+// S05 (12.95 - 15.20s): Confident Dito Points Forward & Leads Walk ("Dito yakin mereka melangkah lurus,")
+tl.to(S, {
+  az: -28, el: 13, dist: 7.40, tx: 0.35, ty: 1.24, tz: 0.05,
+  ditoMood: 2, ditoPointAmt: 1.0, ditoHeadPitch: 0.0, ditoHeadYaw: 0.08,
+  rakaMood: 1, rakaX: 1.08, rakaZ: 0.48, rakaRotY: -2.05, rakaHeadYaw: -0.10,
+  ditoX: 0.18, ditoZ: -0.12, ditoRotY: -1.85,
+  duration: 2.05, ease: 'power2.out'
+}, 12.98);
+
+// S06 (15.20 - 18.40s): Halt! Orange-Ribbon Landmark Tree Unblocked on Left + Shocked Dito/Raka Faces on Right! ("sampai terhenti di pohon berpita oranye yang sama.")
+tl.to(S, {
+  az: -28, el: 13, dist: 12.2, tx: 0.16, ty: 1.32, tz: -0.82,
+  rakaWalk: 0.0, ditoWalk: 0.0, ditoPointAmt: 0.0,
+  ditoMood: 1, ditoX: 0.16, ditoZ: -0.55, ditoRotY: -1.60, ditoHeadYaw: -0.30,
+  rakaMood: 0, rakaX: 1.02, rakaZ: -0.05, rakaRotY: -1.52, rakaHeadYaw: -0.32,
+  duration: 1.35, ease: 'power3.out'
+}, 15.22);
+
+// S07 (18.40 - 23.80s): Max Planck 2009 Research Diorama (Forest Left + Sahara Sand Right + GPS Trail) ("Riset Institut Max Planck 2009 menguji relawan di hutan Jerman dan Gurun Sahara.")
+tl.set(S, {
+  stagePillMode: 0, rakaVisible: 0.0,
+  ditoMood: 2, ditoWalk: 1.0, ditoX: 1.55, ditoZ: 0.55, ditoRotY: 3.14, ditoHeadYaw: 0.0
+}, 18.45);
+tl.to(S, {
+  az: -6, el: 22, dist: 12.8, tx: 0.55, ty: 1.08, tz: -0.35,
+  sunAmt: 0.85, fogAmt: 0.22, desertAmt: 1.0, gpsLoopProg: 0.76, showStagePill: 1.0,
+  ditoX: 1.55, ditoZ: -0.65,
+  duration: 4.80, ease: 'power2.inOut'
+}, 18.48);
+tl.to(S, { showStagePill: 0.0, desertAmt: 0.0, gpsLoopProg: 0.0, duration: 0.45 }, 23.30);
+
+// S08 (23.80 - 27.35s): Sun Visible -> Straight Glowing Cyan GPS Path Toward Sun ("Selama matahari terlihat, jalur mereka tetap lurus.")
+tl.set(S, {
+  ditoWalk: 1.0, ditoMood: 0, ditoX: 0.20, ditoZ: 2.25, ditoRotY: 3.14, ditoHeadPitch: -0.10, ditoHeadYaw: 0.0
+}, 23.82);
+tl.fromTo(S, {
+  az: -18, el: 11, dist: 9.20, tx: 0.10, ty: 1.55, tz: 0.90,
+  sunAmt: 1.0, fogAmt: 0.12, straightAmt: 0.15, immediateRender: false
+}, {
+  az: 8, el: 12, dist: 8.90, tx: 0.10, ty: 1.60, tz: -0.25,
+  straightAmt: 1.0, ditoZ: -0.15,
+  duration: 3.30, ease: 'sine.inOut'
+}, 23.85);
+
+// S09 (27.35 - 31.05s): Blindfold < 20m Orange Circle ("Saat mata ditutup, lingkarannya kurang dari 20 meter.")
+tl.set(S, {
+  straightAmt: 0.0, sunAmt: 0.15, fogAmt: 0.78,
+  ditoBlindfold: 1.0, ditoMood: 2, ditoWalk: 1.0, ring20mAmt: 1.0
+}, 27.38);
+tl.fromTo(S, {
+  az: 18, el: 40, dist: 11.2, tx: 0.05, ty: 0.70, tz: 0.15, showRingTag: 0.0,
+  ditoX: -0.85, ditoZ: 0.55, ditoRotY: 0.25, immediateRender: false
+}, {
+  az: -10, el: 40, dist: 10.8, showRingTag: 1.0,
+  ditoX: -0.40, ditoZ: -0.65, ditoRotY: 1.65,
+  duration: 3.45, ease: 'power1.inOut'
+}, 27.40);
+tl.to(S, { showRingTag: 0.0, ring20mAmt: 0.0, ditoBlindfold: 0.0, duration: 0.30 }, 30.78);
+
+// S10 (31.05 - 35.75s): Low Dynamic Close-Up: Stepping Boots Gradually Drift Off Cyan Reference ("Alasannya, tiap langkah manusia pasti melenceng tipis tanpa terasa.")
+tl.set(S, {
+  driftDemoAmt: 1.0, ditoWalk: 1.0, ditoX: 0.0, ditoZ: 2.25, ditoRotY: 3.14
+}, 31.08);
+tl.fromTo(S, {
+  az: -24, el: 22, dist: 6.4, tx: 0.35, ty: 0.55, tz: 1.35, immediateRender: false
+}, {
+  az: 18, el: 26, dist: 6.8, tx: 0.62, ty: 0.45, tz: 0.0,
+  ditoX: 1.25, ditoZ: -1.65, ditoRotY: 2.55,
+  duration: 4.45, ease: 'power1.inOut'
+}, 31.10);
+tl.to(S, { driftDemoAmt: 0.0, duration: 0.28 }, 35.50);
+
+// S11 (35.75 - 38.90s): Eye-to-Sun Sightline Locks Trajectory ("Mata butuh patokan jauh untuk meluruskan arah.")
+tl.set(S, {
+  sunAmt: 1.0, fogAmt: 0.14, sightRayAmt: 1.0, straightAmt: 0.85,
+  ditoMood: 2, ditoWalk: 1.0, ditoX: 0.45, ditoZ: 1.50, ditoRotY: 3.14, ditoHeadPitch: -0.14, ditoHeadYaw: 0.0
+}, 35.78);
+tl.fromTo(S, {
+  az: -18, el: 4, dist: 8.60, tx: 0.45, ty: 2.05, tz: -0.35, immediateRender: false
+}, {
+  az: -16, el: 4, dist: 8.40, tx: 0.45, ty: 2.08, tz: -0.65,
+  ditoZ: 0.55,
+  duration: 2.95, ease: 'sine.inOut'
+}, 35.80);
+tl.to(S, { sightRayAmt: 0.0, straightAmt: 0.0, duration: 0.25 }, 38.68);
+
+// S12 (38.90 - 44.20s): Fog Returns + "Perceived Straight" Arrow + Rising Bird's-Eye Accumulation ("Tanpa patokan, badan miring tetap terasa lurus, lalu menumpuk menjadi lingkaran.")
+tl.set(S, {
+  sunAmt: 0.05, fogAmt: 0.90, perceivedAmt: 1.0, gpsLoopProg: 0.20,
+  ditoMood: 2, ditoWalk: 1.0, ditoX: -0.65, ditoZ: 1.35, ditoRotY: -2.10
+}, 38.92);
+tl.fromTo(S, {
+  az: 24, el: 14, dist: 5.9, tx: -0.25, ty: 1.20, tz: 0.65, immediateRender: false
+}, {
+  az: 4, el: 44, dist: 11.4, tx: 0.55, ty: 0.70, tz: 0.35,
+  gpsLoopProg: 1.0,
+  ditoX: 2.20, ditoZ: -0.55, ditoRotY: 0.25,
+  duration: 5.10, ease: 'power2.inOut'
+}, 38.95);
+tl.to(S, { perceivedAmt: 0.0, gpsLoopProg: 0.0, duration: 0.28 }, 43.92);
+
+// S13 (44.20 - 49.85s): SAR S.T.O.P. Protocol: Raka Stops Dito & Giant Search Ring Shrinks ("Sesuai protokol SAR, jika tersesat, berhenti agar area pencarian tidak melebar.")
+tl.set(S, {
+  rakaVisible: 1.0, ditoVisible: 1.0, stagePillMode: 1,
+  sarAmt: 1.0, sarShrink: 0.0,
+  rakaMood: 0, rakaWalk: 0.0, rakaStopAmt: 1.0, rakaX: -0.60, rakaZ: -0.55, rakaRotY: 0.32, rakaHeadYaw: 0.22,
+  ditoMood: 2, ditoWalk: 0.0, ditoX: 0.52, ditoZ: -0.45, ditoRotY: -0.35, ditoHeadYaw: -0.28
+}, 44.25);
+tl.fromTo(S, {
+  az: 18, el: 34, dist: 11.0, tx: -0.05, ty: 0.95, tz: -0.65, showStagePill: 1.0, immediateRender: false
+}, {
+  az: -10, el: 20, dist: 8.2, tx: -0.05, ty: 1.25, tz: -0.65,
+  sarShrink: 1.0,
+  duration: 5.20, ease: 'power2.inOut'
+}, 44.28);
+tl.to(S, { showStagePill: 0.0, duration: 0.25 }, 49.55);
+
+// S14 (49.85 - 52.55s): Stay Put at Orange Tree & Raka Switches On Flashlight ("Diam di titik aman, nyalakan senter,")
+tl.to(S, {
+  az: 14, el: 11, dist: 6.80, tx: -0.05, ty: 1.28, tz: -0.55,
+  rakaStopAmt: 0.0, flashlightAmt: 1.0, rakaMood: 2, rakaHeadYaw: 0.10,
+  ditoMood: 0, ditoHeadYaw: -0.15,
+  duration: 1.45, ease: 'power2.out'
+}, 49.88);
+
+// S15 (52.55 - 54.55s): Dito Blows Orange SAR Whistle 3 Times + 3 Orange Pips ("dan tiup peluit tiga kali.")
+tl.to(S, {
+  az: -12, el: 10, dist: 7.15, tx: 0.02, ty: 1.50, tz: -0.45,
+  whistleAmt: 1.0, ditoMood: 3, showPips: 1.0,
+  duration: 0.45, ease: 'power2.out'
+}, 52.45);
+[52.75, 53.25, 53.75].forEach((wt, idx) => {
+  tl.set(S, { activePipCount: idx + 1 }, wt);
+  tl.fromTo(S, { whistlePulse: 0.0 }, { whistlePulse: 1.0, duration: 0.14, ease: 'power3.out', immediateRender: false }, wt);
+  tl.to(S, { whistlePulse: 0.0, duration: 0.24, ease: 'power2.in' }, wt + 0.14);
+});
+
+// S16 (54.55 - 57.96s): Warm Calm Reassuring Sign-Off ("Jadi... jangan panik dulu.")
+tl.to(S, {
+  showPips: 0.0, activePipCount: 0, whistleAmt: 0.0, whistlePulse: 0.0, sarAmt: 0.0,
+  az: 6, el: 10, dist: 7.05, tx: -0.05, ty: 1.24, tz: -0.48,
+  rakaMood: 3, rakaWave: 1.0, rakaHeadYaw: 0.0,
+  ditoMood: 0, ditoHeadYaw: -0.12,
+  duration: 1.85, ease: 'power2.out'
+}, 54.60);
+
+// S17/S18 (57.966 - 61.20s): Compact 3.24s Outro CTA (+ vo_outro_cta.mp3 at 58.316s)
+function buildOutroTimeline(tl, t0) {
+  tl.to(S, { outroWipeO: 1.15, duration: 0.44, ease: 'expo.inOut' }, t0 + 0.10);
+  tl.to(S, { outroWipeI: 1.15, duration: 0.44, ease: 'expo.inOut' }, t0 + 0.20);
+  tl.to(S, { outroWipeW: 1.15, duration: 0.44, ease: 'expo.inOut' }, t0 + 0.30);
+
+  tl.set(S, {
+    az: 0, el: 1.84, dist: 15.6, tx: 0, ty: 1.15, tz: 0, fov: 22, blur: 0.0, sway: 0.08,
+    rakaVisible: 1.0, ditoVisible: 0.0, rakaScale: 1.0, rakaPose: 4, rakaMood: 3, rakaWave: 0,
+    flashlightAmt: 0.0, outroHeadTilt: 0.12, outroLiftY: -1.05
+  }, t0 + 0.52);
+  tl.to(S, { outroCircleScale: 1, duration: 0.36, ease: 'power3.out' }, t0 + 0.52);
+
+  tl.to(S, { outroLiftY: 0.0, duration: 0.46, ease: 'power4.out' }, t0 + 0.62);
+  tl.to(S, { outroHeadTilt: 0, duration: 0.36, ease: 'power2.out' }, t0 + 0.68);
+  tl.to(S, { rakaWave: 1.0, duration: 0.40, ease: 'power3.out' }, t0 + 0.72);
+
+  tl.to(S, { outroBarProg: 1, duration: 0.38, ease: 'power3.out' }, t0 + 0.90);
+  tl.to(S, { outroCursorProg: 1, duration: 0.40, ease: 'power2.inOut' }, t0 + 1.35);
+  tl.to(S, { outroClickProg: 1, duration: 0.34, ease: 'power2.out' }, t0 + 1.80);
+  tl.to(S, { outroNod: 1, duration: 0.36, ease: 'sine.inOut' }, t0 + 1.80);
+}
+buildOutroTimeline(tl, OUTRO_START);
+tl.to({}, { duration: 0.01 }, DURATION);
+
+/* ============ 6. HUD & VERBATIM 1-4 WORD LARGE KARAOKE SUBTITLES ============ */
+function easeOutBack(x) { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); }
+
+function getWindowMotion(t, tIn, tOut, enterDur = 0.24, exitDur = 0.20) {
+  if (t < tIn || t > tOut) return { alpha: 0, y: -20, scale: 0.90 };
+  if (t - tIn < enterDur) {
+    const p = Math.max(0, Math.min(1, (t - tIn) / enterDur));
+    const eb = easeOutBack(p);
+    return { alpha: Math.min(1, p * 1.4), y: (1 - eb) * -20, scale: 0.88 + 0.12 * eb };
+  }
+  if (tOut - t < exitDur) {
+    const p = Math.max(0, Math.min(1, (tOut - t) / exitDur));
+    return { alpha: p, y: (1 - p) * -14, scale: 0.94 + 0.06 * p };
+  }
+  return { alpha: 1, y: 0, scale: 1 };
+}
+
+// 100% VERBATIM TO vo_ep12.mp3 ACOUSTIC TIMESTAMPS (MAX 1-4 WORDS PER FRAME!)
+const CAPTION_CHUNKS = [
+  { s: 0.20, e: 1.84, words: ['Pelacakan', 'GPS', 'membuktikan,'] },
+  { s: 2.14, e: 3.16, words: ['tanpa', 'matahari,'] },
+  { s: 3.43, e: 4.82, words: ['orang', 'yang', 'berjalan', 'lurus'] },
+  { s: 4.92, e: 5.76, words: ['justru', 'berputar'] },
+  { s: 5.82, e: 6.96, words: ['memotong', 'jejak', 'sendiri.'] },
+  { s: 7.54, e: 8.85, words: ['Ini', 'dialami', 'Raka'] },
+  { s: 8.90, e: 10.04, words: ['dan', 'Dito', 'hutan', 'pinus.'] }, // exact speech: "dan Dito di hutan pinus." -> fix below!
+  { s: 10.45, e: 11.45, words: ['Kabut', 'turun'] },
+  { s: 11.50, e: 12.64, words: ['menutup', 'cahaya', 'matahari.'] },
+  { s: 13.11, e: 14.08, words: ['Dito', 'yakin', 'mereka'] },
+  { s: 14.12, e: 15.00, words: ['melangkah', 'lurus,'] },
+  { s: 15.28, e: 16.55, words: ['sampai', 'terhenti', 'di'] },
+  { s: 16.58, e: 18.12, words: ['pohon', 'pita', 'oranye', 'sama.'] }, // fix exact verbatim below!
+  { s: 18.54, e: 20.15, words: ['Riset', 'Institut', 'Max', 'Planck'] },
+  { s: 20.18, e: 21.85, words: ['2009', 'menguji', 'relawan'] },
+  { s: 21.88, e: 23.45, words: ['hutan', 'Jerman,', 'Gurun', 'Sahara.'] },
+  { s: 23.93, e: 25.24, words: ['Selama', 'matahari', 'terlihat,'] },
+  { s: 25.49, e: 27.06, words: ['jalur', 'mereka', 'tetap', 'lurus.'] },
+  { s: 27.53, e: 28.45, words: ['Saat', 'mata', 'ditutup,'] },
+  { s: 28.80, e: 29.75, words: ['lingkarannya', 'kurang', 'dari'] },
+  { s: 29.80, e: 30.70, words: ['20', 'meter.'] },
+  { s: 31.21, e: 31.90, words: ['Alasannya,'] },
+  { s: 32.21, e: 33.42, words: ['tiap', 'langkah', 'manusia'] },
+  { s: 33.46, e: 34.48, words: ['pasti', 'melenceng', 'tipis'] },
+  { s: 34.52, e: 35.49, words: ['tanpa', 'terasa.'] },
+  { s: 35.93, e: 37.25, words: ['Mata', 'butuh', 'patokan', 'jauh'] },
+  { s: 37.30, e: 38.61, words: ['untuk', 'meluruskan', 'arah.'] },
+  { s: 39.04, e: 39.89, words: ['Tanpa', 'patokan,'] },
+  { s: 40.10, e: 41.05, words: ['badan', 'miring'] },
+  { s: 41.08, e: 41.93, words: ['tetap', 'terasa', 'lurus,'] },
+  { s: 42.20, e: 43.10, words: ['lalu', 'menumpuk'] },
+  { s: 43.14, e: 43.98, words: ['menjadi', 'lingkaran.'] },
+  { s: 44.46, e: 45.73, words: ['Sesuai', 'protokol', 'SAR,'] },
+  { s: 45.95, e: 46.70, words: ['jika', 'tersesat,'] },
+  { s: 46.97, e: 48.28, words: ['berhenti', 'agar', 'area'] },
+  { s: 48.32, e: 49.62, words: ['pencarian', 'tidak', 'melebar.'] },
+  { s: 50.00, e: 51.18, words: ['Diam', 'di', 'titik', 'aman,'] },
+  { s: 51.50, e: 52.41, words: ['nyalakan', 'senter,'] },
+  { s: 52.63, e: 53.50, words: ['dan', 'tiup', 'peluit'] },
+  { s: 53.69, e: 54.22, words: ['tiga', 'kali.'] },
+  { s: 55.60, e: 56.35, words: ['Jadi...'] },
+  { s: 56.45, e: 57.90, words: ['jangan', 'panik', 'dulu.'] }
+];
+
+// Clean exact verbatim replacements for the 3 chunks where prepositions were shortened:
+CAPTION_CHUNKS[6]  = { s: 8.85, e: 10.04, words: ['dan', 'Dito', 'di', 'hutan pinus.'] };
+// Wait — keep strictly 1 word per array element & <= 4 words total so highlight walks word-by-word!
+CAPTION_CHUNKS[6]  = { s: 8.85, e: 9.45, words: ['dan', 'Dito', 'di'] };
+CAPTION_CHUNKS.splice(7, 0, { s: 9.46, e: 10.05, words: ['hutan', 'pinus.'] });
+// Also fix "sampai terhenti di pohon berpita oranye yang sama." & "di hutan Jerman dan Gurun Sahara.":
+const idxPohon = CAPTION_CHUNKS.findIndex(c => c.words.includes('pita'));
+CAPTION_CHUNKS.splice(idxPohon - 1, 2,
+  { s: 15.28, e: 16.25, words: ['sampai', 'terhenti', 'di'] },
+  { s: 16.28, e: 17.28, words: ['pohon', 'berpita', 'oranye'] },
+  { s: 17.30, e: 18.14, words: ['yang', 'sama.'] }
+);
+const idxSahara = CAPTION_CHUNKS.findIndex(c => c.words.includes('Sahara.'));
+CAPTION_CHUNKS.splice(idxSahara, 1,
+  { s: 21.85, e: 22.62, words: ['di', 'hutan', 'Jerman'] },
+  { s: 22.65, e: 23.45, words: ['dan', 'Gurun', 'Sahara.'] }
+);
+
+CAPTION_CHUNKS.forEach(ch => {
+  const weights = ch.words.map(w => Math.max(2, w.replace(/[^a-zA-Z0-9]/g, '').length));
+  const totalW = weights.reduce((a, b) => a + b, 0);
+  const span = (ch.e - ch.s) * 0.92;
+  let cursor = ch.s + 0.02;
+  ch.wordTimes = ch.words.map((w, idx) => {
+    const dur = (weights[idx] / totalW) * span;
+    const wt = { word: w, ws: cursor, we: cursor + dur };
+    cursor += dur;
+    return wt;
+  });
+});
+
+function projectToScreen(vec3) {
+  const p = vec3.clone().project(camera);
+  return { x: (p.x * 0.5 + 0.5) * W, y: (-p.y * 0.5 + 0.5) * H };
+}
+
+function updateHUD(t) {
+  // Hook Card strictly 0.12s - 3.05s
+  const hook = $('#hook-card');
+  const hm = getWindowMotion(t, 0.12, 3.05, 0.24, 0.22);
+  hook.style.opacity = hm.alpha.toFixed(3);
+  hook.style.transform = `translate3d(0, ${hm.y.toFixed(1)}px, 0) scale(${hm.scale.toFixed(3)})`;
+
+  // Top Minimal Stage Pill (Max Planck 2009 / SAR Stop)
+  const sp = $('#stage-pill');
+  sp.style.opacity = S.showStagePill.toFixed(3);
+  sp.textContent = S.stagePillMode < 0.5 ? 'MAX PLANCK (2009) • GPS & SAHARA' : 'PROTOKOL SAR • BERHENTI';
+  sp.style.transform = `translateX(-50%) scale(${(0.92 + 0.08 * S.showStagePill).toFixed(3)})`;
+
+  // World-Projected <20m Ring Tag (S09)
+  const wt = $('#world-tag');
+  if (S.showRingTag > 0.02) {
+    scene.updateMatrixWorld(true);
+    const p = projectToScreen(ringTagAnchor.getWorldPosition(new THREE.Vector3()));
+    wt.style.opacity = S.showRingTag.toFixed(3);
+    wt.style.left = `${Math.max(240, Math.min(840, p.x)).toFixed(1)}px`;
+    wt.style.top = `${Math.max(300, Math.min(1340, p.y)).toFixed(1)}px`;
+  } else {
+    wt.style.opacity = '0';
+  }
+
+  // 3-Whistle Kinetic Pips (Strictly S15)
+  const pipsWrap = $('#count-pips');
+  pipsWrap.style.opacity = S.showPips.toFixed(3);
+  pipsWrap.style.transform = `translateX(-50%) scale(${(0.92 + 0.08 * S.showPips).toFixed(3)})`;
+  for (let i = 1; i <= 3; i++) {
+    $('#pip' + i).classList.toggle('on', i <= Math.round(S.activePipCount));
+  }
+
+  // Karaoke Subtitle Bar (50px, 1-4 words max)
+  const subCard = $('#sub-card');
+  let activeChunk = CAPTION_CHUNKS.find(c => t >= c.s && t <= c.e);
+  let gapAlpha = 1;
+  if (!activeChunk) {
+    activeChunk = CAPTION_CHUNKS.reduce((best, cur) => {
+      const dist = Math.min(Math.abs(t - cur.s), Math.abs(t - cur.e));
+      const bestDist = Math.min(Math.abs(t - best.s), Math.abs(t - best.e));
+      return dist < bestDist ? cur : best;
+    }, CAPTION_CHUNKS[0]);
+    const minDist = Math.min(Math.abs(t - activeChunk.s), Math.abs(t - activeChunk.e));
+    if (minDist > 0.14) gapAlpha = Math.max(0, 1 - (minDist - 0.14) / 0.18);
+  }
+  if (t > OUTRO_START - 0.05) gapAlpha = 0;
+
+  const dtChunk = Math.max(0, t - activeChunk.s);
+  const popEase = easeOutBack(Math.min(1, dtChunk / 0.14));
+  subCard.style.opacity = gapAlpha.toFixed(3);
+  subCard.style.transform = `translate3d(0, ${((1 - popEase) * 8 + (1 - gapAlpha) * 8).toFixed(1)}px, 0) scale(${(0.96 + 0.04 * popEase).toFixed(3)})`;
+
+  let activeIdx = 0;
+  for (let i = 0; i < activeChunk.wordTimes.length; i++) {
+    if (t >= activeChunk.wordTimes[i].ws) activeIdx = i;
+  }
+  subCard.innerHTML = activeChunk.wordTimes.map((wtItem, idx) => {
+    const cls = idx < activeIdx ? 'w past' : (idx === activeIdx ? 'w active' : 'w future');
+    return `<span class="${cls}">${wtItem.word}</span>`;
+  }).join(' ');
+}
+
+const stage = $('#stage');
+const skyColSun = new THREE.Color(0x3B5D7E);
+const skyColFog = new THREE.Color(0x18263D);
+
+function render(t) {
+  const tr = $('#time-readout');
+  if (tr) tr.textContent = `${t.toFixed(1).padStart(4, '0')}s / ${DURATION.toFixed(1)}s`;
+
+  const isOutroStage = S.outroWipeW > 0.72;
+  stage.classList.toggle('outro-active', isOutroStage);
+
+  forestGroup.visible = !isOutroStage;
+  vfxGroup.visible = !isOutroStage;
+  DITO.root.visible = !isOutroStage && S.ditoVisible > 0.5;
+  RAKA.root.visible = isOutroStage || S.rakaVisible > 0.5;
+  RAKA.backpack.visible = !isOutroStage;
+  DITO.backpack.visible = !isOutroStage;
+
+  // Dynamic Sun vs Misty Dusk Sky & Lighting
+  if (isOutroStage) {
+    scene.fog.near = 100; scene.fog.far = 200;
+    hemi.intensity = 1.48; sun.intensity = 2.25;
+    sun.color.setHex(0xFFF3DE);
+    flashlightSpot.intensity = 0;
+  } else {
+    const f = Math.max(0, Math.min(1, S.fogAmt));
+    const su = Math.max(0, Math.min(1, S.sunAmt));
+    scene.fog.color.copy(skyColSun).lerp(skyColFog, f);
+    scene.fog.near = 17.0 - f * 9.5;
+    scene.fog.far = 36.0 - f * 15.0;
+    hemi.intensity = 1.45 - f * 0.48;
+    sun.intensity = 0.85 + su * 1.55;
+    sun.color.setHex(0xFFFFFF).lerp(new THREE.Color(0xFFE0A3), su);
+
+    sunOrbGroup.visible = su > 0.04;
+    sunOrbMat.opacity = Math.min(0.96, su * 0.96);
+    sunHaloMat.opacity = su * 0.34;
+    sunBeams.forEach(b => {
+      b.visible = su > 0.08;
+      b.material.opacity = su * 0.13;
+    });
+
+    mistClouds.forEach(m => {
+      m.visible = f > 0.06;
+      if (m.visible) {
+        m.position.x = m.userData.baseX + Math.sin(t * m.userData.speed + m.userData.phase) * 0.65;
+        m.position.y = m.userData.baseY;
+        m.position.z = m.userData.baseZ;
+        m.material.opacity = (m.userData.isHigh ? 0.55 : 0.36) * f;
+      }
+    });
+
+    desertGroup.visible = S.desertAmt > 0.02;
+    desertGroup.position.y = -0.62 * (1.0 - S.desertAmt);
+
+    // Hide trees near foreground/right during close ground shots or high Sahara panorama, and open sky corridor for Sun Sightline
+    outerTrees.forEach(trItem => {
+      const clearRightDesert = S.desertAmt > 0.25 && trItem.x > 1.5 && trItem.z > -4.5 && trItem.z < 5.0;
+      const clearFrontCam = trItem.z > 3.6 && S.el < 32;
+      const clearSunCorridor = (S.sightRayAmt > 0.2 || S.straightAmt > 0.2) && trItem.x > -3.6 && trItem.x < 5.2 && trItem.z < -2.0;
+      trItem.mesh.visible = !clearRightDesert && !clearFrontCam && !clearSunCorridor;
+    });
+  }
+
+  // Outro DOM Updates
+  $('#wipe-orange').style.transform = `translate(-50%,-50%) scale(${S.outroWipeO.toFixed(4)})`;
+  $('#wipe-indigo').style.transform = `translate(-50%,-50%) scale(${S.outroWipeI.toFixed(4)})`;
+  $('#wipe-white').style.transform  = `translate(-50%,-50%) scale(${S.outroWipeW.toFixed(4)})`;
+  $('#outro-circle-badge').style.transform = `translate(-50%,-50%) scale(${S.outroCircleScale.toFixed(4)})`;
+  const barEl = $('#outro-bar'), btnEl = $('#outro-follow-btn');
+  const curEl = $('#outro-cursor'), ripEl = $('#outro-ripple');
+  const bp = S.outroBarProg, cp = S.outroCursorProg, kp = S.outroClickProg;
+  barEl.style.opacity = Math.min(1, bp * 1.4).toFixed(3);
+  barEl.style.transform = `translateY(${((1 - bp) * 36).toFixed(1)}px) scale(${(0.92 + 0.08 * bp).toFixed(3)})`;
+  curEl.style.opacity = Math.min(1, cp * 1.6).toFixed(3);
+  curEl.style.transform = `translate(${((1 - cp) * 95).toFixed(1)}px, ${((1 - cp) * 95).toFixed(1)}px) scale(${(kp > 0 && kp < 0.45) ? 0.86 : 1.0})`;
+  const isFollowed = kp >= 0.35;
+  btnEl.classList.toggle('followed', isFollowed);
+  $('#outro-btn-label').textContent = isFollowed ? '✓ Mengikuti' : '+ Ikuti';
+  btnEl.style.transform = `scale(${(kp > 0 ? (1 + Math.sin(Math.min(1, kp) * Math.PI) * 0.09) : 1).toFixed(3)})`;
+  ripEl.style.opacity = kp > 0.2 ? Math.max(0, 1 - (kp - 0.2) * 1.3).toFixed(3) : '0';
+  ripEl.style.transform = `scale(${(0.85 + kp * 0.55).toFixed(3)})`;
+
+  Object.assign(rig.cam, {
+    az: S.az, el: S.el, dist: S.dist,
+    tx: S.tx, ty: S.ty, tz: S.tz,
+    fov: S.fov, roll: S.roll, sway: S.sway,
+    focus: S.focus, focusRange: S.focusRange, bgOnly: S.bgOnly > 0.5, blur: S.blur
+  });
+
+  // ---- MAS RAKA RIG & ACTING ----
+  const rakaMoodNames = ['alert', 'concerned', 'focused', 'smile'];
+  const rMood = isOutroStage ? 'smile' : (rakaMoodNames[Math.round(S.rakaMood)] || 'smile');
+  const rBlink = ((t + 0.4) % 3.4) > 3.22;
+  updateRakaFace(rMood, rBlink);
+
+  const breath = Math.sin(t * 2.8) * 0.008;
+  const pose = isOutroStage ? 4 : Math.round(S.rakaPose);
+  RAKA.bodyPivot.scale.y = 1.0 + Math.sin(t * 2.8) * 0.010;
+
+  if (pose === 4) {
+    RAKA.flashlight.visible = false;
+    RAKA.root.scale.setScalar(1.0);
+    RAKA.root.position.set(0, 0.42 + S.outroLiftY + breath, 0);
+    RAKA.root.rotation.set(0, 0, 0);
+    RAKA.bodyPivot.position.set(0, 0.72, 0);
+    RAKA.bodyPivot.rotation.set(0, 0, 0);
+    RAKA.legL.hip.rotation.set(0, 0, 0); RAKA.legL.knee.rotation.set(0, 0, 0);
+    RAKA.legR.hip.rotation.set(0, 0, 0); RAKA.legR.knee.rotation.set(0, 0, 0);
+    RAKA.armL.root.rotation.set(-0.25, 0, 0.14); RAKA.armL.forearmPivot.rotation.set(0, 0, 0);
+    RAKA.armR.root.rotation.set(-0.28, 0, -2.18 - Math.sin(t * 7.5) * 0.09); RAKA.armR.forearmPivot.rotation.set(-0.22, 0, -0.78);
+    RAKA.headPivot.rotation.set(Math.sin(S.outroNod * Math.PI) * 0.16, Math.sin(t * 2.2) * 0.04, S.outroHeadTilt);
+  } else if (RAKA.root.visible) {
+    const rw = S.rakaWalk;
+    const walkPhase = t * 6.2;
+    const wSin = Math.sin(walkPhase) * rw;
+    const bounce = Math.abs(Math.sin(walkPhase)) * 0.03 * rw;
+
+    RAKA.root.scale.setScalar(S.rakaScale);
+    RAKA.root.position.set(S.rakaX, S.rakaY + breath + bounce, S.rakaZ);
+    RAKA.root.rotation.set(0, S.rakaRotY, 0);
+    RAKA.bodyPivot.position.set(0, 0.72, 0);
+    RAKA.bodyPivot.rotation.set(S.rakaBodyPitch, 0, Math.sin(walkPhase) * 0.025 * rw);
+
+    RAKA.legL.hip.rotation.set(-wSin * 0.46, 0, 0);
+    RAKA.legL.knee.rotation.set(Math.max(0, wSin) * 0.52, 0, 0);
+    RAKA.legR.hip.rotation.set(wSin * 0.46, 0, 0);
+    RAKA.legR.knee.rotation.set(Math.max(0, -wSin) * 0.52, 0, 0);
+
+    let lX = -0.25 + wSin * 0.38, lZ = 0.12, lFore = -0.35;
+    let rX = -0.25 - wSin * 0.38, rZ = -0.12, rFore = -0.35, rForeZ = 0;
+
+    if (S.rakaStopAmt > 0.01) {
+      const a = S.rakaStopAmt;
+      lX = lX * (1 - a) + (-1.12) * a; lZ = 0.22 * a; lFore = -0.24 * a;
+    }
+    if (S.flashlightAmt > 0.01) {
+      const a = S.flashlightAmt;
+      rX = rX * (1 - a) + (-1.22) * a; rZ = -0.06 * a; rFore = -0.38 * a;
+    }
+    if (S.rakaWave > 0.01) {
+      const a = S.rakaWave;
+      const wWave = Math.sin(t * 6.5) * 0.14 * a;
+      rX = rX * (1 - a) + (-0.28) * a;
+      rZ = rZ * (1 - a) + (-2.18 - wWave * 0.6) * a;
+      rFore = rFore * (1 - a) + (-0.22) * a;
+      rForeZ = (-0.78 - wWave * 0.8) * a;
+    }
+
+    RAKA.flashlight.visible = S.flashlightAmt > 0.05 && S.rakaWave < 0.3;
+    if (RAKA.flashlight.visible) {
+      scene.updateMatrixWorld(true);
+      const fp = RAKA.armR.handPivot.getWorldPosition(new THREE.Vector3());
+      flashlightSpot.position.set(fp.x, fp.y + 0.1, fp.z + 0.5);
+      flashlightSpot.intensity = 2.4 * S.flashlightAmt;
+      RAKA.beamCone.material.opacity = 0.22 * S.flashlightAmt;
+    } else {
+      flashlightSpot.intensity = 0;
+    }
+
+    RAKA.armL.root.rotation.set(lX, 0, lZ);
+    RAKA.armL.forearmPivot.rotation.set(lFore, 0, 0);
+    RAKA.armR.root.rotation.set(rX, 0, rZ);
+    RAKA.armR.forearmPivot.rotation.set(rFore, 0, rForeZ);
+    RAKA.headPivot.rotation.set(S.rakaHeadPitch, S.rakaHeadYaw, S.rakaHeadRoll);
+  }
+
+  // ---- DITO RIG & ACTING ----
+  if (DITO.root.visible) {
+    const ditoMoodNames = ['happy', 'shock', 'confident', 'blow'];
+    const dMood = ditoMoodNames[Math.round(S.ditoMood)] || 'happy';
+    const dBlink = (dMood === 'happy' || dMood === 'confident') && (((t + 1.5) % 3.6) > 3.44);
+    updateDitoFace(dMood, dBlink);
+
+    const dw = S.ditoWalk;
+    const walkPhase = t * 6.2 + 0.35;
+    const wSin = Math.sin(walkPhase) * dw;
+    const bounce = Math.abs(Math.sin(walkPhase)) * 0.03 * dw;
+
+    DITO.root.scale.setScalar(S.ditoScale);
+    DITO.root.position.set(S.ditoX, S.ditoY + breath + bounce, S.ditoZ);
+    DITO.root.rotation.set(0, S.ditoRotY, 0);
+    DITO.bodyPivot.position.set(0, 0.72, 0);
+    DITO.bodyPivot.rotation.set(S.ditoBodyPitch, 0, Math.sin(walkPhase) * 0.025 * dw);
+
+    DITO.legL.hip.rotation.set(-wSin * 0.46, 0, 0);
+    DITO.legL.knee.rotation.set(Math.max(0, wSin) * 0.52, 0, 0);
+    DITO.legR.hip.rotation.set(wSin * 0.46, 0, 0);
+    DITO.legR.knee.rotation.set(Math.max(0, -wSin) * 0.52, 0, 0);
+
+    let dlX = -0.25 + wSin * 0.38, dlZ = 0.12, dlFore = -0.35;
+    let drX = -0.25 - wSin * 0.38, drZ = -0.12, drFore = -0.35, drForeZ = 0;
+
+    if (S.ditoPointAmt > 0.01) {
+      const a = S.ditoPointAmt;
+      drX = drX * (1 - a) + (-1.35) * a; drZ = -0.12 * a; drFore = -0.12 * a;
+    }
+    if (S.whistleAmt > 0.01) {
+      const a = S.whistleAmt;
+      drX = drX * (1 - a) + (-1.68) * a; drZ = 0.14 * a; drFore = -1.55 * a; drForeZ = 0.45 * a;
+    }
+
+    DITO.blindfold.visible = S.ditoBlindfold > 0.5;
+    DITO.whistleMesh.visible = S.whistleAmt > 0.5;
+
+    DITO.armL.root.rotation.set(dlX, 0, dlZ);
+    DITO.armL.forearmPivot.rotation.set(dlFore, 0, 0);
+    DITO.armR.root.rotation.set(drX, 0, drZ);
+    DITO.armR.forearmPivot.rotation.set(drFore, 0, drForeZ);
+    DITO.headPivot.rotation.set(S.ditoHeadPitch, S.ditoHeadYaw, S.ditoHeadRoll);
+  }
+
+  // ---- IN-WORLD SCIENCE VFX UPDATES ----
+  if (!isOutroStage) {
+    // 1. GPS Orange Loop Trail
+    const lp = S.gpsLoopProg;
+    const activeCount = Math.floor(lp * gpsLoopNodes.length);
+    gpsLoopNodes.forEach((n, idx) => {
+      n.visible = lp > 0.02 && idx <= activeCount;
+      if (n.visible) {
+        n.scale.setScalar(0.85 + 0.15 * Math.sin(t * 6.0 - idx * 0.4));
+      }
+    });
+    if (lp > 0.05 && activeCount >= 1) {
+      gpsHeadCone.visible = true;
+      const curPt = loopCurvePts[Math.min(gpsLoopNodes.length - 1, activeCount)];
+      const prevPt = loopCurvePts[Math.max(0, activeCount - 1)];
+      gpsHeadCone.position.copy(curPt).setY(0.11);
+      gpsHeadCone.lookAt(curPt.x + (curPt.x - prevPt.x), 0.11, curPt.z + (curPt.z - prevPt.z));
+    } else {
+      gpsHeadCone.visible = false;
+    }
+
+    // 2. Straight Cyan GPS Trail
+    const sa = S.straightAmt;
+    straightNodes.forEach((n, idx) => {
+      n.visible = sa > 0.05 && (idx / straightNodes.length) <= sa;
+      if (n.visible) n.material.opacity = 0.90;
+    });
+
+    // 3. Blindfold < 20m Circle
+    ring20mGroup.visible = S.ring20mAmt > 0.05;
+    if (ring20mGroup.visible) {
+      ring20mGroup.scale.setScalar(0.85 + 0.15 * S.ring20mAmt);
+    }
+
+    // 4. Footstep Drift Diagram
+    driftGroup.visible = S.driftDemoAmt > 0.05;
+    if (driftGroup.visible) {
+      driftPrints.forEach((p, idx) => {
+        p.visible = true;
+        p.material.opacity = 0.95;
+      });
+    }
+
+    // 5. Sightline Ray & Perceived Arrow
+    if (S.sightRayAmt > 0.05 && DITO.root.visible) {
+      scene.updateMatrixWorld(true);
+      const eyeW = new THREE.Vector3(0, 1.32, 0.25).applyMatrix4(DITO.bodyPivot.matrixWorld);
+      const targetSun = new THREE.Vector3(2.15, 3.85, -8.2);
+      const dir = targetSun.clone().sub(eyeW);
+      const len = dir.length();
+      sightRay.visible = true;
+      sightRay.position.copy(eyeW).addScaledVector(dir, 0.5);
+      sightRay.scale.set(1, len, 1);
+      sightRay.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+      sightRayMat.opacity = 0.72 * S.sightRayAmt;
+    } else {
+      sightRay.visible = false;
+    }
+
+    if (S.perceivedAmt > 0.05 && DITO.root.visible) {
+      scene.updateMatrixWorld(true);
+      perceivedArrow.visible = true;
+      const chestW = new THREE.Vector3(0, 0.45, 0.0).applyMatrix4(DITO.bodyPivot.matrixWorld);
+      perceivedArrow.position.copy(chestW);
+      perceivedArrow.rotation.set(0, S.ditoRotY, 0);
+    } else {
+      perceivedArrow.visible = false;
+    }
+
+    // 6. SAR Shrinking Radius & Safe Ring
+    if (S.sarAmt > 0.05) {
+      sarSearchRing.visible = true;
+      sarSafeRing.visible = true;
+      const shrinkScale = 1.0 - S.sarShrink * 0.58;
+      sarSearchRing.scale.setScalar(shrinkScale);
+      sarSearchRing.material.opacity = (1.0 - S.sarShrink * 0.85) * 0.85;
+      sarSafeRing.scale.setScalar(0.85 + 0.15 * Math.sin(t * 4.0) * 0.25 + S.sarShrink * 0.20);
+    } else {
+      sarSearchRing.visible = false;
+      sarSafeRing.visible = false;
+    }
+
+    // 7. Whistle 3-Ring Soundwaves
+    if (S.whistlePulse > 0.02 && DITO.root.visible) {
+      scene.updateMatrixWorld(true);
+      const wWorld = DITO.whistleMesh.getWorldPosition(new THREE.Vector3());
+      const fwdW = new THREE.Vector3(Math.sin(S.ditoRotY), 0, Math.cos(S.ditoRotY));
+      whistleRings.forEach((wr, idx) => {
+        wr.visible = true;
+        const sc = 0.75 + (S.whistlePulse + idx * 0.28) * 1.45;
+        wr.position.copy(wWorld).addScaledVector(fwdW, 0.12 + idx * 0.09);
+        wr.rotation.set(0, S.ditoRotY, 0);
+        wr.scale.setScalar(sc);
+        wr.material.opacity = Math.max(0, (1.0 - S.whistlePulse * 0.7) * (1.0 - idx * 0.22));
+      });
+    } else {
+      whistleRings.forEach(wr => { wr.visible = false; wr.material.opacity = 0; });
+    }
+  }
+
+  rig.render(t);
+  updateHUD(t);
+}
+
+/* ============ 7. FIT, PLAYBACK & DETERMINISTIC CAPTURE HOOKS ============ */
+const fit = () => {
+  const s = Math.min(innerWidth / W, innerHeight / H);
+  stage.style.transform = `translate(-50%,-50%) scale(${s})`;
+};
+addEventListener('resize', fit);
+fit();
+
+const audioEl = $('#vo-audio');
+let isPlaying = false;
+const isDeterministicCapture = Q.has('clean') || Q.has('capture');
+
+if (!isDeterministicCapture) {
+  (function frame() {
+    if (!window.THUMB_LOCK) {
+      if (isPlaying && !audioEl.paused) tl.time(audioEl.currentTime, false);
+      render(tl.time());
+    }
+    requestAnimationFrame(frame);
+  })();
+}
+
+$('#btn-play').onclick = () => {
+  if (audioEl.paused) {
+    isPlaying = true;
+    audioEl.play();
+    tl.play(audioEl.currentTime);
+    $('#btn-play').textContent = '⏸ Pause';
+  } else {
+    isPlaying = false;
+    audioEl.pause();
+    tl.pause();
+    $('#btn-play').textContent = '▶ Play Master';
+  }
+};
+
+document.querySelectorAll('#switcher button[data-t]').forEach(btn => {
+  btn.onclick = () => {
+    const t = parseFloat(btn.dataset.t);
+    isPlaying = false;
+    audioEl.pause();
+    audioEl.currentTime = t;
+    tl.pause(t);
+    render(t);
+    $('#btn-play').textContent = '▶ Play Master';
+  };
+});
+
+const seek = (t) => {
+  document.body.classList.add('clean-snap');
+  isPlaying = false;
+  tl.pause();
+  tl.time(t, false);
+  if (gsap.ticker.tick) gsap.ticker.tick();
+  render(t);
+  const gl = renderer.getContext();
+  if (gl && gl.finish) gl.finish();
+  return new Promise((resolve) => {
+    requestAnimationFrame(() => resolve(true));
+  });
+};
+
+window.OPENER = {
+  THREE, tl, DURATION, W, H, seek, S, rig, render, RAKA, DITO,
+  forestGroup, vfxGroup, landmarkTree, ring20mGroup, renderer, scene, camera, ready: false
+};
+
+const avatarImg = $('#outro-avatar-img');
+const avatarReady = avatarImg && avatarImg.decode ? avatarImg.decode().catch(() => {}) : Promise.resolve();
+Promise.all([document.fonts.ready, avatarReady]).then(() => {
+  window.OPENER.ready = true;
+  if (!Q.has('clean')) render(0);
+});
+</script>
+</body>
+</html>

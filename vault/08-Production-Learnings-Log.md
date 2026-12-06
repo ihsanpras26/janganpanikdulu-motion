@@ -5,7 +5,7 @@ tags:
   - retrospective
   - production-system
   - janganpanikdulu
-updated: 2026-11-18
+updated: 2026-11-21
 status: active
 ---
 
@@ -69,3 +69,20 @@ Dokumen ini mencatat evaluasi teknis, visual, copywriting, dan alur render dari 
      - Caption dibuat ringkas (*scannable*, tidak kepanjangan), khususnya TikTok dibuat lebih simpel.
      - **Maksimal 5 hashtag** per platform (`#janganpanikdulu` + 4 hashtag topik utama).
      - Tetap wajib menyertakan metadata YouTube SEO lengkap (`03_Metadata_YouTube_SEO_EPXX.txt`) beserta chapter timestamps dan pinned comment.
+
+---
+
+## EP08 — Anak Demam? Stop Kompres Dingin! (`71,27s`)
+- **Akar Masalah Bug Blur / DoF di EP08 & Aturan Permanen Baru**:
+  - DoF aktif di `11/18` scene tanpa dead-zone `focusRange`, menyala di scene bermesh transparan `depthWrite: false` (sehingga `tDepth` membaca `far = 100` dan kulit ghost, lobus otak, manekin X-Ray, serta gelas air ikut terblur), serta offscreen target `samples: 0` menonaktifkan MSAA.
+  - **Perbaikan Permanen (`SKILL.md` + `vendor/cinematic-rig.js`, berlaku EP09+ / MP4 EP08 di Drive tetap dibiarkan sesuai keputusan user)**: Default seluruh scene wajib `blur: 0.0` (100% tajam + MSAA penuh). Daftar wajib `blur: 0.0`: Frame 0 / Hook & Thumbnail, semua scene dialog stabil/karakter (`Mas Raka`, pasien, properti meja/kamar, `Sign-Off`, `Outro`), semua scene transparan/`depthWrite: false`, serta scene teks/split/infografis. DoF opsional hanya dipakai singkat untuk **switch focus / rack focus** halus pada `<= 1–2` beat opaque (`<= 15%` durasi) berlatar 3D jauh dengan guardrail `bgOnly: true`, `focusRange >= 1.2m`, dan `blur <= 0.22`, lalu langsung kembali ke `blur: 0.0`.
+- **Pembelajaran Visual, Rigging & Pipeline di EP08**:
+  - **Warna Glossy Tidak Doff (`0x0B0F1A` Studio Env)**: Environment IBL gelap `0x0B0F1A` dengan `environmentIntensity = 0.20–0.26` mencegah washout warna difus pada jaket `#D95D39` & inti Hipotalamus `#EF5F18`.
+  - **Mas Raka & Model Anak Tidur (`kidGroup`)**: Mesh jari tambahan ("jendolan") dihapus, rotasi bahu/siku asimetris + transfer kain kompres di `S03` diperbaiki, dan `kidHeadPivot` + canvas wajah `fever`/`calm` dipisahkan rapi dari rambut.
+  - **Audio, QA & Packaging**: `vo_outro_cta.mp3` wajib masuk di `build_master_audio_epXX.py`; `qa_check_video.mjs` memverifikasi `-14 LUFS`, 0 decode error, dan 0 freeze frame `>= 0.6s`; linting skor judul otomatis dijeda sesuai arahan user.
+
+---
+
+## EP09 — Ban Tubeless Kena Paku? Jangan Langsung Dicabut! (`75,66s`)
+- **Aturan Permanen Thumbnail (*Character-First Rule*, Feedback User 2026-11-21)**:
+  - Semua opsi thumbnail (`Opsi 1`, `Opsi 2`, `Opsi 3`) wajib mengikuti komposisi berkarakter (**Mas Raka tampil dominan dengan gestur/ekspresi kuat**, helm & bahu utuh tidak terpotong tepi layar, properti masalah/solusi terlihat jelas, panah + lingkaran sorotan akurat ke objek fokus, dan kartu teks kontras di zona aman atas). Hindari opsi thumbnail murni diagram/X-Ray tanpa kehadiran karakter Mas Raka karena klik-tayangnya terasa datar.

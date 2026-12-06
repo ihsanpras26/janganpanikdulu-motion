@@ -1,0 +1,50 @@
+{
+  "text": [],
+  "stickers": [
+    {
+      "id": "sticker_agent_01",
+      "kind": "static_sticker",
+      "kind_zh": "Top-left borderless hook title, yellow pill 'ILUSTRASI' tags, yellow pill leader-line callouts ('sekrup', 'celah', 'dudukan'), manual book inset, and yellow pill karaoke captions",
+      "t0": 0.0,
+      "t1": 63.5,
+      "bbox": null,
+      "where": "top-left, object anchors, and lower-third safe zone",
+      "confidence": "confirmed",
+      "source": "agent"
+    }
+  ],
+  "sfx": [
+    {
+      "t": 2.786,
+      "type": "whoosh",
+      "description": null,
+      "source": "deterministic",
+      "confidence": "low",
+      "on": null
+    },
+    {
+      "t": 3.228,
+      "type": "pop",
+      "description": null,
+      "source": "deterministic",
+      "confidence": "low",
+      "on": null
+    },
+    {
+      "t": 3.75,
+      "type": "ding",
+      "description": null,
+      "source": "deterministic_anchored",
+      "confidence": "low",
+      "on": null
+    },
+    {
+      "t": 58.526,
+      "type": "whoosh",
+      "description": null,
+      "source": "deterministic_anchored",
+      "confidence": "low",
+      "on": null
+    }
+  ]
+}

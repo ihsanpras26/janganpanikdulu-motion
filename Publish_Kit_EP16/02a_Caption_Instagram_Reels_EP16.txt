@@ -1,0 +1,20 @@
+Sampai depan minimarket, turunin standar samping, cetek, mesin mati — langsung ditinggal?
+
+Banyak yang bilang kebiasaan ini bikin fuel pump atau ECU jebol. Faktanya, bukan pompa bensin korbannya.
+
+Di pangkal standar samping memang ada saklar pengaman (side stand switch) yang dirancang pabrik untuk mengirim sinyal ke ECU supaya api busi dan suplai bensin langsung diputus agar motor nggak nyelonong.
+
+Masalah aslinya muncul setelah standar turun:
+1. Standar samping cuma memutus mesin, bukan listrik utama. Kalau kunci kontak atau knop keyless masih ON, spidometer, lampu, dan modul elektronik terus menyedot aki sementara spul sudah berhenti mengisi.
+2. Letak saklarnya di kolong, dekat cipratan air dan lumpur. Kalau tiap hari dipaksa menggantikan kunci kontak, saklarnya cepat aus dan berkarat — ujungnya standar sudah naik pun motor nggak mau distarter.
+
+Biar aman setiap parkir:
+- Putar kunci atau knop ke OFF dulu.
+- Pakai standar samping sebatas pengaman, bukan saklar harian.
+- Semprot bersihkan pangkal saklar secara rutin.
+
+Tim standar samping atau tim putar kunci? Tulis pembelaanmu di komen!
+
+Jadi... jangan panik dulu.
+
+#janganpanikdulu #motormatic #tipsmotor #otomotifindonesia #vario150 #motorkeyless #perawatanmotor #edukasimotor #infomotor #anakmotor

@@ -5,15 +5,19 @@
 .chrome-ig-session/
 .temp_chrome/
 .render_tmp*/
+.render_chunks*/
 .tmp_dbg/
 chrome_*
 *.tmp
 *.pma
 *.log
 
-# Local preview builds
-EP01_Bau_Gas_Bocor_PREVIEW.mp4
-EP02_Wajan_Terbakar_PREVIEW.mp4
+# Videos (keep large rendered & reference videos local / on Drive)
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.webm
 
 # Reference repository clone (modules extracted into vendor/ & scripts/)
 vendor/motion-educator/

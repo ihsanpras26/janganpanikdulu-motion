@@ -1,0 +1,2146 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Jangan Panik Dulu — EP11: Tersedak Bakso di Warung! Jangan Kasih Minum!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+<script src="./vendor/gsap.min.js"></script>
+<script type="importmap">
+{"imports":{
+  "three":"./vendor/three.module.js"
+}}
+</script>
+<style>
+:root{
+  --brand-orange:#EF5F18;
+  --brand-blue:#261A66;
+  --brand-white:#FFFFFF;
+  --scrim-rgb:12,10,30;
+
+  --hook-stroke:#261A66;
+  --hook-pill-bg:#261A66; --hook-pill-ink:#FFFFFF; --hook-pill-shadow:#EF5F18;
+
+  --safe:#0FA968; --danger:#EF5F18;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{
+  width:100%;height:100%;background:#0B0E17;overflow:hidden;
+  font-family:"Plus Jakarta Sans",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+#stage{
+  position:fixed;left:50%;top:50%;width:1080px;height:1920px;
+  transform:translate(-50%,-50%) scale(1);overflow:hidden;
+  background:linear-gradient(180deg,#0D1326 0%,#1A2544 50%,#12192E 100%);
+}
+#gl{position:absolute;inset:0;width:1080px;height:1920px;display:block;z-index:1}
+#hud{position:absolute;inset:0;pointer-events:none;z-index:6}
+
+.scrim-top{
+  position:absolute;left:0;right:0;top:0;height:260px;
+  background:linear-gradient(180deg,rgba(var(--scrim-rgb),.36) 0%,rgba(var(--scrim-rgb),.08) 54%,rgba(var(--scrim-rgb),0) 100%);
+}
+.scrim-bottom{
+  position:absolute;left:0;right:0;bottom:0;height:540px;
+  background:linear-gradient(0deg,rgba(var(--scrim-rgb),.34) 0%,rgba(var(--scrim-rgb),.08) 56%,rgba(var(--scrim-rgb),0) 100%);
+}
+
+/* ZONA 1: Clean Frosted Brand Pill */
+.account-card{
+  position:absolute;left:44px;top:46px;
+  display:inline-flex;align-items:center;gap:10px;
+  background:rgba(255,255,255,.84);
+  backdrop-filter:blur(24px) saturate(185%);
+  -webkit-backdrop-filter:blur(24px) saturate(185%);
+  padding:8px 20px 9px 14px;
+  border-radius:999px;
+  border:1.5px solid rgba(255,255,255,.95);
+  box-shadow:0 10px 24px rgba(10,8,30,.24), inset 0 1px 0 rgba(255,255,255,.95);
+  font-size:21px;font-weight:800;letter-spacing:-.015em;
+  color:var(--brand-blue);
+}
+.account-dot{
+  width:9px;height:9px;border-radius:50%;
+  background:var(--brand-orange);
+  display:inline-block;
+  box-shadow:0 0 8px rgba(239,95,24,.55);
+}
+
+/* ZONA 2: HOOK LOCKUP (ONLY 0.15s - 2.65s) */
+#hook-card{
+  position:absolute;left:46px;right:46px;top:234px;
+  display:flex;flex-direction:column;align-items:center;gap:12px;
+  opacity:0;will-change:transform,opacity;
+}
+.hook-title{
+  font-size:74px;font-weight:800;letter-spacing:-.035em;line-height:1.02;
+  color:#FFFFFF;text-align:center;
+  -webkit-text-stroke:14px var(--hook-stroke);paint-order:stroke fill;
+  text-shadow:0 10px 26px rgba(10,8,30,.46);
+}
+.hook-pill{
+  background:var(--hook-pill-bg);color:var(--hook-pill-ink);
+  font-size:34px;font-weight:800;letter-spacing:-.02em;
+  padding:12px 30px;border-radius:16px;transform:rotate(-1.0deg);
+  border:3.5px solid #FFFFFF;
+  box-shadow:0 9px 0 var(--hook-pill-shadow), 0 16px 30px rgba(10,8,30,.38);
+}
+
+/* MINIMAL DIEGETIC ANATOMY LABELS (Strictly S07-S09) */
+.anat-tag{
+  position:absolute;left:0;top:0;
+  transform:translate(-50%,-50%);
+  padding:7px 16px 8px;border-radius:999px;
+  font-size:21px;font-weight:800;letter-spacing:.03em;white-space:nowrap;
+  background:#FFFFFF;color:#261A66;
+  border:2.5px solid #261A66;
+  box-shadow:0 8px 18px rgba(10,8,30,.28);
+  opacity:0;will-change:transform,opacity;
+}
+.anat-tag.napas{border-color:#EF5F18;color:#EF5F18;}
+.anat-tag.makan{border-color:#261A66;color:#261A66;}
+
+/* MINIMAL 5-STRIKE KINETIC PIPS (Strictly S12 & S14) */
+#count-pips{
+  position:absolute;left:50%;top:244px;transform:translateX(-50%);
+  display:inline-flex;align-items:center;gap:14px;
+  padding:10px 22px;border-radius:999px;
+  background:rgba(255,255,255,.92);
+  border:2.5px solid #261A66;
+  box-shadow:0 12px 26px rgba(10,8,30,.26);
+  opacity:0;will-change:transform,opacity;
+}
+.pip-dot{
+  width:38px;height:38px;border-radius:50%;
+  background:rgba(38,26,102,.12);
+  border:2.5px solid rgba(38,26,102,.28);
+  color:rgba(38,26,102,.48);
+  font-family:"Space Grotesk","Plus Jakarta Sans",sans-serif;
+  font-size:21px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+  transition:transform .12s ease;
+}
+.pip-dot.on{
+  background:#EF5F18;color:#FFFFFF;border-color:#261A66;
+  transform:scale(1.12);
+  box-shadow:0 4px 12px rgba(239,95,24,.38);
+}
+
+/* ZONA 4: LARGE SHORT PUNCHY KARAOKE CAPTION BAR (50px, MAX 3-4 WORDS) */
+#sub-wrap{
+  position:absolute;left:54px;right:54px;bottom:436px;display:flex;justify-content:center;z-index:20;
+}
+.sub-card{
+  max-width:940px;
+  padding:15px 30px 17px;
+  border-radius:22px;
+  font-size:50px;font-weight:800;letter-spacing:-.02em;line-height:1.22;
+  text-align:center;
+  display:inline-block;
+  font-variant-numeric:tabular-nums;
+  will-change:transform;
+  background:#FFFFFF;
+  border:3px solid #261A66;
+  box-shadow:0 12px 28px rgba(10,8,30,.28), 0 6px 0 #261A66;
+}
+.sub-card .w{display:inline-block;padding:0;margin:0;background:transparent;position:relative}
+.sub-card .w.past{color:#261A66;opacity:1}
+.sub-card .w.active{color:#EF5F18;opacity:1;transform:translateY(-2px)}
+.sub-card .w.future{color:rgba(38,26,102,.56)}
+
+/* ZONA 5: COMPACT 3.24s OUTRO TRIPLE-WIPE + UNIFIED PROFILE FOLLOW BAR */
+#outro-wipe{
+  position:absolute;inset:0;pointer-events:none;z-index:16;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+.wipe-ring{
+  position:absolute;left:50%;top:50%;width:2400px;height:2400px;
+  border-radius:50%;transform:translate(-50%,-50%) scale(0);
+  will-change:transform;
+}
+#wipe-orange{background:#EF5F18;}
+#wipe-indigo{background:#261A66;}
+#wipe-white{background:#FFFFFF;}
+#outro-circle-badge{
+  position:absolute;left:50%;top:740px;width:460px;height:460px;
+  border-radius:50%;background:#261A66;border:12px solid #EF5F18;
+  box-shadow:0 22px 48px rgba(38,26,102,.18);
+  transform:translate(-50%,-50%) scale(0);
+  will-change:transform,opacity;
+}
+#stage.outro-active #gl{
+  z-index:17;
+  clip-path:path('M 0 0 H 1080 V 740 H 758 A 218 218 0 0 1 322 740 H 0 Z');
+}
+#stage.outro-active #hud{opacity:0;}
+
+#outro-ui{
+  position:absolute;left:0;right:0;top:1090px;z-index:19;
+  display:flex;flex-direction:column;align-items:center;pointer-events:none;
+}
+#outro-bar{
+  width:880px;height:156px;border-radius:999px;
+  background:#FFFFFF;border:4px solid #261A66;
+  box-shadow:0 20px 46px rgba(38,26,102,.15), 0 8px 0 #261A66;
+  padding:0 26px 0 24px;
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+  opacity:0;transform:translateY(36px) scale(.92);
+  will-change:transform,opacity;
+}
+.outro-avatar-wrap{
+  width:118px;height:118px;border-radius:50%;flex-shrink:0;
+  border:4px solid #EF5F18;padding:3px;background:#FFFFFF;
+  box-shadow:0 6px 16px rgba(239,95,24,.22);
+}
+.outro-avatar{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.outro-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.outro-handle-txt{font-size:35px;font-weight:800;letter-spacing:-.025em;color:#261A66;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.outro-sub-txt{font-size:23px;font-weight:700;letter-spacing:-.01em;color:rgba(38,26,102,.68)}
+#outro-follow-btn{
+  position:relative;flex-shrink:0;height:86px;padding:0 38px;border-radius:999px;
+  background:#EF5F18;color:#FFFFFF;border:3.5px solid #261A66;
+  font-size:30px;font-weight:800;letter-spacing:-.015em;
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  box-shadow:0 6px 0 #261A66;
+  will-change:transform,background-color;
+}
+#outro-follow-btn.followed{background:#261A66;color:#FFFFFF;box-shadow:0 4px 0 #EF5F18}
+#outro-ripple{position:absolute;inset:-8px;border-radius:999px;border:4px solid #EF5F18;opacity:0;transform:scale(.85);pointer-events:none}
+#outro-cursor{
+  position:absolute;right:116px;top:110px;width:58px;height:58px;
+  opacity:0;transform:translate(95px,95px) scale(1);
+  filter:drop-shadow(0 8px 14px rgba(20,14,54,.30));
+  will-change:transform,opacity;
+}
+
+/* Safe-Zone Debug Guides (?safe=1) */
+#safe-guides{display:none;position:absolute;inset:0;z-index:60;pointer-events:none}
+body.show-safe #safe-guides{display:block}
+.safe-band{position:absolute;background:rgba(239,95,24,.18);border:2px dashed rgba(239,95,24,.75);color:#FFFFFF;font:800 18px/1 "Space Grotesk",monospace;display:flex;align-items:center;justify-content:center}
+.safe-top{left:0;right:0;top:0;height:230px}
+.safe-bottom{left:0;right:0;bottom:0;height:430px}
+.safe-right{right:0;top:230px;bottom:430px;width:150px;writing-mode:vertical-rl}
+
+#switcher{
+  position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:80;
+  display:flex;gap:5px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:1060px;
+  background:rgba(20,25,36,.94);padding:8px 10px;border-radius:14px;color:#fff;font-size:11px;
+}
+body.clean-snap #switcher{display:none !important}
+#switcher button{background:#2D3748;color:#fff;border:none;padding:5px 8px;border-radius:7px;font:700 11px inherit;cursor:pointer}
+#switcher button.active{background:#EF5F18}
+#time-readout{font-family:"Space Grotesk",monospace;font-size:12px;font-weight:700;color:#90E0EF;min-width:96px;text-align:center}
+</style>
+</head>
+<body>
+
+<div id="stage">
+  <canvas id="gl"></canvas>
+
+  <div id="hud">
+    <div class="scrim-top"></div>
+    <div class="scrim-bottom"></div>
+
+    <div class="account-card"><span class="account-dot"></span>@janganpanikdulu</div>
+
+    <div id="hook-card">
+      <h1 class="hook-title">TERSEDAK BAKSO?</h1>
+      <div class="hook-pill">JANGAN LANGSUNG MINUM!</div>
+    </div>
+
+    <div id="anat-napas" class="anat-tag napas">SALURAN NAPAS</div>
+    <div id="anat-makan" class="anat-tag makan">SALURAN MAKAN</div>
+
+    <div id="count-pips">
+      <span class="pip-dot" id="pip1">1</span>
+      <span class="pip-dot" id="pip2">2</span>
+      <span class="pip-dot" id="pip3">3</span>
+      <span class="pip-dot" id="pip4">4</span>
+      <span class="pip-dot" id="pip5">5</span>
+    </div>
+
+    <div id="sub-wrap">
+      <div class="sub-card" id="sub-card"></div>
+    </div>
+  </div>
+
+  <div id="outro-wipe">
+    <div class="wipe-ring" id="wipe-orange"></div>
+    <div class="wipe-ring" id="wipe-indigo"></div>
+    <div class="wipe-ring" id="wipe-white"></div>
+    <div id="outro-circle-badge"></div>
+  </div>
+  <div id="outro-ui">
+    <div id="outro-bar">
+      <div class="outro-avatar-wrap">
+        <img class="outro-avatar" id="outro-avatar-img" src="./pp_janganpanikdulu_final.png" alt="@janganpanikdulu">
+      </div>
+      <div class="outro-meta">
+        <div class="outro-handle-txt">@janganpanikdulu</div>
+        <div class="outro-sub-txt">Sains &amp; Tips Darurat</div>
+      </div>
+      <div id="outro-follow-btn">
+        <span id="outro-btn-label">+ Ikuti</span>
+        <span id="outro-ripple"></span>
+      </div>
+      <svg id="outro-cursor" viewBox="0 0 36 36" fill="none">
+        <path d="M7 4L29 17.5L18.5 20.5L13.5 30.5L7 4Z" fill="#FFFFFF" stroke="#261A66" stroke-width="3" stroke-linejoin="round"/>
+      </svg>
+    </div>
+  </div>
+
+  <div id="safe-guides">
+    <div class="safe-band safe-top">TOP APP CHROME (230px)</div>
+    <div class="safe-band safe-right">RIGHT ICONS (150px)</div>
+    <div class="safe-band safe-bottom">BOTTOM CAPTION / UI CHROME (430px)</div>
+  </div>
+</div>
+
+<audio id="vo-audio" src="audio_ep11_master.mp3" preload="auto"></audio>
+
+<div id="switcher">
+  <button id="btn-play" class="active">▶ Play Master</button>
+  <span id="time-readout">00.0s / 58.8s</span>
+  <button data-t="1.3">S01 Warung</button>
+  <button data-t="4.4">S02 Makan</button>
+  <button data-t="6.4">S03 Tersedak</button>
+  <button data-t="9.8">S04 RaihEs</button>
+  <button data-t="12.2">S05 Tahan</button>
+  <button data-t="14.5">S06 Tanya</button>
+  <button data-t="17.2">S07 LeherXRay</button>
+  <button data-t="20.7">S08 AirTurun</button>
+  <button data-t="23.5">S09 Genang</button>
+  <button data-t="26.8">S10 Cara55</button>
+  <button data-t="29.9">S11 Condong</button>
+  <button data-t="32.7">S12 Tepuk5x</button>
+  <button data-t="36.0">S13 Belakang</button>
+  <button data-t="39.8">S14 Heimlich5x</button>
+  <button data-t="44.3">S15 Lontar</button>
+  <button data-t="47.2">S16 Lega</button>
+  <button data-t="51.2">S17 Pesan</button>
+  <button data-t="57.7">S18 Outro</button>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
+import { createStudioEnv, createOrbitalRig } from './vendor/cinematic-rig.js';
+
+const $ = s => document.querySelector(s);
+const Q = new URLSearchParams(location.search);
+if (Q.has('clean') || Q.has('capture')) document.body.classList.add('clean-snap');
+if (Q.has('safe')) document.body.classList.add('show-safe');
+
+/* ============ 1. RENDERER, WARM NIGHT STUDIO IBL & LIGHTING ============ */
+const W = 1080, H = 1920;
+const renderer = new THREE.WebGLRenderer({
+  canvas: $('#gl'),
+  antialias: true,
+  alpha: true,
+  logarithmicDepthBuffer: true,
+  preserveDrawingBuffer: true
+});
+renderer.setPixelRatio(1);
+renderer.setSize(W, H, false);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+renderer.localClippingEnabled = true;
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0x131B30, 11.5, 29.0);
+scene.environment = createStudioEnv(renderer);
+scene.environmentIntensity = 0.25;
+
+const camera = new THREE.PerspectiveCamera(24, W / H, 0.15, 180);
+
+const hemi = new THREE.HemisphereLight(0xFFEBD0, 0x354866, 1.38);
+hemi.position.set(0, 18, 0);
+scene.add(hemi);
+
+const sun = new THREE.DirectionalLight(0xFFF3DE, 2.05);
+sun.position.set(5.5, 11.0, 8.5);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.radius = 4;
+const sd = 6.5;
+sun.shadow.camera.left = -sd; sun.shadow.camera.right = sd;
+sun.shadow.camera.top = sd;   sun.shadow.camera.bottom = -sd;
+sun.shadow.bias = -0.0004;
+sun.shadow.normalBias = 0.02;
+scene.add(sun, sun.target);
+
+const rim = new THREE.DirectionalLight(0x7EC8E3, 1.10);
+rim.position.set(-7.5, 6.5, -5.5);
+scene.add(rim);
+
+const warungWarmLightL = new THREE.PointLight(0xFFC878, 2.6, 8.5, 1.4);
+warungWarmLightL.position.set(-0.75, 2.38, 0.22);
+const warungWarmLightR = new THREE.PointLight(0xFFC878, 2.6, 8.5, 1.4);
+warungWarmLightR.position.set(0.75, 2.38, 0.22);
+const gerobakWarmLight = new THREE.PointLight(0xFFD59A, 2.1, 6.5, 1.5);
+gerobakWarmLight.position.set(-0.15, 1.85, -1.75);
+const xrayRimLight = new THREE.PointLight(0x38BDF8, 0.0, 5.5, 1.6);
+xrayRimLight.position.set(1.1, 1.35, 1.2);
+scene.add(warungWarmLightL, warungWarmLightR, gerobakWarmLight, xrayRimLight);
+
+const rig = createOrbitalRig(renderer, scene, camera, {
+  W, H, keyLight: sun, coupleKeyLight: true, maxBlur: 0.22
+});
+
+const mat = (hex, rough = 0.42, metal = 0.05, emissive = 0x000000, emInt = 0) =>
+  new THREE.MeshStandardMaterial({ color: hex, roughness: rough, metalness: metal, emissive, emissiveIntensity: emInt });
+
+const outlineMat = new THREE.MeshBasicMaterial({ color: 0x161B24, side: THREE.BackSide });
+function withOutline(mesh, scale = 1.055) {
+  const out = new THREE.Mesh(mesh.geometry, outlineMat);
+  out.scale.setScalar(scale);
+  mesh.add(out);
+  return mesh;
+}
+
+function makeLabelCanvasTex(title, bg = '#FFFFFF', fg = '#261A66', border = '#EF5F18', w = 360, h = 116, fontSize = 48, fullBleed = false) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const ctx = c.getContext('2d');
+  if (fullBleed) {
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+    ctx.lineWidth = 10; ctx.strokeStyle = border;
+    ctx.strokeRect(5, 5, w - 10, h - 10);
+  } else {
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = bg;
+    ctx.beginPath(); ctx.roundRect(6, 6, w - 12, h - 12, 22); ctx.fill();
+    ctx.lineWidth = 8; ctx.strokeStyle = border; ctx.stroke();
+  }
+  ctx.fillStyle = fg;
+  ctx.font = `800 ${fontSize}px "Plus Jakarta Sans", sans-serif`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(title, w / 2, h / 2 + 2);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/* ============ 2. WARUNG BAKSO MALAM 3D ENVIRONMENT ============ */
+const warungGroup = new THREE.Group();
+scene.add(warungGroup);
+
+// Sidewalk paving & Night street
+const sidewalk = new THREE.Mesh(new RoundedBoxGeometry(14, 0.24, 7.6, 3, 0.03), mat(0x525D73, 0.85));
+sidewalk.position.set(0, -0.12, -0.85);
+sidewalk.receiveShadow = true;
+warungGroup.add(sidewalk);
+
+const streetAsphalt = new THREE.Mesh(new RoundedBoxGeometry(20, 0.30, 11.0, 3, 0.04), mat(0x1E2534, 0.90));
+streetAsphalt.position.set(0, -0.22, 7.8);
+streetAsphalt.receiveShadow = true;
+warungGroup.add(streetAsphalt);
+
+for (let i = -6; i <= 6; i++) {
+  const curb = new THREE.Mesh(
+    new RoundedBoxGeometry(0.95, 0.14, 0.22, 3, 0.03),
+    mat(Math.abs(i) % 2 === 0 ? 0xE2E8F0 : 0x261A66, 0.65)
+  );
+  curb.position.set(i * 1.0, 0.01, 2.85);
+  curb.receiveShadow = true;
+  warungGroup.add(curb);
+}
+
+// Night Street Silhouettes & Cozy Warm Bokeh Orbs in Back
+[[-4.2, 3.0, -7.2, 2.4], [-1.5, 3.8, -8.5, 2.6], [1.9, 3.4, -8.0, 2.5], [4.5, 2.9, -7.0, 2.3]].forEach(([bx, bh, bz, bw], idx) => {
+  const bld = new THREE.Mesh(new RoundedBoxGeometry(bw, bh, 1.8, 3, 0.06), mat(idx % 2 === 0 ? 0x1E2942 : 0x243150, 0.92));
+  bld.position.set(bx, bh * 0.5 - 0.1, bz);
+  warungGroup.add(bld);
+  for (let wy = 0.8; wy < bh - 0.5; wy += 0.72) {
+    const win = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.32, 0.22),
+      new THREE.MeshBasicMaterial({ color: (idx + Math.round(wy * 2)) % 2 === 0 ? 0xFCD34D : 0x60A5FA, transparent: true, opacity: 0.42 })
+    );
+    win.position.set(bx + ((idx % 2 === 0 ? 1 : -1) * 0.38), wy, bz + 0.91);
+    warungGroup.add(win);
+  }
+});
+
+const bokehColors = [0xFFD08A, 0xEF5F18, 0xFBBF24, 0x60A5FA];
+[[-2.8, 2.2, -5.2, 0.16], [-1.9, 1.6, -5.8, 0.12], [2.4, 2.1, -5.4, 0.15], [3.3, 1.5, -6.0, 0.11], [0.9, 2.5, -6.4, 0.13]].forEach(([ox, oy, oz, r], idx) => {
+  const orb = new THREE.Mesh(
+    new THREE.SphereGeometry(r, 12, 12),
+    new THREE.MeshBasicMaterial({ color: bokehColors[idx % bokehColors.length], transparent: true, opacity: 0.55 })
+  );
+  orb.position.set(ox, oy, oz);
+  warungGroup.add(orb);
+});
+
+// Tenda Canopy & Frame (wide poles so camera never hits)
+const tendaGroup = new THREE.Group();
+warungGroup.add(tendaGroup);
+let frontPoleR = null;
+[[-2.45, -2.55], [2.45, -2.55], [-3.25, 1.55], [3.25, 1.55]].forEach(([px, pz]) => {
+  const pole = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.042, 3.32, 10), mat(0x334155, 0.45, 0.5)), 1.06);
+  pole.position.set(px, 1.66, pz);
+  if (px > 0 && pz > 0) frontPoleR = pole;
+  tendaGroup.add(pole);
+});
+for (let s = -4; s <= 4; s++) {
+  const isIndigo = Math.abs(s) % 2 === 0;
+  const slat = new THREE.Mesh(
+    new RoundedBoxGeometry(0.56, 0.06, 4.15, 2, 0.02),
+    mat(isIndigo ? 0x261A66 : 0xF4EFE6, 0.72)
+  );
+  slat.position.set(s * 0.55, 3.30, -0.62);
+  slat.rotation.x = 0.08;
+  tendaGroup.add(slat);
+}
+const frontValance = new THREE.Mesh(
+  new RoundedBoxGeometry(5.1, 0.24, 0.05, 3, 0.02),
+  mat(0xEF5F18, 0.55)
+);
+frontValance.position.set(0, 3.04, 1.42);
+tendaGroup.add(frontValance);
+
+// Two Warm Pendant Lamps
+const pendantBulbs = [];
+[-0.75, 0.75].forEach(lx => {
+  const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.72, 8), mat(0x1E293B, 0.7));
+  cord.position.set(lx, 2.88, 0.22);
+  const shade = withOutline(new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.16, 18, 1, false), mat(0x261A66, 0.35, 0.25)), 1.05);
+  shade.position.set(lx, 2.52, 0.22);
+  const bulb = new THREE.Mesh(
+    new THREE.SphereGeometry(0.078, 14, 14),
+    new THREE.MeshBasicMaterial({ color: 0xFFE6A7 })
+  );
+  bulb.position.set(lx, 2.43, 0.22);
+  pendantBulbs.push(bulb);
+  tendaGroup.add(cord, shade, bulb);
+});
+
+// Gerobak Bakso in Background (z = -2.50, slightly lower/deeper so "BAKSO" sits clean below Hook Card)
+const gerobakGroup = new THREE.Group();
+gerobakGroup.position.set(-0.08, 0, -2.50);
+gerobakGroup.rotation.y = 0.06;
+warungGroup.add(gerobakGroup);
+
+const woodWarmMat = mat(0x7C4A2D, 0.62);
+const woodDarkMat = mat(0x52301C, 0.68);
+const steelMat = mat(0xCBD5E1, 0.24, 0.85);
+
+const cartBase = withOutline(new THREE.Mesh(new RoundedBoxGeometry(2.15, 0.82, 0.84, 4, 0.04), woodWarmMat), 1.03);
+cartBase.position.set(0, 0.62, 0);
+cartBase.castShadow = true; cartBase.receiveShadow = true;
+gerobakGroup.add(cartBase);
+
+[-0.86, 0.86].forEach(wx => {
+  const wheel = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.08, 18), mat(0x1E293B, 0.75)), 1.05);
+  wheel.rotation.z = Math.PI / 2;
+  wheel.position.set(wx, 0.22, 0.36);
+  const wheelB = wheel.clone(); wheelB.position.z = -0.36;
+  gerobakGroup.add(wheel, wheelB);
+});
+
+// Glass Cabinet on Left Half of Cart
+const cabGlass = new THREE.Mesh(
+  new RoundedBoxGeometry(1.06, 0.68, 0.74, 3, 0.03),
+  new THREE.MeshPhysicalMaterial({ color: 0xFFFBEB, roughness: 0.15, transparent: true, opacity: 0.36, depthWrite: false })
+);
+cabGlass.position.set(-0.46, 1.36, 0);
+gerobakGroup.add(cabGlass);
+
+// Noodle Basket & Stacked Bowls inside Glass
+const noodlePile = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.055, 8, 16), mat(0xFACC15, 0.55));
+noodlePile.rotation.x = Math.PI / 2;
+noodlePile.position.set(-0.66, 1.15, 0.05);
+gerobakGroup.add(noodlePile);
+for (let b = 0; b < 4; b++) {
+  const sb = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.09, 0.07, 14), mat(0xFFFFFF, 0.25));
+  sb.position.set(-0.22, 1.08 + b * 0.055, 0.04);
+  gerobakGroup.add(sb);
+}
+
+// Cart Roof & Illuminated "BAKSO" Signboard
+const cartRoof = withOutline(new THREE.Mesh(new RoundedBoxGeometry(2.28, 0.10, 0.96, 4, 0.03), woodDarkMat), 1.03);
+cartRoof.position.set(0, 1.98, 0);
+gerobakGroup.add(cartRoof);
+
+const signBoard = withOutline(new THREE.Mesh(new RoundedBoxGeometry(1.20, 0.36, 0.08, 4, 0.03), mat(0xFFFFFF, 0.25, 0, 0xFFF7EA, 0.25)), 1.04);
+signBoard.position.set(-0.22, 1.72, 0.39);
+const signFace = new THREE.Mesh(
+  new THREE.PlaneGeometry(1.12, 0.30),
+  new THREE.MeshBasicMaterial({ map: makeLabelCanvasTex('BAKSO', '#FFFBEB', '#261A66', '#EF5F18', 380, 110, 62, true) })
+);
+signFace.position.set(-0.22, 1.72, 0.435);
+gerobakGroup.add(signBoard, signFace);
+
+// Stainless Dandang Pot & Rising Steam
+const dandang = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.26, 0.44, 20), steelMat), 1.04);
+dandang.position.set(0.58, 1.18, 0.02);
+const ladleHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.42, 8), steelMat);
+ladleHandle.position.set(0.68, 1.46, 0.02); ladleHandle.rotation.z = -0.35;
+gerobakGroup.add(dandang, ladleHandle);
+
+const cartSteamOrbs = [];
+for (let i = 0; i < 6; i++) {
+  const st = new THREE.Mesh(
+    new THREE.SphereGeometry(0.08 + (i % 2) * 0.02, 10, 10),
+    new THREE.MeshBasicMaterial({ color: 0xF8FAFC, transparent: true, opacity: 0.26, depthWrite: false })
+  );
+  st.userData = { phase: i / 6, xOff: ((i % 3) - 1) * 0.08 };
+  gerobakGroup.add(st);
+  cartSteamOrbs.push(st);
+}
+
+// Foreground Dining Table & Bench (2.20m wide so Raka & Dito at ±0.54 sit with clean shoulder breathing room)
+const tableGroup = new THREE.Group();
+tableGroup.position.set(0, 0, 0.42);
+warungGroup.add(tableGroup);
+
+const tableTopMat = mat(0x9A623C, 0.50);
+const tableTop = withOutline(new THREE.Mesh(new RoundedBoxGeometry(2.22, 0.068, 0.80, 4, 0.025), tableTopMat), 1.025);
+tableTop.position.set(0, 0.74, 0);
+tableTop.castShadow = true; tableTop.receiveShadow = true;
+tableGroup.add(tableTop);
+
+[[-0.96, -0.28], [0.96, -0.28], [-0.96, 0.28], [0.96, 0.28]].forEach(([lx, lz]) => {
+  const leg = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.07, 0.72, 0.07, 3, 0.02), woodDarkMat), 1.05);
+  leg.position.set(lx, 0.36, lz);
+  leg.castShadow = true;
+  tableGroup.add(leg);
+});
+
+const benchGroup = new THREE.Group();
+benchGroup.position.set(0, 0, -0.34);
+warungGroup.add(benchGroup);
+const benchSeat = withOutline(new THREE.Mesh(new RoundedBoxGeometry(2.14, 0.058, 0.38, 4, 0.02), woodWarmMat), 1.03);
+benchSeat.position.set(0, 0.44, 0);
+benchSeat.castShadow = true; benchSeat.receiveShadow = true;
+benchGroup.add(benchSeat);
+[-0.88, 0.88].forEach(bx => {
+  const bLeg = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.065, 0.42, 0.30, 3, 0.02), woodDarkMat), 1.05);
+  bLeg.position.set(bx, 0.21, 0);
+  bLeg.castShadow = true;
+  benchGroup.add(bLeg);
+});
+
+// Two Bowls of Bakso on Table (y = 0.774)
+const bowlSteamOrbs = [];
+function buildBaksoBowl(xPos, zPos) {
+  const g = new THREE.Group();
+  g.position.set(xPos, 0.774, zPos);
+  const bowl = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.095, 0.115, 22), mat(0xFFFFFF, 0.25)), 1.04);
+  bowl.position.y = 0.058; bowl.castShadow = true;
+  const stripe = new THREE.Mesh(new THREE.TorusGeometry(0.155, 0.012, 8, 24), mat(0xEF5F18, 0.35));
+  stripe.rotation.x = Math.PI / 2; stripe.position.y = 0.098;
+  const broth = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.145, 0.015, 20), mat(0xEAB308, 0.15));
+  broth.position.y = 0.096;
+  g.add(bowl, stripe, broth);
+
+  [[-0.045, 0.11, 0.02, 0.038], [0.05, 0.112, -0.02, 0.040], [0.0, 0.11, 0.055, 0.035]].forEach(([mx, my, mz, r]) => {
+    const mb = withOutline(new THREE.Mesh(new THREE.SphereGeometry(r, 12, 12), mat(0x78553A, 0.55)), 1.05);
+    mb.position.set(mx, my, mz);
+    g.add(mb);
+  });
+  const noodle = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.014, 8, 16), mat(0xFACC15, 0.45));
+  noodle.rotation.x = Math.PI / 2; noodle.position.set(0.02, 0.106, -0.03);
+  g.add(noodle);
+
+  for (let i = 0; i < 3; i++) {
+    const s = new THREE.Mesh(
+      new THREE.SphereGeometry(0.034, 8, 8),
+      new THREE.MeshBasicMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.26, depthWrite: false })
+    );
+    s.userData = { phase: i / 3 + (xPos > 0 ? 0.2 : 0.0), baseX: xPos, baseZ: zPos };
+    warungGroup.add(s);
+    bowlSteamOrbs.push(s);
+  }
+  warungGroup.add(g);
+  return g;
+}
+buildBaksoBowl(-0.54, 0.30);
+buildBaksoBowl(0.54, 0.30);
+
+// Dito's Detachable Spoon (Rests on bowl or in hand)
+const ditoSpoon = new THREE.Group();
+const spHandle = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.022, 0.012, 0.18, 2, 0.005), steelMat), 1.06);
+const spHead = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 10), steelMat), 1.06);
+spHead.scale.set(0.95, 0.42, 1.35);
+spHead.position.z = 0.09;
+ditoSpoon.add(spHandle, spHead);
+warungGroup.add(ditoSpoon);
+
+// Condiment Bottles & Tissue Box (Back-center edge of table, clear of reach)
+const kecapBottle = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.042, 0.21, 12), mat(0x271912, 0.28)), 1.05);
+kecapBottle.position.set(-0.08, 0.88, 0.65);
+const kecapCap = new THREE.Mesh(new THREE.ConeGeometry(0.02, 0.045, 10), mat(0xFFFFFF, 0.3));
+kecapCap.position.set(-0.08, 1.00, 0.65);
+const sambalBottle = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.042, 0.20, 12), mat(0xDC2626, 0.32)), 1.05);
+sambalBottle.position.set(0.04, 0.875, 0.66);
+const tissueBox = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.18, 0.09, 0.12, 3, 0.015), mat(0x0FA968, 0.45)), 1.04);
+tissueBox.position.set(-0.24, 0.82, 0.63);
+warungGroup.add(kecapBottle, kecapCap, sambalBottle, tissueBox);
+
+// HERO PROP: Tall Glass of Es Teh (Animatable Position & Tilt)
+const esTehGroup = new THREE.Group();
+const glassRestPos = new THREE.Vector3(0.16, 0.774, 0.25);
+esTehGroup.position.copy(glassRestPos);
+warungGroup.add(esTehGroup);
+
+const glassOuter = withOutline(new THREE.Mesh(
+  new THREE.CylinderGeometry(0.068, 0.052, 0.24, 20),
+  new THREE.MeshPhysicalMaterial({ color: 0xE0F2FE, roughness: 0.12, transparent: true, opacity: 0.42, depthWrite: false })
+), 1.04);
+glassOuter.position.y = 0.12;
+const teaCore = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.058, 0.045, 0.175, 18),
+  new THREE.MeshStandardMaterial({ color: 0xB45309, roughness: 0.18, transparent: true, opacity: 0.82 })
+);
+teaCore.position.y = 0.095;
+const teaStraw = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.0085, 0.0085, 0.31, 8), mat(0xEF5F18, 0.3)), 1.08);
+teaStraw.position.set(0.018, 0.16, 0); teaStraw.rotation.z = -0.16;
+esTehGroup.add(glassOuter, teaCore, teaStraw);
+[[-0.018, 0.15, 0.015, 0.4], [0.02, 0.165, -0.012, -0.3], [0.0, 0.135, 0.018, 0.8]].forEach(([ix, iy, iz, rot]) => {
+  const ice = new THREE.Mesh(
+    new RoundedBoxGeometry(0.036, 0.036, 0.036, 2, 0.006),
+    new THREE.MeshPhysicalMaterial({ color: 0xF0F9FF, roughness: 0.12, transparent: true, opacity: 0.68 })
+  );
+  ice.position.set(ix, iy, iz); ice.rotation.set(rot, rot * 1.4, 0.3);
+  esTehGroup.add(ice);
+});
+
+/* ============ 3. MAS RAKA RIG (TERRACOTTA OVERSHIRT + 360 QUIFF) ============ */
+const rakaFaceCanvas = document.createElement('canvas');
+rakaFaceCanvas.width = 512; rakaFaceCanvas.height = 512;
+const rakaFaceCtx = rakaFaceCanvas.getContext('2d');
+const rakaFaceTex = new THREE.CanvasTexture(rakaFaceCanvas);
+rakaFaceTex.colorSpace = THREE.SRGBColorSpace;
+let lastRakaKey = '';
+
+function updateRakaFace(mood = 'alert', isBlinking = false) {
+  const key = `${mood}_${isBlinking ? 1 : 0}`;
+  if (key === lastRakaKey) return;
+  lastRakaKey = key;
+  const ctx = rakaFaceCtx;
+  ctx.clearRect(0, 0, 512, 512);
+  ctx.fillStyle = '#181E26'; ctx.strokeStyle = '#181E26';
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+
+  ctx.lineWidth = 20;
+  ctx.beginPath();
+  if (mood === 'concerned') {
+    ctx.moveTo(108, 178); ctx.quadraticCurveTo(156, 146, 206, 156);
+    ctx.moveTo(306, 156); ctx.quadraticCurveTo(356, 146, 404, 178);
+  } else if (mood === 'focused') {
+    ctx.moveTo(110, 162); ctx.quadraticCurveTo(158, 158, 208, 176);
+    ctx.moveTo(304, 176); ctx.quadraticCurveTo(354, 158, 402, 162);
+  } else if (mood === 'smile') {
+    ctx.moveTo(112, 174); ctx.quadraticCurveTo(156, 156, 204, 170);
+    ctx.moveTo(308, 170); ctx.quadraticCurveTo(356, 156, 400, 174);
+  } else {
+    ctx.moveTo(110, 168); ctx.quadraticCurveTo(156, 146, 204, 164);
+    ctx.moveTo(308, 164); ctx.quadraticCurveTo(356, 146, 402, 168);
+  }
+  ctx.stroke();
+
+  [158, 354].forEach(cx => {
+    if (isBlinking) {
+      ctx.lineWidth = 16; ctx.beginPath();
+      ctx.moveTo(cx - 26, 256); ctx.quadraticCurveTo(cx, 268, cx + 26, 256); ctx.stroke();
+    } else {
+      const eyeH = mood === 'concerned' ? 62 : 56, eyeW = mood === 'concerned' ? 46 : 44;
+      ctx.fillStyle = '#181E26'; ctx.beginPath(); ctx.roundRect(cx - eyeW / 2, 222, eyeW, eyeH, 21); ctx.fill();
+      ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(cx - 7, 240, 9.5, 0, Math.PI * 2); ctx.fill();
+    }
+  });
+
+  ctx.strokeStyle = 'rgba(145, 92, 58, 0.78)'; ctx.lineWidth = 10;
+  ctx.beginPath(); ctx.moveTo(256, 238); ctx.lineTo(248, 288); ctx.lineTo(268, 292); ctx.stroke();
+
+  ctx.strokeStyle = '#181E26'; ctx.fillStyle = '#181E26'; ctx.lineWidth = 14;
+  ctx.beginPath();
+  if (mood === 'concerned') { ctx.roundRect(228, 336, 56, 32, 16); ctx.fill(); }
+  else if (mood === 'focused') { ctx.moveTo(212, 348); ctx.quadraticCurveTo(256, 354, 302, 344); ctx.stroke(); }
+  else if (mood === 'smile') { ctx.moveTo(204, 342); ctx.quadraticCurveTo(256, 376, 310, 334); ctx.stroke(); }
+  else { ctx.moveTo(214, 352); ctx.quadraticCurveTo(256, 342, 298, 352); ctx.stroke(); }
+  rakaFaceTex.needsUpdate = true;
+}
+updateRakaFace('smile', false);
+
+function buildMasRaka() {
+  const root = new THREE.Group();
+  const bodyPivot = new THREE.Group();
+  bodyPivot.position.y = 0.72;
+  root.add(bodyPivot);
+
+  const skinMat = mat(0xF1C29B, 0.36);
+  const innerTee = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.68, 0.82, 0.44, 6, 0.11), mat(0xFFFFFF, 0.32)), 1.07);
+  innerTee.position.y = 0.41; innerTee.castShadow = true; bodyPivot.add(innerTee);
+  [-0.21, 0.21].forEach(px => {
+    const panel = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.28, 0.83, 0.47, 5, 0.07), mat(0xD95D39, 0.38)), 1.06);
+    panel.position.set(px, 0.41, 0.01); panel.castShadow = true; bodyPivot.add(panel);
+  });
+  const backPanel = new THREE.Mesh(new RoundedBoxGeometry(0.70, 0.83, 0.24, 5, 0.07), mat(0xD95D39, 0.38));
+  backPanel.position.set(0, 0.41, -0.12); bodyPivot.add(backPanel);
+  [-0.16, 0.16].forEach((cx, idx) => {
+    const collar = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.20, 0.12, 0.26, 4, 0.03), mat(0xD95D39, 0.36)), 1.06);
+    collar.position.set(cx, 0.81, 0.12); collar.rotation.z = idx === 0 ? 0.35 : -0.35; bodyPivot.add(collar);
+  });
+  const pocket = new THREE.Mesh(new RoundedBoxGeometry(0.16, 0.18, 0.04, 3, 0.015), mat(0xB84627, 0.4));
+  pocket.position.set(-0.22, 0.56, 0.245); bodyPivot.add(pocket);
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.22, 16), skinMat);
+  neck.position.set(0, 0.86, 0); bodyPivot.add(neck);
+
+  const headPivot = new THREE.Group();
+  headPivot.position.y = 0.90; bodyPivot.add(headPivot);
+  const head = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.74, 0.74, 0.70, 8, 0.21), skinMat), 1.065);
+  head.position.y = 0.37; head.castShadow = true; headPivot.add(head);
+  const facePlane = new THREE.Mesh(new THREE.PlaneGeometry(0.64, 0.64), new THREE.MeshBasicMaterial({ map: rakaFaceTex, transparent: true }));
+  facePlane.position.set(0, 0.37, 0.356); headPivot.add(facePlane);
+
+  const hairGroup = new THREE.Group(); headPivot.add(hairGroup);
+  const hairDark = mat(0x241A14, 0.36), hairMid = mat(0x2E221A, 0.34);
+  const hairBase = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.785, 0.27, 0.72, 10, 0.13), hairDark), 1.045);
+  hairBase.position.set(0, 0.65, -0.035); hairBase.rotation.x = -0.05;
+  const sideBackTaper = new THREE.Mesh(new RoundedBoxGeometry(0.762, 0.28, 0.58, 10, 0.11), hairDark);
+  sideBackTaper.position.set(0, 0.535, -0.075); sideBackTaper.rotation.x = 0.04;
+  const waveRightMain = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.47, 0.20, 0.70, 10, 0.095), hairMid), 1.045);
+  waveRightMain.position.set(0.135, 0.735, 0.015); waveRightMain.rotation.set(-0.09, -0.06, -0.13);
+  const frontCommaR = new THREE.Mesh(new RoundedBoxGeometry(0.38, 0.165, 0.36, 8, 0.08), hairMid);
+  frontCommaR.position.set(0.155, 0.705, 0.22); frontCommaR.rotation.set(-0.20, -0.14, -0.18);
+  const waveLeftPart = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.27, 0.16, 0.67, 10, 0.078), hairDark), 1.045);
+  waveLeftPart.position.set(-0.235, 0.70, 0.005); waveLeftPart.rotation.set(-0.06, 0.05, 0.15);
+  const topStrand = new THREE.Mesh(new RoundedBoxGeometry(0.24, 0.11, 0.48, 8, 0.052), hairMid);
+  topStrand.position.set(0.05, 0.785, 0.06); topStrand.rotation.set(-0.12, -0.10, -0.08);
+  hairGroup.add(hairBase, sideBackTaper, waveRightMain, frontCommaR, waveLeftPart, topStrand);
+
+  const sleeveMat = mat(0xD95D39, 0.36);
+  function makeArm(side) {
+    const p = new THREE.Group();
+    p.position.set(side * 0.42, 0.72, 0.02);
+    const upperSleeve = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.24, 0.44, 0.25, 5, 0.08), sleeveMat), 1.08);
+    upperSleeve.position.y = -0.18;
+    const cuffRoll = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.26, 0.08, 0.27, 4, 0.03), sleeveMat), 1.07);
+    cuffRoll.position.y = -0.38;
+    p.add(upperSleeve, cuffRoll);
+
+    const forearmPivot = new THREE.Group(); forearmPivot.position.set(0, -0.40, 0); p.add(forearmPivot);
+    const forearm = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.20, 0.40, 0.21, 5, 0.07), skinMat), 1.08);
+    forearm.position.y = -0.20; forearmPivot.add(forearm);
+    if (side === -1) {
+      const watchStrap = new THREE.Mesh(new RoundedBoxGeometry(0.22, 0.06, 0.23, 4, 0.02), mat(0x181E26, 0.3));
+      watchStrap.position.y = -0.32; forearmPivot.add(watchStrap);
+    }
+    const handPivot = new THREE.Group(); handPivot.position.set(0, -0.42, 0); forearmPivot.add(handPivot);
+    const hand = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.118, 20, 20), skinMat), 1.07);
+    hand.scale.set(0.96, 1.05, 0.90);
+    handPivot.add(hand);
+
+    bodyPivot.add(p);
+    return { root: p, forearmPivot, handPivot };
+  }
+  const armL = makeArm(1);
+  const armR = makeArm(-1);
+
+  function makeLeg(side) {
+    const hip = new THREE.Group();
+    hip.position.set(side * 0.17, 0.72, 0);
+    const pantsMat = mat(0x1E293B, 0.45);
+    const thigh = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.27, 0.34, 0.30, 5, 0.07), pantsMat), 1.07);
+    thigh.position.y = -0.16; hip.add(thigh);
+    const knee = new THREE.Group(); knee.position.set(0, -0.32, 0); hip.add(knee);
+    const kneeCap = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.135, 14, 14), pantsMat), 1.06);
+    const shin = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.25, 0.30, 0.27, 5, 0.07), pantsMat), 1.07);
+    shin.position.y = -0.15;
+    const shoe = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.29, 0.16, 0.40, 4, 0.05), mat(0xF8FAFC, 0.3)), 1.08);
+    shoe.position.set(0, -0.31, 0.06);
+    knee.add(kneeCap, shin, shoe);
+    root.add(hip);
+    return { hip, knee };
+  }
+  const legL = makeLeg(1);
+  const legR = makeLeg(-1);
+
+  return { root, bodyPivot, headPivot, armL, armR, legL, legR };
+}
+
+const RAKA = buildMasRaka();
+scene.add(RAKA.root);
+
+/* ============ 4. NEW HIGH-CRAFT CHARACTER: DITO + IN-WORLD TRANSLUCENT ANATOMY ============ */
+const ditoFaceCanvas = document.createElement('canvas');
+ditoFaceCanvas.width = 512; ditoFaceCanvas.height = 512;
+const ditoFaceCtx = ditoFaceCanvas.getContext('2d');
+const ditoFaceTex = new THREE.CanvasTexture(ditoFaceCanvas);
+ditoFaceTex.colorSpace = THREE.SRGBColorSpace;
+let lastDitoKey = '';
+
+function updateDitoFace(mood = 'happy', isBlinking = false) {
+  const key = `${mood}_${isBlinking ? 1 : 0}`;
+  if (key === lastDitoKey) return;
+  lastDitoKey = key;
+  const ctx = ditoFaceCtx;
+  ctx.clearRect(0, 0, 512, 512);
+
+  // Subtle cheek warmth / flush on choking
+  if (mood === 'choking' || mood === 'cough_pop') {
+    ctx.fillStyle = 'rgba(239, 95, 24, 0.28)';
+    ctx.beginPath(); ctx.ellipse(134, 306, 46, 26, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(378, 306, 46, 26, 0, 0, Math.PI * 2); ctx.fill();
+  } else if (mood === 'happy' || mood === 'relieved') {
+    ctx.fillStyle = 'rgba(239, 95, 24, 0.14)';
+    ctx.beginPath(); ctx.ellipse(136, 306, 38, 20, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(376, 306, 38, 20, 0, 0, Math.PI * 2); ctx.fill();
+  }
+
+  ctx.fillStyle = '#181E26'; ctx.strokeStyle = '#181E26';
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+
+  // Brows
+  ctx.lineWidth = 18;
+  ctx.beginPath();
+  if (mood === 'choking' || mood === 'shock' || mood === 'cough_pop') {
+    ctx.moveTo(106, 178); ctx.quadraticCurveTo(156, 134, 206, 152);
+    ctx.moveTo(306, 152); ctx.quadraticCurveTo(356, 134, 406, 178);
+  } else if (mood === 'relieved') {
+    ctx.moveTo(114, 166); ctx.quadraticCurveTo(158, 148, 204, 164);
+    ctx.moveTo(308, 164); ctx.quadraticCurveTo(354, 148, 398, 166);
+  } else {
+    ctx.moveTo(114, 164); ctx.quadraticCurveTo(158, 144, 204, 162);
+    ctx.moveTo(308, 162); ctx.quadraticCurveTo(354, 144, 398, 164);
+  }
+  ctx.stroke();
+
+  // Eyes
+  [160, 352].forEach(cx => {
+    if (isBlinking || (mood === 'relieved' && false)) {
+      ctx.lineWidth = 16; ctx.beginPath();
+      ctx.moveTo(cx - 26, 256); ctx.quadraticCurveTo(cx, 268, cx + 26, 256); ctx.stroke();
+    } else if (mood === 'happy') {
+      ctx.fillStyle = '#181E26'; ctx.beginPath(); ctx.roundRect(cx - 22, 224, 44, 54, 20); ctx.fill();
+      ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(cx - 6, 240, 9.5, 0, Math.PI * 2); ctx.fill();
+    } else if (mood === 'choking' || mood === 'shock' || mood === 'cough_pop') {
+      // Wide expressive sclera ring + pupil for strong readability
+      ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(cx, 250, 32, 0, Math.PI * 2); ctx.fill();
+      ctx.lineWidth = 8; ctx.strokeStyle = '#181E26'; ctx.stroke();
+      ctx.fillStyle = '#181E26'; ctx.beginPath(); ctx.arc(cx, 252, 16, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(cx - 5, 246, 5.5, 0, Math.PI * 2); ctx.fill();
+    } else {
+      ctx.fillStyle = '#181E26'; ctx.beginPath(); ctx.roundRect(cx - 22, 226, 44, 52, 20); ctx.fill();
+      ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(cx - 6, 242, 9.5, 0, Math.PI * 2); ctx.fill();
+    }
+  });
+
+  // Nose
+  ctx.strokeStyle = 'rgba(145, 92, 58, 0.76)'; ctx.lineWidth = 10;
+  ctx.beginPath(); ctx.moveTo(256, 238); ctx.lineTo(250, 286); ctx.lineTo(266, 290); ctx.stroke();
+
+  // Mouth
+  ctx.strokeStyle = '#181E26'; ctx.fillStyle = '#181E26'; ctx.lineWidth = 14;
+  ctx.beginPath();
+  if (mood === 'happy') {
+    ctx.moveTo(206, 336); ctx.quadraticCurveTo(256, 384, 306, 336); ctx.closePath();
+    ctx.fillStyle = '#B91C1C'; ctx.fill(); ctx.stroke();
+  } else if (mood === 'shock') {
+    ctx.roundRect(228, 336, 56, 42, 20); ctx.fill();
+  } else if (mood === 'choking') {
+    ctx.moveTo(212, 360); ctx.quadraticCurveTo(234, 338, 256, 354);
+    ctx.quadraticCurveTo(278, 338, 300, 360); ctx.stroke();
+  } else if (mood === 'cough_pop') {
+    ctx.ellipse(256, 356, 34, 30, 0, 0, Math.PI * 2); ctx.fill();
+  } else {
+    ctx.moveTo(204, 340); ctx.quadraticCurveTo(256, 378, 310, 336); ctx.stroke();
+  }
+  ditoFaceTex.needsUpdate = true;
+}
+updateDitoFace('happy', false);
+
+function buildDito() {
+  const root = new THREE.Group();
+  const bodyPivot = new THREE.Group();
+  bodyPivot.position.y = 0.72;
+  root.add(bodyPivot);
+
+  const ghostMeshes = [];
+  const ghostOutlines = [];
+  const xrayHideMeshes = [];
+  const regGhost = (mesh, floorAlpha = 0.13) => {
+    mesh.material = mesh.material.clone();
+    mesh.userData.baseOpacity = mesh.material.opacity ?? 1;
+    mesh.userData.baseTrans = mesh.material.transparent;
+    mesh.userData.floorAlpha = floorAlpha;
+    mesh.renderOrder = 2;
+    ghostMeshes.push(mesh);
+    mesh.children.forEach(c => {
+      if (c.material === outlineMat) ghostOutlines.push(c);
+    });
+    return mesh;
+  };
+  const regXrayHide = (mesh) => {
+    xrayHideMeshes.push(mesh);
+    return mesh;
+  };
+
+  const skinMat = mat(0xE8B48A, 0.38);
+  const hoodieMat = mat(0xF4EFE6, 0.44);
+  const jacketMat = mat(0x2B6777, 0.40);
+  const jacketDarkMat = mat(0x1E4C59, 0.45);
+  const hairDark = mat(0x1D192B, 0.38);
+  const hairHighlight = mat(0x2C2640, 0.35);
+
+  // Inner Warm Oatmeal Hoodie
+  const hoodieTorso = regGhost(withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.64, 0.80, 0.42, 6, 0.11), hoodieMat), 1.07), 0.20);
+  hoodieTorso.position.y = 0.40; hoodieTorso.castShadow = true; bodyPivot.add(hoodieTorso);
+
+  // Hoodie Drawstrings (hidden during X-ray so trachea stays crystal clear)
+  [-0.08, 0.08].forEach(dx => {
+    const cord = regXrayHide(new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.24, 8), mat(0xD6CFC2, 0.5)));
+    cord.position.set(dx, 0.68, 0.22); bodyPivot.add(cord);
+  });
+
+  // Open Washed Slate-Teal Overshirt Jacket Panels
+  [-0.20, 0.20].forEach(px => {
+    const jPanel = regGhost(withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.26, 0.82, 0.45, 5, 0.07), jacketMat), 1.06), 0.26);
+    jPanel.position.set(px, 0.41, 0.01); jPanel.castShadow = true; bodyPivot.add(jPanel);
+  });
+  const jBack = regXrayHide(new THREE.Mesh(new RoundedBoxGeometry(0.66, 0.82, 0.22, 5, 0.07), jacketMat));
+  jBack.position.set(0, 0.41, -0.12); bodyPivot.add(jBack);
+  [-0.15, 0.15].forEach((cx, idx) => {
+    const collar = regXrayHide(withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.18, 0.11, 0.24, 4, 0.03), jacketMat), 1.06));
+    collar.position.set(cx, 0.80, 0.12); collar.rotation.z = idx === 0 ? 0.32 : -0.32; bodyPivot.add(collar);
+  });
+  const pocketL = regXrayHide(new THREE.Mesh(new RoundedBoxGeometry(0.15, 0.16, 0.035, 3, 0.015), jacketDarkMat));
+  pocketL.position.set(0.20, 0.54, 0.238);
+  const pocketR = regXrayHide(pocketL.clone()); pocketR.position.x = -0.20;
+  bodyPivot.add(pocketL, pocketR);
+
+  // Draped Hood around Back of Neck
+  const hoodBack = regXrayHide(withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.56, 0.24, 0.28, 6, 0.10), hoodieMat), 1.06));
+  hoodBack.position.set(0, 0.84, -0.16); hoodBack.rotation.x = 0.26;
+  bodyPivot.add(hoodBack);
+
+  const neck = regGhost(new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.165, 0.26, 16), skinMat), 0.20);
+  neck.position.set(0, 0.87, 0); bodyPivot.add(neck);
+
+  // Head & 360 Sculpted Wavy/Curly Hair (Opaque during X-ray so expressions & hair stay razor-sharp!)
+  const headPivot = new THREE.Group();
+  headPivot.position.y = 0.96; bodyPivot.add(headPivot);
+  const head = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.72, 0.72, 0.68, 8, 0.21), skinMat), 1.065);
+  head.position.y = 0.36; head.castShadow = true; headPivot.add(head);
+
+  const faceMat = new THREE.MeshBasicMaterial({ map: ditoFaceTex, transparent: true });
+  const facePlane = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.62), faceMat);
+  facePlane.position.set(0, 0.36, 0.346); headPivot.add(facePlane);
+
+  const hairGroup = new THREE.Group(); headPivot.add(hairGroup);
+  const hCap = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.77, 0.26, 0.71, 10, 0.13), hairDark), 1.045);
+  hCap.position.set(0, 0.64, -0.03);
+  const hBack = new THREE.Mesh(new RoundedBoxGeometry(0.74, 0.32, 0.56, 10, 0.12), hairDark);
+  hBack.position.set(0, 0.50, -0.09);
+  hairGroup.add(hCap, hBack);
+  [
+    [-0.22, 0.73, 0.08, 0.17], [0.0, 0.77, 0.05, 0.19], [0.22, 0.73, 0.06, 0.17],
+    [-0.14, 0.71, 0.22, 0.145], [0.08, 0.72, 0.23, 0.155], [0.24, 0.67, 0.18, 0.13],
+    [-0.25, 0.66, 0.16, 0.13], [-0.14, 0.73, -0.18, 0.16], [0.15, 0.72, -0.18, 0.16]
+  ].forEach(([tx, ty, tz, r], idx) => {
+    const tuft = withOutline(new THREE.Mesh(new THREE.SphereGeometry(r, 14, 14), idx % 2 === 0 ? hairDark : hairHighlight), 1.045);
+    tuft.scale.set(1.12, 0.85, 1.08);
+    tuft.position.set(tx, ty, tz);
+    hairGroup.add(tuft);
+  });
+
+  // Articulated Arms
+  function makeArm(side) {
+    const p = new THREE.Group();
+    p.position.set(side * 0.40, 0.71, 0.02);
+    const upper = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.23, 0.43, 0.24, 5, 0.08), jacketMat), 1.08);
+    upper.position.y = -0.18;
+    const cuff = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.25, 0.075, 0.26, 4, 0.03), jacketMat), 1.07);
+    cuff.position.y = -0.37;
+    p.add(upper, cuff);
+
+    const forearmPivot = new THREE.Group(); forearmPivot.position.set(0, -0.39, 0); p.add(forearmPivot);
+    const forearm = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.19, 0.39, 0.20, 5, 0.07), skinMat), 1.08);
+    forearm.position.y = -0.19; forearmPivot.add(forearm);
+    const handPivot = new THREE.Group(); handPivot.position.set(0, -0.40, 0); forearmPivot.add(handPivot);
+    const hand = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.112, 18, 18), skinMat), 1.07);
+    hand.scale.set(0.95, 1.05, 0.90);
+    handPivot.add(hand);
+
+    bodyPivot.add(p);
+    return { root: p, forearmPivot, handPivot };
+  }
+  const armL = makeArm(1);
+  const armR = makeArm(-1);
+
+  // Articulated Charcoal Cargo Legs + Sneakers
+  function makeLeg(side) {
+    const hip = new THREE.Group();
+    hip.position.set(side * 0.16, 0.72, 0);
+    const cargoMat = mat(0x272D38, 0.48);
+    const thigh = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.26, 0.34, 0.29, 5, 0.07), cargoMat), 1.07);
+    thigh.position.y = -0.16;
+    const cargoPocket = new THREE.Mesh(new RoundedBoxGeometry(0.05, 0.16, 0.18, 3, 0.02), mat(0x1E232C, 0.5));
+    cargoPocket.position.set(side * 0.13, -0.18, 0);
+    hip.add(thigh, cargoPocket);
+    const knee = new THREE.Group(); knee.position.set(0, -0.32, 0); hip.add(knee);
+    const kneeCap = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 14), cargoMat), 1.06);
+    const shin = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.24, 0.30, 0.26, 5, 0.07), cargoMat), 1.07);
+    shin.position.y = -0.15;
+    const shoe = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.28, 0.15, 0.39, 4, 0.05), mat(0xF8FAFC, 0.3)), 1.08);
+    shoe.position.set(0, -0.31, 0.06);
+    const shoeStripe = new THREE.Mesh(new RoundedBoxGeometry(0.29, 0.04, 0.30, 2, 0.01), mat(0x261A66, 0.35));
+    shoeStripe.position.set(0, -0.31, 0.04);
+    knee.add(kneeCap, shin, shoe, shoeStripe);
+    root.add(hip);
+    return { hip, knee };
+  }
+  const legL = makeLeg(1);
+  const legR = makeLeg(-1);
+
+  /* --- IN-WORLD TRANSLUCENT ANATOMY RIG INSIDE DITO (NO WHITE SLIDE!) --- */
+  const anatomyGroup = new THREE.Group();
+  bodyPivot.add(anatomyGroup);
+
+  // Front Tube: Trachea (Saluran Napas)
+  const tracheaMat = new THREE.MeshPhysicalMaterial({
+    color: 0x38BDF8, roughness: 0.2, transparent: true, opacity: 0.45, depthWrite: false,
+    emissive: 0x0284C7, emissiveIntensity: 0.45
+  });
+  const tracheaMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.56, 18), tracheaMat);
+  tracheaMesh.position.set(0, 0.82, 0.082);
+  tracheaMesh.renderOrder = 10;
+  anatomyGroup.add(tracheaMesh);
+
+  for (let r = 0; r < 6; r++) {
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(0.070, 0.009, 8, 20),
+      new THREE.MeshBasicMaterial({ color: 0xE0F2FE, transparent: true, opacity: 0.80, depthWrite: false })
+    );
+    ring.rotation.x = Math.PI / 2;
+    ring.position.set(0, 0.58 + r * 0.078, 0.082);
+    ring.renderOrder = 11;
+    anatomyGroup.add(ring);
+  }
+
+  // Back Tube: Esophagus (Saluran Makan) clearly separated behind Trachea
+  const esoCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, 1.12, -0.075),
+    new THREE.Vector3(0, 0.80, -0.075),
+    new THREE.Vector3(0, 0.28, -0.060)
+  ]);
+  const esoMat = new THREE.MeshPhysicalMaterial({
+    color: 0xC4B5FD, roughness: 0.25, transparent: true, opacity: 0.58, depthWrite: false,
+    emissive: 0x7C3AED, emissiveIntensity: 0.42
+  });
+  const esoMesh = new THREE.Mesh(new THREE.TubeGeometry(esoCurve, 20, 0.052, 12, false), esoMat);
+  esoMesh.renderOrder = 10;
+  anatomyGroup.add(esoMesh);
+
+  // Two Translucent Lung Lobes inside Chest
+  const lungMat = new THREE.MeshPhysicalMaterial({
+    color: 0x38BDF8, roughness: 0.25, transparent: true, opacity: 0.50, depthWrite: false,
+    emissive: 0x0EA5E9, emissiveIntensity: 0.36
+  });
+  const lungL = new THREE.Mesh(new RoundedBoxGeometry(0.20, 0.32, 0.22, 6, 0.09), lungMat);
+  lungL.position.set(0.125, 0.45, 0.04); lungL.rotation.z = -0.10; lungL.renderOrder = 10;
+  const lungR = new THREE.Mesh(new RoundedBoxGeometry(0.20, 0.32, 0.22, 6, 0.09), lungMat);
+  lungR.position.set(-0.125, 0.45, 0.04); lungR.rotation.z = 0.10; lungR.renderOrder = 10;
+  anatomyGroup.add(lungL, lungR);
+
+  // Diaphragm Dome beneath Lungs (surges upward in S15!)
+  const diaphragmMat = new THREE.MeshPhysicalMaterial({
+    color: 0x10B981, roughness: 0.25, transparent: true, opacity: 0.82, depthWrite: false,
+    emissive: 0x0FA968, emissiveIntensity: 0.52
+  });
+  const diaphragmMesh = new THREE.Mesh(new THREE.SphereGeometry(0.25, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.55), diaphragmMat);
+  diaphragmMesh.scale.set(1.12, 0.52, 0.75);
+  diaphragmMesh.position.set(0, 0.22, 0.02);
+  diaphragmMesh.renderOrder = 10;
+  anatomyGroup.add(diaphragmMesh);
+
+  // Stuck Bakso Sphere inside Upper Trachea + Orange Blockage Ring
+  const anatBakso = new THREE.Mesh(
+    new THREE.SphereGeometry(0.082, 16, 16),
+    mat(0x9A5B25, 0.38, 0.05, 0x451A03, 0.35)
+  );
+  anatBakso.position.set(0, 0.84, 0.082);
+  anatBakso.renderOrder = 12;
+  const anatBlockRing = new THREE.Mesh(
+    new THREE.TorusGeometry(0.112, 0.011, 10, 24),
+    new THREE.MeshBasicMaterial({ color: 0xEF5F18, transparent: true, opacity: 0.96, depthWrite: false })
+  );
+  anatBlockRing.rotation.x = Math.PI / 2;
+  anatBlockRing.position.copy(anatBakso.position);
+  anatBlockRing.renderOrder = 12;
+  anatomyGroup.add(anatBakso, anatBlockRing);
+
+  // Pouring Water Drops & Rising Water Pool Above Bakso (S08-S09)
+  const waterDrops = [];
+  for (let i = 0; i < 6; i++) {
+    const wd = new THREE.Mesh(
+      new THREE.SphereGeometry(0.028, 10, 10),
+      new THREE.MeshBasicMaterial({ color: 0x38BDF8, transparent: true, opacity: 0.92, depthWrite: false })
+    );
+    wd.userData = { phase: i / 6 };
+    wd.renderOrder = 12;
+    anatomyGroup.add(wd);
+    waterDrops.push(wd);
+  }
+  const waterPoolMesh = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.062, 0.062, 0.18, 16),
+    new THREE.MeshPhysicalMaterial({ color: 0x38BDF8, roughness: 0.1, transparent: true, opacity: 0.82, depthWrite: false, emissive: 0x0EA5E9, emissiveIntensity: 0.40 })
+  );
+  waterPoolMesh.position.set(0, 0.94, 0.082);
+  waterPoolMesh.renderOrder = 11;
+  anatomyGroup.add(waterPoolMesh);
+
+  // Pressurized Air-Jet Orbs Rising Up Trachea (S15)
+  const airJetOrbs = [];
+  for (let i = 0; i < 7; i++) {
+    const ao = new THREE.Mesh(
+      new THREE.SphereGeometry(0.032, 10, 10),
+      new THREE.MeshBasicMaterial({ color: 0x67E8F9, transparent: true, opacity: 0.94, depthWrite: false })
+    );
+    ao.userData = { phase: i / 7 };
+    ao.renderOrder = 12;
+    anatomyGroup.add(ao);
+    airJetOrbs.push(ao);
+  }
+
+  // World-space Anchor Targets for Tiny `NAPAS` / `MAKAN` Badges
+  const napasAnchor = new THREE.Object3D();
+  napasAnchor.position.set(0, 0.85, 0.12);
+  bodyPivot.add(napasAnchor);
+  const makanAnchor = new THREE.Object3D();
+  makanAnchor.position.set(0, 0.72, -0.10);
+  bodyPivot.add(makanAnchor);
+
+  anatomyGroup.visible = false;
+
+  return {
+    root, bodyPivot, headPivot, armL, armR, legL, legR,
+    ghostMeshes, ghostOutlines, xrayHideMeshes, faceMat,
+    anatomyGroup, tracheaMesh, esoMesh, lungL, lungR, diaphragmMesh,
+    anatBakso, anatBlockRing, waterDrops, waterPoolMesh, airJetOrbs,
+    napasAnchor, makanAnchor
+  };
+}
+
+const DITO = buildDito();
+scene.add(DITO.root);
+
+// Raka's Clasped Fist & Action VFX (5 Back-Blow Impact Rings + Heimlich Force Arcs + Ejected Bakso)
+const actionVfxGroup = new THREE.Group();
+scene.add(actionVfxGroup);
+
+const backBlowRing = new THREE.Mesh(
+  new THREE.TorusGeometry(0.18, 0.024, 10, 28),
+  new THREE.MeshBasicMaterial({ color: 0xEF5F18, transparent: true, opacity: 0.0, depthWrite: false })
+);
+backBlowRing.renderOrder = 14;
+backBlowRing.visible = false;
+actionVfxGroup.add(backBlowRing);
+
+const backBlowRingInner = new THREE.Mesh(
+  new THREE.TorusGeometry(0.11, 0.018, 10, 24),
+  new THREE.MeshBasicMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.0, depthWrite: false })
+);
+backBlowRingInner.renderOrder = 14;
+backBlowRingInner.visible = false;
+actionVfxGroup.add(backBlowRingInner);
+
+const heimlichFist = withOutline(new THREE.Mesh(
+  new RoundedBoxGeometry(0.18, 0.14, 0.16, 4, 0.06),
+  mat(0xF1C29B, 0.36)
+), 1.07);
+heimlichFist.visible = false;
+actionVfxGroup.add(heimlichFist);
+
+const heimlichArrowGroup = new THREE.Group();
+const hShaftMat = new THREE.MeshBasicMaterial({ color: 0x38BDF8, transparent: true, opacity: 0.0, depthWrite: false });
+const hHeadMat = new THREE.MeshBasicMaterial({ color: 0xEF5F18, transparent: true, opacity: 0.0, depthWrite: false });
+[-0.18, 0.18].forEach(ox => {
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.34, 10), hShaftMat);
+  shaft.position.set(ox, 0.0, 0);
+  shaft.renderOrder = 14;
+  const tip = new THREE.Mesh(new THREE.ConeGeometry(0.056, 0.13, 12), hHeadMat);
+  tip.position.set(ox, 0.21, 0);
+  tip.renderOrder = 14;
+  heimlichArrowGroup.add(shaft, tip);
+});
+heimlichArrowGroup.visible = false;
+actionVfxGroup.add(heimlichArrowGroup);
+
+const ejectedBakso = withOutline(new THREE.Mesh(
+  new THREE.SphereGeometry(0.055, 16, 16),
+  mat(0x92400E, 0.45, 0.05)
+), 1.07);
+ejectedBakso.visible = false;
+scene.add(ejectedBakso);
+
+/* ============ 5. MASTER 18-SCENE CHOREOGRAPHY (58.80s | SYNCED TO vo_ep11.mp3 + vo_outro_cta.mp3) ============ */
+const DURATION = 58.80;
+const OUTRO_START = 55.562;
+
+const S = {
+  // Camera
+  az: 14, el: 13, dist: 7.9,
+  tx: 0.0, ty: 1.08, tz: -0.05,
+  fov: 24, roll: 0, sway: 0.16,
+  blur: 0.0, focus: 7.9, focusRange: 1.4, bgOnly: 1.0,
+
+  // Lighting & In-World Cutaway
+  lampMood: 1.0,    // 1.0 warm cozy warung -> 0.34 dimmed dramatic cutaway
+  xrayAmt: 0.0,     // 0.0 opaque Dito -> 1.0 translucent cutaway inside warung
+  waterFlowAmt: 0.0,
+  waterPoolAmt: 0.0,
+  diaphragmPush: 0.0,
+  anatBaksoPop: 0.0, // 0=wedged in trachea, 1=launched out of mouth
+  ejectArc: 0.0,
+
+  // Table Props
+  spoonInHand: 1.0, // 1=Dito holding spoon eating, 0=dropped on bowl
+  glassX: 0.16, glassY: 0.774, glassZ: 0.25, glassTilt: 0.0,
+
+  // Mas Raka States
+  rakaPose: 0,      // 0=seated, 1=standing/action, 4=outro
+  rakaMood: 3,      // 0=alert, 1=concerned, 2=focused, 3=smile
+  rakaX: -0.54, rakaY: 0.02, rakaZ: -0.28, rakaRotY: 0.14, rakaScale: 1.0,
+  rakaSeated: 1.0,
+  rakaTalk: 1.0,
+  rakaInterceptAmt: 0.0,
+  rakaStopHandAmt: 0.0,
+  rakaBackBlowReady: 0.0,
+  rakaHeimlichWrap: 0.0,
+  rakaWave: 0.0,
+  rakaBodyPitch: 0.0,
+  rakaHeadPitch: 0.0, rakaHeadYaw: 0.10, rakaHeadRoll: 0.0,
+
+  // Dito States
+  ditoMood: 0,      // 0=happy, 1=shock, 2=choking, 3=cough_pop, 4=relieved
+  ditoX: 0.54, ditoY: 0.02, ditoZ: -0.28, ditoRotY: -0.14, ditoScale: 1.0,
+  ditoSeated: 1.0,
+  ditoTalk: 1.0,
+  ditoEatAmt: 0.65,
+  ditoClutchAmt: 0.0,
+  ditoReachGlassAmt: 0.0,
+  ditoReliefAmt: 0.0,
+  ditoBodyPitch: 0.0,
+  ditoHeadPitch: 0.0, ditoHeadYaw: -0.10, ditoHeadRoll: 0.0,
+
+  // Kinetic Action Counters (driven smoothly at exact beats)
+  backBlowStrike: 0.0, // 0..1 pulse during strike
+  heimlichThrust: 0.0, // 0..1 inward-upward pull
+  activePipCount: 0,   // 0..5 HUD strike pips
+  showPips: 0.0,
+  showAnatTags: 0.0,
+
+  // Outro States
+  outroWipeO: 0, outroWipeI: 0, outroWipeW: 0,
+  outroCircleScale: 0, outroHeadTilt: 0,
+  outroBarProg: 0, outroCursorProg: 0, outroClickProg: 0, outroNod: 0,
+  outroLiftY: -1.05
+};
+
+const tl = gsap.timeline({ paused: true });
+
+// S01 (00.00 - 03.80s): Cozy Warung Bakso Malam Establishing Two-Shot ("Malam itu, Raka dan Dito makan bakso di pinggir jalan.")
+tl.fromTo(S, {
+  az: -10, el: 12, dist: 9.65, tx: 0.0, ty: 1.32, tz: -0.05, fov: 24, blur: 0.0,
+  lampMood: 1.0, xrayAmt: 0.0, spoonInHand: 1.0,
+  rakaSeated: 1.0, rakaMood: 3, rakaX: -0.54, rakaZ: -0.28, rakaRotY: 0.14, rakaHeadYaw: 0.14,
+  ditoSeated: 1.0, ditoMood: 0, ditoX: 0.54, ditoZ: -0.28, ditoRotY: -0.14, ditoHeadYaw: -0.14, ditoEatAmt: 0.60
+}, {
+  az: 10, dist: 8.85, ty: 1.24, ditoEatAmt: 0.90,
+  duration: 3.70, ease: 'sine.inOut'
+}, 0.0);
+
+// S02 (03.80 - 05.25s): Tighter Drift onto Dito Laughing & Eating ("Di tengah obrolan,")
+tl.to(S, {
+  az: 18, el: 12, dist: 6.45, tx: 0.34, ty: 1.18, tz: -0.05,
+  ditoMood: 0, ditoHeadPitch: -0.06, ditoHeadYaw: -0.22, ditoEatAmt: 1.0,
+  duration: 1.40, ease: 'power2.inOut'
+}, 3.80);
+
+// S03 (05.25 - 08.10s): Sudden Choke! Spoon Drops, Dito Clutches Throat ("Dito mendadak tersedak dan memegangi lehernya.")
+tl.to(S, {
+  az: 12, el: 10, dist: 5.75, tx: 0.44, ty: 1.18, tz: -0.06,
+  ditoMood: 2, ditoEatAmt: 0.0, spoonInHand: 0.0, ditoClutchAmt: 1.0,
+  ditoBodyPitch: 0.12, ditoHeadPitch: -0.08, ditoHeadYaw: -0.04,
+  rakaMood: 1, rakaHeadYaw: 0.38,
+  duration: 0.70, ease: 'power3.out'
+}, 5.25);
+tl.to(S, { az: 6, dist: 5.50, duration: 2.05, ease: 'sine.inOut' }, 5.98);
+
+// S04 (08.10 - 11.00s): Dito Lunges & Grabs Es Teh Glass ("Refleks pertamanya langsung meraih gelas es teh.")
+tl.to(S, {
+  az: -16, el: 14, dist: 5.95, tx: 0.28, ty: 1.06, tz: 0.14,
+  ditoClutchAmt: 0.25, ditoReachGlassAmt: 1.0, ditoBodyPitch: 0.18,
+  glassX: 0.24, glassY: 0.92, glassZ: 0.20, glassTilt: 0.10,
+  duration: 1.85, ease: 'power2.inOut'
+}, 8.15);
+
+// S05 (11.00 - 13.75s): Mas Raka Swiftly Intercepts Glass & Plants It Back Down ("Tapi Raka sigap menahan gelas itu.")
+tl.to(S, {
+  az: 8, el: 13, dist: 6.15, tx: 0.04, ty: 1.12, tz: 0.05,
+  rakaMood: 2, rakaInterceptAmt: 1.0, rakaBodyPitch: 0.12, rakaHeadYaw: 0.24,
+  ditoReachGlassAmt: 0.15, ditoClutchAmt: 0.85,
+  glassX: 0.16, glassY: 0.774, glassZ: 0.30, glassTilt: 0.0,
+  duration: 0.95, ease: 'power3.out'
+}, 11.05);
+tl.to(S, { az: 14, dist: 5.95, duration: 1.70, ease: 'sine.inOut' }, 12.02);
+
+// S06 (13.75 - 15.40s): Intimate Curious Question Beat ("Kenapa nggak boleh minum air?")
+tl.to(S, {
+  az: -12, el: 11, dist: 5.45, tx: -0.32, ty: 1.24, tz: -0.05,
+  rakaMood: 0, rakaInterceptAmt: 0.0, rakaStopHandAmt: 1.0, rakaBodyPitch: 0.04, rakaHeadYaw: -0.08,
+  duration: 1.25, ease: 'power2.out'
+}, 13.80);
+
+// S07 (15.40 - 19.35s): In-World Dimmed Warung Side-3/4 Throat Cutaway ("Karena bakso itu menutup saluran napas, bukan saluran makan.")
+tl.to(S, {
+  az: 66, el: 7, dist: 4.85, tx: 0.54, ty: 1.38, tz: -0.22, fov: 22,
+  lampMood: 0.34, xrayAmt: 1.0,
+  rakaStopHandAmt: 0.0, ditoClutchAmt: 0.0, ditoBodyPitch: 0.0, ditoHeadPitch: -0.04, ditoHeadYaw: 0.0,
+  showAnatTags: 1.0,
+  duration: 0.95, ease: 'power2.inOut'
+}, 15.40);
+tl.to(S, { az: 70, dist: 4.70, duration: 2.85, ease: 'sine.inOut' }, 16.40);
+tl.to(S, { showAnatTags: 0.0, duration: 0.25 }, 19.05);
+
+// S08 (19.35 - 22.10s): Water Pours Down & Hits Stuck Bakso ("Air minum nggak bakal mendorong baksonya turun.")
+tl.to(S, {
+  az: 66, el: 7, dist: 4.40, tx: 0.54, ty: 1.44, tz: -0.20,
+  waterFlowAmt: 1.0,
+  duration: 0.70, ease: 'power2.out'
+}, 19.35);
+tl.to(S, { az: 60, duration: 2.00, ease: 'sine.inOut' }, 20.08);
+
+// S09 (22.10 - 25.05s): Water Pools & Blocks Airflow Above Bakso ("Air justru menggenang dan menghalangi udara.")
+tl.to(S, {
+  az: 56, el: 6, dist: 4.25, tx: 0.54, ty: 1.46, tz: -0.20,
+  waterPoolAmt: 1.0,
+  duration: 1.65, ease: 'power2.inOut'
+}, 22.15);
+
+// S10 (25.05 - 28.50s): Transition to Standing Sidewalk Rescue Zone ("Supaya cepat terbuka, Raka pakai cara lima-lima.")
+tl.set(S, {
+  xrayAmt: 0.0, waterFlowAmt: 0.0, waterPoolAmt: 0.0, lampMood: 1.0,
+  rakaSeated: 0.0, rakaPose: 1, rakaX: -0.44, rakaY: 0.02, rakaZ: 1.48, rakaRotY: 0.56,
+  rakaMood: 2, rakaBodyPitch: 0.0, rakaHeadYaw: 0.14,
+  ditoSeated: 0.0, ditoMood: 2, ditoX: 0.28, ditoY: 0.02, ditoZ: 1.56, ditoRotY: 0.62,
+  ditoClutchAmt: 0.85, ditoBodyPitch: 0.08, ditoHeadYaw: 0.0
+}, 25.10);
+tl.fromTo(S, {
+  az: -10, el: 14, dist: 8.80, tx: -0.06, ty: 1.15, tz: 1.48, fov: 24
+}, {
+  az: -24, el: 13, dist: 8.10, tx: -0.06, ty: 1.16, tz: 1.50,
+  duration: 3.20, ease: 'power2.inOut'
+}, 25.12);
+
+// S11 (28.50 - 31.25s): Lean Dito Forward & Support Chest ("Pertama, condongkan badan Dito ke depan.")
+tl.to(S, {
+  az: -48, el: 14, dist: 7.55, tx: 0.02, ty: 1.14, tz: 1.50,
+  rakaBackBlowReady: 1.0, rakaBodyPitch: 0.14, rakaX: -0.32, rakaZ: 1.42, rakaRotY: 0.78,
+  ditoClutchAmt: 0.0, ditoBodyPitch: 0.62, ditoHeadPitch: -0.14, ditoX: 0.24, ditoZ: 1.54, ditoRotY: 0.78,
+  duration: 1.50, ease: 'power2.inOut'
+}, 28.55);
+
+// S12 (31.25 - 34.35s): 5 Crisp Rhythmic Back Blows Between Shoulder Blades ("Tepuk tegas antara tulang belikatnya lima kali.")
+tl.to(S, {
+  az: -64, el: 15, dist: 8.45, tx: 0.02, ty: 1.44, tz: 1.50,
+  showPips: 1.0,
+  duration: 0.55, ease: 'power2.out'
+}, 31.25);
+
+[31.58, 32.12, 32.66, 33.20, 33.74].forEach((bt, idx) => {
+  tl.set(S, { activePipCount: idx + 1 }, bt);
+  tl.fromTo(S, { backBlowStrike: 0.0 }, { backBlowStrike: 1.0, duration: 0.14, ease: 'power3.out' }, bt);
+  tl.to(S, { backBlowStrike: 0.0, duration: 0.28, ease: 'power2.in' }, bt + 0.14);
+});
+
+// S13 (34.35 - 36.90s): Raka Pivots Directly Behind Dito & Wraps Waist ("Belum keluar? Raka pindah ke belakang.")
+tl.to(S, { showPips: 0.0, activePipCount: 0, rakaBackBlowReady: 0.0, duration: 0.25 }, 34.35);
+tl.to(S, {
+  az: 36, el: 12, dist: 7.45, tx: 0.12, ty: 1.24, tz: 1.46,
+  rakaX: -0.01, rakaZ: 1.195, rakaRotY: 0.52, rakaBodyPitch: -0.04, rakaHeimlichWrap: 1.0, rakaHeadYaw: -0.10,
+  ditoX: 0.20, ditoZ: 1.56, ditoRotY: 0.52, ditoBodyPitch: 0.22, ditoHeadPitch: 0.04,
+  duration: 1.75, ease: 'power2.inOut'
+}, 34.60);
+
+// S14 (36.90 - 41.30s): Fist Above Navel -> 5 Inward-Upward Heimlich Thrusts ("Kepalkan tangan di atas pusar, hentak ke dalam dan atas lima kali.")
+tl.to(S, {
+  az: 46, el: 10, dist: 6.75, tx: 0.18, ty: 1.24, tz: 1.48,
+  duration: 1.20, ease: 'power2.inOut'
+}, 36.95);
+tl.to(S, {
+  az: 50, el: 11, dist: 7.95, tx: 0.18, ty: 1.46, tz: 1.48, showPips: 1.0,
+  duration: 0.55, ease: 'power2.out'
+}, 38.65);
+
+[38.94, 39.40, 39.86, 40.32, 40.78].forEach((ht, idx) => {
+  tl.set(S, { activePipCount: idx + 1 }, ht);
+  tl.fromTo(S, { heimlichThrust: 0.0 }, { heimlichThrust: 1.0, duration: 0.16, ease: 'power3.out' }, ht);
+  tl.to(S, { heimlichThrust: 0.0, duration: 0.24, ease: 'power2.inOut' }, ht + 0.16);
+});
+
+// S15 (41.30 - 45.85s): Climax In-World Diaphragm Surge & Bakso Pops Out ("Dorongan diafragma ini memaksa udara paru-paru melontarkan bakso keluar.")
+tl.to(S, { showPips: 0.0, activePipCount: 0, duration: 0.25 }, 41.30);
+tl.to(S, {
+  az: 24, el: 9, dist: 6.75, tx: 0.22, ty: 1.28, tz: 1.52, fov: 22,
+  lampMood: 0.36, xrayAmt: 1.0,
+  duration: 0.85, ease: 'power2.inOut'
+}, 41.35);
+tl.to(S, {
+  heimlichThrust: 1.0, diaphragmPush: 1.0,
+  duration: 1.40, ease: 'power2.out'
+}, 42.30);
+tl.to(S, {
+  ditoMood: 3, anatBaksoPop: 1.0,
+  duration: 0.75, ease: 'power2.out'
+}, 44.10);
+tl.to(S, {
+  ejectArc: 1.0,
+  duration: 0.90, ease: 'power2.out'
+}, 44.50);
+
+// S16 (45.85 - 48.55s): Warm Warung Return — Dito Relieved & Smiling ("Napas Dito akhirnya kembali lega.")
+tl.set(S, {
+  xrayAmt: 0.0, diaphragmPush: 0.0, anatBaksoPop: 0.0, ejectArc: 0.0,
+  heimlichThrust: 0.0, rakaHeimlichWrap: 0.0, lampMood: 1.0,
+  rakaSeated: 1.0, rakaPose: 0, rakaMood: 3, rakaX: -0.54, rakaY: 0.02, rakaZ: -0.28, rakaRotY: 0.14, rakaBodyPitch: 0.0, rakaHeadYaw: 0.12,
+  ditoSeated: 1.0, ditoMood: 4, ditoX: 0.54, ditoY: 0.02, ditoZ: -0.28, ditoRotY: -0.14, ditoBodyPitch: 0.0, ditoReliefAmt: 1.0
+}, 45.90);
+tl.fromTo(S, {
+  az: 18, el: 13, dist: 7.15, tx: 0.24, ty: 1.16, tz: -0.05, fov: 24
+}, {
+  az: 8, el: 13, dist: 7.35, tx: 0.06, ty: 1.14, tz: -0.05,
+  duration: 2.50, ease: 'sine.inOut'
+}, 45.92);
+
+// S17 (48.55 - 55.56s): Warm Confident Wrap-up + Inside-Frame Wave ("Kalau temanmu tersedak... Jadi... jangan panik dulu.")
+tl.to(S, {
+  az: -10, el: 12, dist: 7.15, tx: -0.16, ty: 1.18, tz: -0.05,
+  rakaMood: 3, rakaStopHandAmt: 0.65, rakaHeadYaw: -0.06,
+  ditoReliefAmt: 0.35, ditoHeadYaw: 0.12,
+  duration: 2.20, ease: 'power2.inOut'
+}, 48.60);
+tl.to(S, {
+  az: -4, dist: 7.45, tx: -0.04, ty: 1.16,
+  rakaStopHandAmt: 0.0, rakaWave: 1.0, rakaHeadYaw: 0.0,
+  duration: 1.20, ease: 'power2.out'
+}, 53.20);
+
+// S18 (55.562 - 58.80s): Compact 3.24s Outro CTA (+ vo_outro_cta.mp3 at 55.91s)
+function buildOutroTimeline(tl, t0) {
+  tl.to(S, { outroWipeO: 1.15, duration: 0.44, ease: 'expo.inOut' }, t0 + 0.10);
+  tl.to(S, { outroWipeI: 1.15, duration: 0.44, ease: 'expo.inOut' }, t0 + 0.20);
+  tl.to(S, { outroWipeW: 1.15, duration: 0.44, ease: 'expo.inOut' }, t0 + 0.30);
+
+  tl.set(S, {
+    az: 0, el: 1.84, dist: 15.6, tx: 0, ty: 1.15, tz: 0, fov: 22, blur: 0.0, sway: 0.08,
+    rakaSeated: 0.0, rakaScale: 1.0, rakaPose: 4, rakaMood: 3, rakaWave: 0,
+    outroHeadTilt: 0.12, outroLiftY: -1.05
+  }, t0 + 0.52);
+  tl.to(S, { outroCircleScale: 1, duration: 0.36, ease: 'power3.out' }, t0 + 0.52);
+
+  tl.to(S, { outroLiftY: 0.0, duration: 0.46, ease: 'power4.out' }, t0 + 0.62);
+  tl.to(S, { outroHeadTilt: 0, duration: 0.36, ease: 'power2.out' }, t0 + 0.68);
+  tl.to(S, { rakaWave: 1.0, duration: 0.40, ease: 'power3.out' }, t0 + 0.72);
+
+  tl.to(S, { outroBarProg: 1, duration: 0.38, ease: 'power3.out' }, t0 + 0.90);
+  tl.to(S, { outroCursorProg: 1, duration: 0.40, ease: 'power2.inOut' }, t0 + 1.35);
+  tl.to(S, { outroClickProg: 1, duration: 0.34, ease: 'power2.out' }, t0 + 1.80);
+  tl.to(S, { outroNod: 1, duration: 0.36, ease: 'sine.inOut' }, t0 + 1.80);
+}
+buildOutroTimeline(tl, OUTRO_START);
+tl.to({}, { duration: 0.01 }, DURATION);
+
+/* ============ 6. HUD & VERBATIM 1-4 WORD LARGE KARAOKE SUBTITLES ============ */
+function easeOutBack(x) { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); }
+
+function getWindowMotion(t, tIn, tOut, enterDur = 0.24, exitDur = 0.20) {
+  if (t < tIn || t > tOut) return { alpha: 0, y: -20, scale: 0.90 };
+  if (t - tIn < enterDur) {
+    const p = Math.max(0, Math.min(1, (t - tIn) / enterDur));
+    const eb = easeOutBack(p);
+    return { alpha: Math.min(1, p * 1.4), y: (1 - eb) * -20, scale: 0.88 + 0.12 * eb };
+  }
+  if (tOut - t < exitDur) {
+    const p = Math.max(0, Math.min(1, (tOut - t) / exitDur));
+    return { alpha: p, y: (1 - p) * -14, scale: 0.94 + 0.06 * p };
+  }
+  return { alpha: 1, y: 0, scale: 1 };
+}
+
+// 100% VERBATIM ACOUSTIC-ALIGNED CHUNKS (STRICTLY 1-4 WORDS MAX PER FRAME!)
+const CAPTION_CHUNKS = [
+  { s: 0.17, e: 1.05, words: ['Malam', 'itu,'] },
+  { s: 1.15, e: 1.86, words: ['Raka', 'dan', 'Dito'] },
+  { s: 1.92, e: 2.56, words: ['makan', 'bakso'] },
+  { s: 2.62, e: 3.52, words: ['di', 'pinggir', 'jalan.'] },
+  { s: 4.06, e: 5.10, words: ['Di', 'tengah', 'obrolan,'] },
+  { s: 5.35, e: 6.56, words: ['Dito', 'mendadak', 'tersedak'] },
+  { s: 6.58, e: 7.82, words: ['dan', 'memegangi', 'lehernya.'] },
+  { s: 8.30, e: 9.46, words: ['Refleks', 'pertamanya', 'langsung'] },
+  { s: 9.48, e: 10.70, words: ['meraih', 'gelas', 'es', 'teh.'] },
+  { s: 11.18, e: 12.30, words: ['Tapi', 'Raka', 'sigap'] },
+  { s: 12.32, e: 13.53, words: ['menahan', 'gelas', 'itu.'] },
+  { s: 13.94, e: 14.56, words: ['Kenapa', 'nggak', 'boleh'] },
+  { s: 14.58, e: 15.16, words: ['minum', 'air?'] },
+  { s: 15.58, e: 16.75, words: ['Karena', 'bakso', 'itu'] },
+  { s: 16.77, e: 18.06, words: ['menutup', 'saluran', 'napas,'] },
+  { s: 18.13, e: 19.13, words: ['bukan', 'saluran', 'makan.'] },
+  { s: 19.60, e: 20.54, words: ['Air', 'minum', 'nggak', 'bakal'] },
+  { s: 20.62, e: 21.85, words: ['mendorong', 'baksonya', 'turun.'] },
+  { s: 22.31, e: 23.48, words: ['Air', 'justru', 'menggenang'] },
+  { s: 23.50, e: 24.73, words: ['dan', 'menghalangi', 'udara.'] },
+  { s: 25.21, e: 26.44, words: ['Supaya', 'cepat', 'terbuka,'] },
+  { s: 26.53, e: 28.18, words: ['Raka', 'pakai', 'cara', 'lima-lima.'] },
+  { s: 28.67, e: 29.25, words: ['Pertama,'] },
+  { s: 29.43, e: 30.42, words: ['condongkan', 'badan'] },
+  { s: 30.48, e: 30.99, words: ['Dito', 'ke', 'depan.'] },
+  { s: 31.49, e: 32.57, words: ['Tepuk', 'tegas', 'antara'] },
+  { s: 32.64, e: 34.05, words: ['tulang', 'belikatnya', 'lima', 'kali.'] },
+  { s: 34.50, e: 35.03, words: ['Belum', 'keluar?'] },
+  { s: 35.47, e: 36.65, words: ['Raka', 'pindah', 'ke', 'belakang.'] },
+  { s: 37.11, e: 37.98, words: ['Kepalkan', 'tangan'] },
+  { s: 38.00, e: 38.72, words: ['di', 'atas', 'pusar,'] },
+  { s: 38.92, e: 39.96, words: ['hentak', 'ke', 'dalam'] },
+  { s: 40.04, e: 41.00, words: ['dan', 'atas', 'lima', 'kali.'] },
+  { s: 41.45, e: 42.85, words: ['Dorongan', 'diafragma', 'ini'] },
+  { s: 42.87, e: 44.44, words: ['memaksa', 'udara', 'paru-paru'] },
+  { s: 44.51, e: 45.57, words: ['melontarkan', 'bakso', 'keluar.'] },
+  { s: 46.06, e: 47.15, words: ['Napas', 'Dito', 'akhirnya'] },
+  { s: 47.17, e: 48.26, words: ['kembali', 'lega.'] },
+  { s: 48.72, e: 49.80, words: ['Kalau', 'temanmu', 'tersedak,'] },
+  { s: 50.03, e: 51.19, words: ['tahan', 'dulu', 'minumnya,'] },
+  { s: 51.37, e: 52.78, words: ['bantu', 'buka', 'jalan', 'napasnya.'] },
+  { s: 53.24, e: 53.97, words: ['Jadi...'] },
+  { s: 54.11, e: 55.37, words: ['jangan', 'panik', 'dulu.'] }
+];
+
+CAPTION_CHUNKS.forEach(ch => {
+  const weights = ch.words.map(w => Math.max(2, w.replace(/[^a-zA-Z0-9]/g, '').length));
+  const totalW = weights.reduce((a, b) => a + b, 0);
+  const span = (ch.e - ch.s) * 0.92;
+  let cursor = ch.s + 0.02;
+  ch.wordTimes = ch.words.map((w, idx) => {
+    const dur = (weights[idx] / totalW) * span;
+    const wt = { word: w, ws: cursor, we: cursor + dur };
+    cursor += dur;
+    return wt;
+  });
+});
+
+function projectToScreen(vec3) {
+  const p = vec3.clone().project(camera);
+  return { x: (p.x * 0.5 + 0.5) * W, y: (-p.y * 0.5 + 0.5) * H };
+}
+
+function updateHUD(t) {
+  // Hook Card strictly 0.15s - 2.65s
+  const hook = $('#hook-card');
+  const hm = getWindowMotion(t, 0.12, 2.65, 0.24, 0.22);
+  hook.style.opacity = hm.alpha.toFixed(3);
+  hook.style.transform = `translate3d(0, ${hm.y.toFixed(1)}px, 0) scale(${hm.scale.toFixed(3)})`;
+
+  // 5-Strike Kinetic Pips (S12 & S14)
+  const pipsWrap = $('#count-pips');
+  pipsWrap.style.opacity = S.showPips.toFixed(3);
+  pipsWrap.style.transform = `translateX(-50%) scale(${(0.92 + 0.08 * S.showPips).toFixed(3)})`;
+  for (let i = 1; i <= 5; i++) {
+    $('#pip' + i).classList.toggle('on', i <= Math.round(S.activePipCount));
+  }
+
+  // Minimal `NAPAS` & `MAKAN` tags projected from Dito's neck (from az=+66°, +Z Trachea is LEFT, -Z Esophagus is RIGHT!)
+  const napasTag = $('#anat-napas'), makanTag = $('#anat-makan');
+  if (S.showAnatTags > 0.02) {
+    scene.updateMatrixWorld(true);
+    const pN = projectToScreen(DITO.napasAnchor.getWorldPosition(new THREE.Vector3()));
+    const pM = projectToScreen(DITO.makanAnchor.getWorldPosition(new THREE.Vector3()));
+    napasTag.style.opacity = S.showAnatTags.toFixed(3);
+    makanTag.style.opacity = S.showAnatTags.toFixed(3);
+    napasTag.style.left = `${Math.max(175, pN.x - 185).toFixed(1)}px`;
+    napasTag.style.top = `${(pN.y - 26).toFixed(1)}px`;
+    makanTag.style.left = `${Math.min(795, pM.x + 175).toFixed(1)}px`;
+    makanTag.style.top = `${(pM.y + 38).toFixed(1)}px`;
+  } else {
+    napasTag.style.opacity = '0';
+    makanTag.style.opacity = '0';
+  }
+
+  // Karaoke Subtitle Bar (50px, 1-4 words max)
+  const subCard = $('#sub-card');
+  let activeChunk = CAPTION_CHUNKS.find(c => t >= c.s && t <= c.e);
+  let gapAlpha = 1;
+  if (!activeChunk) {
+    activeChunk = CAPTION_CHUNKS.reduce((best, cur) => {
+      const dist = Math.min(Math.abs(t - cur.s), Math.abs(t - cur.e));
+      const bestDist = Math.min(Math.abs(t - best.s), Math.abs(t - best.e));
+      return dist < bestDist ? cur : best;
+    }, CAPTION_CHUNKS[0]);
+    const minDist = Math.min(Math.abs(t - activeChunk.s), Math.abs(t - activeChunk.e));
+    if (minDist > 0.14) gapAlpha = Math.max(0, 1 - (minDist - 0.14) / 0.18);
+  }
+  if (t > OUTRO_START - 0.05) gapAlpha = 0;
+
+  const dtChunk = Math.max(0, t - activeChunk.s);
+  const popEase = easeOutBack(Math.min(1, dtChunk / 0.14));
+  subCard.style.opacity = gapAlpha.toFixed(3);
+  subCard.style.transform = `translate3d(0, ${((1 - popEase) * 8 + (1 - gapAlpha) * 8).toFixed(1)}px, 0) scale(${(0.96 + 0.04 * popEase).toFixed(3)})`;
+
+  let activeIdx = 0;
+  for (let i = 0; i < activeChunk.wordTimes.length; i++) {
+    if (t >= activeChunk.wordTimes[i].ws) activeIdx = i;
+  }
+  subCard.innerHTML = activeChunk.wordTimes.map((wt, idx) => {
+    const cls = idx < activeIdx ? 'w past' : (idx === activeIdx ? 'w active' : 'w future');
+    return `<span class="${cls}">${wt.word}</span>`;
+  }).join(' ');
+}
+
+const stage = $('#stage');
+
+function render(t) {
+  const tr = $('#time-readout');
+  if (tr) tr.textContent = `${t.toFixed(1).padStart(4, '0')}s / ${DURATION.toFixed(1)}s`;
+
+  const isOutroStage = S.outroWipeW > 0.72;
+  stage.classList.toggle('outro-active', isOutroStage);
+
+  warungGroup.visible = !isOutroStage;
+  if (frontPoleR) frontPoleR.visible = S.xrayAmt < 0.35;
+  DITO.root.visible = !isOutroStage;
+  actionVfxGroup.visible = !isOutroStage;
+  RAKA.root.visible = isOutroStage || S.xrayAmt < 0.35;
+
+  // Lighting mood
+  if (isOutroStage) {
+    scene.fog.near = 100; scene.fog.far = 200;
+    hemi.intensity = 1.48; sun.intensity = 2.25;
+    warungWarmLightL.intensity = 0; warungWarmLightR.intensity = 0; gerobakWarmLight.intensity = 0; xrayRimLight.intensity = 0;
+  } else {
+    scene.fog.color.setHex(0x131B30);
+    scene.fog.near = 11.5; scene.fog.far = 29.0;
+    const lm = S.lampMood;
+    hemi.intensity = 0.78 + 0.60 * lm;
+    sun.intensity = 0.95 + 1.10 * lm;
+    warungWarmLightL.intensity = 2.6 * lm;
+    warungWarmLightR.intensity = 2.6 * lm;
+    gerobakWarmLight.intensity = 2.1 * lm;
+    xrayRimLight.intensity = S.xrayAmt * 3.2;
+    pendantBulbs.forEach(b => b.material.color.setHex(lm > 0.6 ? 0xFFE6A7 : 0xFBBF24));
+  }
+
+  // Outro DOM Updates
+  $('#wipe-orange').style.transform = `translate(-50%,-50%) scale(${S.outroWipeO.toFixed(4)})`;
+  $('#wipe-indigo').style.transform = `translate(-50%,-50%) scale(${S.outroWipeI.toFixed(4)})`;
+  $('#wipe-white').style.transform  = `translate(-50%,-50%) scale(${S.outroWipeW.toFixed(4)})`;
+  $('#outro-circle-badge').style.transform = `translate(-50%,-50%) scale(${S.outroCircleScale.toFixed(4)})`;
+  const barEl = $('#outro-bar'), btnEl = $('#outro-follow-btn');
+  const curEl = $('#outro-cursor'), ripEl = $('#outro-ripple');
+  const bp = S.outroBarProg, cp = S.outroCursorProg, kp = S.outroClickProg;
+  barEl.style.opacity = Math.min(1, bp * 1.4).toFixed(3);
+  barEl.style.transform = `translateY(${((1 - bp) * 36).toFixed(1)}px) scale(${(0.92 + 0.08 * bp).toFixed(3)})`;
+  curEl.style.opacity = Math.min(1, cp * 1.6).toFixed(3);
+  curEl.style.transform = `translate(${((1 - cp) * 95).toFixed(1)}px, ${((1 - cp) * 95).toFixed(1)}px) scale(${(kp > 0 && kp < 0.45) ? 0.86 : 1.0})`;
+  const isFollowed = kp >= 0.35;
+  btnEl.classList.toggle('followed', isFollowed);
+  $('#outro-btn-label').textContent = isFollowed ? '✓ Mengikuti' : '+ Ikuti';
+  btnEl.style.transform = `scale(${(kp > 0 ? (1 + Math.sin(Math.min(1, kp) * Math.PI) * 0.09) : 1).toFixed(3)})`;
+  ripEl.style.opacity = kp > 0.2 ? Math.max(0, 1 - (kp - 0.2) * 1.3).toFixed(3) : '0';
+  ripEl.style.transform = `scale(${(0.85 + kp * 0.55).toFixed(3)})`;
+
+  Object.assign(rig.cam, {
+    az: S.az, el: S.el, dist: S.dist,
+    tx: S.tx, ty: S.ty, tz: S.tz,
+    fov: S.fov, roll: S.roll, sway: S.sway,
+    focus: S.focus, focusRange: S.focusRange, bgOnly: S.bgOnly > 0.5, blur: S.blur
+  });
+
+  // Environment Steam & Es Teh Glass
+  if (!isOutroStage) {
+    cartSteamOrbs.forEach(o => {
+      const u = (o.userData.phase + t * 0.42) % 1.0;
+      o.position.set(0.58 + o.userData.xOff + Math.sin(t * 2.2 + u * 6.0) * 0.05, 1.42 + u * 0.52, 0.02);
+      o.scale.setScalar(0.65 + u * 0.75);
+      o.material.opacity = Math.sin(u * Math.PI) * 0.28 * S.lampMood;
+    });
+    bowlSteamOrbs.forEach(o => {
+      const u = (o.userData.phase + t * 0.55) % 1.0;
+      o.position.set(o.userData.baseX + Math.sin(t * 2.5 + u * 5.0) * 0.03, 0.90 + u * 0.28, o.userData.baseZ);
+      o.scale.setScalar(0.6 + u * 0.6);
+      o.material.opacity = Math.sin(u * Math.PI) * 0.24 * S.lampMood;
+    });
+    esTehGroup.position.set(S.glassX, S.glassY, S.glassZ);
+    esTehGroup.rotation.set(0, 0, S.glassTilt);
+  }
+
+  // ---- MAS RAKA RIG & ACTING ----
+  const rakaMoodNames = ['alert', 'concerned', 'focused', 'smile'];
+  const rMood = isOutroStage ? 'smile' : (rakaMoodNames[Math.round(S.rakaMood)] || 'smile');
+  const rBlink = ((t + 0.4) % 3.4) > 3.22;
+  updateRakaFace(rMood, rBlink);
+
+  const breath = Math.sin(t * 2.8) * 0.008;
+  const pose = isOutroStage ? 4 : Math.round(S.rakaPose);
+  RAKA.bodyPivot.scale.y = 1.0 + Math.sin(t * 2.8) * 0.010;
+
+  if (pose === 4) {
+    RAKA.root.scale.setScalar(1.0);
+    RAKA.root.position.set(0, 0.42 + S.outroLiftY + breath, 0);
+    RAKA.root.rotation.set(0, 0, 0);
+    RAKA.bodyPivot.position.set(0, 0.72, 0);
+    RAKA.bodyPivot.rotation.set(0, 0, 0);
+    RAKA.legL.hip.rotation.set(0, 0, 0); RAKA.legL.knee.rotation.set(0, 0, 0);
+    RAKA.legR.hip.rotation.set(0, 0, 0); RAKA.legR.knee.rotation.set(0, 0, 0);
+    RAKA.armL.root.rotation.set(-0.25, 0, 0.14); RAKA.armL.forearmPivot.rotation.set(0, 0, 0);
+    RAKA.armR.root.rotation.set(-0.28, 0, -2.18 - Math.sin(t * 7.5) * 0.09); RAKA.armR.forearmPivot.rotation.set(-0.22, 0, -0.78);
+    RAKA.headPivot.rotation.set(Math.sin(S.outroNod * Math.PI) * 0.16, Math.sin(t * 2.2) * 0.04, S.outroHeadTilt);
+  } else {
+    RAKA.root.scale.setScalar(S.rakaScale);
+    RAKA.root.position.set(S.rakaX, S.rakaY + breath, S.rakaZ);
+    RAKA.root.rotation.set(0, S.rakaRotY, 0);
+    if (S.rakaSeated > 0.5) {
+      RAKA.legL.hip.rotation.set(-1.42, 0, 0); RAKA.legL.knee.rotation.set(1.38, 0, 0);
+      RAKA.legR.hip.rotation.set(-1.42, 0, 0); RAKA.legR.knee.rotation.set(1.38, 0, 0);
+      RAKA.bodyPivot.position.set(0, 0.50, -0.02);
+    } else {
+      RAKA.legL.hip.rotation.set(0, 0, 0); RAKA.legL.knee.rotation.set(0, 0, 0);
+      RAKA.legR.hip.rotation.set(0, 0, 0); RAKA.legR.knee.rotation.set(0, 0, 0);
+      RAKA.bodyPivot.position.set(0, 0.72, 0);
+    }
+    const talkNod = Math.sin(t * 4.2) * 0.025 * S.rakaTalk;
+    RAKA.bodyPivot.rotation.set(S.rakaBodyPitch, 0, Math.sin(t * 1.6) * 0.016);
+
+    let lX = -0.34, lY = 0, lZ = 0.12, lFore = -0.58, lForeY = 0, lForeZ = 0;
+    let rX = -0.32, rY = 0, rZ = -0.12, rFore = -0.52, rForeY = 0, rForeZ = 0;
+
+    if (S.rakaSeated > 0.5) {
+      lX = -0.55; lFore = -0.68; rX = -0.45; rFore = -0.75;
+    }
+    if (S.rakaInterceptAmt > 0.01) {
+      const a = S.rakaInterceptAmt;
+      lX = lX * (1 - a) + (-0.90) * a; lZ = 0.14 * a; lFore = -0.44 * a; lForeY = 0.24 * a;
+    }
+    if (S.rakaStopHandAmt > 0.01) {
+      const a = S.rakaStopHandAmt;
+      lX = lX * (1 - a) + (-1.18) * a; lZ = 0.22 * a; lFore = -0.78 * a;
+    }
+    if (S.rakaBackBlowReady > 0.01) {
+      const a = S.rakaBackBlowReady;
+      const str = S.backBlowStrike;
+      // Left arm extends forward to support Dito's chest; Right arm reaches up & strikes cleanly between shoulder blades
+      lX = lX * (1 - a) + (-1.18) * a; lZ = 0.20 * a; lFore = -0.24 * a;
+      rX = rX * (1 - a) + (-0.98 - str * 0.52) * a;
+      rZ = -0.18 * a;
+      rFore = (-0.95 + str * 0.45) * a;
+      rForeY = 0.28 * a;
+    }
+    if (S.rakaWave > 0.01) {
+      const a = S.rakaWave;
+      const wWave = Math.sin(t * 6.5) * 0.14 * a;
+      rX = rX * (1 - a) + (-0.28) * a;
+      rZ = rZ * (1 - a) + (-2.18 - wWave * 0.6) * a;
+      rFore = rFore * (1 - a) + (-0.22) * a;
+      rForeZ = (-0.78 - wWave * 0.8) * a;
+    }
+
+    RAKA.armL.root.rotation.set(lX, lY, lZ);
+    RAKA.armL.forearmPivot.rotation.set(lFore, lForeY, lForeZ);
+    RAKA.armR.root.rotation.set(rX, rY, rZ);
+    RAKA.armR.forearmPivot.rotation.set(rFore, rForeY, rForeZ);
+    RAKA.headPivot.rotation.set(S.rakaHeadPitch + talkNod, S.rakaHeadYaw, S.rakaHeadRoll);
+  }
+
+  // ---- DITO RIG, ACTING & IN-WORLD ANATOMY ----
+  if (DITO.root.visible) {
+    const ditoMoodNames = ['happy', 'shock', 'choking', 'cough_pop', 'relieved'];
+    const dMood = ditoMoodNames[Math.round(S.ditoMood)] || 'happy';
+    const dBlink = (dMood === 'happy' || dMood === 'relieved') && (((t + 1.6) % 3.6) > 3.44);
+    updateDitoFace(dMood, dBlink);
+
+    DITO.root.scale.setScalar(S.ditoScale);
+    const thrustLift = S.heimlichThrust * 0.045;
+    DITO.root.position.set(S.ditoX, S.ditoY + breath + thrustLift, S.ditoZ);
+    DITO.root.rotation.set(0, S.ditoRotY, 0);
+
+    if (S.ditoSeated > 0.5) {
+      DITO.legL.hip.rotation.set(-1.42, 0, 0); DITO.legL.knee.rotation.set(1.38, 0, 0);
+      DITO.legR.hip.rotation.set(-1.42, 0, 0); DITO.legR.knee.rotation.set(1.38, 0, 0);
+      DITO.bodyPivot.position.set(0, 0.50, -0.02);
+    } else {
+      DITO.legL.hip.rotation.set(0, 0, 0); DITO.legL.knee.rotation.set(0, 0, 0);
+      DITO.legR.hip.rotation.set(0, 0, 0); DITO.legR.knee.rotation.set(0, 0, 0);
+      DITO.bodyPivot.position.set(0, 0.72, 0);
+    }
+
+    const chokeJitter = dMood === 'choking' ? Math.sin(t * 14.0) * 0.015 : 0;
+    const blowSnap = S.backBlowStrike * 0.14;
+    DITO.bodyPivot.rotation.set(S.ditoBodyPitch + blowSnap, 0, chokeJitter);
+
+    let dlX = -0.35, dlZ = 0.12, dlFore = -0.62, dlForeZ = 0;
+    let drX = -0.35, drY = 0, drZ = -0.12, drFore = -0.62, drForeY = 0, drForeZ = 0;
+
+    if (S.ditoEatAmt > 0.01) {
+      const a = S.ditoEatAmt;
+      const lift = 0.5 + 0.5 * Math.sin(t * 2.6);
+      // Keep right arm angled nicely over Dito's own bakso bowl (+0.54)
+      drX = drX * (1 - a) + (-0.58 - lift * 0.42) * a;
+      drZ = (0.06) * a;
+      drFore = drFore * (1 - a) + (-1.18 - lift * 0.24) * a;
+      drForeY = 0.22 * a;
+    }
+    if (S.ditoClutchAmt > 0.01) {
+      const a = S.ditoClutchAmt;
+      dlX = dlX * (1 - a) + (-1.15) * a; dlZ = -0.18 * a; dlFore = -1.32 * a; dlForeZ = -0.45 * a;
+      drX = drX * (1 - a) + (-1.15) * a; drZ = 0.18 * a;  drFore = -1.32 * a; drForeZ = 0.45 * a;
+    }
+    if (S.ditoReachGlassAmt > 0.01) {
+      const a = S.ditoReachGlassAmt;
+      drX = drX * (1 - a) + (-1.10) * a; drZ = -0.22 * a; drFore = -0.35 * a; drForeY = -0.16 * a;
+    }
+    if (S.ditoReliefAmt > 0.01) {
+      const a = S.ditoReliefAmt;
+      drX = drX * (1 - a) + (-0.85) * a; drZ = 0.14 * a; drFore = -1.25 * a; drForeZ = 0.42 * a;
+    }
+
+    DITO.armL.root.rotation.set(dlX, 0, dlZ);
+    DITO.armL.forearmPivot.rotation.set(dlFore, 0, dlForeZ);
+    DITO.armR.root.rotation.set(drX, drY, drZ);
+    DITO.armR.forearmPivot.rotation.set(drFore, drForeY, drForeZ);
+    DITO.headPivot.rotation.set(S.ditoHeadPitch - S.backBlowStrike * 0.08, S.ditoHeadYaw, S.ditoHeadRoll);
+
+    // Spoon placement over Dito's bowl (+0.54) or in hand
+    if (S.spoonInHand > 0.5) {
+      scene.updateMatrixWorld(true);
+      const hp = DITO.armR.handPivot.getWorldPosition(new THREE.Vector3());
+      ditoSpoon.position.set(hp.x, hp.y + 0.02, hp.z + 0.05);
+      ditoSpoon.rotation.set(0.30, -0.45, 0.18);
+    } else {
+      ditoSpoon.position.set(0.60, 0.895, 0.31);
+      ditoSpoon.rotation.set(-0.18, 0.65, 0.1);
+    }
+
+    // In-World Translucent Anatomy State (Head stays 100% opaque, neck+chest go translucent!)
+    const xa = S.xrayAmt;
+    DITO.anatomyGroup.visible = xa > 0.05;
+    DITO.ghostOutlines.forEach(o => { o.visible = xa < 0.08; });
+    DITO.xrayHideMeshes.forEach(m => { m.visible = xa < 0.12; });
+    DITO.ghostMeshes.forEach(m => {
+      const targetOp = m.userData.baseOpacity * (1 - (1 - m.userData.floorAlpha) * xa);
+      const wantTrans = m.userData.baseTrans || targetOp < 0.98;
+      if (m.material.transparent !== wantTrans) {
+        m.material.transparent = wantTrans;
+        m.material.needsUpdate = true;
+      }
+      m.material.opacity = targetOp;
+      m.material.depthWrite = targetOp > 0.60;
+      m.castShadow = targetOp > 0.60;
+    });
+    DITO.faceMat.opacity = 1.0;
+
+    if (DITO.anatomyGroup.visible) {
+      DITO.anatBlockRing.scale.setScalar(0.95 + 0.18 * Math.sin(t * 7.5));
+      DITO.anatBlockRing.visible = S.anatBaksoPop < 0.25;
+      DITO.anatBakso.position.set(0, 0.84 + S.anatBaksoPop * 0.34, 0.082 + S.anatBaksoPop * 0.28);
+      DITO.anatBakso.visible = S.anatBaksoPop < 0.65;
+
+      // Water pouring & pooling above bakso
+      DITO.waterDrops.forEach(wd => {
+        wd.visible = S.waterFlowAmt > 0.05;
+        if (wd.visible) {
+          const u = (wd.userData.phase + t * 1.45) % 1.0;
+          wd.position.set(Math.sin(u * 6.2) * 0.018, 1.15 - u * 0.24, 0.082);
+          wd.material.opacity = S.waterFlowAmt * Math.sin(u * Math.PI) * 0.92;
+        }
+      });
+      DITO.waterPoolMesh.visible = S.waterPoolAmt > 0.05;
+      DITO.waterPoolMesh.scale.set(1, Math.max(0.05, S.waterPoolAmt), 1);
+      DITO.waterPoolMesh.position.y = 0.90 + S.waterPoolAmt * 0.068;
+
+      // Diaphragm upward push + lung compression + pressurized air jet
+      const dp = S.diaphragmPush;
+      DITO.diaphragmMesh.position.y = 0.22 + dp * 0.16;
+      DITO.lungL.scale.set(1 - dp * 0.14, 1 - dp * 0.20, 1 - dp * 0.12);
+      DITO.lungR.scale.set(1 - dp * 0.14, 1 - dp * 0.20, 1 - dp * 0.12);
+      DITO.airJetOrbs.forEach(ao => {
+        ao.visible = dp > 0.20;
+        if (ao.visible) {
+          const u = (ao.userData.phase + t * 2.15) % 1.0;
+          ao.position.set(0, 0.42 + u * 0.72, 0.082);
+          ao.material.opacity = dp * Math.sin(u * Math.PI) * 0.95;
+        }
+      });
+    }
+  }
+
+  // ---- KINETIC ACTION VFX & EXACT ANALYTICAL HEIMLICH WRAP ----
+  if (!isOutroStage) {
+    scene.updateMatrixWorld(true);
+    if (S.rakaHeimlichWrap > 0.05 && RAKA.root.visible) {
+      const fistWorld = new THREE.Vector3(
+        0,
+        0.24 + S.heimlichThrust * 0.09,
+        0.27 - S.heimlichThrust * 0.05
+      ).applyMatrix4(DITO.bodyPivot.matrixWorld);
+
+      RAKA.armL.root.rotation.set(-1.02, 0, 0.16);
+      RAKA.armR.root.rotation.set(-1.02, 0, -0.16);
+      RAKA.root.updateMatrixWorld(true);
+
+      const downAxis = new THREE.Vector3(0, -1, 0);
+      const elbowOrigin = new THREE.Vector3(0, -0.40, 0);
+      [RAKA.armL, RAKA.armR].forEach(arm => {
+        const targetLocal = arm.root.worldToLocal(fistWorld.clone());
+        const diff = targetLocal.sub(elbowOrigin);
+        const distToFist = diff.length();
+        const dir = diff.normalize();
+        arm.forearmPivot.quaternion.setFromUnitVectors(downAxis, dir);
+        arm.forearmPivot.scale.set(1, Math.min(1.28, Math.max(0.95, distToFist / 0.40)), 1);
+      });
+
+      heimlichFist.visible = S.rakaHeimlichWrap > 0.45 && S.xrayAmt < 0.35;
+      heimlichFist.position.copy(fistWorld);
+      heimlichFist.rotation.copy(DITO.root.rotation);
+    } else {
+      RAKA.armL.forearmPivot.scale.set(1, 1, 1);
+      RAKA.armR.forearmPivot.scale.set(1, 1, 1);
+      heimlichFist.visible = false;
+    }
+
+    if (S.backBlowStrike > 0.02) {
+      backBlowRing.visible = true;
+      backBlowRingInner.visible = true;
+      const backPos = new THREE.Vector3(0, 0.60, -0.26).applyMatrix4(DITO.bodyPivot.matrixWorld);
+      const backQuat = DITO.bodyPivot.getWorldQuaternion(new THREE.Quaternion());
+      backBlowRing.position.copy(backPos);
+      backBlowRing.quaternion.copy(backQuat);
+      backBlowRing.scale.setScalar(0.65 + S.backBlowStrike * 1.15);
+      backBlowRing.material.opacity = S.backBlowStrike * 0.92;
+      backBlowRingInner.position.copy(backPos);
+      backBlowRingInner.quaternion.copy(backQuat);
+      backBlowRingInner.scale.setScalar(0.55 + S.backBlowStrike * 0.90);
+      backBlowRingInner.material.opacity = S.backBlowStrike * 0.95;
+    } else {
+      backBlowRing.visible = false;
+      backBlowRingInner.visible = false;
+      backBlowRing.material.opacity = 0;
+      backBlowRingInner.material.opacity = 0;
+    }
+
+    if (S.heimlichThrust > 0.02) {
+      heimlichArrowGroup.visible = true;
+      const bellyPos = new THREE.Vector3(0, 0.20, 0.32).applyMatrix4(DITO.bodyPivot.matrixWorld);
+      heimlichArrowGroup.position.copy(bellyPos);
+      heimlichArrowGroup.rotation.copy(DITO.root.rotation);
+      heimlichArrowGroup.position.y += S.heimlichThrust * 0.16;
+      hShaftMat.opacity = S.heimlichThrust * 0.88;
+      hHeadMat.opacity = S.heimlichThrust * 0.95;
+    } else {
+      heimlichArrowGroup.visible = false;
+      hShaftMat.opacity = 0;
+      hHeadMat.opacity = 0;
+    }
+
+    if (S.ejectArc > 0.05 && S.anatBaksoPop >= 0.65) {
+      ejectedBakso.visible = true;
+      const p = Math.max(0, Math.min(1, S.ejectArc));
+      const mouthWorld = new THREE.Vector3(0, 1.18, 0.36).applyMatrix4(DITO.bodyPivot.matrixWorld);
+      const fwd = new THREE.Vector3(Math.sin(S.ditoRotY), 0, Math.cos(S.ditoRotY));
+      ejectedBakso.position.set(
+        mouthWorld.x + fwd.x * p * 0.72,
+        mouthWorld.y + Math.sin(p * Math.PI) * 0.24 - p * p * 0.36,
+        mouthWorld.z + fwd.z * p * 0.72
+      );
+      ejectedBakso.rotation.x = p * 8.0;
+    } else {
+      ejectedBakso.visible = false;
+    }
+  }
+
+  rig.render(t);
+  updateHUD(t);
+}
+
+/* ============ 7. FIT, PLAYBACK & DETERMINISTIC CAPTURE HOOKS ============ */
+const fit = () => {
+  const s = Math.min(innerWidth / W, innerHeight / H);
+  stage.style.transform = `translate(-50%,-50%) scale(${s})`;
+};
+addEventListener('resize', fit);
+fit();
+
+const audioEl = $('#vo-audio');
+let isPlaying = false;
+const isDeterministicCapture = Q.has('clean') || Q.has('capture');
+
+if (!isDeterministicCapture) {
+  (function frame() {
+    if (!window.THUMB_LOCK) {
+      if (isPlaying && !audioEl.paused) tl.time(audioEl.currentTime, false);
+      render(tl.time());
+    }
+    requestAnimationFrame(frame);
+  })();
+}
+
+$('#btn-play').onclick = () => {
+  if (audioEl.paused) {
+    isPlaying = true;
+    audioEl.play();
+    tl.play(audioEl.currentTime);
+    $('#btn-play').textContent = '⏸ Pause';
+  } else {
+    isPlaying = false;
+    audioEl.pause();
+    tl.pause();
+    $('#btn-play').textContent = '▶ Play Master';
+  }
+};
+
+document.querySelectorAll('#switcher button[data-t]').forEach(btn => {
+  btn.onclick = () => {
+    const t = parseFloat(btn.dataset.t);
+    isPlaying = false;
+    audioEl.pause();
+    audioEl.currentTime = t;
+    tl.pause(t);
+    render(t);
+    $('#btn-play').textContent = '▶ Play Master';
+  };
+});
+
+const seek = (t) => {
+  document.body.classList.add('clean-snap');
+  isPlaying = false;
+  tl.pause();
+  tl.time(t, false);
+  if (gsap.ticker.tick) gsap.ticker.tick();
+  render(t);
+  const gl = renderer.getContext();
+  if (gl && gl.finish) gl.finish();
+  return new Promise((resolve) => {
+    requestAnimationFrame(() => resolve(true));
+  });
+};
+
+window.OPENER = {
+  THREE, tl, DURATION, W, H, seek, S, rig, render, RAKA, DITO,
+  warungGroup, esTehGroup, renderer, scene, camera, ready: false
+};
+
+const avatarImg = $('#outro-avatar-img');
+const avatarReady = avatarImg && avatarImg.decode ? avatarImg.decode().catch(() => {}) : Promise.resolve();
+Promise.all([document.fonts.ready, avatarReady]).then(() => {
+  window.OPENER.ready = true;
+  if (!Q.has('clean')) render(0);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1768 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EP17 - Ganti Oli Motor Matic: Patokan Kilometer atau Patokan Bulan?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="./vendor/gsap.min.js"></script>
+<script type="importmap">
+{"imports":{"three":"./vendor/three.module.js"}}
+</script>
+<style>
+:root{
+  --bg:#090A0D;
+  --t1:#F2F3F7;
+  --t2:#A6ABB8;
+  --t3:#7A8090;
+  --accent:#F5A623;
+  --accent-cold:#5EA8FF;
+  --accent-hot:#F06449;
+  --accent-ok:#34D399;
+  --mineral:#C88A4B;
+  --semi:#F5A623;
+  --full:#34D399;
+  --sans:"Plus Jakarta Sans",system-ui,sans-serif;
+  --display:"Sora",var(--sans);
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+  --glass:
+    linear-gradient(180deg, rgba(36,39,48,0.88) 0%, rgba(19,21,27,0.92) 48%, rgba(12,13,17,0.95) 100%) padding-box,
+    linear-gradient(160deg, rgba(255,255,255,0.34), rgba(255,255,255,0.08) 32%, rgba(255,255,255,0.03) 65%, rgba(245,166,35,0.30)) border-box;
+  --glass-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.12),
+    inset 0 -1px 0 rgba(0,0,0,0.45),
+    0 22px 48px -14px rgba(0,0,0,0.72);
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{
+  width:100%;height:100%;background:var(--bg);overflow:hidden;
+  font-family:var(--sans);color:var(--t1);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+#stage{
+  position:fixed;left:50%;top:50%;width:1080px;height:1920px;
+  transform:translate(-50%,-50%) scale(1);overflow:hidden;
+  background:var(--bg);
+}
+#stage-bg,#gl,#pin-svg,#hud,#vignette{
+  position:absolute;inset:0;width:1080px;height:1920px;
+}
+#stage-bg{z-index:1;display:block}
+#gl{z-index:2;display:block;pointer-events:none}
+#pin-svg{z-index:4;pointer-events:none;overflow:visible}
+#hud{z-index:6;pointer-events:none}
+#vignette{
+  z-index:8;pointer-events:none;
+  background:radial-gradient(ellipse 80% 78% at 50% 46%, transparent 56%, rgba(4,5,8,0.52) 100%);
+}
+
+/* Subtle top chapter indicator (Zero branding, inside portrait safe zone >= 225px) */
+#act-bar{
+  position:absolute;left:56px;top:226px;
+  display:inline-flex;align-items:center;gap:12px;
+  padding:10px 20px;border-radius:999px;
+  border:1px solid transparent;background:var(--glass);box-shadow:var(--glass-shadow);
+  font:600 22px/1 var(--mono);letter-spacing:0.12em;text-transform:uppercase;color:var(--t2);
+  opacity:0;
+}
+#act-bar .dot{
+  width:9px;height:9px;border-radius:50%;background:var(--accent);
+  box-shadow:0 0 12px var(--accent);
+}
+#act-bar b{color:var(--t1);font-weight:700}
+
+/* Metallic sheen display titles (Motion v2 aesthetic) */
+#hero-title{
+  position:absolute;left:52px;right:132px;top:296px;
+  opacity:0;will-change:transform,opacity;
+}
+.disp-kicker{
+  display:inline-flex;align-items:center;gap:12px;
+  font:600 22px/1 var(--mono);letter-spacing:0.18em;text-transform:uppercase;
+  color:var(--t2);margin-bottom:14px;
+}
+.disp-kicker i{width:28px;height:2px;background:linear-gradient(90deg,var(--accent),transparent)}
+.disp-h1{
+  font-family:var(--display);font-weight:600;font-size:74px;
+  line-height:1.06;letter-spacing:-0.038em;
+  background:linear-gradient(180deg,#FFFFFF 18%,#E5E7EE 58%,#9499A8 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 10px 26px rgba(0,0,0,0.65));
+}
+.disp-h1 em{
+  font-style:normal;
+  background:linear-gradient(180deg,#FFE2A8 12%,#F5A623 58%,#B86C0E 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.disp-sub{
+  margin-top:16px;font:500 28px/1.35 var(--sans);color:var(--t2);
+  max-width:780px;
+}
+
+/* 3D Hardware Telemetry Pins (.pin3d from motion v2) */
+.pin3d{
+  position:absolute;left:0;top:0;
+  padding:12px 20px;border-radius:14px;
+  border:1px solid transparent;background:var(--glass);box-shadow:var(--glass-shadow);
+  font:600 25px/1.15 var(--mono);letter-spacing:0.02em;color:var(--t1);
+  white-space:nowrap;opacity:0;will-change:transform,opacity;
+}
+.pin3d small{
+  display:block;margin-top:5px;font:500 22px/1.2 var(--sans);
+  color:var(--t2);letter-spacing:0;
+}
+.pin3d.amber b{color:var(--accent)}
+.pin3d.cold b{color:var(--accent-cold)}
+.pin3d.hot b{color:var(--accent-hot)}
+.pin3d.ok b{color:var(--accent-ok)}
+.pin-line{fill:none;stroke:rgba(255,255,255,0.72);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.pin-dot{stroke:#FFFFFF;stroke-width:2.6}
+
+/* Compact Metric Glass Card (Top-Middle contextual facts for Acts 1-3) */
+#metric-card{
+  position:absolute;left:52px;right:132px;top:300px;
+  padding:22px 26px;border-radius:22px;
+  border:1px solid transparent;background:var(--glass);box-shadow:var(--glass-shadow);
+  display:flex;align-items:center;justify-content:space-between;gap:18px;
+  opacity:0;will-change:transform,opacity;
+}
+.mc-left .mc-k{
+  font:600 20px/1 var(--mono);letter-spacing:0.14em;text-transform:uppercase;color:var(--t3);
+  margin-bottom:8px;
+}
+.mc-left .mc-v{
+  font:700 44px/1.05 var(--display);letter-spacing:-0.03em;color:var(--t1);
+  font-variant-numeric:tabular-nums;
+}
+.mc-left .mc-s{
+  margin-top:6px;font:500 23px/1.25 var(--sans);color:var(--t2);
+}
+.mc-pill{
+  padding:12px 20px;border-radius:14px;
+  font:700 24px/1 var(--mono);font-variant-numeric:tabular-nums;
+  background:rgba(245,166,35,0.14);border:1px solid rgba(245,166,35,0.42);color:var(--accent);
+  white-space:nowrap;
+}
+.mc-pill.cold{background:rgba(94,168,255,0.14);border-color:rgba(94,168,255,0.42);color:var(--accent-cold)}
+.mc-pill.hot{background:rgba(240,100,73,0.16);border-color:rgba(240,100,73,0.48);color:var(--accent-hot)}
+.mc-pill.ok{background:rgba(52,211,153,0.15);border-color:rgba(52,211,153,0.46);color:var(--accent-ok)}
+
+/* ===== HERO OIL COMPARISON MATRIX PANEL (Act 4: 51.1s - 74.2s) ===== */
+#cmp-panel{
+  position:absolute;left:52px;width:896px;top:870px;
+  border-radius:26px;overflow:hidden;
+  border:1px solid transparent;background:var(--glass);box-shadow:var(--glass-shadow);
+  opacity:0;will-change:transform,opacity;
+}
+.cmp-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:18px 28px;border-bottom:1px solid rgba(255,255,255,0.09);
+  background:linear-gradient(180deg,rgba(255,255,255,0.06),transparent);
+}
+.cmp-head-title{
+  display:flex;align-items:center;gap:12px;
+  font:600 23px/1 var(--mono);letter-spacing:0.10em;text-transform:uppercase;color:var(--t1);
+}
+.cmp-head-title i{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.cmp-head-scale{font:500 20px/1 var(--mono);color:var(--t3);font-variant-numeric:tabular-nums}
+
+.cmp-rows{padding:14px 22px 16px;display:flex;flex-direction:column;gap:12px}
+.cmp-row{
+  position:relative;padding:16px 20px;border-radius:18px;
+  background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);
+  transition:none;
+}
+.cmp-row.is-active{
+  background:rgba(255,255,255,0.075);
+  border-color:rgba(255,255,255,0.26);
+  box-shadow:0 10px 26px rgba(0,0,0,0.34);
+}
+.cmp-row.is-dim{opacity:0.36}
+.cmp-top{
+  display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px;
+}
+.cmp-name{
+  display:flex;align-items:center;gap:12px;
+  font:700 28px/1 var(--display);letter-spacing:-0.02em;color:var(--t1);
+}
+.cmp-swatch{width:14px;height:14px;border-radius:4px;display:inline-block}
+.cmp-vals{
+  display:flex;align-items:center;gap:14px;
+  font:700 23px/1 var(--mono);font-variant-numeric:tabular-nums;
+}
+.cmp-km{color:var(--t1)}
+.cmp-mo{
+  padding:6px 12px;border-radius:8px;font-size:20px;
+  background:rgba(255,255,255,0.08);color:var(--t2);
+}
+.cmp-track{
+  position:relative;height:18px;border-radius:9px;
+  background:rgba(255,255,255,0.07);overflow:hidden;
+}
+.cmp-bar{
+  position:absolute;left:0;top:0;bottom:0;border-radius:9px;
+  width:0%;
+}
+.cmp-trim{
+  position:absolute;top:0;bottom:0;right:0;width:0%;
+  background:repeating-linear-gradient(-45deg,rgba(240,100,73,0.92),rgba(240,100,73,0.92) 7px,rgba(190,52,32,0.92) 7px,rgba(190,52,32,0.92) 14px);
+  border-left:2px solid #FFFFFF;
+}
+.cmp-ticks{
+  display:flex;justify-content:space-between;
+  padding:2px 24px 12px;font:500 18px/1 var(--mono);color:var(--t3);
+  font-variant-numeric:tabular-nums;
+}
+#cmp-penalty{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 26px;border-top:1px solid rgba(240,100,73,0.34);
+  background:rgba(240,100,73,0.14);
+  font:600 22px/1.2 var(--mono);color:#FFD6CE;
+  max-height:0;opacity:0;overflow:hidden;
+}
+#cmp-penalty b{color:#FF8B73;font-weight:700}
+
+/* ===== OIL CHANGE COMPARISON BAR PANEL (74.3s - 80.6s) ===== */
+#oilchange-panel{
+  position:absolute;left:52px;width:896px;top:986px;
+  padding:24px 26px;border-radius:26px;
+  border:1px solid transparent;background:var(--glass);box-shadow:var(--glass-shadow);
+  opacity:0;will-change:transform,opacity;
+}
+.oc-head{
+  display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;
+}
+.oc-title{font:700 26px/1.1 var(--display);color:var(--t1);letter-spacing:-0.02em}
+.oc-badge{
+  padding:8px 14px;border-radius:10px;
+  font:700 20px/1 var(--mono);background:rgba(240,100,73,0.16);
+  border:1px solid rgba(240,100,73,0.5);color:var(--accent-hot);
+}
+.oc-bar-row{margin-bottom:18px}
+.oc-bar-row:last-child{margin-bottom:0}
+.oc-bar-lbl{
+  display:flex;justify-content:space-between;margin-bottom:8px;
+  font:600 22px/1 var(--sans);color:var(--t2);
+}
+.oc-bar-lbl b{font-family:var(--mono);color:var(--t1);font-variant-numeric:tabular-nums}
+.oc-track{height:22px;border-radius:11px;background:rgba(255,255,255,0.07);overflow:hidden;position:relative}
+.oc-fill{height:100%;border-radius:11px;width:0%}
+
+/* ===== CLOSING QUESTION CARD (86.4s - 94.8s, Zero branding) ===== */
+#ask-card{
+  position:absolute;left:52px;width:896px;top:1020px;
+  padding:26px 28px;border-radius:26px;
+  border:1px solid transparent;background:var(--glass);box-shadow:var(--glass-shadow);
+  text-align:left;opacity:0;will-change:transform,opacity;
+}
+.ask-k{
+  font:600 20px/1 var(--mono);letter-spacing:0.16em;text-transform:uppercase;
+  color:var(--accent);margin-bottom:10px;
+}
+.ask-q{
+  font:600 38px/1.2 var(--display);letter-spacing:-0.03em;color:var(--t1);
+  margin-bottom:20px;
+}
+.ask-chips{display:flex;gap:12px;flex-wrap:wrap}
+.ask-chip{
+  padding:11px 20px;border-radius:12px;
+  background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);
+  font:600 23px/1 var(--mono);color:var(--t1);
+}
+
+/* ===== CLEAN MODERN LOWER-THIRD SUBTITLES (Safe Zone >= 435px from bottom) ===== */
+#sub-wrap{
+  position:absolute;left:52px;width:896px;bottom:438px;
+  display:flex;justify-content:center;pointer-events:none;
+}
+#sub-card{
+  max-width:880px;padding:15px 28px 17px;border-radius:20px;
+  background:rgba(10,11,16,0.74);
+  border:1px solid rgba(255,255,255,0.12);
+  box-shadow:0 16px 34px rgba(0,0,0,0.52);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  color:#F7F8FC;font:600 40px/1.26 var(--sans);letter-spacing:-0.015em;
+  text-align:center;text-wrap:balance;
+  opacity:0;
+}
+#sub-card .hl{color:var(--accent);font-weight:700}
+#sub-card .hl-cold{color:var(--accent-cold);font-weight:700}
+#sub-card .hl-hot{color:var(--accent-hot);font-weight:700}
+#sub-card .hl-ok{color:var(--accent-ok);font-weight:700}
+
+/* Debug scrub bar (only shown with ?debug=1) */
+#debug-bar{
+  position:fixed;left:16px;right:16px;bottom:14px;z-index:99;
+  display:none;align-items:center;gap:12px;padding:10px 16px;
+  border-radius:14px;background:rgba(12,13,18,0.92);border:1px solid rgba(255,255,255,0.16);
+  font:600 14px/1 var(--mono);color:#E5E7EB;
+}
+body.debug-mode #debug-bar{display:flex}
+#debug-bar button{
+  padding:6px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);
+  background:rgba(255,255,255,0.08);color:#FFF;cursor:pointer;font:inherit;
+}
+#debug-range{flex:1;accent-color:var(--accent)}
+
+/* Safe zone inspection overlay (?safe=1) */
+#safe-guides{position:absolute;inset:0;z-index:50;pointer-events:none;display:none}
+body.show-safe #safe-guides{display:block}
+.safe-band{
+  position:absolute;background:rgba(240,64,90,0.24);
+  display:flex;align-items:center;justify-content:center;
+  font:700 22px/1 var(--mono);color:rgba(255,220,225,0.9);letter-spacing:0.08em;
+}
+.safe-top{left:0;right:0;top:0;height:220px;border-bottom:2px dashed rgba(255,120,140,0.7)}
+.safe-bottom{left:0;right:0;bottom:0;height:420px;border-top:2px dashed rgba(255,120,140,0.7)}
+.safe-right{right:0;top:220px;bottom:420px;width:110px;border-left:2px dashed rgba(255,120,140,0.7);writing-mode:vertical-rl}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="stage-bg" width="1080" height="1920"></canvas>
+  <canvas id="gl" width="1080" height="1920"></canvas>
+  <svg id="pin-svg" viewBox="0 0 1080 1920">
+    <path id="pin-line-1" class="pin-line" d="" opacity="0"></path>
+    <circle id="pin-dot-1" class="pin-dot" cx="0" cy="0" r="6" fill="#F5A623" opacity="0"></circle>
+    <path id="pin-line-2" class="pin-line" d="" opacity="0"></path>
+    <circle id="pin-dot-2" class="pin-dot" cx="0" cy="0" r="6" fill="#5EA8FF" opacity="0"></circle>
+    <path id="pin-line-3" class="pin-line" d="" opacity="0"></path>
+    <circle id="pin-dot-3" class="pin-dot" cx="0" cy="0" r="6" fill="#F06449" opacity="0"></circle>
+  </svg>
+
+  <div id="hud">
+    <div id="act-bar"><span class="dot" id="act-dot"></span><b id="act-num">01</b><span id="act-name">PRINSIP UTAMA</span></div>
+
+    <div id="hero-title">
+      <div class="disp-kicker"><i></i><span id="ht-kicker">PANDUAN OLI MATIC</span></div>
+      <h1 class="disp-h1" id="ht-main">Kilometer atau <em>Bulan?</em></h1>
+      <div class="disp-sub" id="ht-sub">Ikut mana yang tercapai lebih dulu</div>
+    </div>
+
+    <div id="metric-card">
+      <div class="mc-left">
+        <div class="mc-k" id="mc-k">KONDISI RUTE</div>
+        <div class="mc-v" id="mc-v">&lt; 5 KM / HARI</div>
+        <div class="mc-s" id="mc-s">2 bulan baru 1.000 km</div>
+      </div>
+      <div class="mc-pill" id="mc-pill">BELUM OPTIMAL</div>
+    </div>
+
+    <!-- 3D-Projected Telemetry Pins -->
+    <div class="pin3d amber" id="pin-1"><b>PIN 1</b><small>Detail</small></div>
+    <div class="pin3d cold" id="pin-2"><b>PIN 2</b><small>Detail</small></div>
+    <div class="pin3d hot" id="pin-3"><b>PIN 3</b><small>Detail</small></div>
+
+    <!-- HERO OIL COMPARISON MATRIX (Act 4) -->
+    <div id="cmp-panel">
+      <div class="cmp-head">
+        <div class="cmp-head-title"><i></i><span>KOMPARASI INTERVAL OLI MATIC</span></div>
+        <div class="cmp-head-scale">SKALA 0 – 5.000 KM</div>
+      </div>
+      <div class="cmp-rows">
+        <div class="cmp-row" id="row-mineral">
+          <div class="cmp-top">
+            <div class="cmp-name"><span class="cmp-swatch" style="background:#C88A4B"></span>Oli Mineral</div>
+            <div class="cmp-vals"><span class="cmp-km">1.500–2.000 km</span><span class="cmp-mo">Maks 2 Bln</span></div>
+          </div>
+          <div class="cmp-track">
+            <div class="cmp-bar" id="bar-mineral" style="background:linear-gradient(90deg,#8C5824,#C88A4B)">
+              <div class="cmp-trim" id="trim-mineral"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cmp-row" id="row-semi">
+          <div class="cmp-top">
+            <div class="cmp-name"><span class="cmp-swatch" style="background:#F5A623"></span>Semi-Sintetik</div>
+            <div class="cmp-vals"><span class="cmp-km">2.500–3.000 km</span><span class="cmp-mo">2–3 Bln</span></div>
+          </div>
+          <div class="cmp-track">
+            <div class="cmp-bar" id="bar-semi" style="background:linear-gradient(90deg,#B8730E,#F5A623)">
+              <div class="cmp-trim" id="trim-semi"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cmp-row" id="row-full">
+          <div class="cmp-top">
+            <div class="cmp-name"><span class="cmp-swatch" style="background:#34D399"></span>Full Sintetik</div>
+            <div class="cmp-vals"><span class="cmp-km">3.500–5.000 km</span><span class="cmp-mo">4–6 Bln</span></div>
+          </div>
+          <div class="cmp-track">
+            <div class="cmp-bar" id="bar-full" style="background:linear-gradient(90deg,#15805D,#34D399)">
+              <div class="cmp-trim" id="trim-full"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="cmp-ticks"><span>0</span><span>1.000</span><span>2.000</span><span>3.000</span><span>4.000</span><span>5.000 km</span></div>
+      <div id="cmp-penalty"><span>RUTE MACET / &lt; 5 KM</span><b>PERCEPAT -500 KM · ATAU TIAP 2 BULAN</b></div>
+    </div>
+
+    <!-- OIL CHANGE COMPARISON PANEL -->
+    <div id="oilchange-panel">
+      <div class="oc-head">
+        <div class="oc-title">Indikator OIL CHANGE vs Batas Aman</div>
+        <div class="oc-badge">JANGAN TUNGGU NYALA</div>
+      </div>
+      <div class="oc-bar-row">
+        <div class="oc-bar-lbl"><span>Batas Aman Harian / Macet</span><b>1.500 – 3.000 km</b></div>
+        <div class="oc-track"><div class="oc-fill" id="oc-safe" style="background:linear-gradient(90deg,#15805D,#34D399)"></div></div>
+      </div>
+      <div class="oc-bar-row">
+        <div class="oc-bar-lbl"><span>Setting Lampu Pabrik (OIL CHANGE)</span><b>4.000 – 6.000 km</b></div>
+        <div class="oc-track"><div class="oc-fill" id="oc-factory" style="background:linear-gradient(90deg,#B83A26,#F06449)"></div></div>
+      </div>
+    </div>
+
+    <!-- CLOSING QUESTION CARD -->
+    <div id="ask-card">
+      <div class="ask-k">TULIS DI KOMENTAR</div>
+      <div class="ask-q">Di motormu pakai oli apa &amp; ganti tiap berapa km atau bulan?</div>
+      <div class="ask-chips">
+        <span class="ask-chip">Mineral</span>
+        <span class="ask-chip">Semi-Sintetik</span>
+        <span class="ask-chip">Full Sintetik</span>
+      </div>
+    </div>
+
+    <!-- CLEAN MODERN SUBTITLES -->
+    <div id="sub-wrap"><div id="sub-card"></div></div>
+  </div>
+
+  <div id="vignette"></div>
+
+  <div id="safe-guides">
+    <div class="safe-band safe-top">TOP APP CHROME (220px)</div>
+    <div class="safe-band safe-right">RIGHT ICONS</div>
+    <div class="safe-band safe-bottom">BOTTOM APP CHROME (420px)</div>
+  </div>
+</div>
+
+<audio id="vo-audio" src="./audio_ep17_master.mp3" preload="auto"></audio>
+<div id="debug-bar">
+  <button id="btn-play">Play</button>
+  <input id="debug-range" type="range" min="0" max="95.6" step="0.05" value="0">
+  <span id="debug-time">00.00 / 95.60s</span>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
+import { GLTFLoader } from './vendor/GLTFLoader.js';
+import { RoomEnvironment } from './vendor/RoomEnvironment.js';
+
+const W = 1080, H = 1920, DURATION = 95.60;
+const Q = new URLSearchParams(location.search);
+const IS_CAPTURE = Q.has('clean') || Q.has('capture');
+if (Q.has('debug')) document.body.classList.add('debug-mode');
+if (Q.has('safe')) document.body.classList.add('show-safe');
+const $ = (s) => document.querySelector(s);
+
+function fitStage() {
+  const s = IS_CAPTURE ? 1 : Math.min(window.innerWidth / W, window.innerHeight / H);
+  $('#stage').style.transform = `translate(-50%,-50%) scale(${s.toFixed(4)})`;
+}
+fitStage();
+window.addEventListener('resize', fitStage);
+
+/* ============================================================================
+   1. MOTION V2 LIT DARK-GRAPHITE WEBGL2 SHADER STAGE (Inline from D:\motion v2)
+   ============================================================================ */
+function createBackdrop(canvas) {
+  const gl = canvas.getContext('webgl2', { antialias: false, preserveDrawingBuffer: true });
+  if (!gl) return { render() {} };
+  const VERT = `#version 300 es
+  in vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
+  const FRAG = `#version 300 es
+  precision highp float;
+  uniform vec2 uRes; uniform float uT; uniform vec2 uLight; uniform float uGlow; uniform vec3 uTint;
+  uniform float uFloor; uniform float uHorizon; uniform vec2 uCam; uniform vec2 uPulse;
+  uniform float uFlash; uniform float uStreak; uniform float uSilk;
+  out vec4 o;
+  float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+  float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3. - 2.*f);
+    return mix(mix(hash(i), hash(i + vec2(1,0)), f.x), mix(hash(i + vec2(0,1)), hash(i + vec2(1,1)), f.x), f.y); }
+  float fbm(vec2 p){ float a = .5, s = 0.; for(int i = 0; i < 5; i++){ s += a * noise(p); p = p * 2.03 + vec2(17.1, 9.2); a *= .5; } return s; }
+  void main(){
+    vec2 uv = gl_FragCoord.xy / uRes;
+    vec2 p = (gl_FragCoord.xy - .5 * uRes) / uRes.y;
+    vec2 L = (uLight - .5) * vec2(uRes.x / uRes.y, 1.);
+    float d = length(p - L);
+    vec3 tint = uTint;
+    vec3 col = mix(vec3(.032, .034, .040), vec3(.056, .060, .072), uv.y);
+
+    vec2 q = p * 1.4 + uCam * .16; float t = uT * .06;
+    vec2 w = vec2(fbm(q + vec2(t, -t * .7)), fbm(q + vec2(5.2 - t * .5, 1.3 + t)));
+    float s = fbm(q * 1.2 + 2.2 * w + vec2(0., t));
+    float bands = smoothstep(.22, .94, s);
+    float ridge = pow(1. - abs(2. * fbm(q * 2.1 + 3.0 * w) - 1.), 7.);
+    float fall = exp(-d * d * 1.5);
+    col += tint * (bands * .055 + ridge * .11) * uSilk * (.22 + fall);
+
+    col += tint * uGlow * (.18 * exp(-d * d * 6.0) + .068 * exp(-d * d * 1.3));
+    col += mix(tint, vec3(1.), .35) * uGlow * .11 * exp(-pow((p.y - L.y) * 28., 2.)) * exp(-pow((p.x - L.x) * .85, 2.));
+
+    float below = uHorizon - p.y;
+    if (uFloor > 0. && below > 0.) {
+      float z = 1. / below;
+      vec2 g = vec2((p.x + uCam.x * .4) * z * .85, z * .85 + uT * .11);
+      vec2 fw = fwidth(g) * 1.2;
+      vec2 a = smoothstep(fw, vec2(0.), abs(fract(g) - .5) - (.5 - fw));
+      float lines = 1. - min(a.x, a.y);
+      float fade = exp(-z * .18) * smoothstep(0., .05, below);
+      col += mix(tint, vec3(1.), .48) * lines * fade * .09 * uFloor;
+      col += tint * uFloor * uGlow * .14 * exp(-pow((p.x - L.x) * 1.5, 2.)) * exp(-below * 3.2) * smoothstep(0., .02, below);
+    }
+    col += mix(tint, vec3(1.), .4) * uFloor * .04 * exp(-pow(below * 46., 2.));
+
+    for (int i = 0; i < 22; i++) {
+      float fi = float(i);
+      vec2 c = vec2(hash(vec2(fi, 1.7)), hash(vec2(fi, 9.3)));
+      float depth = .3 + hash(vec2(fi, 4.1));
+      vec2 pos = fract(c + vec2(.010, .018) * uT * depth + uCam * .04 * depth) - .5;
+      pos.x *= uRes.x / uRes.y; pos *= 1.15;
+      float r = mix(.0035, .016, hash(vec2(fi, 6.6)) * hash(vec2(fi, 2.2)));
+      float disc = smoothstep(r, r * .45, length(p - pos));
+      float tw = .55 + .45 * sin(uT * (.6 + depth) + fi * 2.4);
+      col += mix(tint, vec3(1.), .4) * disc * tw * .045 * (.4 + 2.0 * exp(-length(pos - L) * 2.2)) * uSilk;
+    }
+
+    col += (tint * .75 + .25) * exp(-pow((d - uPulse.x) * 24., 2.)) * uPulse.y;
+    float sl = pow(noise(vec2(p.y * 46., uT * 7.)), 11.) + .6 * pow(noise(vec2(p.y * 150. + 9., uT * 11.)), 14.);
+    col += mix(tint, vec3(1.), .5) * uStreak * sl * .75 * exp(-pow((p.x - L.x) * 1.5, 2.));
+    col += vec3(1., .93, .78) * uFlash * (.10 + .70 * exp(-d * d * 3.4));
+    col *= 1. - .64 * smoothstep(.38, 1.12, length(p * vec2(.85, 1.)));
+    col += (hash(gl_FragCoord.xy + fract(uT) * 91.7) - .5) * 1.5 / 255.;
+    o = vec4(col, 1.);
+  }`;
+  const compile = (type, src) => {
+    const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+    return sh;
+  };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, compile(gl.VERTEX_SHADER, VERT));
+  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FRAG));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+  const at = gl.getAttribLocation(prog, 'p');
+  gl.enableVertexAttribArray(at);
+  gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
+  const loc = Object.fromEntries(
+    ['uRes','uT','uLight','uGlow','uTint','uFloor','uHorizon','uCam','uPulse','uFlash','uStreak','uSilk']
+      .map(n => [n, gl.getUniformLocation(prog, n)])
+  );
+  gl.viewport(0, 0, canvas.width, canvas.height);
+  return {
+    render(b) {
+      gl.uniform2f(loc.uRes, canvas.width, canvas.height);
+      gl.uniform1f(loc.uT, b.t);
+      gl.uniform2f(loc.uLight, b.lx, b.ly);
+      gl.uniform1f(loc.uGlow, b.glow);
+      gl.uniform3f(loc.uTint, b.r, b.g, b.b);
+      gl.uniform1f(loc.uFloor, b.floor);
+      gl.uniform1f(loc.uHorizon, b.horizon);
+      gl.uniform2f(loc.uCam, b.camx, b.camy);
+      gl.uniform2f(loc.uPulse, b.pr, b.ps);
+      gl.uniform1f(loc.uFlash, b.flash);
+      gl.uniform1f(loc.uStreak, b.streak);
+      gl.uniform1f(loc.uSilk, b.silk);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+  };
+}
+const backdrop = createBackdrop($('#stage-bg'));
+
+/* ============================================================================
+   2. THREE.JS r161 REALISTIC PBR STUDIO ENGINE (Zero Cartoon, blur: 0.0)
+   ============================================================================ */
+const renderer = new THREE.WebGLRenderer({
+  canvas: $('#gl'), antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: 'high-performance'
+});
+renderer.setSize(W, H, false);
+renderer.setPixelRatio(1);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.18;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+const roomEnv = new RoomEnvironment(renderer);
+scene.environment = pmrem.fromScene(roomEnv, 0.035).texture;
+scene.environmentIntensity = 1.05;
+roomEnv.dispose();
+pmrem.dispose();
+
+const camera = new THREE.PerspectiveCamera(28, W / H, 0.06, 120);
+
+const hemi = new THREE.HemisphereLight(0xE8F0FF, 0x161822, 0.85);
+scene.add(hemi);
+
+const keyLight = new THREE.DirectionalLight(0xFFF6EA, 2.3);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(2048, 2048);
+keyLight.shadow.camera.near = 1; keyLight.shadow.camera.far = 30;
+keyLight.shadow.camera.left = -6; keyLight.shadow.camera.right = 6;
+keyLight.shadow.camera.top = 6; keyLight.shadow.camera.bottom = -6;
+keyLight.shadow.bias = -0.0005; keyLight.shadow.normalBias = 0.02;
+scene.add(keyLight, keyLight.target);
+
+const rimWarm = new THREE.SpotLight(0xF5A623, 7.5, 22, Math.PI * 0.36, 0.65, 1.3);
+const rimCool = new THREE.SpotLight(0x7CC4FF, 5.5, 22, Math.PI * 0.38, 0.65, 1.3);
+scene.add(rimWarm, rimWarm.target, rimCool, rimCool.target);
+
+/* --- Procedural Brushed Metal / Cast Aluminum / Knurl Textures --- */
+function makeBrushedMetalMap(base = 175, grain = 26) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = `rgb(${base},${base},${base})`; ctx.fillRect(0, 0, 256, 256);
+  let s = 1701;
+  const rnd = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+  for (let y = 0; y < 256; y++) {
+    const v = Math.max(0, Math.min(255, base + Math.round((rnd() - 0.5) * grain)));
+    ctx.fillStyle = `rgba(${v},${v},${v},0.42)`;
+    ctx.fillRect(0, y, 256, 1);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(2, 2);
+  return tex;
+}
+const brushedTex = makeBrushedMetalMap(182, 34);
+
+const MAT = {
+  castAlu: new THREE.MeshStandardMaterial({ color: 0x8F96A3, metalness: 0.78, roughness: 0.42, bumpMap: brushedTex, bumpScale: 0.012 }),
+  steelDark: new THREE.MeshStandardMaterial({ color: 0x2B303A, metalness: 0.85, roughness: 0.34, bumpMap: brushedTex, bumpScale: 0.008 }),
+  pistonSteel: new THREE.MeshStandardMaterial({ color: 0xD2D7E0, metalness: 0.92, roughness: 0.22, bumpMap: brushedTex, bumpScale: 0.006 }),
+  chrome: new THREE.MeshStandardMaterial({ color: 0xF3F5F9, metalness: 0.98, roughness: 0.08 }),
+  brass: new THREE.MeshStandardMaterial({ color: 0xCFA054, metalness: 0.88, roughness: 0.26 }),
+  rubber: new THREE.MeshStandardMaterial({ color: 0x16181E, metalness: 0.05, roughness: 0.86 }),
+  plinth: new THREE.MeshPhysicalMaterial({ color: 0x151820, metalness: 0.22, roughness: 0.24, clearcoat: 0.55, clearcoatRoughness: 0.22 }),
+  glassWall: new THREE.MeshPhysicalMaterial({
+    color: 0xEEF4FF, metalness: 0.02, roughness: 0.06,
+    transparent: true, opacity: 0.24, clearcoat: 1.0, clearcoatRoughness: 0.04,
+    depthWrite: false, side: THREE.DoubleSide
+  }),
+  ceramic: new THREE.MeshStandardMaterial({ color: 0xECEEF2, metalness: 0.04, roughness: 0.28 })
+};
+
+/* ============================================================================
+   SET 0 (X = 0): REALISTIC HONDA VARIO 150 (motor_hero.glb) + TRAFFIC DEPTH
+   ============================================================================ */
+const set0 = new THREE.Group();
+scene.add(set0);
+
+const floor0 = new THREE.Mesh(new THREE.CylinderGeometry(7.2, 7.2, 0.08, 64), MAT.plinth);
+floor0.position.set(0, -0.04, 0);
+floor0.receiveShadow = true;
+set0.add(floor0);
+
+const motorRoot = new THREE.Group();
+set0.add(motorRoot);
+
+// Background traffic red brake-light bokeh pairs (visible during Act 3 macet)
+const trafficGroup = new THREE.Group();
+trafficGroup.visible = false;
+set0.add(trafficGroup);
+const tailMat = new THREE.MeshStandardMaterial({ color: 0xFF2E2E, emissive: 0xFF1F1F, emissiveIntensity: 3.4, roughness: 0.2 });
+const tailHaloMat = new THREE.MeshBasicMaterial({ color: 0xFF3A2E, transparent: true, opacity: 0.22, depthWrite: false });
+[[-1.8, 0.85, -3.6], [1.9, 0.95, -4.4], [-0.4, 1.05, -5.8], [2.5, 0.88, -6.4]].forEach(([tx, ty, tz]) => {
+  [-0.45, 0.45].forEach(dx => {
+    const bulb = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.09, 0.04), tailMat);
+    bulb.position.set(tx + dx, ty, tz);
+    const halo = new THREE.Mesh(new THREE.CircleGeometry(0.32, 24), tailHaloMat);
+    halo.position.set(tx + dx, ty, tz + 0.03);
+    trafficGroup.add(bulb, halo);
+  });
+});
+
+let heroBike = null;
+const loader = new GLTFLoader();
+window.__ep17Ready = new Promise((resolve) => {
+  loader.load('./blender_pipeline/assets/motor_hero.glb', (gltf) => {
+    heroBike = gltf.scene;
+    const box = new THREE.Box3().setFromObject(heroBike);
+    const size = new THREE.Vector3(), center = new THREE.Vector3();
+    box.getSize(size); box.getCenter(center);
+    const maxDim = Math.max(size.x, size.y, size.z) || 1;
+    const sc = 2.05 / maxDim;
+    heroBike.scale.setScalar(sc);
+    heroBike.position.set(-center.x * sc, -box.min.y * sc, -center.z * sc);
+
+    // Modern realistic satin gunmetal titanium & brushed silver automotive finish (Zero pink/brand paint!)
+    heroBike.traverse((ch) => {
+      if (!ch.isMesh) return;
+      ch.castShadow = true; ch.receiveShadow = true;
+      const mats = Array.isArray(ch.material) ? ch.material : [ch.material];
+      mats.forEach((m) => {
+        if (!m) return;
+        // Strip pink/colored vertex or albedo tint cleanly
+        const c = m.color ? m.color.clone() : new THREE.Color(0x888888);
+        const hsl = { h: 0, s: 0, l: 0 };
+        c.getHSL(hsl);
+        if (m.map && hsl.l > 0.25) {
+          // Neutralize textured pink body fairings by desaturating into dark titanium tint
+          m.color.setHex(0x4A5260);
+          if ('metalness' in m) m.metalness = 0.62;
+          if ('roughness' in m) m.roughness = 0.26;
+        } else if (hsl.l < 0.20) {
+          // Deep matte charcoal for tires, seat, inner plastics
+          m.color.setHex(0x181B22);
+          if ('metalness' in m) m.metalness = 0.08;
+          if ('roughness' in m) m.roughness = 0.72;
+        } else if (hsl.s > 0.14) {
+          // Any colored fairing (pink, magenta, orange, blue, red) -> Satin Gunmetal Graphite
+          m.color.setHex(0x363D4A);
+          if ('metalness' in m) m.metalness = 0.74;
+          if ('roughness' in m) m.roughness = 0.22;
+        } else if (hsl.l > 0.68) {
+          // Brushed titanium silver trim & alloy wheels
+          m.color.setHex(0xCBD2DE);
+          if ('metalness' in m) m.metalness = 0.62;
+          if ('roughness' in m) m.roughness = 0.20;
+        } else {
+          // Mid dark metallic engine/fork components
+          m.color.setHex(0x2E3440);
+          if ('metalness' in m) m.metalness = 0.68;
+          if ('roughness' in m) m.roughness = 0.30;
+        }
+        if (m.isMeshPhysicalMaterial) { m.clearcoat = 0.88; m.clearcoatRoughness = 0.12; }
+      });
+    });
+    motorRoot.add(heroBike);
+    resolve(true);
+  }, undefined, () => resolve(false));
+});
+
+const anchBikeDash = new THREE.Object3D(); anchBikeDash.position.set(0.35, 1.05, 0.25); set0.add(anchBikeDash);
+const anchBikeEngine = new THREE.Object3D(); anchBikeEngine.position.set(-0.25, 0.42, 0.15); set0.add(anchBikeEngine);
+
+/* ============================================================================
+   SET 1 (X = 22): REALISTIC CUTAWAY 4-STROKE ENGINE + GLASS OIL SUMP + BEAKER
+   ============================================================================ */
+const set1 = new THREE.Group();
+set1.position.set(22, 0, 0);
+scene.add(set1);
+
+const engineFloor = new THREE.Mesh(new THREE.CylinderGeometry(5.5, 5.5, 0.08, 64), MAT.plinth);
+engineFloor.position.set(0, -0.04, 0);
+engineFloor.receiveShadow = true;
+set1.add(engineFloor);
+
+const engineRoot = new THREE.Group();
+engineRoot.position.set(0, 1.15, 0);
+set1.add(engineRoot);
+
+// Cast-aluminum cutaway cylinder barrel (open front 140 deg)
+const barrelGeo = new THREE.CylinderGeometry(0.76, 0.76, 1.65, 48, 1, false, Math.PI * 0.38, Math.PI * 1.24);
+const barrel = new THREE.Mesh(barrelGeo, MAT.castAlu);
+barrel.position.y = 0.78;
+barrel.castShadow = true;
+engineRoot.add(barrel);
+
+// Inner machined steel liner
+const linerGeo = new THREE.CylinderGeometry(0.58, 0.58, 1.62, 48, 1, true, Math.PI * 0.36, Math.PI * 1.28);
+const liner = new THREE.Mesh(linerGeo, MAT.steelDark);
+liner.material = MAT.steelDark.clone();
+liner.material.side = THREE.DoubleSide;
+liner.position.y = 0.78;
+engineRoot.add(liner);
+
+// 7 Machined cooling fins around rear/sides
+for (let i = 0; i < 7; i++) {
+  const finGeo = new THREE.CylinderGeometry(0.95, 0.95, 0.055, 48, 1, false, Math.PI * 0.38, Math.PI * 1.24);
+  const fin = new THREE.Mesh(finGeo, MAT.castAlu);
+  fin.position.y = 0.12 + i * 0.22;
+  fin.castShadow = true;
+  engineRoot.add(fin);
+}
+
+// Cylinder Head + Valves + Helical Chrome Valve Springs + Spark Plug
+const headBlock = new THREE.Mesh(new RoundedBoxGeometry(1.72, 0.44, 1.48, 4, 0.08), MAT.castAlu);
+headBlock.position.set(0, 1.82, -0.14);
+engineRoot.add(headBlock);
+
+function makeSpring(r, h, turns, tubeR, mat) {
+  const pts = [];
+  for (let i = 0; i <= 80; i++) {
+    const u = i / 80, a = u * turns * Math.PI * 2;
+    pts.push(new THREE.Vector3(Math.cos(a) * r, u * h, Math.sin(a) * r));
+  }
+  return new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 96, tubeR, 10, false), mat);
+}
+[-0.30, 0.30].forEach(vx => {
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.62, 16), MAT.chrome);
+  stem.position.set(vx, 1.88, 0.12);
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.13, 0.05, 24), MAT.pistonSteel);
+  disc.position.set(vx, 1.58, 0.12);
+  const spr = makeSpring(0.11, 0.44, 5.5, 0.022, MAT.chrome);
+  spr.position.set(vx, 1.72, 0.12);
+  engineRoot.add(stem, disc, spr);
+});
+const plugIns = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.082, 0.38, 20), MAT.ceramic);
+plugIns.position.set(0, 2.18, 0.05);
+const plugHex = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.12, 6), MAT.chrome);
+plugHex.position.set(0, 2.02, 0.05);
+engineRoot.add(plugIns, plugHex);
+
+// Reciprocating Piston + 3 Piston Rings + Con-Rod + Counterweighted Crankshaft
+const pistonGroup = new THREE.Group();
+const pistonBody = new THREE.Mesh(new THREE.CylinderGeometry(0.555, 0.555, 0.56, 40), MAT.pistonSteel);
+pistonGroup.add(pistonBody);
+[0.18, 0.10, 0.02].forEach(ry => {
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.558, 0.018, 10, 48), MAT.steelDark);
+  ring.rotation.x = Math.PI / 2; ring.position.y = ry;
+  pistonGroup.add(ring);
+});
+const wristPin = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.84, 20), MAT.chrome);
+wristPin.rotation.x = Math.PI / 2; wristPin.position.y = -0.06;
+pistonGroup.add(wristPin);
+engineRoot.add(pistonGroup);
+
+const crankPivot = new THREE.Group();
+crankPivot.position.set(0, -0.36, 0);
+engineRoot.add(crankPivot);
+const crankWeb1 = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.13, 36), MAT.steelDark);
+crankWeb1.rotation.x = Math.PI / 2; crankWeb1.position.z = -0.22;
+const crankWeb2 = crankWeb1.clone(); crankWeb2.position.z = 0.22;
+const crankPin = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 0.56, 20), MAT.chrome);
+crankPin.rotation.x = Math.PI / 2; crankPin.position.set(0, 0.28, 0);
+crankPivot.add(crankWeb1, crankWeb2, crankPin);
+
+const conRod = new THREE.Mesh(new RoundedBoxGeometry(0.14, 1.05, 0.14, 3, 0.03), MAT.pistonSteel);
+engineRoot.add(conRod);
+
+// Transparent Borosilicate Glass Oil Sump + Dynamic Oil Fluid
+const sumpWall = new THREE.Mesh(new RoundedBoxGeometry(1.96, 1.08, 1.44, 4, 0.14), MAT.glassWall);
+sumpWall.position.set(0, -0.58, 0);
+engineRoot.add(sumpWall);
+
+const sumpBase = new THREE.Mesh(new RoundedBoxGeometry(2.04, 0.12, 1.52, 3, 0.04), MAT.steelDark);
+sumpBase.position.set(0, -1.14, 0);
+engineRoot.add(sumpBase);
+
+const oilFluidMat = new THREE.MeshPhysicalMaterial({
+  color: 0xF5A623, roughness: 0.12, metalness: 0.04, clearcoat: 0.9, clearcoatRoughness: 0.08,
+  transparent: true, opacity: 0.86
+});
+const oilFluid = new THREE.Mesh(new RoundedBoxGeometry(1.84, 0.62, 1.32, 3, 0.08), oilFluidMat);
+oilFluid.position.set(0, -0.78, 0);
+engineRoot.add(oilFluid);
+
+// Animated Condensation (Water) & Fuel Droplets falling into Sump (Act 2)
+const dropGroup = new THREE.Group();
+engineRoot.add(dropGroup);
+const waterDropMat = new THREE.MeshPhysicalMaterial({ color: 0x7BC4FF, roughness: 0.05, clearcoat: 1.0, transparent: true, opacity: 0.88 });
+const fuelDropMat = new THREE.MeshPhysicalMaterial({ color: 0xFFE08A, roughness: 0.08, clearcoat: 0.9, transparent: true, opacity: 0.82 });
+const drops = [];
+for (let i = 0; i < 18; i++) {
+  const isWater = i % 2 === 0;
+  const d = new THREE.Mesh(new THREE.SphereGeometry(0.048 + (i % 3) * 0.012, 14, 14), isWater ? waterDropMat : fuelDropMat);
+  const angle = (i / 18) * Math.PI * 2;
+  const rad = 0.25 + (i % 4) * 0.16;
+  d.userData = { bx: Math.cos(angle) * rad, bz: Math.sin(angle) * rad * 0.7, phase: (i * 0.19) % 1 };
+  dropGroup.add(d);
+  drops.push(d);
+}
+
+// Micro Friction Sparks (Act 3 Overheat/Degraded oil)
+const sparkGroup = new THREE.Group();
+engineRoot.add(sparkGroup);
+const sparkMat = new THREE.MeshBasicMaterial({ color: 0xFF7B42, transparent: true, opacity: 0 });
+const sparks = [];
+for (let i = 0; i < 14; i++) {
+  const sp = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.11, 0.03), sparkMat);
+  sp.userData = { sx: (i % 2 === 0 ? -0.56 : 0.56), sy: 0.35 + (i % 5) * 0.22, sz: 0.22 + (i % 3) * 0.08, ph: i * 0.7 };
+  sparkGroup.add(sp);
+  sparks.push(sp);
+}
+
+// Closed Matic Thermal Shroud (glows thermal red-orange during Act 3 macet)
+const shroudMat = new THREE.MeshPhysicalMaterial({
+  color: 0x242834, emissive: 0xE84122, emissiveIntensity: 0.0,
+  roughness: 0.42, metalness: 0.18, transparent: true, opacity: 0.0, side: THREE.DoubleSide
+});
+const shroudMesh = new THREE.Mesh(new RoundedBoxGeometry(2.38, 2.65, 1.88, 5, 0.24), shroudMat);
+shroudMesh.position.set(0, 0.65, 0);
+engineRoot.add(shroudMesh);
+
+// Graduated 1.000 mL Glass Beaker beside Engine (< 1 Liter = 650-800 mL)
+const beakerGroup = new THREE.Group();
+beakerGroup.position.set(1.12, -1.14, 0.34);
+beakerGroup.scale.setScalar(0.001);
+engineRoot.add(beakerGroup);
+
+const beakerGlass = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.40, 1.38, 36, 1, true), MAT.glassWall);
+beakerGlass.position.y = 0.69;
+const beakerBase = new THREE.Mesh(new THREE.CylinderGeometry(0.41, 0.41, 0.06, 36), MAT.steelDark);
+beakerBase.position.y = 0.03;
+const beakerRim = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.018, 12, 48), MAT.chrome);
+beakerRim.rotation.x = Math.PI / 2; beakerRim.position.y = 1.38;
+const beakerOil = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.38, 0.37, 0.96, 32),
+  new THREE.MeshPhysicalMaterial({ color: 0xF5A623, roughness: 0.1, clearcoat: 1, transparent: true, opacity: 0.88 })
+);
+beakerOil.position.y = 0.51;
+// Graduation tick rings (250, 500, 750, 1000 mL)
+[0.34, 0.66, 0.98, 1.28].forEach((gy, idx) => {
+  const tick = new THREE.Mesh(
+    new THREE.TorusGeometry(0.416, idx === 3 ? 0.012 : 0.007, 8, 40, Math.PI * 0.55),
+    new THREE.MeshBasicMaterial({ color: idx === 2 ? 0xF5A623 : 0xD4D9E4 })
+  );
+  tick.rotation.x = Math.PI / 2; tick.rotation.z = -Math.PI * 0.25; tick.position.y = gy;
+  beakerGroup.add(tick);
+});
+beakerGroup.add(beakerGlass, beakerBase, beakerRim, beakerOil);
+
+const anchPiston = new THREE.Object3D(); anchPiston.position.set(0.25, 1.85, 0.55); set1.add(anchPiston);
+const anchSump = new THREE.Object3D(); anchSump.position.set(-0.35, 0.55, 0.65); set1.add(anchSump);
+const anchBeaker = new THREE.Object3D(); anchBeaker.position.set(1.26, 1.15, 0.45); set1.add(anchBeaker);
+
+/* ============================================================================
+   SET 2 (X = 44): REALISTIC DIGITAL LCD SCOOTER SPEEDOMETER MACRO
+   ============================================================================ */
+const set2 = new THREE.Group();
+set2.position.set(44, 0, 0);
+scene.add(set2);
+
+const dashHousing = new THREE.Mesh(new RoundedBoxGeometry(2.58, 1.62, 0.36, 6, 0.18), MAT.steelDark);
+dashHousing.position.set(0, 1.35, 0);
+set2.add(dashHousing);
+
+const dashBezel = new THREE.Mesh(new RoundedBoxGeometry(2.42, 1.46, 0.39, 5, 0.14), MAT.chrome);
+dashBezel.position.set(0, 1.35, 0.01);
+set2.add(dashBezel);
+
+const dashCanvas = document.createElement('canvas');
+dashCanvas.width = 1024; dashCanvas.height = 610;
+const dCtx = dashCanvas.getContext('2d');
+const dashTex = new THREE.CanvasTexture(dashCanvas);
+dashTex.colorSpace = THREE.SRGBColorSpace;
+const dashScreen = new THREE.Mesh(
+  new THREE.PlaneGeometry(2.26, 1.32),
+  new THREE.MeshStandardMaterial({ map: dashTex, emissiveMap: dashTex, emissive: 0xFFFFFF, emissiveIntensity: 0.94, roughness: 0.14, metalness: 0.06 })
+);
+dashScreen.position.set(0, 1.35, 0.212);
+set2.add(dashScreen);
+
+const dashGlass = new THREE.Mesh(new THREE.PlaneGeometry(2.30, 1.36), MAT.glassWall);
+dashGlass.position.set(0, 1.35, 0.228);
+set2.add(dashGlass);
+
+let lastDashKey = '';
+function drawDash(mode, t) {
+  const q = Math.floor(t * 20);
+  const key = `${mode}_${q}`;
+  if (key === lastDashKey) return;
+  lastDashKey = key;
+
+  dCtx.fillStyle = '#0B101B';
+  dCtx.fillRect(0, 0, 1024, 610);
+  const gr = dCtx.createLinearGradient(0, 0, 0, 610);
+  gr.addColorStop(0, '#142035'); gr.addColorStop(1, '#090E18');
+  dCtx.fillStyle = gr; dCtx.fillRect(16, 16, 992, 578);
+
+  // Top RPM bar segments
+  const rpmRatio = mode === 2 ? (0.30 + 0.04 * Math.sin(t * 14)) : (mode === 1 ? 0.36 : 0.20);
+  for (let i = 0; i < 24; i++) {
+    const active = i / 24 < rpmRatio;
+    dCtx.fillStyle = active ? (mode === 2 ? '#F06449' : '#38BDF8') : 'rgba(255,255,255,0.08)';
+    dCtx.fillRect(46 + i * 39, 44, 30, 28);
+  }
+  dCtx.fillStyle = '#8A96AD'; dCtx.font = '600 22px "JetBrains Mono",monospace';
+  dCtx.fillText('RPM x1000', 46, 104);
+
+  if (mode === 0) {
+    dCtx.fillStyle = '#94A3B8'; dCtx.font = '600 26px "JetBrains Mono",monospace';
+    dCtx.fillText('ODOMETER', 56, 178);
+    dCtx.fillStyle = '#F5F7FC'; dCtx.font = '700 138px "JetBrains Mono",monospace';
+    dCtx.fillText('001.240', 52, 316);
+    dCtx.fillStyle = '#94A3B8'; dCtx.font = '600 40px "JetBrains Mono",monospace';
+    dCtx.fillText('KM', 666, 316);
+    // Amber divider pill
+    dCtx.fillStyle = 'rgba(245,166,35,0.16)';
+    dCtx.fillRect(52, 384, 920, 118);
+    dCtx.strokeStyle = 'rgba(245,166,35,0.55)'; dCtx.lineWidth = 3;
+    dCtx.strokeRect(52, 384, 920, 118);
+    dCtx.fillStyle = '#F5A623'; dCtx.font = '700 48px "JetBrains Mono",monospace';
+    dCtx.fillText('KM  ATAU  2 BULAN ?', 190, 460);
+  } else if (mode === 1) {
+    const showOdo = t > 16.0;
+    dCtx.fillStyle = '#5EA8FF'; dCtx.font = '700 32px "JetBrains Mono",monospace';
+    dCtx.fillText(showOdo ? 'TOTAL USIA OLI · 2 BULAN' : 'JARAK TEMPUH HARIAN', 56, 180);
+    dCtx.fillStyle = '#F5F7FC'; dCtx.font = '700 144px "JetBrains Mono",monospace';
+    dCtx.fillText(showOdo ? '001.000' : '04.2', 52, 336);
+    dCtx.fillStyle = '#94A3B8'; dCtx.font = '600 44px "JetBrains Mono",monospace';
+    dCtx.fillText('KM', showOdo ? 685 : 420, 336);
+    dCtx.fillStyle = 'rgba(94,168,255,0.14)';
+    dCtx.fillRect(52, 404, 920, 108);
+    dCtx.fillStyle = '#7DC0FF'; dCtx.font = '600 34px "JetBrains Mono",monospace';
+    dCtx.fillText(showOdo ? 'SUHU MESIN: BELUM OPTIMAL' : 'RUTE SINGKAT  < 5 KM / TRIP', 92, 472);
+  } else if (mode === 2) {
+    dCtx.fillStyle = '#94A3B8'; dCtx.font = '600 28px "JetBrains Mono",monospace';
+    dCtx.fillText('KECEPATAN', 64, 178);
+    dCtx.fillStyle = '#F5F7FC'; dCtx.font = '700 220px "JetBrains Mono",monospace';
+    dCtx.fillText('0', 68, 392);
+    dCtx.fillStyle = '#94A3B8'; dCtx.font = '600 44px "JetBrains Mono",monospace';
+    dCtx.fillText('km/h', 218, 392);
+    dCtx.fillStyle = '#94A3B8'; dCtx.font = '600 26px "JetBrains Mono",monospace';
+    dCtx.fillText('LAMPU MERAH · DIAM', 64, 488);
+    // Right live RPM readout
+    dCtx.fillStyle = 'rgba(240,100,73,0.18)';
+    dCtx.fillRect(430, 162, 540, 344);
+    dCtx.strokeStyle = '#F06449'; dCtx.lineWidth = 4;
+    dCtx.strokeRect(430, 162, 540, 344);
+    dCtx.fillStyle = '#FF9A85'; dCtx.font = '700 30px "JetBrains Mono",monospace';
+    dCtx.fillText('MESIN TETAP IDLE', 474, 232);
+    const rpmVal = 1690 + Math.round(20 * Math.sin(t * 17));
+    dCtx.fillStyle = '#F06449'; dCtx.font = '700 116px "JetBrains Mono",monospace';
+    dCtx.fillText(`${rpmVal}`, 470, 376);
+    dCtx.fillStyle = '#FFD2C7'; dCtx.font = '600 32px "JetBrains Mono",monospace';
+    dCtx.fillText('RPM  (PUTARAN/MENIT)', 474, 448);
+  } else {
+    const blink = Math.sin(t * 11) > -0.2;
+    dCtx.fillStyle = '#94A3B8'; dCtx.font = '600 26px "JetBrains Mono",monospace';
+    dCtx.fillText('INDIKATOR PABRIKAN', 56, 172);
+    dCtx.fillStyle = '#F5F7FC'; dCtx.font = '700 132px "JetBrains Mono",monospace';
+    dCtx.fillText('006.000', 52, 304);
+    dCtx.fillStyle = '#94A3B8'; dCtx.font = '600 40px "JetBrains Mono",monospace';
+    dCtx.fillText('KM', 654, 304);
+    if (blink) {
+      dCtx.fillStyle = '#F06449';
+      dCtx.fillRect(52, 374, 496, 134);
+      dCtx.fillStyle = '#090D17'; dCtx.font = '700 58px "JetBrains Mono",monospace';
+      dCtx.fillText('OIL CHANGE', 114, 460);
+    } else {
+      dCtx.strokeStyle = '#F06449'; dCtx.lineWidth = 5;
+      dCtx.strokeRect(52, 374, 496, 134);
+      dCtx.fillStyle = '#F06449'; dCtx.font = '700 58px "JetBrains Mono",monospace';
+      dCtx.fillText('OIL CHANGE', 114, 460);
+    }
+    dCtx.fillStyle = '#F5A623'; dCtx.font = '700 32px "JetBrains Mono",monospace';
+    dCtx.fillText('SETTING PABRIK', 586, 424);
+    dCtx.fillStyle = '#E2E8F0'; dCtx.font = '600 30px "JetBrains Mono",monospace';
+    dCtx.fillText('4.000 – 6.000 KM', 586, 474);
+  }
+  dashTex.needsUpdate = true;
+}
+drawDash(0, 0);
+
+/* ============================================================================
+   SET 3 (X = 66): HERO 3D OIL COMPARISON LAB (Mineral / Semi / Full Synthetic)
+   ============================================================================ */
+const set3 = new THREE.Group();
+set3.position.set(66, 0, 0);
+scene.add(set3);
+
+const labPlinth = new THREE.Mesh(new RoundedBoxGeometry(4.4, 0.24, 2.2, 5, 0.06), MAT.plinth);
+labPlinth.position.set(0, -0.12, 0);
+labPlinth.receiveShadow = true;
+set3.add(labPlinth);
+
+// Subtle brushed aluminum trim strip along plinth front edge
+const plinthTrim = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.025, 0.03), MAT.chrome);
+plinthTrim.position.set(0, -0.02, 1.09);
+set3.add(plinthTrim);
+
+function makeBadgeTex(title, sub, accentHex) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 176;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#141720'; ctx.fillRect(0, 0, 512, 176);
+  ctx.strokeStyle = accentHex; ctx.lineWidth = 8; ctx.strokeRect(6, 6, 500, 164);
+  ctx.fillStyle = accentHex; ctx.fillRect(28, 36, 14, 104);
+  ctx.fillStyle = '#F5F7FC'; ctx.font = '700 54px "Sora",sans-serif';
+  ctx.fillText(title, 62, 92);
+  ctx.fillStyle = '#B8C0D0'; ctx.font = '600 32px "JetBrains Mono",monospace';
+  ctx.fillText(sub, 62, 140);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+const oilTiers = [
+  { key: 'mineral', x: -1.08, z: 0.12, col: 0x8C4710, core: 0x4E2204, cap: 0x8F6338, ring: 0xC88A4B, hex: '#C88A4B', fillH: 0.68, label: 'MINERAL', sub: '1.5-2K KM' },
+  { key: 'semi',    x:  0.00, z: 0.00, col: 0xD98212, core: 0x8C4A04, cap: 0xB8C0CC, ring: 0xF5A623, hex: '#F5A623', fillH: 1.00, label: 'SEMI',    sub: '2.5-3K KM' },
+  { key: 'full',    x:  1.08, z: 0.12, col: 0xEAB530, core: 0xA8740C, cap: 0xE2E8F0, ring: 0x34D399, hex: '#34D399', fillH: 1.34, label: 'FULL',    sub: '3.5-5K KM' }
+];
+const oilCylinders = [];
+
+oilTiers.forEach((tier, idx) => {
+  const g = new THREE.Group();
+  g.position.set(tier.x, 0, tier.z);
+
+  // Heavy machined base pedestal
+  const baseDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.45, 0.16, 48), MAT.steelDark);
+  baseDisc.position.y = 0.08;
+  g.add(baseDisc);
+
+  // Studio base accent glow ring
+  const ringMat = new THREE.MeshStandardMaterial({ color: tier.ring, emissive: tier.ring, emissiveIntensity: 1.5, roughness: 0.22 });
+  const glowRing = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.018, 12, 64), ringMat);
+  glowRing.rotation.x = Math.PI / 2; glowRing.position.y = 0.025;
+  g.add(glowRing);
+
+  // Outer Borosilicate Glass Cylinder
+  const glassCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.37, 0.37, 1.56, 48, 1, true), MAT.glassWall);
+  glassCyl.position.y = 0.94;
+  g.add(glassCyl);
+
+  // Subtle etched graduation lines on glass wall
+  [0.48, 0.82, 1.16, 1.50].forEach(gy => {
+    const tick = new THREE.Mesh(
+      new THREE.TorusGeometry(0.373, 0.004, 6, 32, Math.PI * 0.36),
+      new THREE.MeshBasicMaterial({ color: 0xCBD5E1, transparent: true, opacity: 0.48 })
+    );
+    tick.rotation.x = Math.PI / 2; tick.rotation.z = -Math.PI * 0.18; tick.position.y = gy;
+    g.add(tick);
+  });
+
+  // Realistic Beer-Lambert dual-layer oil column (deep rich core + glossy amber outer shell)
+  const coreMat = new THREE.MeshStandardMaterial({
+    color: tier.core, emissive: tier.core, emissiveIntensity: 0.35, roughness: 0.25, metalness: 0.05
+  });
+  const core = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, tier.fillH - 0.04, 32), coreMat);
+  core.position.y = 0.16 + tier.fillH * 0.5;
+  g.add(core);
+
+  const liqMat = new THREE.MeshPhysicalMaterial({
+    color: tier.col, emissive: tier.col, emissiveIntensity: 0.14,
+    roughness: idx === 2 ? 0.05 : (idx === 1 ? 0.10 : 0.20),
+    metalness: 0.02, clearcoat: 1.0, clearcoatRoughness: 0.05,
+    transparent: true, opacity: idx === 0 ? 0.86 : (idx === 1 ? 0.78 : 0.72)
+  });
+  const liq = new THREE.Mesh(new THREE.CylinderGeometry(0.338, 0.338, tier.fillH, 44), liqMat);
+  liq.position.y = 0.16 + tier.fillH * 0.5;
+  g.add(liq);
+
+  // Bright oil meniscus ring at top of liquid
+  const men = new THREE.Mesh(
+    new THREE.TorusGeometry(0.334, 0.012, 10, 48),
+    new THREE.MeshStandardMaterial({ color: 0xFFE8A3, emissive: tier.col, emissiveIntensity: 0.8, roughness: 0.08 })
+  );
+  men.rotation.x = Math.PI / 2; men.position.y = 0.16 + tier.fillH;
+  g.add(men);
+
+  // Floating viscosity / purity micro-bubbles
+  const bubbles = [];
+  const bubMat = new THREE.MeshStandardMaterial({ color: 0xFFF3C4, emissive: tier.col, emissiveIntensity: 0.55, roughness: 0.08, transparent: true, opacity: 0.72 });
+  for (let b = 0; b < 8; b++) {
+    const bm = new THREE.Mesh(new THREE.SphereGeometry(0.018 + (b % 3) * 0.007, 10, 10), bubMat);
+    const a = b * 1.45;
+    bm.userData = { bx: Math.cos(a) * (0.16 + (b % 2) * 0.09), bz: Math.sin(a) * (0.16 + (b % 2) * 0.09), ph: b * 0.13, h: tier.fillH };
+    g.add(bm);
+    bubbles.push(bm);
+  }
+
+  // Machined neck collar & knurled metallic cap
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.39, 0.39, 0.075, 48), MAT.chrome);
+  collar.position.y = 1.72;
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.35, 0.18, 40), MAT.glassWall);
+  neck.position.y = 1.84;
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.20, 36), new THREE.MeshStandardMaterial({ color: tier.cap, metalness: 0.86, roughness: 0.20 }));
+  cap.position.y = 2.00;
+  g.add(collar, neck, cap);
+
+  // Front angled 3D anodized pedestal nameplate ("MINERAL" / "SEMI" / "FULL")
+  const badgeTex = makeBadgeTex(tier.label, tier.sub, tier.hex);
+  const badge = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.82, 0.28),
+    new THREE.MeshStandardMaterial({ map: badgeTex, emissiveMap: badgeTex, emissive: 0xFFFFFF, emissiveIntensity: 0.68, roughness: 0.85, metalness: 0.02 })
+  );
+  badge.position.set(0, 0.08, 0.54);
+  badge.rotation.x = -0.35;
+  g.add(badge);
+
+  set3.add(g);
+  oilCylinders.push({ g, ringMat, bubbles, tier, baseY: 0 });
+});
+
+/* ============================================================================
+   SET 4 (X = 88): 3-STATE REALISTIC MACRO 3D OIL DIPSTICKS + CLEAN REFERENCE
+   ============================================================================ */
+const set4 = new THREE.Group();
+set4.position.set(88, 0, 0);
+scene.add(set4);
+
+function createDipstick(coatColor, coatHeight, rough, hasDrop, isClean) {
+  const g = new THREE.Group();
+  const handle = new THREE.Mesh(new RoundedBoxGeometry(0.46, 0.20, 0.12, 4, 0.04), MAT.rubber);
+  handle.position.y = 1.55;
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.24, 28), MAT.steelDark);
+  collar.position.y = 1.32;
+  for (let i = 0; i < 4; i++) {
+    const th = new THREE.Mesh(new THREE.TorusGeometry(0.152, 0.013, 8, 28), MAT.rubber);
+    th.rotation.x = Math.PI / 2; th.position.y = 1.24 + i * 0.045;
+    g.add(th);
+  }
+  const shaft = new THREE.Mesh(new RoundedBoxGeometry(0.10, 2.05, 0.032, 2, 0.01), MAT.pistonSteel);
+  shaft.position.y = 0.20;
+  g.add(handle, collar, shaft);
+
+  // MIN / MAX engraved markers on blade
+  [-0.56, -0.08].forEach((my, idx) => {
+    const mk = new THREE.Mesh(new THREE.BoxGeometry(0.112, 0.018, 0.042), new THREE.MeshBasicMaterial({ color: idx === 0 ? 0xF06449 : 0x34D399 }));
+    mk.position.y = my;
+    g.add(mk);
+  });
+
+  if (coatHeight > 0.02) {
+    const filmMat = new THREE.MeshPhysicalMaterial({
+      color: coatColor, roughness: rough, metalness: 0.04, clearcoat: 1.0, clearcoatRoughness: 0.06,
+      transparent: isClean, opacity: isClean ? 0.85 : 0.98
+    });
+    const film = new THREE.Mesh(new RoundedBoxGeometry(0.114, coatHeight, 0.048, 2, 0.014), filmMat);
+    film.position.y = -0.82 + coatHeight * 0.5;
+    g.add(film);
+    if (hasDrop) {
+      const dr = new THREE.Mesh(new THREE.SphereGeometry(0.052, 16, 16), filmMat);
+      dr.scale.set(0.85, 1.35, 0.85);
+      dr.position.y = -0.89;
+      g.add(dr);
+    }
+  }
+  return g;
+}
+
+const dipBlack  = createDipstick(0x0E0D0C, 0.78, 0.14, true, false);  dipBlack.position.set(-0.82, 1.28, 0.08); dipBlack.rotation.z = -0.10;
+const dipCloudy = createDipstick(0x9C754A, 0.76, 0.36, true, false);  dipCloudy.position.set(0.00, 1.34, 0.00); dipCloudy.rotation.z = -0.10;
+const dipLow    = createDipstick(0x3B2B1C, 0.16, 0.22, false, false); dipLow.position.set(0.82, 1.28, 0.08);    dipLow.rotation.z = -0.10;
+const dipClean  = createDipstick(0xF5A623, 0.76, 0.06, false, true);  dipClean.position.set(0.00, 1.32, 0.55);  dipClean.rotation.z = -0.06; dipClean.scale.setScalar(0.001);
+set4.add(dipBlack, dipCloudy, dipLow, dipClean);
+
+const anchDip1 = new THREE.Object3D(); anchDip1.position.set(-0.88, 0.72, 0.12); set4.add(anchDip1);
+const anchDip2 = new THREE.Object3D(); anchDip2.position.set(-0.06, 0.82, 0.05); set4.add(anchDip2);
+const anchDip3 = new THREE.Object3D(); anchDip3.position.set(0.76, 0.62, 0.12);  set4.add(anchDip3);
+
+/* ============================================================================
+   3. DETERMINISTIC MASTER STATE & TIMELINE (100% Synced to vo_ep17.mp3)
+   ============================================================================ */
+const S = {
+  camX: 0, camY: 1.55, camZ: 6.4,
+  lookX: 0, lookY: 0.72, lookZ: 0,
+  fov: 32,
+  bikeYaw: -0.48,
+  // Backdrop WebGL2 uniforms
+  r: 0.96, g: 0.65, b: 0.14,
+  lx: 0.50, ly: 0.62, glow: 0.90, floor: 0.55, horizon: -0.14, silk: 0.85, pr: 0.0, ps: 0.0, flash: 0.0, streak: 0.0,
+  // Engine physics & visual state
+  rpm: 0.0,
+  oilCloudy: 0.0,
+  oilThin: 0.0,
+  dropVis: 0.0,
+  shroudVis: 0.0,
+  shroudHeat: 0.0,
+  sparkVis: 0.0,
+  beakerScale: 0.001,
+  dashMode: 0,
+  // Comparison Lab state
+  activeTier: -1,  // -1 none, 0 mineral, 1 semi, 2 full, 3 all
+  barMin: 0, barSemi: 0, barFull: 0,
+  trimPenalty: 0,
+  // Oil change scale
+  ocSafe: 0, ocFactory: 0,
+  // Dipstick state
+  dipCleanScale: 0.001,
+  dipBadAlpha: 1.0,
+  // Traffic bg
+  trafficOn: 0
+};
+
+/* Exact 1:1 Verbatim Subtitles from vo_ep17.mp3 (38 speech segments) */
+const SUBS = [
+  { s: 0.00, e: 2.75, html: 'Ganti oli motor matic itu <span class="hl">ikut kilometer</span>,' },
+  { s: 2.85, e: 4.15, html: 'atau <span class="hl">ikut bulan?</span>' },
+  { s: 4.35, e: 5.35, html: 'Jawabannya,' },
+  { s: 5.45, e: 7.50, html: 'ikut <span class="hl-ok">mana yang tercapai lebih dulu.</span>' },
+  { s: 7.70, e: 9.75, html: 'Soalnya, angka spidometer saja' },
+  { s: 9.75, e: 11.80, html: 'sering nggak nunjukin <span class="hl">kondisi asli oli.</span>' },
+
+  { s: 12.00, e: 14.30, html: 'Misal motormu tiap hari cuma jalan dekat,' },
+  { s: 14.45, e: 15.85, html: 'di bawah <span class="hl-cold">5 kilometer.</span>' },
+  { s: 16.15, e: 19.15, html: '<span class="hl-cold">2 bulan</span>, jaraknya mungkin baru <span class="hl-cold">1.000 km.</span>' },
+  { s: 19.35, e: 21.55, html: 'Padahal, mesin butuh <span class="hl-cold">10–15 menit</span>' },
+  { s: 21.55, e: 23.65, html: 'biar panasnya optimal.' },
+  { s: 23.80, e: 26.25, html: 'Karena belum panas, <span class="hl-cold">sisa bensin &amp; embun air</span>' },
+  { s: 26.25, e: 28.55, html: 'mengendap di oli tanpa sempat menguap.' },
+  { s: 28.80, e: 30.85, html: 'Olinya cepat <span class="hl-hot">encer, dan keruh.</span>' },
+
+  { s: 31.10, e: 33.65, html: 'Beda lagi kalau motormu tiap hari <span class="hl-hot">kena macet.</span>' },
+  { s: 33.90, e: 35.60, html: 'Di lampu merah spidometer diam,' },
+  { s: 35.75, e: 39.25, html: 'tapi mesin tetap berputar <span class="hl-hot">1.700 kali per menit.</span>' },
+  { s: 39.42, e: 41.75, html: 'Bodi matic tertutup menahan panas,' },
+  { s: 41.75, e: 43.92, html: 'sementara isi olinya <span class="hl">di bawah 1 liter.</span>' },
+  { s: 44.12, e: 47.12, html: 'Daya lumas oli <span class="hl-hot">habis duluan</span> sebelum target km.' },
+
+  { s: 47.38, e: 48.78, html: 'Supaya nggak salah hitung,' },
+  { s: 48.85, e: 50.90, html: 'pakai <span class="hl">patokan jenis oli</span> dan rute ini.' },
+  { s: 51.15, e: 53.95, html: 'Oli <span class="hl">mineral</span>: 1.500 – 2.000 km,' },
+  { s: 53.95, e: 56.25, html: 'atau maksimal <span class="hl">2 bulan.</span>' },
+  { s: 56.50, e: 57.85, html: 'Untuk oli <span class="hl">semi-sintetik</span>,' },
+  { s: 57.98, e: 60.55, html: '<span class="hl">2.500 – 3.000 kilometer,</span>' },
+  { s: 60.65, e: 62.50, html: 'atau <span class="hl">2 – 3 bulan.</span>' },
+  { s: 62.70, e: 64.15, html: 'Untuk oli <span class="hl-ok">full sintetik</span>,' },
+  { s: 64.28, e: 66.85, html: '<span class="hl-ok">3.500 – 5.000 kilometer,</span>' },
+  { s: 66.92, e: 68.70, html: 'atau <span class="hl-ok">4 – 6 bulan.</span>' },
+
+  { s: 68.90, e: 70.65, html: 'Kalau sering macet atau jarak dekat,' },
+  { s: 70.80, e: 74.12, html: 'percepat <span class="hl-hot">500 km</span>, atau ganti tiap <span class="hl-hot">2 bulan.</span>' },
+  { s: 74.28, e: 76.00, html: 'Jangan tunggu lampu <span class="hl-hot">oil change</span>,' },
+  { s: 76.10, e: 80.45, html: 'karena setting pabriknya baru nyala di <span class="hl-hot">4.000 – 6.000 km.</span>' },
+
+  { s: 80.68, e: 81.90, html: 'Cek juga <span class="hl">stik ukur oli.</span>' },
+  { s: 82.08, e: 83.00, html: 'Kalau <span class="hl-hot">hitam pekat</span>,' },
+  { s: 83.22, e: 85.05, html: '<span class="hl">keruh kecokelatan</span>, atau <span class="hl-hot">susut</span>,' },
+  { s: 85.22, e: 86.18, html: '<span class="hl-ok">langsung ganti.</span>' },
+
+  { s: 86.38, e: 87.85, html: 'Di motormu pakai oli apa,' },
+  { s: 87.95, e: 90.28, html: 'dan ganti tiap berapa km atau bulan?' },
+  { s: 90.50, e: 91.35, html: '<span class="hl">Tulis di komen.</span>' },
+  { s: 91.60, e: 94.60, html: 'Jadi... <span class="hl">jangan panik dulu.</span>' }
+];
+
+/* ============================================================================
+   4. MASTER GSAP TIMELINE CHOREOGRAPHY (Bang Motion + Motion v2)
+   ============================================================================ */
+const tl = gsap.timeline({ paused: true });
+const ht = $('#hero-title'), mc = $('#metric-card'), cmp = $('#cmp-panel'),
+      ocp = $('#oilchange-panel'), ask = $('#ask-card'), actBar = $('#act-bar');
+
+// --- ACT 1: HOOK (0.00 - 11.80s) ---
+tl.set(S, { camX: 0.35, camY: 1.48, camZ: 6.65, lookX: 0, lookY: 0.92, lookZ: 0, bikeYaw: -0.52, r: 0.96, g: 0.65, b: 0.14, glow: 0.95, floor: 0.62, dashMode: 0 }, 0);
+tl.to(S, { camX: -0.55, camY: 1.32, camZ: 6.05, bikeYaw: -0.24, duration: 4.2, ease: 'power1.inOut' }, 0);
+tl.fromTo(ht, { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: 0.55, ease: 'power3.out' }, 0.06);
+tl.to(ht, { autoAlpha: 0, y: -18, duration: 0.42, ease: 'power2.in' }, 4.05);
+tl.fromTo(actBar, { autoAlpha: 0, y: -14 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power2.out' }, 0.15);
+
+// 4.40s: Snap Cut to Digital Speedometer Macro ("Jawabannya: ikut mana yang tercapai lebih dulu")
+tl.set(S, { camX: 43.8, camY: 1.42, camZ: 7.45, lookX: 44.0, lookY: 1.35, lookZ: 0, dashMode: 0, r: 0.22, g: 0.82, b: 0.62 }, 4.35);
+tl.to(S, { camX: 44.22, camZ: 6.85, duration: 3.25, ease: 'power1.inOut' }, 4.35);
+tl.fromTo(mc, { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.42, ease: 'power3.out', immediateRender: false }, 4.50);
+tl.to(mc, { autoAlpha: 0, y: -16, duration: 0.35 }, 7.35);
+
+// 7.68s: Whip Dive into Cutaway Engine Oil Sump ("Soalnya angka spidometer saja sering nggak nunjukin kondisi asli oli")
+tl.set(S, { camX: 23.4, camY: 1.72, camZ: 6.95, lookX: 22.0, lookY: 1.15, lookZ: 0, rpm: 3.5, oilCloudy: 0.0, r: 0.96, g: 0.65, b: 0.14 }, 7.68);
+tl.to(S, { camX: 22.25, camY: 1.05, camZ: 5.85, lookY: 0.78, oilCloudy: 0.35, duration: 4.15, ease: 'power2.inOut' }, 7.68);
+
+// --- ACT 2: RUTE JARAK DEKAT < 5 KM (11.95 - 30.85s) ---
+// 11.95s: Hero Vario short-trip context -> quick push to Dash (<5 km, 2 bulan 1.000 km)
+tl.set(S, { camX: -0.95, camY: 1.32, camZ: 6.35, lookX: 0, lookY: 0.78, lookZ: 0, bikeYaw: 0.44, r: 0.36, g: 0.66, b: 1.0, glow: 0.92 }, 11.95);
+tl.to(S, { camX: -0.25, camZ: 5.85, bikeYaw: 0.18, duration: 2.45, ease: 'power1.inOut' }, 11.95);
+
+// 14.42s: Macro Dash < 5 KM -> 2 Bulan 1.000 KM
+tl.set(S, { camX: 43.8, camY: 1.44, camZ: 7.35, lookX: 44.0, lookY: 1.35, lookZ: 0, dashMode: 1 }, 14.42);
+tl.to(S, { camX: 44.22, camZ: 6.75, duration: 4.85, ease: 'power1.inOut' }, 14.42);
+tl.fromTo(mc, { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.40, ease: 'power3.out', immediateRender: false }, 14.55);
+tl.to(mc, { autoAlpha: 0, y: -14, duration: 0.35 }, 19.05);
+
+// 19.35s: Cutaway Engine Cold Temp (10-15 min optimal) + Fuel & Water Condensation Droplets -> Cloudy Oil
+tl.set(S, { camX: 20.9, camY: 1.85, camZ: 6.85, lookX: 22.0, lookY: 1.32, lookZ: 0, rpm: 4.0, oilCloudy: 0.05, dropVis: 0.0, r: 0.36, g: 0.66, b: 1.0 }, 19.35);
+tl.to(S, { camX: 22.0, camY: 1.38, camZ: 6.15, lookY: 1.02, duration: 4.35, ease: 'power1.inOut' }, 19.35);
+tl.fromTo(mc, { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.40, ease: 'power3.out', immediateRender: false }, 19.55);
+tl.to(mc, { autoAlpha: 0, y: -14, duration: 0.35 }, 23.50);
+
+// 23.80s: Push into Sump -> Condensation Water + Fuel Droplets Falling & Oil Turning Cloudy
+tl.to(S, { camX: 22.45, camY: 0.92, camZ: 5.25, lookY: 0.62, dropVis: 1.0, oilCloudy: 0.95, r: 0.72, g: 0.56, b: 0.38, duration: 5.0, ease: 'power1.inOut' }, 23.80);
+tl.to(S, { camX: 21.65, camY: 0.84, camZ: 4.95, oilCloudy: 1.0, oilThin: 0.55, r: 0.92, g: 0.40, b: 0.28, duration: 2.0, ease: 'power2.out' }, 28.85);
+
+// --- ACT 3: MACET HARIAN 1.700 RPM (31.05 - 47.20s) ---
+// 31.05s: Vario stopped behind glowing red traffic taillights
+tl.set(S, { camX: -0.85, camY: 1.30, camZ: 6.45, lookX: 0, lookY: 0.78, lookZ: -0.6, bikeYaw: 2.65, trafficOn: 1, r: 0.94, g: 0.38, b: 0.28, glow: 1.05, dropVis: 0 }, 31.05);
+tl.to(S, { camX: 0.45, camY: 1.38, camZ: 6.05, duration: 2.75, ease: 'power1.inOut' }, 31.05);
+
+// 33.85s: Macro Dash 0 km/h + 1.700 RPM
+tl.set(S, { camX: 43.85, camY: 1.40, camZ: 7.25, lookX: 44.0, lookY: 1.35, lookZ: 0, dashMode: 2, trafficOn: 0 }, 33.85);
+tl.to(S, { camX: 44.18, camZ: 6.70, duration: 2.05, ease: 'power1.out' }, 33.85);
+
+// 35.90s: Whip to High-Speed Cutaway Piston & Crankshaft (1.700 RPM)
+tl.set(S, { camX: 23.1, camY: 1.65, camZ: 6.15, lookX: 22.0, lookY: 1.25, lookZ: 0, rpm: 28.0, oilCloudy: 0.35, oilThin: 0.4, shroudVis: 0, shroudHeat: 0, beakerScale: 0.001 }, 35.90);
+tl.to(S, { camX: 21.35, camY: 1.42, camZ: 5.55, duration: 3.45, ease: 'power1.inOut' }, 35.90);
+
+// 39.42s: Closed Matic Thermal Shroud Glow + < 1 Liter Beaker Reveal (Full Side-by-Side Frame)
+tl.to(S, { camX: 22.35, camY: 1.55, camZ: 7.55, lookX: 22.42, lookY: 1.15, shroudVis: 0.56, shroudHeat: 1.65, duration: 2.15, ease: 'power2.out' }, 39.42);
+tl.to(S, { beakerScale: 1.0, camX: 22.65, camZ: 8.25, lookX: 22.45, duration: 1.95, ease: 'back.out(1.2)' }, 41.65);
+
+// 44.10s: Oil Film Degraded + Friction Sparks
+tl.to(S, { camX: 21.85, camY: 1.62, camZ: 5.35, lookX: 22.0, lookY: 1.42, shroudVis: 0.0, shroudHeat: 0.0, beakerScale: 0.001, oilThin: 1.0, sparkVis: 1.0, duration: 2.95, ease: 'power2.inOut' }, 44.10);
+
+// --- ACT 4: HERO 3D OIL COMPARISON LAB (47.35 - 74.20s) ---
+// 47.35s: Establishing Wide Low-Angle Studio Sweep showing ALL 3 Glass Oil Cylinders
+tl.set(S, {
+  camX: 65.1, camY: 1.58, camZ: 9.65, lookX: 66.0, lookY: 0.85, lookZ: 0,
+  sparkVis: 0, rpm: 0, activeTier: -1, barMin: 0, barSemi: 0, barFull: 0, trimPenalty: 0,
+  r: 0.96, g: 0.65, b: 0.14, glow: 0.92, floor: 0.68
+}, 47.35);
+tl.to(S, { camX: 66.0, camY: 1.68, camZ: 9.15, lookY: 0.78, duration: 3.65, ease: 'power2.out' }, 47.35);
+tl.fromTo(ht, { autoAlpha: 0, y: 26 }, { autoAlpha: 1, y: 0, duration: 0.50, ease: 'power3.out', immediateRender: false }, 47.55);
+tl.to(ht, { autoAlpha: 0, y: -16, duration: 0.38 }, 50.70);
+
+// 51.15s: Reveal Modern Glass Comparison Matrix + 3/4 Angled Focus Cylinder 1 (MINERAL) cleanly ABOVE #cmp-panel
+tl.fromTo(cmp, { autoAlpha: 0, y: 36 }, { autoAlpha: 1, y: 0, duration: 0.55, ease: 'power3.out' }, 51.15);
+tl.to(S, { camX: 64.85, camY: 1.48, camZ: 9.05, lookX: 65.72, lookY: -0.34, activeTier: 0, barMin: 40, r: 0.78, g: 0.54, b: 0.29, duration: 1.15, ease: 'power2.out' }, 51.18);
+tl.to(S, { camX: 65.15, camZ: 8.85, duration: 4.10, ease: 'none' }, 52.35);
+
+// 56.50s: Smooth Studio Arc to Cylinder 2 (SEMI-SINTETIK) centered with Mineral & Full flanking
+tl.to(S, { camX: 66.0, camY: 1.52, camZ: 8.95, lookX: 66.0, lookY: -0.34, activeTier: 1, barSemi: 60, r: 0.96, g: 0.65, b: 0.14, duration: 1.05, ease: 'power2.inOut' }, 56.50);
+tl.to(S, { camX: 66.20, camZ: 8.75, duration: 5.10, ease: 'none' }, 57.55);
+
+// 62.70s: Smooth Studio Arc to Cylinder 3 (FULL SINTETIK) -> Pull Back Symmetrical 3-Column Comparison
+tl.to(S, { camX: 67.15, camY: 1.52, camZ: 9.05, lookX: 66.28, lookY: -0.34, activeTier: 2, barFull: 100, r: 0.20, g: 0.83, b: 0.60, duration: 1.05, ease: 'power2.inOut' }, 62.70);
+tl.to(S, { camX: 66.0, camY: 1.58, camZ: 9.85, lookX: 66.0, lookY: -0.38, activeTier: 3, duration: 2.15, ease: 'power2.inOut' }, 66.40);
+
+// 68.90s: Macet / Jarak Dekat Penalty (-500 km trim across all 3 bars + bottom alert strip)
+tl.to(S, { camY: 1.62, camZ: 10.05, lookY: -0.40, trimPenalty: 1.0, r: 0.94, g: 0.39, b: 0.29, duration: 1.1, ease: 'power2.out' }, 68.92);
+tl.to('#cmp-penalty', { maxHeight: 72, opacity: 1, duration: 0.55, ease: 'power2.out' }, 70.65);
+tl.to(cmp, { autoAlpha: 0, y: 24, duration: 0.42, ease: 'power2.in' }, 73.85);
+
+// --- ACT 4B: OIL CHANGE WARNING INDICATOR (74.28 - 80.60s) ---
+// Look slightly lower so Speedometer sits cleanly in UPPER HALF above #oilchange-panel!
+tl.set(S, { camX: 43.8, camY: 1.35, camZ: 7.65, lookX: 44.0, lookY: 0.55, lookZ: 0, dashMode: 3, r: 0.94, g: 0.39, b: 0.29, ocSafe: 0, ocFactory: 0 }, 74.28);
+tl.to(S, { camX: 44.22, camZ: 7.15, ocSafe: 50, ocFactory: 100, duration: 5.9, ease: 'power1.inOut' }, 74.28);
+tl.fromTo(ocp, { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.50, ease: 'power3.out' }, 75.50);
+tl.to(ocp, { autoAlpha: 0, y: 20, duration: 0.38 }, 80.22);
+
+// --- ACT 5: 3-STATE MACRO DIPSTICK COMPARISON (80.65 - 86.25s) ---
+tl.set(S, { camX: 87.4, camY: 1.32, camZ: 7.55, lookX: 88.0, lookY: 0.95, lookZ: 0, dipCleanScale: 0.001, dipBadAlpha: 1, r: 0.96, g: 0.65, b: 0.14 }, 80.65);
+tl.to(S, { camX: 88.0, camY: 1.24, camZ: 6.95, duration: 4.45, ease: 'power1.inOut' }, 80.65);
+tl.to(S, { camZ: 5.45, dipCleanScale: 1.0, dipBadAlpha: 0.22, r: 0.20, g: 0.83, b: 0.60, duration: 0.85, ease: 'back.out(1.3)' }, 85.15);
+
+// --- ACT 6: CLOSING HERO VARIO + QUESTION CARD (86.35 - 95.60s, Zero Branding) ---
+tl.set(S, { camX: -0.65, camY: 1.52, camZ: 6.75, lookX: 0, lookY: 0.28, lookZ: 0, bikeYaw: -0.38, trafficOn: 0, r: 0.96, g: 0.65, b: 0.14, glow: 0.88, floor: 0.60 }, 86.35);
+tl.to(S, { camX: 0.65, camY: 1.42, camZ: 6.35, bikeYaw: 0.32, duration: 9.25, ease: 'power1.inOut' }, 86.35);
+tl.fromTo(ask, { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: 0.55, ease: 'power3.out' }, 86.55);
+tl.to(ask, { autoAlpha: 0, y: 18, duration: 0.45 }, 91.50);
+
+// Clean subtle closing title ("Jadi... jangan panik dulu.")
+tl.fromTo(ht, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.55, ease: 'power3.out', immediateRender: false }, 91.75);
+
+/* ============================================================================
+   5. DETERMINISTIC RENDER LOOP (Zero Date.now, Zero unseeded Math.random)
+   ============================================================================ */
+const _proj = new THREE.Vector3();
+function updatePin(idx, anchor, labelHtml, vis, offX, offY, kind, dotColor) {
+  const el = $(`#pin-${idx}`), line = $(`#pin-line-${idx}`), dot = $(`#pin-dot-${idx}`);
+  if (vis < 0.04 || !anchor) {
+    el.style.opacity = '0'; line.setAttribute('opacity', '0'); dot.setAttribute('opacity', '0');
+    return;
+  }
+  anchor.getWorldPosition(_proj);
+  _proj.project(camera);
+  const ax = (_proj.x * 0.5 + 0.5) * W;
+  const ay = (-_proj.y * 0.5 + 0.5) * H;
+  const px = Math.max(52, Math.min(590, ax + offX));
+  const py = Math.max(295, Math.min(1260, ay + offY));
+  el.className = `pin3d ${kind}`;
+  el.innerHTML = labelHtml;
+  el.style.opacity = vis.toFixed(3);
+  el.style.transform = `translate(${px.toFixed(1)}px,${py.toFixed(1)}px)`;
+  const mx = (ax + px) * 0.5;
+  line.setAttribute('d', `M ${ax.toFixed(1)} ${ay.toFixed(1)} L ${mx.toFixed(1)} ${(py + 32).toFixed(1)} L ${px.toFixed(1)} ${(py + 32).toFixed(1)}`);
+  line.setAttribute('opacity', (vis * 0.88).toFixed(3));
+  dot.setAttribute('cx', ax.toFixed(1)); dot.setAttribute('cy', ay.toFixed(1));
+  dot.setAttribute('fill', dotColor); dot.setAttribute('opacity', vis.toFixed(3));
+}
+
+function updateDynamicText(t) {
+  // Top minimal chapter indicator
+  let aNum = '01', aName = 'PRINSIP UTAMA', aCol = '#F5A623';
+  if (t >= 11.95 && t < 31.05) { aNum = '02'; aName = 'RUTE JARAK DEKAT'; aCol = '#5EA8FF'; }
+  else if (t >= 31.05 && t < 47.35) { aNum = '03'; aName = 'MACET HARIAN'; aCol = '#F06449'; }
+  else if (t >= 47.35 && t < 80.65) { aNum = '04'; aName = 'KOMPARASI OLI'; aCol = '#F5A623'; }
+  else if (t >= 80.65 && t < 86.35) { aNum = '05'; aName = 'CEK STIK UKUR'; aCol = '#34D399'; }
+  else if (t >= 86.35) { aNum = '06'; aName = 'RINGKASAN'; aCol = '#F5A623'; }
+  $('#act-num').textContent = aNum;
+  $('#act-name').textContent = aName;
+  $('#act-dot').style.background = aCol;
+  $('#act-dot').style.boxShadow = `0 0 12px ${aCol}`;
+
+  // Hero Display Title content per beat
+  if (t < 4.4) {
+    $('#ht-kicker').textContent = 'PANDUAN PERAWATAN MATIC';
+    $('#ht-main').innerHTML = 'Kilometer atau <em>Bulan?</em>';
+    $('#ht-sub').textContent = 'Mana yang jadi patokan ganti oli paling tepat';
+  } else if (t >= 47.3 && t < 51.2) {
+    $('#ht-kicker').textContent = 'KOMPARASI BERBASIS DATA';
+    $('#ht-main').innerHTML = 'Patokan <em>Jenis Oli</em>';
+    $('#ht-sub').textContent = 'Mineral · Semi-Sintetik · Full Sintetik';
+  } else if (t >= 91.5) {
+    $('#ht-kicker').textContent = 'PAHAMI KONDISI MESINMU';
+    $('#ht-main').innerHTML = 'Jadi... <em>jangan panik dulu.</em>';
+    $('#ht-sub').textContent = 'Ikut mana yang tercapai lebih dulu: jarak atau waktu';
+  }
+
+  // Contextual Metric Card content
+  const pill = $('#mc-pill');
+  if (t >= 4.35 && t < 7.6) {
+    $('#mc-k').textContent = 'ATURAN UTAMA PABRIKAN';
+    $('#mc-v').textContent = 'MANA DULUAN';
+    $('#mc-s').textContent = 'Jarak tempuh (km) atau batas waktu (bulan)';
+    pill.textContent = 'DUA PATOKAN'; pill.className = 'mc-pill ok';
+  } else if (t >= 14.4 && t < 19.3) {
+    $('#mc-k').textContent = 'KASUS 01 · RUTE HARIAN SINGKAT';
+    $('#mc-v').textContent = t > 16.0 ? '1.000 KM / 2 BLN' : '< 5 KM / TRIP';
+    $('#mc-s').textContent = t > 16.0 ? 'Kilometer rendah, tapi usia oli sudah 2 bulan' : 'Antar-jemput, ke stasiun, atau kantor dekat';
+    pill.textContent = 'JARAK PENDEK'; pill.className = 'mc-pill cold';
+  } else if (t >= 19.3 && t < 23.7) {
+    $('#mc-k').textContent = 'SUHU KERJA OPTIMAL MESIN';
+    $('#mc-v').textContent = '10 – 15 MENIT';
+    $('#mc-s').textContent = 'Dibutuhkan agar uap air & sisa bensin menguap';
+    pill.textContent = 'BELUM PANAS'; pill.className = 'mc-pill cold';
+  }
+
+  // Oil Comparison Matrix live bars & focus state
+  $('#bar-mineral').style.width = `${S.barMin.toFixed(1)}%`;
+  $('#bar-semi').style.width = `${S.barSemi.toFixed(1)}%`;
+  $('#bar-full').style.width = `${S.barFull.toFixed(1)}%`;
+  // -500 km trim width proportional to each bar's length (500/2000=25%, 500/3000=16.7%, 500/5000=10%)
+  $('#trim-mineral').style.width = `${(S.trimPenalty * 25).toFixed(1)}%`;
+  $('#trim-semi').style.width = `${(S.trimPenalty * 16.7).toFixed(1)}%`;
+  $('#trim-full').style.width = `${(S.trimPenalty * 10).toFixed(1)}%`;
+
+  const tier = Math.round(S.activeTier);
+  ['mineral', 'semi', 'full'].forEach((k, i) => {
+    const rEl = $(`#row-${k}`);
+    rEl.classList.toggle('is-active', tier === i || tier === 3);
+    rEl.classList.toggle('is-dim', tier >= 0 && tier < 3 && tier !== i);
+  });
+
+  // OIL CHANGE bars
+  $('#oc-safe').style.width = `${S.ocSafe.toFixed(1)}%`;
+  $('#oc-factory').style.width = `${S.ocFactory.toFixed(1)}%`;
+
+  // Subtitles
+  let subHtml = '';
+  for (let i = 0; i < SUBS.length; i++) {
+    if (t >= SUBS[i].s && t <= SUBS[i].e) { subHtml = SUBS[i].html; break; }
+  }
+  const subEl = $('#sub-card');
+  if (subHtml) {
+    if (subEl.innerHTML !== subHtml) subEl.innerHTML = subHtml;
+    subEl.style.opacity = '1';
+  } else {
+    subEl.style.opacity = '0';
+  }
+}
+
+function renderFrame(t) {
+  tl.time(Math.max(0, Math.min(DURATION, t)), false);
+
+  // 1. Render Motion v2 WebGL2 Shader Backdrop
+  backdrop.render({
+    t, lx: S.lx, ly: S.ly, glow: S.glow,
+    r: S.r, g: S.g, b: S.b,
+    floor: S.floor, horizon: S.horizon,
+    camx: S.camX * 0.08, camy: S.camY * 0.08,
+    pr: S.pr, ps: S.ps, flash: S.flash, streak: S.streak, silk: S.silk
+  });
+
+  // 2. Update 3D Sets Deterministically
+  motorRoot.rotation.y = S.bikeYaw;
+  trafficGroup.visible = S.trafficOn > 0.5;
+
+  // Engine crank & piston kinematics
+  const crankAng = t * (S.rpm > 1 ? S.rpm : 1.5);
+  crankPivot.rotation.z = crankAng;
+  const rCrank = 0.28, lRod = 1.05;
+  const px = -Math.sin(crankAng) * rCrank;
+  const py = -0.36 + Math.cos(crankAng) * rCrank;
+  const pistonY = py + Math.sqrt(Math.max(0.01, lRod * lRod - px * px));
+  pistonGroup.position.set(0, pistonY, 0);
+  conRod.position.set(px * 0.5, (py + pistonY) * 0.5, 0);
+  conRod.rotation.z = Math.atan2(px, pistonY - py);
+
+  // Dynamic Oil Fluid appearance (Golden Amber -> Cloudy Brown -> Thin Dark Sheared)
+  const colGold = new THREE.Color(0xF5A623);
+  const colCloudy = new THREE.Color(0x9A744E);
+  const colThin = new THREE.Color(0x2B2118);
+  const curCol = colGold.clone().lerp(colCloudy, S.oilCloudy).lerp(colThin, S.oilThin);
+  oilFluidMat.color.copy(curCol);
+  oilFluidMat.roughness = 0.12 + S.oilCloudy * 0.34;
+  oilFluid.scale.y = 1.0 + 0.03 * Math.sin(t * 4.2);
+
+  // Falling Fuel & Condensation Droplets
+  dropGroup.visible = S.dropVis > 0.02;
+  if (dropGroup.visible) {
+    drops.forEach((d) => {
+      const u = (t * 0.75 + d.userData.phase) % 1;
+      d.position.set(d.userData.bx, 0.58 - u * 1.15, d.userData.bz);
+      d.scale.setScalar((0.7 + 0.3 * Math.sin(u * Math.PI)) * S.dropVis);
+    });
+  }
+
+  // Shroud heat & beaker
+  shroudMat.opacity = S.shroudVis;
+  shroudMat.emissiveIntensity = S.shroudHeat * (0.8 + 0.2 * Math.sin(t * 7));
+  shroudMesh.visible = S.shroudVis > 0.02;
+  beakerGroup.scale.setScalar(S.beakerScale);
+  beakerGroup.visible = S.beakerScale > 0.02;
+
+  // Sparks
+  sparkGroup.visible = S.sparkVis > 0.02;
+  sparkMat.opacity = S.sparkVis * (0.45 + 0.55 * Math.abs(Math.sin(t * 28)));
+  sparks.forEach((sp) => {
+    const u = (t * 3.8 + sp.userData.ph) % 1;
+    sp.position.set(sp.userData.sx * (1 + u * 0.14), sp.userData.sy + u * 0.22, sp.userData.sz);
+  });
+
+  // Speedometer dynamic LCD
+  drawDash(Math.round(S.dashMode), t);
+
+  // Set 3: Oil Cylinders subtle motion & highlight glow
+  const actT = Math.round(S.activeTier);
+  oilCylinders.forEach((oc, i) => {
+    const isFocus = actT === i || actT === 3;
+    oc.g.position.y = (isFocus ? 0.10 : 0.0) + Math.sin(t * 1.8 + i * 1.2) * 0.025;
+    oc.g.rotation.y = Math.sin(t * 0.7 + i) * 0.14;
+    oc.ringMat.emissiveIntensity = isFocus ? 2.6 : 0.45;
+    oc.bubbles.forEach((b) => {
+      const speed = i === 0 ? 0.14 : (i === 1 ? 0.24 : 0.36);
+      const u = (t * speed + b.userData.ph) % 1;
+      b.position.set(b.userData.bx, 0.18 + u * (b.userData.h - 0.12), b.userData.bz);
+    });
+  });
+
+  // Set 4: Dipsticks
+  [dipBlack, dipCloudy, dipLow].forEach((d, idx) => {
+    d.position.y = (idx === 1 ? 1.32 : 1.25) + Math.sin(t * 2.0 + idx) * 0.025;
+    d.scale.setScalar(0.85 + 0.15 * S.dipBadAlpha);
+  });
+  dipClean.scale.setScalar(S.dipCleanScale);
+  dipClean.visible = S.dipCleanScale > 0.02;
+
+  // Camera & Light Tracking
+  camera.fov = S.fov;
+  camera.position.set(S.camX, S.camY, S.camZ);
+  camera.lookAt(S.lookX, S.lookY, S.lookZ);
+  camera.updateProjectionMatrix();
+  camera.updateMatrixWorld();
+
+  keyLight.position.set(S.lookX + 4.5, 8.5, 6.0);
+  keyLight.target.position.set(S.lookX, S.lookY, 0);
+  keyLight.target.updateMatrixWorld();
+  rimWarm.position.set(S.lookX - 4.2, 3.6, -2.8);
+  rimWarm.target.position.set(S.lookX, S.lookY, 0);
+  rimWarm.target.updateMatrixWorld();
+  rimCool.position.set(S.lookX + 4.2, 3.4, 3.2);
+  rimCool.target.position.set(S.lookX, S.lookY, 0);
+  rimCool.target.updateMatrixWorld();
+
+  renderer.render(scene, camera);
+
+  // 3. Update HUD & 3D-Projected Telemetry Pins
+  updateDynamicText(t);
+
+  // Pins per beat (max 1-3 clean non-overlapping pins, strictly above caption safe zone)
+  if (t >= 23.8 && t < 30.8) {
+    updatePin(1, anchSump, '<b>BENSIN + EMBUN AIR</b><small>Mengendap · tidak menguap</small>', 1, -240, -420, 'cold', '#5EA8FF');
+    updatePin(2, null, '', 0, 0, 0, 'cold', '#5EA8FF');
+    updatePin(3, null, '', 0, 0, 0, 'hot', '#F06449');
+  } else if (t >= 35.9 && t < 39.4) {
+    updatePin(1, anchPiston, '<b>1.700 RPM · IDLE</b><small>Piston terus naik-turun</small>', 1, -180, -340, 'hot', '#F06449');
+    updatePin(2, null, '', 0, 0, 0, 'cold', '#5EA8FF');
+    updatePin(3, null, '', 0, 0, 0, 'hot', '#F06449');
+  } else if (t >= 41.6 && t < 44.1) {
+    updatePin(1, anchBeaker, '<b>650 – 800 mL</b><small>Kapasitas oli matic &lt; 1 liter</small>', 1, -340, -340, 'amber', '#F5A623');
+    updatePin(2, null, '', 0, 0, 0, 'cold', '#5EA8FF');
+    updatePin(3, null, '', 0, 0, 0, 'hot', '#F06449');
+  } else if (t >= 80.7 && t < 85.15) {
+    updatePin(1, anchDip1, '<b>HITAM PEKAT</b><small>Oksidasi &amp; jelaga</small>', t >= 82.0 ? 1 : 0, -180, 140, 'hot', '#F06449');
+    updatePin(2, anchDip2, '<b>KERUH COKELAT</b><small>Tercampur air</small>', t >= 83.1 ? 1 : 0, -120, -490, 'amber', '#F5A623');
+    updatePin(3, anchDip3, '<b>SUSUT &lt; MIN</b><small>Volume kurang</small>', t >= 84.1 ? 1 : 0, -160, 180, 'hot', '#F06449');
+  } else if (t >= 85.15 && t < 86.3) {
+    updatePin(1, anchDip2, '<b>OLI BARU · MAX</b><small>Bening &amp; cukup takaran</small>', 1, -140, 220, 'ok', '#34D399');
+    updatePin(2, null, '', 0, 0, 0, 'cold', '#5EA8FF');
+    updatePin(3, null, '', 0, 0, 0, 'hot', '#F06449');
+  } else {
+    updatePin(1, null, '', 0, 0, 0, 'amber', '#F5A623');
+    updatePin(2, null, '', 0, 0, 0, 'cold', '#5EA8FF');
+    updatePin(3, null, '', 0, 0, 0, 'hot', '#F06449');
+  }
+}
+
+/* ============================================================================
+   6. PLAYBACK, AUTOPLAY+LOOP, & DETERMINISTIC CAPTURE API
+   ============================================================================ */
+const audioEl = $('#vo-audio');
+let playing = false, playStartT = 0, curT = 0;
+
+function tick(now) {
+  if (!playing) return;
+  if (!audioEl.paused && !isNaN(audioEl.currentTime)) {
+    curT = audioEl.currentTime;
+  } else {
+    curT = (now - playStartT) * 0.001;
+  }
+  if (curT >= DURATION) {
+    curT = 0;
+    audioEl.currentTime = 0;
+    playStartT = now;
+  }
+  renderFrame(curT);
+  if (Q.has('debug')) {
+    $('#debug-range').value = curT.toFixed(2);
+    $('#debug-time').textContent = `${curT.toFixed(2).padStart(5,'0')} / ${DURATION.toFixed(2)}s`;
+  }
+  requestAnimationFrame(tick);
+}
+
+function startPlay() {
+  playing = true;
+  playStartT = performance.now() - curT * 1000;
+  audioEl.currentTime = curT;
+  audioEl.play().catch(() => {});
+  $('#btn-play').textContent = 'Pause';
+  requestAnimationFrame(tick);
+}
+function stopPlay() {
+  playing = false;
+  audioEl.pause();
+  $('#btn-play').textContent = 'Play';
+}
+
+window.EP17 = {
+  duration: DURATION,
+  ready: window.__ep17Ready,
+  seek(t) {
+    playing = false;
+    curT = Math.max(0, Math.min(DURATION, Number(t) || 0));
+    renderFrame(curT);
+  }
+};
+window.OPENER = window.EP17; // Compatibility with shared render/snap tooling
+
+$('#btn-play').addEventListener('click', () => playing ? stopPlay() : startPlay());
+$('#debug-range').addEventListener('input', (e) => {
+  stopPlay();
+  curT = parseFloat(e.target.value);
+  renderFrame(curT);
+  $('#debug-time').textContent = `${curT.toFixed(2).padStart(5,'0')} / ${DURATION.toFixed(2)}s`;
+});
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'Space') { e.preventDefault(); playing ? stopPlay() : startPlay(); }
+  if (e.key === 'r' || e.key === 'R') { curT = 0; startPlay(); }
+});
+
+window.__ep17Ready.then(() => {
+  renderFrame(0);
+  if (!IS_CAPTURE && !Q.has('debug')) {
+    audioEl.play().then(() => {
+      playing = true;
+      playStartT = performance.now();
+      requestAnimationFrame(tick);
+    }).catch(() => {
+      // Wait cleanly on frame 0 until first user click (bang-motion rule: no ugly overlay text)
+      window.addEventListener('pointerdown', () => startPlay(), { once: true });
+    });
+  }
+});
+</script>
+</body>
+</html>

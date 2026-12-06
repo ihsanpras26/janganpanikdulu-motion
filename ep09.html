@@ -1,0 +1,2142 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Jangan Panik Dulu — EP09: Ban Tubeless Kena Paku? Jangan Langsung Dicabut!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+<script src="./vendor/gsap.min.js"></script>
+<script type="importmap">
+{"imports":{
+  "three":"./vendor/three.module.js"
+}}
+</script>
+<style>
+/* ===== LOCKED BRAND IDENTITY (OPSI 2): Crisp White (#FFFFFF) x Deep Indigo (#261A66) x Solid Orange (#EF5F18) ===== */
+:root{
+  --brand-orange:#EF5F18;
+  --brand-blue:#261A66;
+  --brand-white:#FFFFFF;
+  --scrim-rgb:20,14,54;
+
+  --hook-stroke:#261A66;
+  --hook-pill-bg:#261A66; --hook-pill-ink:#FFFFFF; --hook-pill-shadow:#EF5F18;
+
+  --step-pill-bg:#FFFFFF; --step-pill-ink:#261A66; --step-pill-border:#261A66;
+  --step-num-bg:#EF5F18; --step-num-ink:#FFFFFF;
+  --prog-track:rgba(255,255,255,.45); --prog-fill:#EF5F18;
+
+  --sub-bg:#FFFFFF; --sub-ink:#261A66; --sub-border:#261A66;
+  --sub-hl-bg:#EF5F18; --sub-hl-ink:#FFFFFF;
+
+  --safe:#0FA968; --danger:#EF5F18;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{
+  width:100%;height:100%;background:#0F141A;overflow:hidden;
+  font-family:"Plus Jakarta Sans",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+#stage{
+  position:fixed;left:50%;top:50%;width:1080px;height:1920px;
+  transform:translate(-50%,-50%) scale(1);overflow:hidden;
+  background:linear-gradient(180deg,#BFD7EE 0%,#DFECF8 46%,#D3DFEC 100%);
+}
+#stage.xray-bg{
+  background:linear-gradient(180deg,#DDE9F7 0%,#F3F7FD 52%,#E5EEF8 100%);
+}
+#stage.safe-bg{
+  background:linear-gradient(180deg,#CBEAF0 0%,#EAF6F8 48%,#D9ECE5 100%);
+}
+#gl{position:absolute;inset:0;width:1080px;height:1920px;display:block;z-index:1}
+#OverlaySVG{position:absolute;inset:0;width:1080px;height:1920px;pointer-events:none;z-index:4}
+#OverlaySVG polyline{fill:none;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+#line-c1,#line-c2{stroke:var(--danger)}
+#dot-c1,#dot-c2{fill:var(--danger);stroke:#FFFFFF;stroke-width:3}
+#line-c3,#line-c4{stroke:var(--safe)}
+#dot-c3,#dot-c4{fill:var(--safe);stroke:#FFFFFF;stroke-width:3}
+
+#hud{position:absolute;inset:0;pointer-events:none;z-index:6}
+
+.scrim-top{
+  position:absolute;left:0;right:0;top:0;height:260px;
+  background:linear-gradient(180deg,rgba(var(--scrim-rgb),.26) 0%,rgba(var(--scrim-rgb),.07) 52%,rgba(var(--scrim-rgb),0) 100%);
+}
+.scrim-bottom{
+  position:absolute;left:0;right:0;bottom:0;height:520px;
+  background:linear-gradient(0deg,rgba(var(--scrim-rgb),.18) 0%,rgba(var(--scrim-rgb),.06) 58%,rgba(var(--scrim-rgb),0) 100%);
+}
+
+/* ZONA 1: Clean Frosted Brand Card */
+.account-card{
+  position:absolute;left:44px;top:46px;
+  display:inline-flex;align-items:center;gap:10px;
+  background:rgba(255,255,255,.58);
+  backdrop-filter:blur(30px) saturate(185%);
+  -webkit-backdrop-filter:blur(30px) saturate(185%);
+  padding:8px 20px 9px 14px;
+  border-radius:999px;
+  border:1.5px solid rgba(255,255,255,.82);
+  box-shadow:0 10px 24px rgba(20,14,54,.12), inset 0 1px 0 rgba(255,255,255,.92);
+  font-size:21px;font-weight:800;letter-spacing:-.015em;
+  color:var(--brand-blue);
+}
+.account-dot{
+  width:9px;height:9px;border-radius:50%;
+  background:var(--brand-orange);
+  display:inline-block;
+  box-shadow:0 0 8px rgba(239,95,24,.5);
+}
+
+/* ZONA 2A: HOOK LOCKUP */
+#hook-card{
+  position:absolute;left:46px;right:46px;top:148px;
+  display:flex;flex-direction:column;align-items:center;gap:14px;
+  will-change:transform,opacity;
+}
+.hook-title{
+  font-size:80px;font-weight:800;letter-spacing:-.035em;line-height:1;
+  color:#FFFFFF;text-align:center;
+  -webkit-text-stroke:14px var(--hook-stroke);paint-order:stroke fill;
+  text-shadow:0 10px 24px rgba(20,14,54,.28);
+}
+.hook-pill{
+  background:var(--hook-pill-bg);color:var(--hook-pill-ink);
+  font-size:37px;font-weight:800;letter-spacing:-.02em;
+  padding:13px 34px;border-radius:16px;transform:rotate(-1.1deg);
+  border:3.5px solid #FFFFFF;
+  box-shadow:0 9px 0 var(--hook-pill-shadow), 0 16px 30px rgba(20,14,54,.28);
+}
+
+/* ZONA 2B: ULTRA-CLEAN SINGLE TOP PILL */
+#step-tracker{
+  position:absolute;left:0;right:0;top:132px;
+  display:flex;flex-direction:column;align-items:center;gap:14px;
+  opacity:0;will-change:transform,opacity;
+}
+.step-pill{
+  display:inline-flex;align-items:center;gap:14px;
+  background:rgba(255,255,255,.76);
+  backdrop-filter:blur(34px) saturate(185%);
+  -webkit-backdrop-filter:blur(34px) saturate(185%);
+  padding:10px 28px 10px 12px;border-radius:999px;
+  border:2px solid rgba(255,255,255,.90);
+  box-shadow:0 12px 28px rgba(20,14,54,.16);
+}
+.step-pill.text-only{
+  padding:11px 32px 12px;
+}
+.step-num{
+  width:48px;height:48px;border-radius:50%;
+  background:var(--step-num-bg);color:var(--step-num-ink);
+  font-family:"Space Grotesk","Plus Jakarta Sans",sans-serif;
+  font-size:25px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+}
+.step-title{
+  font-size:30px;font-weight:800;letter-spacing:-.02em;
+  color:var(--step-pill-ink);white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+.progress{display:flex;gap:14px;align-items:center}
+.progress i{
+  width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.72);
+  border:2.5px solid rgba(38,26,102,.25);
+  display:block;box-shadow:0 3px 8px rgba(20,14,54,.15);
+}
+.progress i.on{
+  background:var(--prog-fill);
+  border-color:#FFFFFF;
+}
+
+/* ZONA 3: COMPACT 3D ELBOW CALLOUT LABELS */
+.callout{
+  position:absolute;left:0;top:0;
+  background:rgba(255,255,255,.93);
+  backdrop-filter:blur(22px) saturate(180%);
+  -webkit-backdrop-filter:blur(22px) saturate(180%);
+  padding:8px 18px 9px;border-radius:12px;
+  font-size:24px;font-weight:800;letter-spacing:-.015em;white-space:nowrap;opacity:0;
+  box-shadow:0 8px 20px rgba(12,10,36,.18);
+  display:inline-flex;align-items:center;
+  font-variant-numeric:tabular-nums;
+  will-change:transform;
+}
+.callout.danger{color:var(--danger);border:2.5px solid var(--danger)}
+.callout.safe{color:var(--safe);border:2.5px solid var(--safe)}
+
+/* ZONA 4: SOLID CRISP WHITE CAPTION BAR */
+#sub-wrap{
+  position:absolute;left:64px;right:64px;bottom:375px;display:flex;justify-content:center;z-index:20;
+}
+.sub-card{
+  max-width:910px;
+  padding:16px 34px 18px;
+  border-radius:20px;
+  font-size:35px;font-weight:800;letter-spacing:-.016em;line-height:1.30;
+  text-align:center;
+  display:inline-block;
+  font-variant-numeric:tabular-nums;
+  will-change:transform;
+  background:#FFFFFF;
+  border:2.5px solid #261A66;
+  box-shadow:0 12px 28px rgba(20,14,54,.16), 0 5px 0 #261A66;
+}
+.sub-card .w{display:inline-block;padding:0;margin:0;background:transparent;position:relative}
+.sub-card .w.past{color:#261A66;opacity:1}
+.sub-card .w.active{color:#EF5F18;opacity:1;transform:translateY(-1.5px)}
+.sub-card .w.future{color:rgba(38,26,102,.42)}
+
+/* ZONA 5: STANDARD OUTRO TRIPLE-WIPE + UNIFIED PROFILE FOLLOW BAR */
+#outro-wipe{
+  position:absolute;inset:0;pointer-events:none;z-index:16;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+.wipe-ring{
+  position:absolute;left:50%;top:50%;width:2400px;height:2400px;
+  border-radius:50%;transform:translate(-50%,-50%) scale(0);
+  will-change:transform;
+}
+#wipe-orange{background:#EF5F18;}
+#wipe-indigo{background:#261A66;}
+#wipe-white{background:#FFFFFF;}
+#outro-circle-badge{
+  position:absolute;left:50%;top:740px;width:460px;height:460px;
+  border-radius:50%;background:#261A66;border:12px solid #EF5F18;
+  box-shadow:0 22px 48px rgba(38,26,102,.18);
+  transform:translate(-50%,-50%) scale(0);
+  will-change:transform,opacity;
+}
+#stage.outro-active #gl{
+  z-index:17;
+  clip-path:path('M 0 0 H 1080 V 740 H 758 A 218 218 0 0 1 322 740 H 0 Z');
+}
+#stage.outro-active #hud{opacity:0;}
+
+#outro-ui{
+  position:absolute;left:0;right:0;top:1090px;z-index:19;
+  display:flex;flex-direction:column;align-items:center;pointer-events:none;
+}
+#outro-bar{
+  width:880px;height:156px;border-radius:999px;
+  background:#FFFFFF;border:4px solid #261A66;
+  box-shadow:0 20px 46px rgba(38,26,102,.15), 0 8px 0 #261A66;
+  padding:0 26px 0 24px;
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+  opacity:0;transform:translateY(36px) scale(.92);
+  will-change:transform,opacity;
+}
+.outro-avatar-wrap{
+  width:118px;height:118px;border-radius:50%;flex-shrink:0;
+  border:4px solid #EF5F18;padding:3px;background:#FFFFFF;
+  box-shadow:0 6px 16px rgba(239,95,24,.22);
+}
+.outro-avatar{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.outro-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.outro-handle-txt{font-size:35px;font-weight:800;letter-spacing:-.025em;color:#261A66;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.outro-sub-txt{font-size:23px;font-weight:700;letter-spacing:-.01em;color:rgba(38,26,102,.68)}
+#outro-follow-btn{
+  position:relative;flex-shrink:0;height:86px;padding:0 38px;border-radius:999px;
+  background:#EF5F18;color:#FFFFFF;border:3.5px solid #261A66;
+  font-size:30px;font-weight:800;letter-spacing:-.015em;
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  box-shadow:0 6px 0 #261A66;
+  will-change:transform,background-color;
+}
+#outro-follow-btn.followed{background:#261A66;color:#FFFFFF;box-shadow:0 4px 0 #EF5F18}
+#outro-ripple{position:absolute;inset:-8px;border-radius:999px;border:4px solid #EF5F18;opacity:0;transform:scale(.85);pointer-events:none}
+#outro-cursor{
+  position:absolute;right:116px;top:110px;width:58px;height:58px;
+  opacity:0;transform:translate(95px,95px) scale(1);
+  filter:drop-shadow(0 8px 14px rgba(20,14,54,.30));
+  will-change:transform,opacity;
+}
+
+/* Safe-Zone Debug Guides (?safe=1) */
+#safe-guides{display:none;position:absolute;inset:0;z-index:60;pointer-events:none}
+body.show-safe #safe-guides{display:block}
+.safe-band{position:absolute;background:rgba(239,95,24,.18);border:2px dashed rgba(239,95,24,.75);color:#261A66;font:800 18px/1 "Space Grotesk",monospace;display:flex;align-items:center;justify-content:center}
+.safe-top{left:0;right:0;top:0;height:230px}
+.safe-bottom{left:0;right:0;bottom:0;height:430px}
+.safe-right{right:0;top:230px;bottom:430px;width:150px;writing-mode:vertical-rl}
+
+#switcher{
+  position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:80;
+  display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:1050px;
+  background:rgba(24,30,38,.94);padding:8px 12px;border-radius:14px;color:#fff;font-size:11px;
+}
+body.clean-snap #switcher{display:none !important}
+#switcher button{background:#2D3748;color:#fff;border:none;padding:5px 8px;border-radius:7px;font:700 11px inherit;cursor:pointer}
+#switcher button.active{background:#EF5F18}
+#time-readout{font-family:"Space Grotesk",monospace;font-size:12px;font-weight:700;color:#90E0EF;min-width:96px;text-align:center}
+</style>
+</head>
+<body>
+
+<div id="stage">
+  <canvas id="gl"></canvas>
+
+  <svg id="OverlaySVG" viewBox="0 0 1080 1920">
+    <polyline id="line-c1" points="0,0 0,0 0,0" opacity="0"/>
+    <circle id="dot-c1" cx="0" cy="0" r="7" opacity="0"/>
+
+    <polyline id="line-c2" points="0,0 0,0 0,0" opacity="0"/>
+    <circle id="dot-c2" cx="0" cy="0" r="7" opacity="0"/>
+
+    <polyline id="line-c3" points="0,0 0,0 0,0" opacity="0"/>
+    <circle id="dot-c3" cx="0" cy="0" r="7" opacity="0"/>
+
+    <polyline id="line-c4" points="0,0 0,0 0,0" opacity="0"/>
+    <circle id="dot-c4" cx="0" cy="0" r="7" opacity="0"/>
+  </svg>
+
+  <div id="hud">
+    <div class="scrim-top"></div>
+    <div class="scrim-bottom"></div>
+
+    <div class="account-card"><span class="account-dot"></span>@janganpanikdulu</div>
+
+    <div id="hook-card">
+      <h1 class="hook-title" id="hook-title">BAN KENA PAKU?</h1>
+      <div class="hook-pill" id="hook-pill">STOP LANGSUNG CABUT!</div>
+    </div>
+
+    <div id="step-tracker">
+      <div class="step-pill" id="step-pill-box">
+        <span class="step-num" id="tr-badge">1</span>
+        <span class="step-title" id="tr-title">Mekanisme Ban Tubeless</span>
+      </div>
+      <div class="progress" id="prog-wrap"><i id="seg1" class="on"></i><i id="seg2"></i><i id="seg3"></i></div>
+    </div>
+
+    <div class="callout danger" id="call1"><span id="call1-text">angin habis seketika</span></div>
+    <div class="callout danger" id="call2"><span id="call2-text">tambal cacing: kawat putus</span></div>
+    <div class="callout safe"   id="call3"><span id="call3-text">inner liner menjepit rapat</span></div>
+    <div class="callout safe"   id="call4"><span id="call4-text">tambal Tip-Top: kawat utuh</span></div>
+
+    <div id="sub-wrap">
+      <div class="sub-card" id="sub-card"></div>
+    </div>
+  </div>
+
+  <div id="outro-wipe">
+    <div class="wipe-ring" id="wipe-orange"></div>
+    <div class="wipe-ring" id="wipe-indigo"></div>
+    <div class="wipe-ring" id="wipe-white"></div>
+    <div id="outro-circle-badge"></div>
+  </div>
+  <div id="outro-ui">
+    <div id="outro-bar">
+      <div class="outro-avatar-wrap">
+        <img class="outro-avatar" id="outro-avatar-img" src="./pp_janganpanikdulu_final.png" alt="@janganpanikdulu">
+      </div>
+      <div class="outro-meta">
+        <div class="outro-handle-txt">@janganpanikdulu</div>
+        <div class="outro-sub-txt">Sains &amp; Tips Darurat</div>
+      </div>
+      <div id="outro-follow-btn">
+        <span id="outro-btn-label">+ Ikuti</span>
+        <span id="outro-ripple"></span>
+      </div>
+      <svg id="outro-cursor" viewBox="0 0 36 36" fill="none">
+        <path d="M7 4L29 17.5L18.5 20.5L13.5 30.5L7 4Z" fill="#FFFFFF" stroke="#261A66" stroke-width="3" stroke-linejoin="round"/>
+      </svg>
+    </div>
+  </div>
+
+  <div id="safe-guides">
+    <div class="safe-band safe-top">TOP APP CHROME (230px)</div>
+    <div class="safe-band safe-right">RIGHT ICONS (150px)</div>
+    <div class="safe-band safe-bottom">BOTTOM CAPTION / UI CHROME (430px)</div>
+  </div>
+</div>
+
+<audio id="vo-audio" src="audio_ep09_master.mp3" preload="auto"></audio>
+
+<div id="switcher">
+  <button id="btn-play" class="active">▶ Play Master</button>
+  <span id="time-readout">00.0s / 75.7s</span>
+  <button data-t="1.4">S01 Hook</button>
+  <button data-t="5.0">S02 TeasePSI</button>
+  <button data-t="7.8">S03 SwitchFocus</button>
+  <button data-t="10.4">S03 TarikTang</button>
+  <button data-t="12.8">S04 CessKempes</button>
+  <button data-t="17.3">S05 ReHook</button>
+  <button data-t="21.0">S06 InnerLiner</button>
+  <button data-t="24.5">S07 Sumbat</button>
+  <button data-t="28.8">S08 GilasVelg</button>
+  <button data-t="32.4">S09 KawatPeyang</button>
+  <button data-t="37.2">S10 BiayaShock</button>
+  <button data-t="41.4">S11 3Langkah</button>
+  <button data-t="45.2">S12 BiarkanPaku</button>
+  <button data-t="49.1">S13 KorosiVelg</button>
+  <button data-t="52.8">S14 TambahAngin</button>
+  <button data-t="57.4">S15 TipTopCacing</button>
+  <button data-t="62.6">S16 Kontras</button>
+  <button data-t="67.2">S17 CTA</button>
+  <button data-t="70.1">S17 SignOff</button>
+  <button data-t="74.4">S18 Outro</button>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
+import { createStudioEnv, createOrbitalRig, placeElbowCallout } from './vendor/cinematic-rig.js';
+
+const $ = s => document.querySelector(s);
+const Q = new URLSearchParams(location.search);
+if (Q.has('clean') || Q.has('capture')) document.body.classList.add('clean-snap');
+if (Q.has('safe')) document.body.classList.add('show-safe');
+
+/* ============ 1. RENDERER, STUDIO IBL, ORBITAL RIG & HELPERS ============ */
+const W = 1080, H = 1920;
+const renderer = new THREE.WebGLRenderer({
+  canvas: $('#gl'),
+  antialias: true,
+  alpha: true,
+  logarithmicDepthBuffer: true,
+  preserveDrawingBuffer: true
+});
+renderer.setPixelRatio(1);
+renderer.setSize(W, H, false);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.localClippingEnabled = true;
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0xD3E2F2, 14.0, 34.0);
+scene.environment = createStudioEnv(renderer);
+scene.environmentIntensity = 0.22;
+
+const camera = new THREE.PerspectiveCamera(24, W / H, 0.15, 180);
+
+const hemi = new THREE.HemisphereLight(0xFFFDF9, 0x94A8BD, 1.45);
+hemi.position.set(0, 20, 0);
+scene.add(hemi);
+
+const sun = new THREE.DirectionalLight(0xFFF7EA, 2.25);
+sun.position.set(7.5, 14.0, 9.5);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.radius = 4;
+const sd = 7.0;
+sun.shadow.camera.left = -sd; sun.shadow.camera.right = sd;
+sun.shadow.camera.top = sd;   sun.shadow.camera.bottom = -sd;
+sun.shadow.bias = -0.0004;
+sun.shadow.normalBias = 0.02;
+scene.add(sun, sun.target);
+
+const rim = new THREE.DirectionalLight(0x90E0EF, 0.95);
+rim.position.set(-8, 7, -6);
+scene.add(rim);
+
+const rig = createOrbitalRig(renderer, scene, camera, {
+  W, H, keyLight: sun, coupleKeyLight: true, maxBlur: 0.22
+});
+
+const mat = (hex, rough = 0.42, metal = 0.05, emissive = 0x000000, emInt = 0) =>
+  new THREE.MeshStandardMaterial({ color: hex, roughness: rough, metalness: metal, emissive, emissiveIntensity: emInt });
+
+const outlineMat = new THREE.MeshBasicMaterial({ color: 0x181E26, side: THREE.BackSide });
+function withOutline(mesh, scale = 1.055) {
+  const out = new THREE.Mesh(mesh.geometry, outlineMat);
+  out.scale.setScalar(scale);
+  mesh.add(out);
+  return mesh;
+}
+
+function makeLabelCanvasTex(title, bg = '#FFFFFF', fg = '#261A66', border = '#EF5F18', w = 360, h = 116, fontSize = 42, fullBleed = false) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const ctx = c.getContext('2d');
+  if (fullBleed) {
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+    ctx.lineWidth = 10; ctx.strokeStyle = border;
+    ctx.strokeRect(5, 5, w - 10, h - 10);
+  } else {
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = bg;
+    ctx.beginPath(); ctx.roundRect(6, 6, w - 12, h - 12, 22); ctx.fill();
+    ctx.lineWidth = 8; ctx.strokeStyle = border; ctx.stroke();
+  }
+  ctx.fillStyle = fg;
+  ctx.font = `800 ${fontSize}px "Plus Jakarta Sans", sans-serif`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(title, w / 2, h / 2 + 2);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/* ============ 2. STAGE 0: PINGGIR JALAN & MOTOR MATIC TUBELESS ============ */
+const roadGroup = new THREE.Group();
+scene.add(roadGroup);
+
+// Asphalt road + white dashed lane + curb + sidewalk + crisp street props
+const asphaltMat = mat(0x2F3640, 0.86, 0.02);
+const asphaltFloor = new THREE.Mesh(new RoundedBoxGeometry(20, 0.36, 12, 3, 0.04), asphaltMat);
+asphaltFloor.position.set(0, -0.18, 1.8);
+asphaltFloor.receiveShadow = true;
+roadGroup.add(asphaltFloor);
+
+const sidewalkMesh = new THREE.Mesh(new RoundedBoxGeometry(20, 0.44, 6, 3, 0.04), mat(0xDCE4EE, 0.78));
+sidewalkMesh.position.set(0, -0.12, -4.6);
+sidewalkMesh.receiveShadow = true;
+roadGroup.add(sidewalkMesh);
+
+// Alternating indigo-white roadside curb blocks
+for (let i = -8; i <= 8; i++) {
+  const isWhite = Math.abs(i) % 2 === 0;
+  const curb = new THREE.Mesh(new RoundedBoxGeometry(0.95, 0.16, 0.24, 3, 0.03), mat(isWhite ? 0xF8FAFC : 0x261A66, 0.55));
+  curb.position.set(i * 1.0, 0.08, -1.72);
+  curb.receiveShadow = true;
+  roadGroup.add(curb);
+}
+
+// White dashed road stripes
+for (let i = -3; i <= 3; i++) {
+  const dash = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.015, 0.14), mat(0xF8FAFC, 0.55));
+  dash.position.set(i * 2.1, 0.008, 1.35);
+  dash.receiveShadow = true;
+  roadGroup.add(dash);
+}
+
+// Clean stylized backdrop buildings/trees far on sidewalk (no clutter)
+const backGardenStrip = new THREE.Mesh(new RoundedBoxGeometry(18, 0.12, 0.9, 3, 0.03), mat(0x94A3B8, 0.72));
+backGardenStrip.position.set(0, 0.12, -2.65);
+roadGroup.add(backGardenStrip);
+
+const bgBlockPositions = [[-2.8, 2.2, 2.0], [0.2, 2.7, 2.4], [3.2, 2.1, 1.9]];
+bgBlockPositions.forEach(([bx, bh, bw], idx) => {
+  const bldg = new THREE.Mesh(new RoundedBoxGeometry(bw, bh, 1.4, 4, 0.08), mat(idx === 1 ? 0xE8EFF7 : 0xDCE6F2, 0.85));
+  bldg.position.set(bx, bh / 2 + 0.05, -5.2);
+  const trim = new THREE.Mesh(new THREE.BoxGeometry(bw + 0.02, 0.12, 0.08), mat(0x261A66, 0.65));
+  trim.position.set(bx, bh * 0.72, -4.48);
+  roadGroup.add(bldg, trim);
+});
+
+// Roadside Directional Signboard ("BENGKEL BAN ->") & Tall Air Dispenser Tower (S14)
+const bengkelSignGroup = new THREE.Group();
+bengkelSignGroup.position.set(0.68, 0.08, -1.25);
+roadGroup.add(bengkelSignGroup);
+const signPost = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 1.30, 12), mat(0x475569, 0.4, 0.5)), 1.07);
+signPost.position.y = 0.65;
+const signPlate = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.86, 0.34, 0.07, 4, 0.03), mat(0xFFFFFF, 0.3)), 1.04);
+signPlate.position.set(0, 1.48, 0);
+const signFace = new THREE.Mesh(
+  new THREE.PlaneGeometry(0.81, 0.29),
+  new THREE.MeshBasicMaterial({ map: makeLabelCanvasTex('BENGKEL BAN →', '#0FA968', '#FFFFFF', '#FFFFFF', 360, 124, 34, true) })
+);
+signFace.position.set(0, 1.48, 0.04);
+bengkelSignGroup.add(signPost, signPlate, signFace);
+bengkelSignGroup.visible = false;
+
+// Roadside Digital Tire Inflator Kiosk (for S14 — LCD display sits high & clear above subtitle!)
+const pumpUnitGroup = new THREE.Group();
+pumpUnitGroup.position.set(-0.18, 0.0, 0.52);
+roadGroup.add(pumpUnitGroup);
+const pumpPedestal = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.38, 0.14, 0.30, 4, 0.03), mat(0x1E293B, 0.55)), 1.05);
+pumpPedestal.position.y = 0.07;
+const pumpBody = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.32, 0.96, 0.24, 5, 0.05), mat(0x261A66, 0.36)), 1.04);
+pumpBody.position.y = 0.60; pumpBody.castShadow = true;
+const pumpAccent = new THREE.Mesh(new RoundedBoxGeometry(0.34, 0.08, 0.26, 3, 0.02), mat(0xEF5F18, 0.35));
+pumpAccent.position.y = 1.02;
+const pumpGaugeFace = new THREE.Mesh(
+  new THREE.PlaneGeometry(0.26, 0.16),
+  new THREE.MeshBasicMaterial({ map: makeLabelCanvasTex('33 PSI', '#FFFFFF', '#0FA968', '#0FA968', 220, 120, 44, true) })
+);
+pumpGaugeFace.position.set(0, 0.84, 0.126);
+const pumpHoseCurve = new THREE.CatmullRomCurve3([
+  new THREE.Vector3(-0.15, 0.72, 0.06),
+  new THREE.Vector3(-0.32, 0.64, 0.16),
+  new THREE.Vector3(-0.34, 0.42, 0.02),
+  new THREE.Vector3(-0.14, 0.32, -0.32),
+  new THREE.Vector3(0.06, 0.30, -0.44)
+]);
+const pumpHose = new THREE.Mesh(new THREE.TubeGeometry(pumpHoseCurve, 22, 0.018, 10, false), mat(0x181E26, 0.55));
+pumpUnitGroup.add(pumpPedestal, pumpBody, pumpAccent, pumpGaugeFace, pumpHose);
+pumpUnitGroup.visible = false;
+
+// --- Hero Scooter / Motor Matic (Indigo #261A66 & Crisp White) ---
+const scooterGroup = new THREE.Group();
+scooterGroup.position.set(0.76, 0.0, 0.02);
+scooterGroup.rotation.y = -0.16;
+roadGroup.add(scooterGroup);
+
+const bodyIndigoMat = mat(0x261A66, 0.28, 0.10);
+const bodyWhiteMat  = mat(0xF8FAFC, 0.26, 0.08);
+const plasticDarkMat = mat(0x1E2530, 0.58, 0.05);
+const alloySilverMat = mat(0xCBD5E1, 0.24, 0.78);
+const rubberTireMat  = mat(0x1A2029, 0.72, 0.04);
+
+function makeScooterWheel(hasNail = false) {
+  const wRoot = new THREE.Group();
+  const squashPivot = new THREE.Group();
+  wRoot.add(squashPivot);
+
+  const tireTorus = withOutline(new THREE.Mesh(new THREE.TorusGeometry(0.245, 0.095, 18, 36), rubberTireMat), 1.04);
+  const rimRing = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.175, 0.175, 0.11, 24), alloySilverMat), 1.04);
+  rimRing.rotation.x = Math.PI / 2;
+  const hubCore = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.14, 16), mat(0x475569, 0.35, 0.6));
+  hubCore.rotation.x = Math.PI / 2;
+  squashPivot.add(tireTorus, rimRing, hubCore);
+
+  // 5 spoke cast alloy spokes
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2;
+    const spoke = new THREE.Mesh(new RoundedBoxGeometry(0.036, 0.14, 0.075, 2, 0.01), alloySilverMat);
+    spoke.position.set(Math.cos(a) * 0.10, Math.sin(a) * 0.10, 0);
+    spoke.rotation.z = a - Math.PI / 2;
+    squashPivot.add(spoke);
+  }
+
+  // Tread blocks on outer perimeter
+  for (let i = 0; i < 14; i++) {
+    const a = (i / 14) * Math.PI * 2;
+    const block = new THREE.Mesh(new RoundedBoxGeometry(0.042, 0.022, 0.125, 2, 0.006), mat(0x111827, 0.78));
+    block.position.set(Math.cos(a) * 0.335, Math.sin(a) * 0.335, 0);
+    block.rotation.z = a - Math.PI / 2;
+    squashPivot.add(block);
+  }
+
+  // Brass valve stem (pentil) facing lower-front of rim
+  const valve = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.014, 0.055, 10), mat(0xEAB308, 0.3, 0.7));
+  valve.position.set(-0.08, -0.13, 0.055);
+  valve.rotation.z = -0.55;
+  squashPivot.add(valve);
+
+  let nailPivot = null, nailRing = null, nailRingMat = null;
+  if (hasNail) {
+    nailPivot = new THREE.Group();
+    // Place on exposed lower-rear quadrant (completely clear of body panel & rear fender)
+    const nailAng = Math.PI * 1.04;
+    nailPivot.position.set(Math.cos(nailAng) * 0.33, Math.sin(nailAng) * 0.33, 0.055);
+    nailPivot.rotation.set(0.32, 0, nailAng - Math.PI / 2);
+
+    const nailMat = mat(0xE2E8F0, 0.18, 0.85, 0x94A3B8, 0.18);
+    const nailShank = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.009, 0.16, 12), nailMat), 1.15);
+    nailShank.position.y = 0.045;
+    const nailHead = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.020, 16), nailMat), 1.12);
+    nailHead.position.y = 0.125;
+    nailPivot.add(nailShank, nailHead);
+    squashPivot.add(nailPivot);
+
+    nailRingMat = new THREE.MeshBasicMaterial({ color: 0xEF5F18, transparent: true, opacity: 0.90, side: THREE.DoubleSide });
+    nailRing = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.015, 10, 28), nailRingMat);
+    nailRing.position.set(Math.cos(nailAng) * 0.34, Math.sin(nailAng) * 0.34, 0.11);
+    squashPivot.add(nailRing);
+  }
+
+  return { wRoot, squashPivot, nailPivot, nailRing, nailRingMat, valve };
+}
+
+const rearWheel = makeScooterWheel(true);
+rearWheel.wRoot.position.set(-0.56, 0.34, 0);
+rearWheel.wRoot.traverse(o => { if (o.isMesh) o.castShadow = true; });
+scooterGroup.add(rearWheel.wRoot);
+
+const frontWheel = makeScooterWheel(false);
+frontWheel.wRoot.position.set(0.66, 0.34, 0);
+frontWheel.wRoot.traverse(o => { if (o.isMesh) o.castShadow = true; });
+scooterGroup.add(frontWheel.wRoot);
+
+// Center stand supporting scooter
+const centerStand = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.055, 0.32, 0.38, 3, 0.015), mat(0x334155, 0.45, 0.55)), 1.05);
+centerStand.position.set(-0.18, 0.16, 0);
+scooterGroup.add(centerStand);
+
+// Scooter chassis (floorboard, front apron, side body panels, CVT cover, exhaust, seat, handlebar)
+const scooterBodyGroup = new THREE.Group();
+scooterGroup.add(scooterBodyGroup);
+
+const sFloor = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.68, 0.11, 0.42, 4, 0.035), plasticDarkMat), 1.04);
+sFloor.position.set(0.06, 0.36, 0); sFloor.castShadow = true;
+const sRearBody = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.76, 0.36, 0.42, 6, 0.075), bodyIndigoMat), 1.04);
+sRearBody.position.set(-0.42, 0.69, 0); sRearBody.castShadow = true;
+const sWhiteStripe = new THREE.Mesh(new RoundedBoxGeometry(0.62, 0.10, 0.435, 3, 0.025), bodyWhiteMat);
+sWhiteStripe.position.set(-0.42, 0.69, 0); sWhiteStripe.rotation.z = -0.14;
+const sSeat = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.72, 0.15, 0.38, 6, 0.06), mat(0x181E26, 0.55)), 1.04);
+sSeat.position.set(-0.38, 0.91, 0); sSeat.rotation.z = -0.05;
+const sGrabBar = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.22, 0.06, 0.32, 4, 0.025), alloySilverMat), 1.06);
+sGrabBar.position.set(-0.78, 0.92, 0); sGrabBar.rotation.z = -0.15;
+const sTailLight = new THREE.Mesh(new RoundedBoxGeometry(0.06, 0.12, 0.22, 3, 0.02), mat(0xDC2626, 0.25, 0.1, 0xEF4444, 0.55));
+sTailLight.position.set(-0.80, 0.77, 0);
+const sRearFender = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.26, 0.055, 0.19, 4, 0.025), plasticDarkMat), 1.05);
+sRearFender.position.set(-0.82, 0.60, 0); sRearFender.rotation.z = 0.48;
+const sPlate = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.10, 0.16), mat(0x111827, 0.45));
+sPlate.position.set(-0.92, 0.55, 0);
+const sCvtBox = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.46, 0.16, 0.11, 4, 0.04), mat(0x64748B, 0.38, 0.45)), 1.05);
+sCvtBox.position.set(-0.32, 0.36, 0.13);
+const sShock = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.30, 12), mat(0xEF5F18, 0.3, 0.3));
+sShock.position.set(-0.56, 0.52, 0.13); sShock.rotation.z = -0.22;
+
+const sLegshield = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.20, 0.66, 0.38, 5, 0.045), plasticDarkMat), 1.04);
+sLegshield.position.set(0.46, 0.72, 0); sLegshield.rotation.z = 0.24;
+const sFrontFairing = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.28, 0.68, 0.44, 6, 0.08), bodyIndigoMat), 1.04);
+sFrontFairing.position.set(0.56, 0.74, 0); sFrontFairing.rotation.z = 0.25; sFrontFairing.castShadow = true;
+const sHeadlamp = new THREE.Mesh(new RoundedBoxGeometry(0.06, 0.14, 0.24, 3, 0.02), mat(0xFFFFFF, 0.15, 0.1, 0xFFFBEB, 0.45));
+sHeadlamp.position.set(0.69, 0.66, 0); sHeadlamp.rotation.z = 0.25;
+const sFork = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.036, 0.44, 12), mat(0x475569, 0.35, 0.5)), 1.05);
+sFork.position.set(0.62, 0.45, 0.08); sFork.rotation.z = 0.22;
+const sHandlebarCowl = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.24, 0.19, 0.38, 6, 0.06), bodyWhiteMat), 1.05);
+sHandlebarCowl.position.set(0.42, 1.13, 0);
+
+[-0.28, 0.28].forEach((gz, idx) => {
+  const grip = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.15, 12), plasticDarkMat), 1.07);
+  grip.rotation.x = Math.PI / 2; grip.position.set(0.39, 1.11, gz);
+  const mirrorStem = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.20, 8), plasticDarkMat);
+  mirrorStem.position.set(0.42, 1.25, gz * 0.85); mirrorStem.rotation.x = idx === 0 ? -0.35 : 0.35;
+  const mirrorPad = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.04, 0.075, 0.12, 4, 0.02), plasticDarkMat), 1.06);
+  mirrorPad.position.set(0.41, 1.34, gz * 1.12);
+  scooterBodyGroup.add(grip, mirrorStem, mirrorPad);
+});
+
+scooterBodyGroup.add(
+  sFloor, sRearBody, sWhiteStripe, sSeat, sGrabBar, sTailLight, sRearFender,
+  sPlate, sCvtBox, sShock, sLegshield, sFrontFairing, sHeadlamp, sFork, sHandlebarCowl
+);
+
+// Pressurized blue air jet orbs bursting from rear tire hole in S04 ("Cess!")
+const roadAirJetGroup = new THREE.Group();
+roadAirJetGroup.position.set(-0.56 + Math.cos(Math.PI * 1.04) * 0.34, 0.34 + Math.sin(Math.PI * 1.04) * 0.34, 0.09);
+scooterGroup.add(roadAirJetGroup);
+const roadAirJetOrbs = [];
+for (let i = 0; i < 18; i++) {
+  const orb = new THREE.Mesh(
+    new THREE.SphereGeometry(0.036, 10, 10),
+    new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0x0284C7 : 0x38BDF8, transparent: true, opacity: 0.94 })
+  );
+  orb.userData = { phase: i / 18, spread: ((i % 5) - 2) * 0.048 };
+  roadAirJetGroup.add(orb);
+  roadAirJetOrbs.push(orb);
+}
+
+/* ============ 3. STAGE 1: X-RAY & CUTAWAY BAN TUBELESS (xraySub 0..3) ============ */
+const xrayGroup = new THREE.Group();
+scene.add(xrayGroup);
+
+const studioBackdropGroup = new THREE.Group();
+const studioFloor = new THREE.Mesh(new THREE.PlaneGeometry(36, 36), mat(0xE8F0F8, 0.88));
+studioFloor.rotation.x = -Math.PI / 2; studioFloor.position.y = -0.35; studioFloor.receiveShadow = true;
+const studioWall = new THREE.Mesh(new THREE.PlaneGeometry(36, 26), mat(0xDCE7F3, 0.94));
+studioWall.position.set(0, 6.0, -5.8);
+studioBackdropGroup.add(studioFloor, studioWall);
+scene.add(studioBackdropGroup);
+
+// --- 1A (xraySub = 0, S02 Flash Tease): Curved Tubeless Tire Cross-Section + Rapid PSI Gauge Drop ---
+const teasePsiGroup = new THREE.Group();
+teasePsiGroup.position.set(0, 1.32, 0);
+xrayGroup.add(teasePsiGroup);
+
+const teaseTireArc = withOutline(
+  new THREE.Mesh(new THREE.TorusGeometry(1.18, 0.24, 18, 34, Math.PI * 0.62), mat(0x1E2530, 0.68)),
+  1.03
+);
+teaseTireArc.position.set(-0.08, -1.04, 0);
+teaseTireArc.rotation.z = Math.PI * 0.19;
+const teaseRimLip = withOutline(
+  new THREE.Mesh(new THREE.TorusGeometry(0.92, 0.075, 14, 30, Math.PI * 0.56), alloySilverMat),
+  1.04
+);
+teaseRimLip.position.set(-0.08, -1.04, 0);
+teaseRimLip.rotation.z = Math.PI * 0.22;
+const teaseInnerBand = new THREE.Mesh(new THREE.TorusGeometry(1.01, 0.05, 10, 28, Math.PI * 0.58), mat(0x0284C7, 0.35));
+teaseInnerBand.position.set(-0.08, -1.04, 0.14);
+teaseInnerBand.rotation.z = Math.PI * 0.21;
+const teaseHole = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.42, 16), mat(0xEF5F18, 0.3, 0, 0xEF5F18, 0.55));
+teaseHole.position.set(-0.08, 0.24, 0);
+teasePsiGroup.add(teaseTireArc, teaseRimLip, teaseInnerBand, teaseHole);
+
+const teaseAirOrbs = [];
+for (let i = 0; i < 16; i++) {
+  const o = new THREE.Mesh(
+    new THREE.SphereGeometry(0.042, 10, 10),
+    new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0x0284C7 : 0x0EA5E9 })
+  );
+  o.userData = { phase: i / 16, sx: ((i % 3) - 1) * 0.06 };
+  teasePsiGroup.add(o);
+  teaseAirOrbs.push(o);
+}
+
+// Dynamic Canvas PSI Gauge (right side of tease arc)
+const psiCanvas = document.createElement('canvas');
+psiCanvas.width = 300; psiCanvas.height = 300;
+const psiCtx = psiCanvas.getContext('2d');
+const psiTex = new THREE.CanvasTexture(psiCanvas);
+psiTex.colorSpace = THREE.SRGBColorSpace;
+let lastPsiKey = '';
+function updatePsiGauge(psiNum, isCritical) {
+  const rounded = Math.round(psiNum);
+  const key = `${rounded}_${isCritical ? 1 : 0}`;
+  if (key === lastPsiKey) return;
+  lastPsiKey = key;
+  const ctx = psiCtx;
+  ctx.clearRect(0, 0, 300, 300);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath(); ctx.arc(150, 150, 138, 0, Math.PI * 2); ctx.fill();
+  ctx.lineWidth = 14; ctx.strokeStyle = isCritical ? '#EF5F18' : '#261A66'; ctx.stroke();
+
+  const ratio = Math.max(0, Math.min(1, rounded / 40));
+  ctx.strokeStyle = isCritical ? '#EF5F18' : '#0FA968';
+  ctx.lineWidth = 18; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(150, 150, 102, Math.PI * 0.78, Math.PI * 0.78 + ratio * Math.PI * 1.44); ctx.stroke();
+
+  ctx.fillStyle = isCritical ? '#EF5F18' : '#261A66';
+  ctx.font = '800 68px "Space Grotesk", sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(`${rounded}`, 150, 140);
+  ctx.font = '800 28px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText('PSI', 150, 198);
+  psiTex.needsUpdate = true;
+}
+updatePsiGauge(33, false);
+
+const teaseGaugeMesh = new THREE.Mesh(
+  new THREE.PlaneGeometry(0.80, 0.80),
+  new THREE.MeshBasicMaterial({ map: psiTex, transparent: true })
+);
+teaseGaugeMesh.position.set(0.36, 0.86, 0.30);
+teasePsiGroup.add(teaseGaugeMesh);
+
+// --- 1B (xraySub = 1, S05/S06/S07/S12): Radial Tire Inner Liner Pinching Nail ---
+const linerCutawayGroup = new THREE.Group();
+linerCutawayGroup.position.set(0, 1.36, 0);
+xrayGroup.add(linerCutawayGroup);
+
+// Cutaway rubber layers + visible diagonal Steel/Nylon Cord rods + Inner Liner pinch
+const outerRubberSlab = withOutline(new THREE.Mesh(new RoundedBoxGeometry(2.10, 0.24, 1.02, 5, 0.05), mat(0x1F2937, 0.68)), 1.03);
+outerRubberSlab.position.set(0, 0.28, 0);
+const carcassLayerMat = new THREE.MeshPhysicalMaterial({ color: 0x374151, roughness: 0.42, clearcoat: 0.2, transparent: true, opacity: 0.44, depthWrite: false });
+const carcassLayer = new THREE.Mesh(new RoundedBoxGeometry(2.06, 0.22, 0.96, 4, 0.03), carcassLayerMat);
+carcassLayer.position.set(0, 0.06, 0);
+const innerLinerMat = new THREE.MeshPhysicalMaterial({ color: 0x0EA5E9, roughness: 0.26, sheen: 0.45, sheenColor: 0xBAE6FD, emissive: 0x261A66, emissiveIntensity: 0.35 });
+const innerLinerSlab = withOutline(new THREE.Mesh(new RoundedBoxGeometry(2.08, 0.095, 0.98, 4, 0.03), innerLinerMat), 1.03);
+innerLinerSlab.position.set(0, -0.09, 0);
+linerCutawayGroup.add(outerRubberSlab, carcassLayer, innerLinerSlab);
+
+// Criss-cross metallic Steel Belt wires visible inside cutaway carcass
+const steelWireMat = mat(0xCBD5E1, 0.22, 0.85);
+for (let i = -5; i <= 5; i++) {
+  const w1 = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1.02, 10), steelWireMat);
+  w1.position.set(i * 0.17, 0.10, 0); w1.rotation.set(Math.PI / 2, 0, 0.32);
+  const w2 = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 1.02, 10), steelWireMat);
+  w2.position.set(i * 0.17, 0.04, 0); w2.rotation.set(Math.PI / 2, 0, -0.32);
+  linerCutawayGroup.add(w1, w2);
+}
+
+// Embedded Nail + Dynamic Inner Liner Pinch Seal Collars + Emerald Safe Ring (S12)
+const xrayNailGroup = new THREE.Group();
+const xrayNailMat = mat(0xE2E8F0, 0.18, 0.88, 0x94A3B8, 0.15);
+const xrayNailShaft = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.022, 0.78, 18), xrayNailMat), 1.06);
+xrayNailShaft.position.y = 0.18;
+const xrayNailHead = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.145, 0.055, 22), xrayNailMat), 1.06);
+xrayNailHead.position.y = 0.56;
+xrayNailGroup.add(xrayNailShaft, xrayNailHead);
+linerCutawayGroup.add(xrayNailGroup);
+
+const pinchCollarUpper = withOutline(new THREE.Mesh(new THREE.TorusGeometry(0.088, 0.034, 12, 24), mat(0x0284C7, 0.28)), 1.05);
+pinchCollarUpper.rotation.x = Math.PI / 2; pinchCollarUpper.position.set(0, -0.04, 0);
+const pinchCollarLower = withOutline(new THREE.Mesh(new THREE.TorusGeometry(0.082, 0.036, 12, 24), innerLinerMat), 1.05);
+pinchCollarLower.rotation.x = Math.PI / 2; pinchCollarLower.position.set(0, -0.14, 0);
+linerCutawayGroup.add(pinchCollarUpper, pinchCollarLower);
+
+const safeNailRing = new THREE.Mesh(new THREE.TorusGeometry(0.185, 0.022, 10, 32), new THREE.MeshBasicMaterial({ color: 0x0FA968 }));
+safeNailRing.position.set(0, 0.54, 0.12);
+safeNailRing.rotation.set(0.42, 0, 0);
+safeNailRing.visible = false;
+linerCutawayGroup.add(safeNailRing);
+
+// Air pressure molecules bouncing cleanly beneath sealed inner liner
+const sealedAirOrbs = [];
+for (let i = 0; i < 18; i++) {
+  const orb = new THREE.Mesh(
+    new THREE.SphereGeometry(0.042, 12, 12),
+    new THREE.MeshStandardMaterial({ color: 0x38BDF8, emissive: 0x0284C7, emissiveIntensity: 0.45, roughness: 0.22 })
+  );
+  orb.userData = {
+    xBase: -0.78 + (i % 6) * 0.31,
+    zBase: -0.32 + Math.floor(i / 6) * 0.32,
+    phase: (i * 0.29) % 1.0
+  };
+  linerCutawayGroup.add(orb);
+  sealedAirOrbs.push(orb);
+}
+
+const okPressureBadge = new THREE.Mesh(
+  new THREE.PlaneGeometry(0.42, 0.155),
+  new THREE.MeshBasicMaterial({ map: makeLabelCanvasTex('33 PSI AMAN', '#FFFFFF', '#0FA968', '#0FA968', 320, 110, 38, false), transparent: true })
+);
+okPressureBadge.position.set(0.42, 0.62, 0.06);
+linerCutawayGroup.add(okPressureBadge);
+
+// --- 1C (xraySub = 2, S08/S09): Flat Tire Rim Lip Crushing Sidewall + Steel Cord Snap + Rim Dent ---
+const crushCutawayGroup = new THREE.Group();
+crushCutawayGroup.position.set(0, 1.24, 0);
+xrayGroup.add(crushCutawayGroup);
+
+const roadBedCutaway = withOutline(new THREE.Mesh(new RoundedBoxGeometry(1.88, 0.24, 1.04, 4, 0.04), mat(0x334155, 0.85)), 1.02);
+roadBedCutaway.position.set(0, -0.56, 0);
+crushCutawayGroup.add(roadBedCutaway);
+
+// Collapsed Tire Tread Bottom + Left/Right Flexing Sidewall Rubbers
+const flatBottomTread = withOutline(new THREE.Mesh(new RoundedBoxGeometry(1.36, 0.16, 0.84, 4, 0.04), mat(0x1E2530, 0.72)), 1.03);
+flatBottomTread.position.set(0, -0.36, 0);
+crushCutawayGroup.add(flatBottomTread);
+
+const crushSidewallPivot = new THREE.Group();
+crushSidewallPivot.position.set(0, -0.28, 0);
+crushCutawayGroup.add(crushSidewallPivot);
+
+const sidewallLeft = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.28, 0.44, 0.78, 5, 0.06), mat(0x27303F, 0.65)), 1.04);
+sidewallLeft.position.set(-0.46, 0.20, 0);
+const sidewallRight = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.28, 0.44, 0.78, 5, 0.06), mat(0x27303F, 0.65)), 1.04);
+sidewallRight.position.set(0.46, 0.20, 0);
+const sidewallTearMat = new THREE.MeshBasicMaterial({ color: 0xEF5F18, transparent: true, opacity: 0.0 });
+const sidewallTear = new THREE.Mesh(new RoundedBoxGeometry(0.32, 0.075, 0.83, 3, 0.02), sidewallTearMat);
+sidewallTear.position.set(-0.48, 0.20, 0);
+crushSidewallPivot.add(sidewallLeft, sidewallRight, sidewallTear);
+
+// Exposed cutaway Steel Belt cords right on the FRONT cross-section face (z = 0.405) so rupture is dramatic & unmistakable!
+const cordHalves = [];
+for (let i = 0; i < 5; i++) {
+  const x = -0.55 + i * 0.045;
+  const topWire = new THREE.Mesh(new THREE.CylinderGeometry(0.020, 0.020, 0.18, 10), alloySilverMat);
+  topWire.position.set(x, 0.30, 0.405);
+  const botWire = new THREE.Mesh(new THREE.CylinderGeometry(0.020, 0.020, 0.18, 10), alloySilverMat);
+  botWire.position.set(x, 0.10, 0.405);
+  crushSidewallPivot.add(topWire, botWire);
+  cordHalves.push({ topWire, botWire, xBase: x, sideDir: (i % 2 === 0 ? 1 : -1) });
+}
+
+// Heavy Metallic Alloy Rim Flange descending onto sidewall (and bending when Peyang)
+const rimFlangeGroup = new THREE.Group();
+rimFlangeGroup.position.set(0, 0.36, 0);
+crushCutawayGroup.add(rimFlangeGroup);
+
+const rimBridge = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.98, 0.15, 0.80, 4, 0.04), alloySilverMat), 1.03);
+const rimLipLeft = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.16, 0.24, 0.82, 4, 0.04), mat(0xE2E8F0, 0.20, 0.85)), 1.04);
+rimLipLeft.position.set(-0.46, -0.08, 0);
+const rimLipRight = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.16, 0.24, 0.82, 4, 0.04), mat(0xE2E8F0, 0.20, 0.85)), 1.04);
+rimLipRight.position.set(0.46, -0.08, 0);
+rimFlangeGroup.add(rimBridge, rimLipLeft, rimLipRight);
+
+const fractureSparks = [];
+for (let i = 0; i < 12; i++) {
+  const sp = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 8), new THREE.MeshBasicMaterial({ color: 0xEF5F18 }));
+  sp.userData = { phase: i / 12, ang: (i / 12) * Math.PI * 2 };
+  crushCutawayGroup.add(sp);
+  fractureSparks.push(sp);
+}
+
+// --- 1D (xraySub = 3, S13): Cheap Tire Sealant Liquid Causing Alloy Corrosion & Clogged Valve ---
+const sealantGroup = new THREE.Group();
+sealantGroup.position.set(0, 1.32, 0);
+xrayGroup.add(sealantGroup);
+
+const rimWellBase = withOutline(new THREE.Mesh(new RoundedBoxGeometry(1.44, 0.20, 0.90, 5, 0.05), alloySilverMat), 1.03);
+rimWellBase.position.set(0, -0.28, 0);
+const rimWellLeft = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.20, 0.52, 0.90, 4, 0.05), alloySilverMat), 1.03);
+rimWellLeft.position.set(-0.62, -0.06, 0);
+const rimWellRight = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.20, 0.52, 0.90, 4, 0.05), alloySilverMat), 1.03);
+rimWellRight.position.set(0.62, -0.06, 0);
+sealantGroup.add(rimWellBase, rimWellLeft, rimWellRight);
+
+// Detailed Brass Valve Stem + Silver Hex Nut rising out of alloy rim well
+const brassMat = mat(0xEAB308, 0.26, 0.82);
+const brassValveBody = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.078, 0.64, 18), brassMat), 1.05);
+brassValveBody.position.set(0, -0.02, 0);
+const brassValveHexNut = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.118, 0.118, 0.085, 6), alloySilverMat), 1.05);
+brassValveHexNut.position.set(0, -0.10, 0);
+const brassValveThread = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.16, 14), brassMat);
+brassValveThread.position.set(0, 0.34, 0);
+sealantGroup.add(brassValveBody, brassValveHexNut, brassValveThread);
+
+// Translucent murky sealant puddle + spreading rust/corrosion patches + oozing green valve clog
+const sealantPoolMat = new THREE.MeshPhysicalMaterial({ color: 0x84CC16, roughness: 0.22, clearcoat: 0.6, transparent: true, opacity: 0.72, depthWrite: false });
+const sealantPool = new THREE.Mesh(new RoundedBoxGeometry(1.06, 0.17, 0.84, 4, 0.04), sealantPoolMat);
+sealantPool.position.set(0, -0.10, 0);
+sealantGroup.add(sealantPool);
+
+const rustPatches = [];
+[[-0.38, -0.17, 0.20], [0.38, -0.17, -0.16], [-0.24, -0.17, -0.22], [0.46, -0.17, 0.20], [-0.50, -0.04, 0.04], [0.50, -0.02, -0.06]].forEach(([rx, ry, rz], idx) => {
+  const rp = new THREE.Mesh(new THREE.SphereGeometry(0.088 + (idx % 2) * 0.025, 12, 10), mat(0xC2410C, 0.88, 0.08, 0x9A3412, 0.15));
+  rp.scale.set(1.35, 0.44, 1.25);
+  rp.position.set(rx, ry, rz);
+  sealantGroup.add(rp);
+  rustPatches.push(rp);
+});
+
+const valveClog = new THREE.Group();
+valveClog.position.set(0, 0.42, 0);
+const clogMain = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.082, 14, 14), mat(0x65A30D, 0.65, 0.05)), 1.06);
+clogMain.scale.set(1.15, 0.72, 1.15);
+const clogSide1 = new THREE.Mesh(new THREE.SphereGeometry(0.054, 10, 10), mat(0x84CC16, 0.55));
+clogSide1.position.set(0.055, -0.03, 0.035);
+const clogDrip = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.015, 0.12, 10), mat(0x65A30D, 0.55));
+clogDrip.position.set(-0.045, -0.075, 0.05);
+valveClog.add(clogMain, clogSide1, clogDrip);
+sealantGroup.add(valveClog);
+
+/* ============ 4. STAGE 2: SPLIT COMPARISONS (splitSub = 0 Biaya / 1 TipTop vs Cacing / 2 Kontras) ============ */
+const splitCompareGroup = new THREE.Group();
+splitCompareGroup.position.set(0, 1.32, 0);
+scene.add(splitCompareGroup);
+
+function buildSplitFrame(xPos, accentHex, badgeTitle, badgeFg, badgeBorder) {
+  const g = new THREE.Group();
+  g.position.set(xPos, 0, 0);
+  const frame = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.96, 1.56, 0.12, 6, 0.09), mat(0xFFFFFF, 0.28)), 1.04);
+  frame.position.z = -0.16;
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.37, 0.036, 12, 32), new THREE.MeshBasicMaterial({ color: accentHex }));
+  ring.position.set(0, 0.15, 0.08);
+  const objPivot = new THREE.Group();
+  objPivot.position.set(0, 0.15, 0.10);
+  const badge = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.80, 0.23),
+    new THREE.MeshBasicMaterial({ map: makeLabelCanvasTex(badgeTitle, '#FFFFFF', badgeFg, badgeBorder, 340, 96, 33, false), transparent: true })
+  );
+  badge.position.set(0, -0.49, 0.08);
+  g.add(frame, ring, objPivot, badge);
+  return { g, objPivot, ring };
+}
+
+// --- splitSub = 0 (S10 Price Shock: Rp20 rb vs Rp300–700 rb) ---
+const splitPriceGroup = new THREE.Group();
+splitCompareGroup.add(splitPriceGroup);
+const priceLeft  = buildSplitFrame(-0.53, 0x0FA968, 'TAMBAL: 20 RB', '#0FA968', '#0FA968');
+const priceRight = buildSplitFrame(0.53,  0xEF5F18, '300 - 700 RB', '#EF5F18', '#EF5F18');
+const lowBarMesh = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.28, 0.13, 0.18, 4, 0.035), mat(0x0FA968, 0.35)), 1.05);
+lowBarMesh.position.y = -0.12;
+const smallPatchCoin = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.04, 18), mat(0x261A66, 0.35)), 1.06);
+smallPatchCoin.rotation.x = Math.PI / 2; smallPatchCoin.position.set(0, 0.02, 0.04);
+priceLeft.objPivot.add(lowBarMesh, smallPatchCoin);
+
+const tallBarPivot = new THREE.Group();
+tallBarPivot.position.set(0.11, -0.20, 0);
+const tallBarMesh = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.18, 0.44, 0.16, 4, 0.035), mat(0xEF5F18, 0.34, 0.05, 0xEF5F18, 0.12)), 1.05);
+tallBarMesh.position.y = 0.22;
+tallBarPivot.add(tallBarMesh);
+const damagedWheelIcon = withOutline(new THREE.Mesh(new THREE.TorusGeometry(0.145, 0.050, 12, 24), rubberTireMat), 1.05);
+damagedWheelIcon.position.set(-0.12, -0.02, 0.04); damagedWheelIcon.scale.set(1.08, 0.84, 1.0);
+const damagedRimCore = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.07, 16), alloySilverMat);
+damagedRimCore.rotation.x = Math.PI / 2; damagedRimCore.position.set(-0.12, -0.02, 0.04); damagedRimCore.scale.set(1.08, 1.0, 0.84);
+priceRight.objPivot.add(tallBarPivot, damagedWheelIcon, damagedRimCore);
+splitPriceGroup.add(priceLeft.g, priceRight.g);
+
+// --- splitSub = 1 (S15 Structural Hero: TAMBAL CACING vs TAMBAL TIP-TOP) ---
+const splitPatchGroup = new THREE.Group();
+splitCompareGroup.add(splitPatchGroup);
+const patchLeft  = buildSplitFrame(-0.53, 0xEF5F18, 'TAMBAL CACING', '#EF5F18', '#EF5F18');
+const patchRight = buildSplitFrame(0.53,  0x0FA968, 'TAMBAL TIP-TOP', '#0FA968', '#0FA968');
+
+function populatePatchCard(pivot, isTipTop) {
+  const slab = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.62, 0.18, 0.22, 4, 0.03), mat(0x1E2530, 0.65)), 1.04);
+  const liner = new THREE.Mesh(new RoundedBoxGeometry(0.60, 0.045, 0.20, 3, 0.015), mat(0x0284C7, 0.35));
+  liner.position.y = -0.105;
+  pivot.add(slab, liner);
+
+  // Embedded steel belt wires across cross-section
+  for (let i = -3; i <= 3; i++) {
+    if (!isTipTop && Math.abs(i) <= 1) {
+      // Torn/severed bent wire ends pushed apart by jagged string tool!
+      const wTop = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.09, 8), mat(0xEF5F18, 0.25));
+      wTop.position.set(i * 0.07 - 0.02, 0.02, 0.115); wTop.rotation.z = 0.55;
+      pivot.add(wTop);
+    } else {
+      const wIntact = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.22, 8), alloySilverMat);
+      wIntact.position.set(i * 0.07, 0.0, 0.115); wIntact.rotation.x = Math.PI / 2;
+      pivot.add(wIntact);
+    }
+  }
+
+  if (!isTipTop) {
+    // Jagged cacing rubber string jammed from TOP leaving ugly pinch
+    const plugStr = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.11, 0.36, 0.11, 3, 0.03), mat(0x92400E, 0.72)), 1.06);
+    plugStr.position.set(0, 0.04, 0.03);
+    pivot.add(plugStr);
+  } else {
+    // Smooth Emerald Tip-Top umbrella patch bonded flush from INSIDE!
+    const umbrellaCap = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.055, 22), mat(0x0FA968, 0.32)), 1.05);
+    umbrellaCap.position.set(0, -0.155, 0.02);
+    const stemPlug = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.26, 12), mat(0x0FA968, 0.32));
+    stemPlug.position.set(0, -0.02, 0.02);
+    pivot.add(umbrellaCap, stemPlug);
+  }
+}
+populatePatchCard(patchLeft.objPivot, false);
+populatePatchCard(patchRight.objPivot, true);
+splitPatchGroup.add(patchLeft.g, patchRight.g);
+
+// --- splitSub = 2 (S16 Contrast Summary: CABUT DI JALAN vs TAHAN -> TIP-TOP) ---
+const splitFinalGroup = new THREE.Group();
+splitCompareGroup.add(splitFinalGroup);
+const finalLeft  = buildSplitFrame(-0.53, 0xEF5F18, 'CABUT DI JALAN', '#EF5F18', '#EF5F18');
+const finalRight = buildSplitFrame(0.53,  0x0FA968, 'TAHAN → TIP-TOP', '#0FA968', '#0FA968');
+
+const flatWheelIcon = withOutline(new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.068, 14, 28), rubberTireMat), 1.05);
+flatWheelIcon.scale.set(1.12, 0.74, 1.0);
+const bentRimIcon = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.09, 16), alloySilverMat);
+bentRimIcon.rotation.x = Math.PI / 2; bentRimIcon.scale.set(1.15, 1.0, 0.78);
+finalLeft.objPivot.add(flatWheelIcon, bentRimIcon);
+
+const roundWheelIcon = withOutline(new THREE.Mesh(new THREE.TorusGeometry(0.20, 0.072, 16, 30), rubberTireMat), 1.05);
+const roundRimIcon = new THREE.Mesh(new THREE.CylinderGeometry(0.135, 0.135, 0.09, 20), alloySilverMat);
+roundRimIcon.rotation.x = Math.PI / 2;
+const innerGreenPatch = new THREE.Mesh(new RoundedBoxGeometry(0.11, 0.045, 0.10, 2, 0.015), mat(0x0FA968, 0.3));
+innerGreenPatch.position.set(0, 0.13, 0.04);
+finalRight.objPivot.add(roundWheelIcon, roundRimIcon, innerGreenPatch);
+splitFinalGroup.add(finalLeft.g, finalRight.g);
+
+/* ============ 5. MAS RAKA RIG (CLEAN SPHERE HANDS + HELMET + PROPS) ============ */
+const faceCanvas = document.createElement('canvas');
+faceCanvas.width = 512; faceCanvas.height = 512;
+const faceCtx = faceCanvas.getContext('2d');
+const faceTexture = new THREE.CanvasTexture(faceCanvas);
+faceTexture.colorSpace = THREE.SRGBColorSpace;
+let lastFaceKey = '';
+
+function updateRakaFace(mood = 'alert', isBlinking = false) {
+  const key = `${mood}_${isBlinking ? 1 : 0}`;
+  if (key === lastFaceKey) return;
+  lastFaceKey = key;
+  const ctx = faceCtx;
+  ctx.clearRect(0, 0, 512, 512);
+  ctx.fillStyle = '#181E26'; ctx.strokeStyle = '#181E26';
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+
+  ctx.lineWidth = 20;
+  ctx.beginPath();
+  if (mood === 'panic') {
+    ctx.moveTo(108, 182); ctx.quadraticCurveTo(156, 145, 206, 152);
+    ctx.moveTo(306, 152); ctx.quadraticCurveTo(356, 145, 404, 182);
+  } else if (mood === 'focused') {
+    ctx.moveTo(110, 162); ctx.quadraticCurveTo(158, 158, 208, 176);
+    ctx.moveTo(304, 176); ctx.quadraticCurveTo(354, 158, 402, 162);
+  } else if (mood === 'smile') {
+    ctx.moveTo(112, 174); ctx.quadraticCurveTo(156, 156, 204, 170);
+    ctx.moveTo(308, 170); ctx.quadraticCurveTo(356, 156, 400, 174);
+  } else {
+    ctx.moveTo(110, 168); ctx.quadraticCurveTo(156, 146, 204, 164);
+    ctx.moveTo(308, 164); ctx.quadraticCurveTo(356, 146, 402, 168);
+  }
+  ctx.stroke();
+
+  [158, 354].forEach(cx => {
+    if (isBlinking) {
+      ctx.lineWidth = 16; ctx.beginPath();
+      ctx.moveTo(cx - 24, 252); ctx.quadraticCurveTo(cx, 260, cx + 24, 252); ctx.stroke();
+    } else {
+      const eyeH = mood === 'panic' ? 64 : 56, eyeW = mood === 'panic' ? 48 : 44;
+      ctx.fillStyle = '#181E26'; ctx.beginPath(); ctx.roundRect(cx - eyeW / 2, 222, eyeW, eyeH, 21); ctx.fill();
+      ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(cx - 7, 240, mood === 'panic' ? 10.5 : 9, 0, Math.PI * 2); ctx.fill();
+    }
+  });
+
+  ctx.strokeStyle = 'rgba(145, 92, 58, 0.78)'; ctx.lineWidth = 10;
+  ctx.beginPath(); ctx.moveTo(256, 238); ctx.lineTo(248, 288); ctx.lineTo(268, 292); ctx.stroke();
+
+  ctx.strokeStyle = '#181E26'; ctx.fillStyle = '#181E26'; ctx.lineWidth = 14;
+  ctx.beginPath();
+  if (mood === 'panic') { ctx.roundRect(228, 332, 56, 38, 18); ctx.fill(); }
+  else if (mood === 'alert') { ctx.moveTo(214, 354); ctx.quadraticCurveTo(256, 340, 298, 354); ctx.stroke(); }
+  else if (mood === 'focused') { ctx.moveTo(212, 348); ctx.quadraticCurveTo(256, 354, 302, 344); ctx.stroke(); }
+  else { ctx.moveTo(204, 344); ctx.quadraticCurveTo(258, 376, 312, 334); ctx.stroke(); }
+  faceTexture.needsUpdate = true;
+}
+updateRakaFace('alert', false);
+
+function buildMasRaka() {
+  const root = new THREE.Group();
+  const bodyPivot = new THREE.Group();
+  bodyPivot.position.y = 0.72;
+  root.add(bodyPivot);
+
+  const skinMat = mat(0xF1C29B, 0.36);
+  const innerTee = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.68, 0.82, 0.44, 6, 0.11), mat(0xFFFFFF, 0.32)), 1.07);
+  innerTee.position.y = 0.41; innerTee.castShadow = true; bodyPivot.add(innerTee);
+  [-0.21, 0.21].forEach(px => {
+    const panel = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.28, 0.83, 0.47, 5, 0.07), mat(0xD95D39, 0.38)), 1.06);
+    panel.position.set(px, 0.41, 0.01); panel.castShadow = true; bodyPivot.add(panel);
+  });
+  const backPanel = new THREE.Mesh(new RoundedBoxGeometry(0.70, 0.83, 0.24, 5, 0.07), mat(0xD95D39, 0.38));
+  backPanel.position.set(0, 0.41, -0.12); bodyPivot.add(backPanel);
+  [-0.16, 0.16].forEach((cx, idx) => {
+    const collar = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.20, 0.12, 0.26, 4, 0.03), mat(0xD95D39, 0.36)), 1.06);
+    collar.position.set(cx, 0.81, 0.12); collar.rotation.z = idx === 0 ? 0.35 : -0.35; bodyPivot.add(collar);
+  });
+  const pocket = new THREE.Mesh(new RoundedBoxGeometry(0.16, 0.18, 0.04, 3, 0.015), mat(0xB84627, 0.4));
+  pocket.position.set(-0.22, 0.56, 0.245); bodyPivot.add(pocket);
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.22, 16), skinMat);
+  neck.position.set(0, 0.86, 0); bodyPivot.add(neck);
+
+  const headPivot = new THREE.Group();
+  headPivot.position.y = 0.90; bodyPivot.add(headPivot);
+  const head = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.74, 0.74, 0.70, 8, 0.21), skinMat), 1.065);
+  head.position.y = 0.37; head.castShadow = true; headPivot.add(head);
+  const facePlane = new THREE.Mesh(new THREE.PlaneGeometry(0.64, 0.64), new THREE.MeshBasicMaterial({ map: faceTexture, transparent: true }));
+  facePlane.position.set(0, 0.37, 0.356); headPivot.add(facePlane);
+
+  // @janganpanikdulu Open-Visor Rider Helmet (White + Deep Indigo + Signal Orange Stripes)
+  const helmetGroup = new THREE.Group();
+  headPivot.add(helmetGroup);
+  const helmetShellMat = mat(0xF8FAFC, 0.24, 0.10), helmetTrimMat = mat(0x181E26, 0.45, 0.10);
+  const helmetCrown = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.85, 0.34, 0.82, 10, 0.16), helmetShellMat), 1.045);
+  helmetCrown.position.set(0, 0.70, -0.04); helmetCrown.rotation.x = -0.04;
+  const helmetBack = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.84, 0.48, 0.42, 8, 0.14), helmetShellMat), 1.045);
+  helmetBack.position.set(0, 0.50, -0.22);
+  const browTrim = new THREE.Mesh(new RoundedBoxGeometry(0.86, 0.05, 0.83, 6, 0.025), helmetTrimMat);
+  browTrim.position.set(0, 0.57, -0.035);
+  const helmetPeak = new THREE.Mesh(new RoundedBoxGeometry(0.76, 0.038, 0.18, 5, 0.018), helmetTrimMat);
+  helmetPeak.position.set(0, 0.585, 0.36); helmetPeak.rotation.x = 0.12;
+  const helmetStripe = new THREE.Mesh(new RoundedBoxGeometry(0.14, 0.35, 0.83, 4, 0.04), new THREE.MeshBasicMaterial({ color: 0x261A66 }));
+  helmetStripe.position.set(0, 0.705, -0.04); helmetStripe.rotation.x = -0.04;
+  const helmetAccentStripe = new THREE.Mesh(new RoundedBoxGeometry(0.05, 0.355, 0.835, 3, 0.02), new THREE.MeshBasicMaterial({ color: 0xEF5F18 }));
+  helmetAccentStripe.position.set(0, 0.708, -0.04); helmetAccentStripe.rotation.x = -0.04;
+  helmetGroup.add(helmetCrown, helmetBack, browTrim, helmetPeak, helmetStripe, helmetAccentStripe);
+
+  [-0.39, 0.39].forEach(sx => {
+    const earShell = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.09, 0.42, 0.44, 6, 0.045), helmetShellMat), 1.045);
+    earShell.position.set(sx, 0.36, -0.06);
+    const cheekPad = new THREE.Mesh(new RoundedBoxGeometry(0.06, 0.32, 0.34, 4, 0.03), helmetTrimMat);
+    cheekPad.position.set(sx * 0.96, 0.34, -0.04);
+    const strapSide = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.28, 0.045), helmetTrimMat);
+    strapSide.position.set(sx * 0.90, 0.11, 0.04);
+    helmetGroup.add(earShell, cheekPad, strapSide);
+  });
+  const chinStrapBottom = new THREE.Mesh(new RoundedBoxGeometry(0.66, 0.04, 0.05, 3, 0.015), helmetTrimMat);
+  chinStrapBottom.position.set(0, -0.015, 0.04);
+  const strapBuckle = new THREE.Mesh(new RoundedBoxGeometry(0.11, 0.045, 0.065, 2, 0.01), mat(0xEF5F18, 0.3));
+  strapBuckle.position.set(-0.08, -0.015, 0.04);
+  helmetGroup.add(chinStrapBottom, strapBuckle);
+
+  const sleeveMat = mat(0xD95D39, 0.36);
+  let pliersProp = null;
+  let pumpNozzleProp = null;
+
+  function makeArm(side) {
+    const p = new THREE.Group();
+    p.position.set(side * 0.42, 0.72, 0.02);
+    const upperSleeve = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.24, 0.44, 0.25, 5, 0.08), sleeveMat), 1.08);
+    upperSleeve.position.y = -0.18;
+    const cuffRoll = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.26, 0.08, 0.27, 4, 0.03), sleeveMat), 1.07);
+    cuffRoll.position.y = -0.38;
+    p.add(upperSleeve, cuffRoll);
+
+    const forearmPivot = new THREE.Group(); forearmPivot.position.set(0, -0.40, 0); p.add(forearmPivot);
+    const forearm = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.20, 0.40, 0.21, 5, 0.07), skinMat), 1.08);
+    forearm.position.y = -0.20; forearmPivot.add(forearm);
+    if (side === -1) {
+      const watchStrap = new THREE.Mesh(new RoundedBoxGeometry(0.22, 0.06, 0.23, 4, 0.02), mat(0x181E26, 0.3));
+      watchStrap.position.y = -0.32; forearmPivot.add(watchStrap);
+    }
+    const handPivot = new THREE.Group(); handPivot.position.set(0, -0.42, 0); forearmPivot.add(handPivot);
+    // Clean sphere palm ONLY (no extra protruding finger lump)
+    const hand = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.118, 20, 20), skinMat), 1.07);
+    hand.scale.set(0.96, 1.05, 0.90);
+    handPivot.add(hand);
+
+    if (side === -1) {
+      // Metallic & orange needle-nose pliers held clearly forward at right hand tip (S03)
+      pliersProp = new THREE.Group();
+      pliersProp.position.set(0, -0.02, 0.14);
+      const pHandleL = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.038, 0.042, 0.18, 3, 0.014), mat(0xEF5F18, 0.35)), 1.08);
+      pHandleL.position.set(-0.025, 0, -0.02); pHandleL.rotation.y = 0.12;
+      const pHandleR = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.038, 0.042, 0.18, 3, 0.014), mat(0xEF5F18, 0.35)), 1.08);
+      pHandleR.position.set(0.025, 0, -0.02); pHandleR.rotation.y = -0.12;
+      const pJawL = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.032, 0.038, 0.17, 3, 0.01), alloySilverMat), 1.08);
+      pJawL.position.set(-0.012, 0, 0.14);
+      const pJawR = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.032, 0.038, 0.17, 3, 0.01), alloySilverMat), 1.08);
+      pJawR.position.set(0.012, 0, 0.14);
+      pliersProp.add(pHandleL, pHandleR, pJawL, pJawR);
+      pliersProp.visible = false;
+      handPivot.add(pliersProp);
+    }
+    if (side === 1) {
+      // Air pump chuck prop for S14
+      pumpNozzleProp = new THREE.Group();
+      pumpNozzleProp.position.set(0, -0.03, 0.14);
+      const chuckBody = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.06, 0.08, 0.18, 3, 0.02), mat(0x181E26, 0.45)), 1.08);
+      const chuckTip = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.08, 12), mat(0xEAB308, 0.28, 0.8));
+      chuckTip.rotation.x = Math.PI / 2; chuckTip.position.z = 0.11;
+      pumpNozzleProp.add(chuckBody, chuckTip);
+      pumpNozzleProp.visible = false;
+      handPivot.add(pumpNozzleProp);
+    }
+
+    bodyPivot.add(p);
+    return { root: p, forearmPivot, handPivot };
+  }
+  const armL = makeArm(1);
+  const armR = makeArm(-1);
+
+  function makeLeg(side) {
+    const hip = new THREE.Group();
+    hip.position.set(side * 0.17, 0.72, 0);
+    const pantsMat = mat(0x1E293B, 0.45);
+    const thigh = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.27, 0.34, 0.30, 5, 0.07), pantsMat), 1.07);
+    thigh.position.y = -0.16;
+    hip.add(thigh);
+    const knee = new THREE.Group();
+    knee.position.set(0, -0.32, 0);
+    hip.add(knee);
+    const kneeCap = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.135, 14, 14), pantsMat), 1.06);
+    const shin = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.25, 0.30, 0.27, 5, 0.07), pantsMat), 1.07);
+    shin.position.y = -0.15;
+    const shoe = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.29, 0.16, 0.40, 4, 0.05), mat(0xF8FAFC, 0.3)), 1.08);
+    shoe.position.set(0, -0.31, 0.06);
+    knee.add(kneeCap, shin, shoe);
+    root.add(hip);
+    return { hip, knee };
+  }
+  const legL = makeLeg(1);
+  const legR = makeLeg(-1);
+
+  return { root, bodyPivot, headPivot, helmetGroup, armL, armR, legL, legR, pliersProp, pumpNozzleProp };
+}
+
+const RAKA = buildMasRaka();
+scene.add(RAKA.root);
+
+/* ============ 6. CHOREOGRAPHY TIMELINE (EP09 — 75.66s | ACOUSTIC-ALIGNED TO vo_ep09.mp3 + vo_outro_cta.mp3) ============ */
+const DURATION = 75.66;
+const OUTRO_START = 71.471;
+
+const S = {
+  stageIdx: 0,      // 0=road & scooter, 1=xray cutaway, 2=split comparison
+  xraySub: 0,       // 0=tease PSI drop, 1=inner liner pinch, 2=velg crush+cords+peyang, 3=sealant corrosion
+  splitSub: 0,      // 0=biaya shock, 1=Tip-Top vs Cacing, 2=contrast final
+  isDaylight: 0.0,  // 0=morning contrast curb, 1=bright confident daylight step section
+
+  az: -22, el: 18, dist: 8.8,
+  tx: 0.05, ty: 1.15, tz: 0.05,
+  fov: 24, roll: 0, sway: 0.20,
+  focus: 8.8, focusRange: 1.2, bgOnly: 1.0, blur: 0.0,
+
+  // Mas Raka Fluid Continuous Acting Channels
+  rakaPose: 0,      // 0..2 road acting, 3=hero closeup, 4=outro
+  rakaMood: 0,      // 0=alert, 1=panic, 2=focused, 3=smile
+  rakaX: -0.68, rakaZ: 0.48, rakaRotY: 0.28,
+  rakaHeadPitch: 0.0, rakaHeadYaw: -0.14, rakaHeadRoll: 0.0,
+  rakaBodyPitch: 0.0, rakaBodySway: 0.0,
+  rakaStopAmt: 0.20,
+  rakaPliersAmt: 0.0,
+  rakaShockAmt: 0.0,
+  rakaExplainAmt: 0.0,
+  rakaPumpAmt: 0.0,
+  rakaTalk: 1.0,
+  rakaWave: 0.0,
+  pliersVis: 0.0,
+  pumpPropVis: 0.0,
+
+  // Scooter & Tire Road States
+  roadNailPull: 0.0,   // 0=embedded in rear tire, 1=yanked out
+  roadNailRingVis: 1.0,
+  flatSquash: 0.0,     // 0=round 33 PSI, 1=flat squashed
+  airJetVis: 0.0,
+  pumpVis: 0.0,
+  signVis: 0.0,
+
+  // Stage 1 X-Ray Cutaway States
+  teasePsi: 33.0,
+  pinchAmt: 1.0,
+  airBounceSpd: 1.0,
+  safeRingVis: 0.0,
+  crushAmt: 0.0,
+  cordBreakAmt: 0.0,
+  rimDentAmt: 0.0,
+  rustGrowth: 0.0,
+
+  // Stage 2 Split Comparison States
+  priceGrow: 0.0,
+
+  // Elbow Callout Alphas
+  c1Alpha: 0.0, c2Alpha: 0.0, c3Alpha: 0.0, c4Alpha: 0.0,
+
+  // Outro States
+  outroWipeO: 0, outroWipeI: 0, outroWipeW: 0,
+  outroCircleScale: 0, outroHeadTilt: 0,
+  outroBarProg: 0, outroCursorProg: 0, outroClickProg: 0, outroNod: 0,
+  outroLiftY: -1.05
+};
+
+const tl = gsap.timeline({ paused: true });
+
+// S01 (00.00 - 03.10s): Hook Roadside — 100% Tajam (blur: 0.0), Mas Raka STOP gestur di samping motor ban kena paku
+tl.fromTo(S, {
+  stageIdx: 0, isDaylight: 0.0,
+  az: -16, el: 17, dist: 10.65, tx: -0.08, ty: 1.06, tz: 0.02, fov: 24,
+  blur: 0.0, focus: 10.65, focusRange: 1.2, bgOnly: 1.0, sway: 0.20,
+  rakaPose: 0, rakaMood: 0, rakaX: -0.78, rakaZ: 0.42, rakaRotY: 0.24,
+  rakaStopAmt: 0.20, rakaPliersAmt: 0.0, rakaShockAmt: 0.0, rakaExplainAmt: 0.0, rakaPumpAmt: 0.0, rakaTalk: 1.0,
+  rakaHeadPitch: 0.02, rakaHeadYaw: -0.18, rakaHeadRoll: -0.04, rakaBodyPitch: -0.02, rakaBodySway: -0.02,
+  pliersVis: 0.0, pumpPropVis: 0.0, pumpVis: 0.0, signVis: 0.0,
+  roadNailPull: 0.0, roadNailRingVis: 1.0, flatSquash: 0.0, airJetVis: 0.0,
+  c1Alpha: 0.0, c2Alpha: 0.0, c3Alpha: 0.0, c4Alpha: 0.0
+}, {
+  rakaStopAmt: 1.0, rakaHeadYaw: 0.04, rakaHeadRoll: 0.04, rakaBodyPitch: 0.03, rakaBodySway: 0.03,
+  duration: 1.15, ease: 'back.out(1.25)'
+}, 0.05);
+tl.to(S, { az: -5, dist: 10.05, rakaHeadYaw: -0.06, duration: 2.95, ease: 'power2.inOut' }, 0);
+
+// S02 (03.10 - 06.80s): Flash Tease <7s X-Ray — Jarum PSI Anjlok 33 -> 0 PSI ("angin habis seketika", blur: 0.0)
+tl.set(S, {
+  stageIdx: 1, xraySub: 0,
+  az: -14, el: 13, dist: 7.45, tx: 0.06, ty: 1.50, tz: 0.0, fov: 23, blur: 0.0, sway: 0.20,
+  teasePsi: 33.0, rakaStopAmt: 0.0, c1Alpha: 1.0
+}, 3.10);
+tl.to(S, { az: 8, dist: 7.05, teasePsi: 0.0, duration: 3.35, ease: 'power2.out' }, 3.18);
+tl.to(S, { c1Alpha: 0.0, duration: 0.22 }, 6.55);
+
+// S03 (06.80 - 11.50s): Skenario Mikro + SINGLE SWITCH FOCUS BEAT (EP09+ Rule!)
+// Mas Raka + tang tajam di foreground-kiri -> fokus berpindah halus ke paku di ban belakang -> kembali ke blur: 0.0!
+tl.set(S, {
+  stageIdx: 0, isDaylight: 0.0,
+  az: 14, el: 16, dist: 9.45, tx: -0.28, ty: 1.02, tz: 0.50, fov: 24,
+  blur: 0.16, focus: 8.20, focusRange: 1.20, bgOnly: 1.0, sway: 0.18,
+  rakaPose: 1, rakaMood: 1, rakaX: -0.52, rakaZ: 1.25, rakaRotY: 0.72,
+  rakaStopAmt: 0.0, rakaPliersAmt: 0.35, rakaShockAmt: 0.0, rakaExplainAmt: 0.0, rakaPumpAmt: 0.0,
+  rakaBodyPitch: 0.14, rakaHeadPitch: 0.12, rakaHeadYaw: -0.06, rakaHeadRoll: -0.03,
+  pliersVis: 1.0, signVis: 0.0, roadNailPull: 0.0, roadNailRingVis: 1.0, flatSquash: 0.0, c1Alpha: 1.0
+}, 6.80);
+// Rack Switch Focus from foreground pliers (8.20m) onto nail in rear tire (9.80m) cleanly across 6.95s..9.10s
+tl.to(S, { focus: 9.80, az: 7, dist: 9.15, rakaPliersAmt: 0.65, duration: 2.15, ease: 'sine.inOut' }, 6.95);
+// Return cleanly to blur: 0.0 before yanking the pliers (EP09+ mandatory clarity before action)
+tl.to(S, { blur: 0.0, duration: 0.35, ease: 'power2.out' }, 9.10);
+tl.to(S, { rakaPliersAmt: 1.0, rakaHeadYaw: 0.10, rakaBodyPitch: 0.22, duration: 1.65, ease: 'power2.inOut' }, 9.50);
+tl.to(S, { c1Alpha: 0.0, duration: 0.20 }, 11.25);
+
+// S04 (11.50 - 15.70s): "Cess!" Angin Bocor Semua & Ban Kempes -> Mas Raka Rekoil Terkejut (blur: 0.0)
+tl.set(S, {
+  stageIdx: 0, isDaylight: 0.0,
+  az: -12, el: 17, dist: 8.45, tx: -0.04, ty: 1.02, tz: 0.08, fov: 24, blur: 0.0, sway: 0.22,
+  rakaX: -0.78, rakaZ: 0.45, rakaRotY: 0.34, rakaMood: 1, rakaPliersAmt: 0.45, rakaShockAmt: 0.25, pliersVis: 1.0,
+  roadNailPull: 0.15, roadNailRingVis: 0.0, airJetVis: 1.0, c1Alpha: 1.0
+}, 11.50);
+tl.to(S, {
+  roadNailPull: 1.0, flatSquash: 1.0, rakaPliersAmt: 0.0, rakaShockAmt: 1.0,
+  rakaBodyPitch: 0.04, rakaHeadPitch: 0.08, az: 0, dist: 8.85, ty: 1.06,
+  duration: 2.2, ease: 'power3.out'
+}, 11.60);
+tl.to(S, { airJetVis: 0.0, duration: 0.35 }, 13.80);
+tl.to(S, { c1Alpha: 0.0, duration: 0.22 }, 15.42);
+
+// S05 (15.70 - 18.85s): Re-Hook <15s X-Ray Cutaway Ban Tubeless (100% Tajam, depthWrite:false carcass/air!)
+tl.set(S, {
+  stageIdx: 1, xraySub: 1,
+  az: -22, el: 18, dist: 6.45, tx: 0.0, ty: 1.44, tz: 0.0, fov: 22, blur: 0.0, sway: 0.18,
+  pliersVis: 0.0, rakaShockAmt: 0.0, pinchAmt: 0.65, airBounceSpd: 1.0, safeRingVis: 0.0,
+  c1Alpha: 0.0, c2Alpha: 0.0, c3Alpha: 0.0, c4Alpha: 0.0
+}, 15.70);
+tl.to(S, { az: -6, dist: 5.95, pinchAmt: 1.0, duration: 2.95, ease: 'power2.inOut' }, 15.75);
+
+// S06 (18.85 - 22.80s): Inner Liner Menjepit Paku Rapat (Macro Orbital Sweep, blur: 0.0)
+tl.to(S, { az: 16, el: 12, dist: 5.55, ty: 1.40, c3Alpha: 1.0, duration: 3.65, ease: 'sine.inOut' }, 18.85);
+tl.to(S, { c3Alpha: 0.0, duration: 0.22 }, 22.54);
+
+// S07 (22.80 - 26.30s): Paku Otomatis Jadi Sumbat Sementara Penahan Angin (blur: 0.0)
+tl.to(S, { az: -12, el: 4, dist: 5.75, ty: 1.32, c3Alpha: 1.0, duration: 3.15, ease: 'sine.inOut' }, 22.80);
+tl.to(S, { c3Alpha: 0.0, duration: 0.22 }, 26.04);
+
+// S08 (26.30 - 30.65s): Dipaksa Jalan Kempes -> Bibir Velg Menggilas Dinding Ban (blur: 0.0)
+tl.set(S, {
+  stageIdx: 1, xraySub: 2,
+  az: -18, el: 20, dist: 7.45, tx: 0.0, ty: 1.24, tz: 0.0, fov: 23, blur: 0.0, sway: 0.18,
+  crushAmt: 0.15, cordBreakAmt: 0.0, rimDentAmt: 0.0, c1Alpha: 1.0
+}, 26.30);
+tl.to(S, { crushAmt: 1.0, az: 10, dist: 7.05, duration: 3.85, ease: 'power2.inOut' }, 26.38);
+tl.to(S, { c1Alpha: 0.0, duration: 0.22 }, 30.40);
+
+// S09 (30.65 - 34.55s): Kawat Baja Putus, Ban Robek, & Velg Ikut Peyang (blur: 0.0)
+tl.to(S, {
+  cordBreakAmt: 1.0, rimDentAmt: 1.0, az: -12, el: 19, dist: 7.10, tx: -0.06, ty: 1.24,
+  c1Alpha: 1.0, duration: 3.45, ease: 'power2.out'
+}, 30.65);
+tl.to(S, { c1Alpha: 0.0, duration: 0.22 }, 34.30);
+
+// S10 (34.55 - 39.80s): Split Shock Biaya Bengkel: Rp20rb vs Rp300-700rb (blur: 0.0)
+tl.set(S, {
+  stageIdx: 2, splitSub: 0,
+  az: 0, el: 6, dist: 10.25, tx: 0.0, ty: 1.28, tz: 0.0, fov: 24, blur: 0.0, sway: 0.16,
+  priceGrow: 0.15, c3Alpha: 1.0, c2Alpha: 1.0
+}, 34.55);
+tl.to(S, { priceGrow: 1.0, az: 5, dist: 9.75, duration: 4.5, ease: 'power3.out' }, 34.62);
+tl.to(S, { c2Alpha: 0.0, c3Alpha: 0.0, duration: 0.22 }, 39.55);
+
+// S11 (39.80 - 43.35s): Hero Reset Daylight — Mas Raka Jelaskan 3 Langkah (blur: 0.0)
+tl.set(S, {
+  stageIdx: 0, isDaylight: 1.0,
+  az: -16, el: 17, dist: 9.85, tx: 0.02, ty: 1.12, tz: 0.04, fov: 24, blur: 0.0, sway: 0.20,
+  rakaPose: 2, rakaMood: 2, rakaX: -0.78, rakaZ: 0.44, rakaRotY: 0.22,
+  rakaStopAmt: 0.0, rakaPliersAmt: 0.0, rakaShockAmt: 0.0, rakaExplainAmt: 0.25, rakaPumpAmt: 0.0, rakaTalk: 1.0,
+  rakaHeadPitch: 0.02, rakaHeadYaw: -0.10, rakaHeadRoll: 0.04, rakaBodyPitch: 0.0,
+  roadNailPull: 0.0, roadNailRingVis: 1.0, flatSquash: 0.0, airJetVis: 0.0, pumpVis: 0.0, signVis: 0.0
+}, 39.80);
+tl.to(S, { az: -5, dist: 9.35, rakaExplainAmt: 1.0, rakaHeadYaw: 0.06, rakaHeadRoll: -0.03, duration: 2.8, ease: 'power2.out' }, 39.86);
+
+// S12 (43.35 - 47.50s): Langkah 1 — Biarkan Paku Menancap Sementara Sebagai Sumbat Angin (blur: 0.0)
+tl.set(S, {
+  stageIdx: 1, xraySub: 1,
+  az: -16, el: 16, dist: 5.85, tx: 0.0, ty: 1.42, tz: 0.0, fov: 22, blur: 0.0, sway: 0.18,
+  pinchAmt: 1.0, safeRingVis: 1.0, rakaExplainAmt: 0.0, c3Alpha: 1.0
+}, 43.35);
+tl.to(S, { az: 14, dist: 5.45, duration: 3.8, ease: 'sine.inOut' }, 43.42);
+tl.to(S, { c3Alpha: 0.0, safeRingVis: 0.0, duration: 0.22 }, 47.24);
+
+// S13 (47.50 - 51.00s): Peringatan Cairan Anti-Bocor Murah -> Velg Korosi & Pentil Mampet (blur: 0.0)
+tl.set(S, {
+  stageIdx: 1, xraySub: 3,
+  az: -15, el: 20, dist: 6.95, tx: 0.0, ty: 1.32, tz: 0.0, fov: 23, blur: 0.0, sway: 0.18,
+  rustGrowth: 0.15, c1Alpha: 1.0
+}, 47.50);
+tl.to(S, { rustGrowth: 1.0, az: 12, dist: 6.45, duration: 3.15, ease: 'power2.out' }, 47.56);
+tl.to(S, { c1Alpha: 0.0, duration: 0.22 }, 50.76);
+
+// S14 (51.00 - 54.90s): Langkah 2 — Tambah Angin Secukupnya & Jalan Pelan ke Bengkel (blur: 0.0)
+tl.set(S, {
+  stageIdx: 0, isDaylight: 1.0,
+  az: -12, el: 16, dist: 10.65, tx: -0.06, ty: 1.08, tz: 0.04, fov: 24, blur: 0.0, sway: 0.20,
+  rakaPose: 2, rakaMood: 3, rakaX: -0.74, rakaZ: 0.36, rakaRotY: 0.44,
+  rakaPumpAmt: 0.25, rakaExplainAmt: 0.0, rakaBodyPitch: 0.08, rakaHeadPitch: 0.06, rakaHeadYaw: 0.12,
+  pumpPropVis: 1.0, pumpVis: 1.0, signVis: 1.0, roadNailPull: 0.0, roadNailRingVis: 0.0, flatSquash: 0.0,
+  c3Alpha: 1.0
+}, 51.00);
+tl.to(S, { az: 2, dist: 10.05, rakaPumpAmt: 1.0, rakaBodyPitch: 0.12, rakaHeadYaw: 0.18, duration: 3.45, ease: 'sine.inOut' }, 51.06);
+tl.to(S, { c3Alpha: 0.0, pumpPropVis: 0.0, pumpVis: 0.0, signVis: 0.0, duration: 0.22 }, 54.64);
+
+// S15 (54.90 - 59.90s): Langkah 3 — Split Tip-Top vs Tambal Cacing (blur: 0.0)
+tl.set(S, {
+  stageIdx: 2, splitSub: 1,
+  az: -4, el: 6, dist: 10.20, tx: 0.0, ty: 1.28, tz: 0.0, fov: 24, blur: 0.0, sway: 0.16,
+  rakaPumpAmt: 0.0, c2Alpha: 1.0, c4Alpha: 1.0
+}, 54.90);
+tl.to(S, { az: 5, dist: 9.75, duration: 4.65, ease: 'sine.inOut' }, 54.96);
+tl.to(S, { c2Alpha: 0.0, c4Alpha: 0.0, duration: 0.22 }, 59.65);
+
+// S16 (59.90 - 65.75s): Penutup Kontras — Cabut di Jalan vs Tahan Sampai Tip-Top (blur: 0.0)
+tl.set(S, {
+  stageIdx: 2, splitSub: 2,
+  az: 4, el: 6, dist: 10.25, tx: 0.0, ty: 1.28, tz: 0.0, fov: 24, blur: 0.0, sway: 0.16,
+  c2Alpha: 1.0, c3Alpha: 1.0
+}, 59.90);
+tl.to(S, { az: -4, dist: 9.75, duration: 5.4, ease: 'sine.inOut' }, 59.96);
+tl.to(S, { c2Alpha: 0.0, c3Alpha: 0.0, duration: 0.22 }, 65.50);
+
+// S17 (65.75 - 71.47s): Hero Close-Up Debat Komen -> Sign-Off Wave Penuh di Dalam Frame (blur: 0.0)
+tl.set(S, {
+  stageIdx: 0, isDaylight: 1.0,
+  az: -12, el: 13, dist: 8.15, tx: -0.66, ty: 1.36, tz: 0.44, fov: 22, blur: 0.0, sway: 0.18,
+  rakaPose: 3, rakaMood: 3, rakaX: -0.74, rakaZ: 0.44, rakaRotY: 0.12,
+  rakaExplainAmt: 0.92, rakaPumpAmt: 0.0, rakaStopAmt: 0.0, rakaPliersAmt: 0.0, rakaShockAmt: 0.0, rakaTalk: 1.0,
+  rakaBodyPitch: 0.0, rakaHeadPitch: 0.0, rakaHeadYaw: -0.04, rakaHeadRoll: 0.04, rakaWave: 0.0
+}, 65.75);
+tl.to(S, { az: -5, dist: 7.85, rakaHeadRoll: -0.04, duration: 3.0, ease: 'sine.inOut' }, 65.80);
+tl.to(S, {
+  rakaExplainAmt: 0.0, rakaWave: 1.0, rakaHeadYaw: 0.0, rakaHeadRoll: 0.03,
+  az: -2, dist: 8.85, tx: -0.78,
+  duration: 1.05, ease: 'power2.out'
+}, 68.90);
+
+// S18 (71.471 - 75.66s): Standard Outro CTA (4.19s + vo_outro_cta.mp3)
+function buildOutroTimeline(tl, t0) {
+  tl.to(S, { outroWipeO: 1.15, duration: 0.65, ease: 'expo.inOut' }, t0 + 0.45);
+  tl.to(S, { outroWipeI: 1.15, duration: 0.65, ease: 'expo.inOut' }, t0 + 0.57);
+  tl.to(S, { outroWipeW: 1.15, duration: 0.65, ease: 'expo.inOut' }, t0 + 0.69);
+
+  tl.set(S, {
+    az: 0, el: 1.84, dist: 15.6, tx: 0, ty: 1.15, tz: 0, fov: 22, blur: 0.0, sway: 0.08,
+    rakaPose: 4, rakaMood: 3, rakaWave: 0,
+    outroHeadTilt: 0.12, outroLiftY: -1.05
+  }, t0 + 1.05);
+  tl.to(S, { outroCircleScale: 1, duration: 0.50, ease: 'power3.out' }, t0 + 1.05);
+
+  tl.to(S, { outroLiftY: 0.0, duration: 0.65, ease: 'power4.out' }, t0 + 1.30);
+  tl.to(S, { outroHeadTilt: 0, duration: 0.50, ease: 'power2.out' }, t0 + 1.36);
+  tl.to(S, { rakaWave: 1.0, duration: 0.55, ease: 'power3.out' }, t0 + 1.38);
+
+  tl.to(S, { outroBarProg: 1, duration: 0.50, ease: 'power3.out' }, t0 + 1.75);
+  tl.to(S, { outroCursorProg: 1, duration: 0.48, ease: 'power2.inOut' }, t0 + 2.25);
+  tl.to(S, { outroClickProg: 1, duration: 0.38, ease: 'power2.out' }, t0 + 2.73);
+  tl.to(S, { outroNod: 1, duration: 0.45, ease: 'sine.inOut' }, t0 + 2.73);
+}
+buildOutroTimeline(tl, OUTRO_START);
+tl.to({}, { duration: 0.01 }, DURATION);
+
+/* ============ 7. HUD, ACOUSTIC KARAOKE SUBTITLES & ELBOW CALLOUTS ============ */
+function easeOutBack(x) { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); }
+function easeInQuad(x) { return x * x; }
+
+function getWindowMotion(t, tIn, tOut, enterDur = 0.30, exitDur = 0.22) {
+  if (t < tIn || t > tOut) return { alpha: 0, y: -22, scale: 0.90 };
+  if (t - tIn < enterDur) {
+    const p = Math.max(0, Math.min(1, (t - tIn) / enterDur));
+    const eb = easeOutBack(p);
+    return { alpha: Math.min(1, p * 1.35), y: (1 - eb) * -22, scale: 0.88 + 0.12 * eb };
+  }
+  if (tOut - t < exitDur) {
+    const p = Math.max(0, Math.min(1, (tOut - t) / exitDur));
+    const eq = 1 - easeInQuad(1 - p);
+    return { alpha: eq, y: (1 - eq) * -18, scale: 0.94 + 0.06 * eq };
+  }
+  return { alpha: 1, y: 0, scale: 1 };
+}
+
+// 100% VERBATIM ACOUSTIC-ALIGNED CAPTION CHUNKS FOR EP09 (vo_ep09.mp3 = 71.471s)
+const CAPTION_CHUNKS = [
+  { s: 0.02,  e: 1.32,  words: ['Ban', 'tubeless', 'kena', 'paku,'] },
+  { s: 1.48,  e: 2.95,  words: ['kenapa', 'jangan', 'langsung', 'dicabut?'] },
+  { s: 3.18,  e: 6.62,  words: ['Karena', 'mencabut', 'paku', 'justru', 'bikin', 'angin', 'habis', 'seketika.'] },
+  { s: 6.94,  e: 9.80,  words: ['Misalnya', 'lagi', 'buru-buru,', 'lihat', 'paku', 'nancap', 'di', 'ban,'] },
+  { s: 9.90,  e: 11.35, words: ['tangan', 'langsung', 'tarik', 'pakai', 'tang.'] },
+  { s: 11.62, e: 13.86, words: ['Cess!', 'Angin', 'bocor', 'semua,'] },
+  { s: 14.00, e: 15.58, words: ['motor', 'terpaksa', 'dituntun.'] },
+
+  { s: 15.86, e: 18.72, words: ['Loh,', 'kok', 'paku', 'dibiarkan', 'nancap', 'malah', 'lebih', 'aman?'] },
+  { s: 19.00, e: 22.66, words: ['Saat', 'tertusuk,', 'lapisan', 'dalam', 'ban', 'tubeless', 'menjepit', 'paku', 'dengan', 'rapat.'] },
+  { s: 22.96, e: 26.16, words: ['Paku', 'itu', 'otomatis', 'jadi', 'sumbat', 'sementara', 'penahan', 'angin.'] },
+  { s: 26.42, e: 30.52, words: ['Kalau', 'dicabut', 'lalu', 'dipaksa', 'jalan', 'kempes,', 'bibir', 'velg', 'menggilas', 'dinding', 'ban.'] },
+  { s: 30.78, e: 34.44, words: ['Anyaman', 'kawat', 'baja', 'putus,', 'ban', 'robek,', 'dan', 'velg', 'ikut', 'peyang.'] },
+  { s: 34.68, e: 36.64, words: ['Biayanya', 'bukan', 'lagi', '20', 'ribuan,'] },
+  { s: 36.70, e: 39.64, words: ['tapi', 'bisa', 'tembus', '300', 'sampai', '700', 'ribuan.'] },
+
+  { s: 39.96, e: 43.20, words: ['Jadi', 'saat', 'ban', 'kena', 'paku,', 'lakukan', '3', 'langkah', 'ini.'] },
+  { s: 43.48, e: 47.36, words: ['Pertama,', 'biarkan', 'paku', 'tetap', 'menancap', 'sementara', 'sebagai', 'sumbat', 'angin.'] },
+  { s: 47.64, e: 50.86, words: ['Hindari', 'juga', 'cairan', 'anti-bocor', 'murah', 'agar', 'velg', 'tidak', 'korosi.'] },
+  { s: 51.16, e: 54.76, words: ['Kedua,', 'tambah', 'angin', 'secukupnya,', 'lalu', 'jalan', 'pelan', 'ke', 'bengkel.'] },
+  { s: 55.02, e: 59.76, words: ['Ketiga,', 'pilih', 'tambal', 'Tip-Top', 'dari', 'dalam', 'agar', 'kawat', 'ban', 'utuh,', 'bukan', 'ditusuk', 'cacing.'] },
+
+  { s: 60.00, e: 65.60, words: ['Jadi', 'yang', 'menyelamatkan', 'ban', 'bukan', 'mencabut', 'pakunya,', 'tapi', 'menahannya', 'sampai', 'ditambal', 'dari', 'dalam.'] },
+  { s: 65.84, e: 68.78, words: ['Kamu', 'tim', 'tambal', 'cacing', 'atau', 'Tip-Top', 'nih?', 'Tulis', 'di', 'komen.'] },
+
+  {
+    s: 69.10, e: 71.36,
+    words: ['Jadi...', 'jangan', 'panik', 'dulu.'],
+    customTimes: [
+      { word: 'Jadi...', ws: 69.10, we: 69.90 },
+      { word: 'jangan',  ws: 70.04, we: 70.48 },
+      { word: 'panik',   ws: 70.48, we: 70.92 },
+      { word: 'dulu.',   ws: 70.92, we: 71.36 }
+    ]
+  }
+];
+
+const SPOKEN_WEIGHT_OVERRIDES = { '20': 6, '300': 8, '700': 8, '3': 4, 'Tip-Top': 6 };
+CAPTION_CHUNKS.forEach(ch => {
+  if (ch.customTimes) { ch.wordTimes = ch.customTimes; return; }
+  const weights = ch.words.map(w => SPOKEN_WEIGHT_OVERRIDES[w] || Math.max(2, w.replace(/[^a-zA-Z0-9]/g, '').length));
+  const totalW = weights.reduce((a, b) => a + b, 0);
+  const span = (ch.e - ch.s) * 0.94;
+  let cursor = ch.s + 0.02;
+  ch.wordTimes = ch.words.map((w, idx) => {
+    const dur = (weights[idx] / totalW) * span;
+    const wt = { word: w, ws: cursor, we: cursor + dur };
+    cursor += dur;
+    return wt;
+  });
+});
+
+const TOP_SEGMENTS = [
+  { s: 0.00,  e: 3.06,  type: 'hook',   hTitle: 'BAN KENA PAKU?', hPill: 'STOP LANGSUNG CABUT!' },
+  { s: 15.70, e: 26.25, type: 'metric', badge: '',  title: 'Mekanisme Ban Tubeless', showDots: false },
+  { s: 26.30, e: 34.50, type: 'metric', badge: '',  title: 'Bahaya Jalan Saat Kempes', showDots: false },
+  { s: 39.80, e: 43.30, type: 'metric', badge: '',  title: '3 langkah saat ban kena paku', showDots: false },
+  { s: 43.35, e: 47.45, type: 'step',   badge: '1', title: 'Biarkan paku menancap sementara', showDots: true, prog: 1 },
+  { s: 47.50, e: 50.95, type: 'step',   badge: '1', title: 'Hindari cairan anti-bocor murah', showDots: true, prog: 1 },
+  { s: 51.00, e: 54.85, type: 'step',   badge: '2', title: 'Tambah angin & jalan pelan', showDots: true, prog: 2 },
+  { s: 54.90, e: 59.85, type: 'step',   badge: '3', title: 'Pilih tambal Tip-Top dari dalam', showDots: true, prog: 3 },
+  { s: 65.75, e: 68.85, type: 'metric', badge: '',  title: 'Tim cacing atau Tip-Top? Komen!', showDots: false }
+];
+
+function updateHUD(t) {
+  const hook = $('#hook-card'), tracker = $('#step-tracker'), subCard = $('#sub-card');
+  const hookTitle = $('#hook-title'), hookPill = $('#hook-pill');
+  const pillBox = $('#step-pill-box'), badgeEl = $('#tr-badge'), titleEl = $('#tr-title');
+  const progWrap = $('#prog-wrap');
+  const segs = [$('#seg1'), $('#seg2'), $('#seg3')];
+
+  const seg = TOP_SEGMENTS.find(x => t >= x.s && t <= x.e);
+  if (!seg) {
+    hook.style.opacity = '0';
+    tracker.style.opacity = '0';
+  } else if (seg.type === 'hook') {
+    const m = getWindowMotion(t, seg.s, seg.e, 0.28, 0.20);
+    tracker.style.opacity = '0';
+    hook.style.opacity = m.alpha.toFixed(3);
+    hook.style.transform = `translate3d(0, ${m.y.toFixed(1)}px, 0) scale(${m.scale.toFixed(3)})`;
+    hookTitle.textContent = seg.hTitle;
+    hookPill.textContent = seg.hPill;
+  } else {
+    const m = getWindowMotion(t, seg.s, seg.e, 0.28, 0.20);
+    hook.style.opacity = '0';
+    tracker.style.opacity = m.alpha.toFixed(3);
+    tracker.style.transform = `translate3d(0, ${m.y.toFixed(1)}px, 0) scale(${m.scale.toFixed(3)})`;
+    if (seg.badge) {
+      badgeEl.style.display = 'flex';
+      badgeEl.textContent = seg.badge;
+      pillBox.classList.remove('text-only');
+    } else {
+      badgeEl.style.display = 'none';
+      pillBox.classList.add('text-only');
+    }
+    titleEl.textContent = seg.title;
+    progWrap.style.display = seg.showDots ? 'flex' : 'none';
+    if (seg.showDots) segs.forEach((el, i) => el.classList.toggle('on', i < seg.prog));
+  }
+
+  // Callout copy per scene
+  if (t < 6.80)       $('#call1-text').textContent = 'angin habis seketika';
+  else if (t < 11.50) $('#call1-text').textContent = 'refleks tarik tang';
+  else if (t < 15.70) $('#call1-text').textContent = 'angin bocor semua';
+  else if (t < 22.80) $('#call3-text').textContent = 'inner liner menjepit rapat';
+  else if (t < 26.30) $('#call3-text').textContent = 'sumbat sementara penahan angin';
+  else if (t < 30.65) $('#call1-text').textContent = 'velg menggilas dinding ban';
+  else if (t < 34.55) $('#call1-text').textContent = 'kawat putus & velg peyang';
+  else if (t < 39.80) { $('#call3-text').textContent = 'tambal: Rp20 ribuan'; $('#call2-text').textContent = 'ganti ban & press: 300–700 rb'; }
+  else if (t < 47.50) $('#call3-text').textContent = 'sumbat sementara penahan angin';
+  else if (t < 51.00) $('#call1-text').textContent = 'korosi velg & pentil mampet';
+  else if (t < 54.90) $('#call3-text').textContent = 'isi angin & jalan pelan';
+  else if (t < 59.90) { $('#call2-text').textContent = 'cacing: kawat rawan putus'; $('#call4-text').textContent = 'Tip-Top: kawat utuh permanen'; }
+  else                { $('#call2-text').textContent = 'cabut = angin habis & rusak'; $('#call3-text').textContent = 'tahan = aman sampai bengkel'; }
+
+  // Verbatim Karaoke Subtitle Bar
+  let activeChunk = CAPTION_CHUNKS.find(c => t >= c.s && t <= c.e);
+  let gapAlpha = 1;
+  if (!activeChunk) {
+    activeChunk = CAPTION_CHUNKS.reduce((best, cur) => {
+      const dist = Math.min(Math.abs(t - cur.s), Math.abs(t - cur.e));
+      const bestDist = Math.min(Math.abs(t - best.s), Math.abs(t - best.e));
+      return dist < bestDist ? cur : best;
+    }, CAPTION_CHUNKS[0]);
+    const minDist = Math.min(Math.abs(t - activeChunk.s), Math.abs(t - activeChunk.e));
+    if (minDist > 0.14) gapAlpha = Math.max(0, 1 - (minDist - 0.14) / 0.18);
+  }
+
+  const dtChunk = Math.max(0, t - activeChunk.s);
+  const popEase = easeOutBack(Math.min(1, dtChunk / 0.16));
+  subCard.style.opacity = gapAlpha.toFixed(3);
+  subCard.style.transform = `translate3d(0, ${((1 - popEase) * 8 + (1 - gapAlpha) * 8).toFixed(1)}px, 0) scale(${(0.97 + 0.03 * popEase).toFixed(3)})`;
+
+  let activeIdx = 0;
+  for (let i = 0; i < activeChunk.wordTimes.length; i++) {
+    if (t >= activeChunk.wordTimes[i].ws) activeIdx = i;
+  }
+  subCard.innerHTML = activeChunk.wordTimes.map((wt, idx) => {
+    const cls = idx < activeIdx ? 'w past' : (idx === activeIdx ? 'w active' : 'w future');
+    return `<span class="${cls}">${wt.word}</span>`;
+  }).join(' ');
+}
+
+function getWorldAnchor(obj, localVec = new THREE.Vector3()) {
+  scene.updateMatrixWorld(true);
+  return localVec.clone().applyMatrix4(obj.matrixWorld);
+}
+
+function render(t) {
+  updateHUD(t);
+  const tr = $('#time-readout');
+  if (tr) tr.textContent = `${t.toFixed(1).padStart(4, '0')}s / ${DURATION.toFixed(1)}s`;
+
+  const isOutroStage = S.outroWipeW > 0.72;
+  const stageIdx = Math.round(S.stageIdx);
+  const isSafeBg = !isOutroStage && stageIdx === 0 && S.isDaylight > 0.5;
+  stage.classList.toggle('outro-active', isOutroStage);
+  stage.classList.toggle('xray-bg', !isOutroStage && (stageIdx === 1 || stageIdx === 2));
+  stage.classList.toggle('safe-bg', isSafeBg);
+
+  roadGroup.visible           = !isOutroStage && stageIdx === 0;
+  xrayGroup.visible           = !isOutroStage && stageIdx === 1;
+  splitCompareGroup.visible   = !isOutroStage && stageIdx === 2;
+  studioBackdropGroup.visible = !isOutroStage && (stageIdx === 1 || stageIdx === 2);
+  RAKA.root.visible           = isOutroStage || stageIdx === 0;
+
+  if (isOutroStage) {
+    scene.fog.near = 100; scene.fog.far = 200;
+    scene.environmentIntensity = 0.20;
+  } else if (stageIdx === 0) {
+    scene.fog.color.setHex(isSafeBg ? 0xDFEFEF : 0xD3E2F2);
+    scene.fog.near = 14.0; scene.fog.far = 34.0;
+    scene.environmentIntensity = isSafeBg ? 0.22 : 0.21;
+  } else {
+    scene.fog.color.setHex(0xEAF2FA);
+    scene.fog.near = 9.2; scene.fog.far = 19.0;
+    scene.environmentIntensity = 0.26;
+  }
+
+  // Outro DOM Updates
+  $('#wipe-orange').style.transform = `translate(-50%,-50%) scale(${S.outroWipeO.toFixed(4)})`;
+  $('#wipe-indigo').style.transform = `translate(-50%,-50%) scale(${S.outroWipeI.toFixed(4)})`;
+  $('#wipe-white').style.transform  = `translate(-50%,-50%) scale(${S.outroWipeW.toFixed(4)})`;
+  $('#outro-circle-badge').style.transform = `translate(-50%,-50%) scale(${S.outroCircleScale.toFixed(4)})`;
+  const barEl = $('#outro-bar'), btnEl = $('#outro-follow-btn');
+  const curEl = $('#outro-cursor'), ripEl = $('#outro-ripple');
+  const bp = S.outroBarProg, cp = S.outroCursorProg, kp = S.outroClickProg;
+  barEl.style.opacity = Math.min(1, bp * 1.4).toFixed(3);
+  barEl.style.transform = `translateY(${((1 - bp) * 36).toFixed(1)}px) scale(${(0.92 + 0.08 * bp).toFixed(3)})`;
+  curEl.style.opacity = Math.min(1, cp * 1.6).toFixed(3);
+  curEl.style.transform = `translate(${((1 - cp) * 95).toFixed(1)}px, ${((1 - cp) * 95).toFixed(1)}px) scale(${(kp > 0 && kp < 0.45) ? 0.86 : 1.0})`;
+  const isFollowed = kp >= 0.35;
+  btnEl.classList.toggle('followed', isFollowed);
+  $('#outro-btn-label').textContent = isFollowed ? '✓ Mengikuti' : '+ Ikuti';
+  btnEl.style.transform = `scale(${(kp > 0 ? (1 + Math.sin(Math.min(1, kp) * Math.PI) * 0.09) : 1).toFixed(3)})`;
+  ripEl.style.opacity = kp > 0.2 ? Math.max(0, 1 - (kp - 0.2) * 1.3).toFixed(3) : '0';
+  ripEl.style.transform = `scale(${(0.85 + kp * 0.55).toFixed(3)})`;
+
+  // Sync Orbital Rig (+ EP09+ Focus Guardrail)
+  Object.assign(rig.cam, {
+    az: S.az, el: S.el, dist: S.dist,
+    tx: S.tx, ty: S.ty, tz: S.tz,
+    fov: S.fov, roll: S.roll, sway: S.sway,
+    focus: S.focus, focusRange: S.focusRange, bgOnly: S.bgOnly > 0.5, blur: S.blur
+  });
+
+  // Stage 0 Updates (Scooter, Tire Squash, Nail Pull, Air Jet Burst, Pump)
+  if (roadGroup.visible) {
+    const f = S.flatSquash;
+    rearWheel.squashPivot.scale.set(1 + f * 0.09, 1 - f * 0.24, 1 + f * 0.05);
+    rearWheel.squashPivot.position.y = -f * 0.075;
+    scooterBodyGroup.position.y = -f * 0.055;
+    scooterBodyGroup.rotation.z = f * 0.045;
+
+    if (rearWheel.nailPivot) {
+      rearWheel.nailPivot.visible = S.roadNailPull < 0.96;
+      const pullOff = S.roadNailPull * 0.32;
+      const ang = Math.PI * 1.04;
+      rearWheel.nailPivot.position.set(
+        Math.cos(ang) * (0.33 + pullOff),
+        Math.sin(ang) * (0.33 + pullOff),
+        0.055 + S.roadNailPull * 0.08
+      );
+    }
+    if (rearWheel.nailRing) {
+      rearWheel.nailRing.visible = S.roadNailRingVis > 0.5;
+      const p = 0.92 + 0.14 * Math.sin(t * 7.2);
+      rearWheel.nailRing.scale.setScalar(p);
+    }
+
+    roadAirJetGroup.visible = S.airJetVis > 0.05;
+    if (roadAirJetGroup.visible) {
+      roadAirJetOrbs.forEach(o => {
+        const u = (o.userData.phase + t * 2.1) % 1.0;
+        o.position.set(-u * 0.48 + o.userData.spread, u * 0.65, u * 0.24 + o.userData.spread * 0.5);
+        o.scale.setScalar(Math.max(0.25, 1.0 - u * 0.60));
+      });
+    }
+
+    pumpUnitGroup.visible = S.pumpVis > 0.5;
+    bengkelSignGroup.visible = S.signVis > 0.5;
+  }
+
+  // Stage 1 X-Ray Cutaway Sub-Scenes
+  const xraySub = Math.round(S.xraySub);
+  if (xrayGroup.visible) {
+    teasePsiGroup.visible     = xraySub === 0;
+    linerCutawayGroup.visible = xraySub === 1;
+    crushCutawayGroup.visible = xraySub === 2;
+    sealantGroup.visible      = xraySub === 3;
+
+    if (teasePsiGroup.visible) {
+      updatePsiGauge(S.teasePsi, S.teasePsi < 16);
+      teaseAirOrbs.forEach(o => {
+        const u = (o.userData.phase + t * 1.9) % 1.0;
+        o.position.set(o.userData.sx * (1 + u * 2.5), 0.15 + u * 1.15, o.userData.sx * 1.5);
+        o.scale.setScalar(Math.max(0.25, 1.0 - u * 0.55));
+      });
+    }
+
+    if (linerCutawayGroup.visible) {
+      const pinchScale = 1.0 - 0.16 * S.pinchAmt + Math.sin(t * 4.5) * 0.025;
+      pinchCollarUpper.scale.setScalar(pinchScale);
+      pinchCollarLower.scale.setScalar(pinchScale);
+      safeNailRing.visible = S.safeRingVis > 0.5;
+      if (safeNailRing.visible) safeNailRing.scale.setScalar(0.94 + 0.12 * Math.sin(t * 6.5));
+      sealedAirOrbs.forEach(o => {
+        const bounce = Math.abs(Math.sin((o.userData.phase + t * 1.15) * Math.PI));
+        o.position.set(o.userData.xBase, -0.58 + bounce * 0.40, o.userData.zBase);
+      });
+    }
+
+    if (crushCutawayGroup.visible) {
+      const cr = S.crushAmt;
+      const dent = S.rimDentAmt;
+      crushSidewallPivot.scale.set(1.0 + cr * 0.24, 1.0 - cr * 0.52, 1.0 + cr * 0.06);
+      rimFlangeGroup.position.y = 0.36 - cr * 0.34;
+      rimLipLeft.rotation.z = dent * -0.44;
+      rimLipLeft.position.y = -0.08 + dent * 0.04;
+      sidewallTearMat.opacity = S.cordBreakAmt * 0.92;
+      cordHalves.forEach(c => {
+        c.topWire.position.set(c.xBase, 0.30 + S.cordBreakAmt * 0.07, 0.405 + S.cordBreakAmt * 0.03);
+        c.botWire.position.set(c.xBase, 0.10 - S.cordBreakAmt * 0.07, 0.405 + S.cordBreakAmt * 0.03);
+        c.topWire.rotation.z = S.cordBreakAmt * c.sideDir * 0.45;
+        c.botWire.rotation.z = -S.cordBreakAmt * c.sideDir * 0.45;
+      });
+      fractureSparks.forEach(sp => {
+        sp.visible = S.cordBreakAmt > 0.15;
+        if (sp.visible) {
+          const u = (sp.userData.phase + t * 1.8) % 1.0;
+          sp.position.set(
+            -0.46 + Math.cos(sp.userData.ang) * (0.06 + u * 0.30),
+            -0.02 + Math.sin(sp.userData.ang) * (0.05 + u * 0.26),
+            0.44 + 0.15 * u
+          );
+          sp.scale.setScalar(Math.max(0.15, 1.0 - u * 0.7));
+        }
+      });
+    }
+
+    if (sealantGroup.visible) {
+      const rg = S.rustGrowth;
+      rustPatches.forEach(rp => {
+        rp.scale.set(1.4 * (0.2 + rg * 0.95), 0.45 * (0.2 + rg * 0.95), 1.3 * (0.2 + rg * 0.95));
+      });
+      valveClog.scale.setScalar(0.25 + rg * 0.95);
+    }
+  }
+
+  // Stage 2 Split Compare Sub-Scenes
+  const splitSub = Math.round(S.splitSub);
+  if (splitCompareGroup.visible) {
+    splitPriceGroup.visible = splitSub === 0;
+    splitPatchGroup.visible = splitSub === 1;
+    splitFinalGroup.visible = splitSub === 2;
+
+    if (splitPriceGroup.visible) {
+      tallBarPivot.scale.y = Math.max(0.1, S.priceGrow);
+      priceLeft.g.position.y  = Math.sin(t * 2.6) * 0.025;
+      priceRight.g.position.y = -Math.sin(t * 2.6) * 0.025;
+    } else if (splitPatchGroup.visible) {
+      patchLeft.g.position.y  = Math.sin(t * 2.4) * 0.025;
+      patchRight.g.position.y = -Math.sin(t * 2.4) * 0.025;
+    } else {
+      finalLeft.g.position.y  = Math.sin(t * 2.5) * 0.025;
+      finalRight.g.position.y = -Math.sin(t * 2.5) * 0.025;
+    }
+  }
+
+  // Mas Raka Fluid Organic Acting (EP08 Upgraded Signs + Helmet + Prop Visibility)
+  const moodNames = ['alert', 'panic', 'focused', 'smile'];
+  const curMood = isOutroStage ? 'smile' : (moodNames[Math.round(S.rakaMood)] || 'alert');
+  const blinkCycle = ((t + 0.85) % 3.4);
+  const isBlinking = (curMood === 'focused' || curMood === 'smile') && (blinkCycle > 3.18 && blinkCycle < 3.32);
+  updateRakaFace(curMood, isBlinking);
+
+  const breath = Math.sin(t * 2.8) * 0.010;
+  const weightSway = Math.sin(t * 1.45) * 0.024 * S.rakaTalk + S.rakaBodySway;
+  const talkNod = Math.sin(t * 4.3) * 0.036 * S.rakaTalk;
+  const talkTurn = Math.sin(t * 2.3 + 0.6) * 0.048 * S.rakaTalk;
+  const armDrift = Math.sin(t * 2.4) * 0.045 * S.rakaTalk;
+  const forearmLag = Math.sin(t * 2.4 - 0.55) * 0.065 * S.rakaTalk;
+
+  const pose = isOutroStage ? 4 : Math.round(S.rakaPose);
+  RAKA.pliersProp.visible     = !isOutroStage && S.pliersVis > 0.5;
+  RAKA.pumpNozzleProp.visible = !isOutroStage && S.pumpPropVis > 0.5;
+  RAKA.bodyPivot.scale.y = 1.0 + Math.sin(t * 2.8) * 0.012;
+
+  if (pose === 4) {
+    RAKA.root.position.set(0, 0.42 + S.outroLiftY + breath, 0);
+    RAKA.root.rotation.set(0, 0, 0);
+    RAKA.bodyPivot.position.set(0, 0.72, 0);
+    RAKA.bodyPivot.rotation.set(0, 0, 0);
+    RAKA.legL.hip.rotation.set(0, 0, 0); RAKA.legL.knee.rotation.set(0, 0, 0);
+    RAKA.legR.hip.rotation.set(0, 0, 0); RAKA.legR.knee.rotation.set(0, 0, 0);
+    RAKA.armL.root.rotation.set(-0.25, 0, 0.14); RAKA.armL.forearmPivot.rotation.set(0, 0, 0);
+    RAKA.armR.root.rotation.set(-0.28, 0, -2.18 - Math.sin(t * 7.5) * 0.09); RAKA.armR.forearmPivot.rotation.set(-0.22, 0, -0.78);
+    RAKA.armR.handPivot.rotation.set(0, 0, 0);
+    RAKA.headPivot.rotation.set(Math.sin(S.outroNod * Math.PI) * 0.16, Math.sin(t * 2.2) * 0.04, S.outroHeadTilt);
+  } else {
+    RAKA.root.position.set(S.rakaX, 0.02 + breath, S.rakaZ);
+    const torsoTwist = Math.sin(t * 1.9 + 0.4) * 0.050 * S.rakaTalk;
+    RAKA.root.rotation.set(0, S.rakaRotY + weightSway * 0.35, 0);
+    RAKA.bodyPivot.position.set(0, 0.72, 0);
+    RAKA.bodyPivot.rotation.set(S.rakaBodyPitch, torsoTwist + weightSway * 0.45, weightSway);
+    RAKA.legL.hip.rotation.set(0, 0, 0); RAKA.legL.knee.rotation.set(0, 0, 0);
+    RAKA.legR.hip.rotation.set(0, 0, 0); RAKA.legR.knee.rotation.set(0, 0, 0);
+
+    // Base relaxed natural stance (rZ < 0 swings right arm outward -X; lZ > 0 swings left arm outward +X)
+    let rX = -0.18 + armDrift * 0.45, rY = 0.08, rZ = -0.14, rFore = -0.34 + forearmLag * 0.55;
+    let lX = -0.24 - armDrift * 0.50, lY = -0.06, lZ = 0.14, lFore = -0.40 - forearmLag * 0.65;
+    let rForeZ = 0, lForeZ = 0;
+
+    if (S.rakaStopAmt > 0.01) {
+      const a = S.rakaStopAmt;
+      const stopPulse = Math.sin(t * 4.2) * 0.07 * a;
+      rX += a * (-1.18 + stopPulse); rY += a * 0.16; rZ += a * (-0.32); rFore += a * (-0.88 - stopPulse * 0.6); rForeZ += a * 0.18;
+      lX += a * (-0.14); lZ += a * 0.10; lFore += a * (-0.30);
+    }
+    if (S.rakaPliersAmt > 0.01) {
+      // Right hand holds pliers toward camera/tire, leaning in cleanly
+      const a = S.rakaPliersAmt;
+      rX += a * (-1.05); rY += a * (-0.18); rZ += a * 0.12; rFore += a * (-0.16 + Math.sin(t * 4.0) * 0.04);
+      lX += a * (-0.28); lZ += a * 0.16; lFore += a * (-0.42);
+    }
+    if (S.rakaShockAmt > 0.01) {
+      // Startled recoil step-back when air blasts out ("Cess!")
+      const a = S.rakaShockAmt;
+      rX += a * (-0.75); rZ += a * (-0.35); rFore += a * (-0.95);
+      lX += a * (-0.65); lZ += a * 0.30; lFore += a * (-0.85);
+    }
+    if (S.rakaExplainAmt > 0.01) {
+      const a = S.rakaExplainAmt;
+      const beatR = Math.sin(t * 3.1) * 0.11 * a;
+      const beatL = Math.cos(t * 2.5) * 0.10 * a;
+      rX += a * (-0.72 + beatR); rY += a * (-0.14); rZ += a * (-0.12); rFore += a * (-0.82 - beatR * 0.7); rForeZ += a * 0.12;
+      lX += a * (-0.42 + beatL); lY += a * (-0.06); lZ += a * 0.02; lFore += a * (-0.76 + beatL * 0.6); lForeZ += a * (-0.20);
+    }
+    if (S.rakaPumpAmt > 0.01) {
+      // Extending left arm carrying air chuck nozzle toward tire valve stem
+      const a = S.rakaPumpAmt;
+      lX += a * (-1.02); lY += a * (-0.12); lZ += a * 0.22; lFore += a * (-0.22 + Math.sin(t * 4.5) * 0.05);
+      rX += a * (-0.36); rZ += a * (-0.16); rFore += a * (-0.48);
+    }
+    if (S.rakaWave > 0.01) {
+      // Safe inside-frame wave next to right ear (negative rForeZ bends forearm UPWARD/INWARD)
+      const a = S.rakaWave;
+      const wWave = Math.sin(t * 6.2) * 0.14 * a;
+      rX = rX * (1 - a) + (-0.28) * a;
+      rY = rY * (1 - a) + 0.0;
+      rZ = rZ * (1 - a) + (-2.18 - wWave * 0.6) * a;
+      rFore = rFore * (1 - a) + (-0.22 - Math.cos(t * 6.2) * 0.06) * a;
+      rForeZ = (-0.78 - wWave * 0.8) * a;
+    }
+
+    RAKA.armR.root.rotation.set(rX, rY, rZ);
+    RAKA.armR.forearmPivot.rotation.set(rFore, 0, rForeZ);
+    RAKA.armR.handPivot.rotation.set(0, 0, 0);
+    RAKA.armL.root.rotation.set(lX, lY, lZ);
+    RAKA.armL.forearmPivot.rotation.set(lFore, 0, lForeZ);
+    RAKA.armL.handPivot.rotation.set(0, 0, 0);
+
+    RAKA.headPivot.rotation.set(
+      S.rakaHeadPitch + talkNod,
+      S.rakaHeadYaw + talkTurn - torsoTwist * 0.45,
+      S.rakaHeadRoll - weightSway * 0.55
+    );
+  }
+
+  rig.render(t);
+
+  // Dynamic 3D Elbow Callout Target Anchors
+  let c1T = new THREE.Vector3(), c1Dx = 140, c1Dy = -120;
+  let c2T = new THREE.Vector3(), c2Dx = -40, c2Dy = -170;
+  let c3T = new THREE.Vector3(), c3Dx = 140, c3Dy = -120;
+  let c4T = new THREE.Vector3(), c4Dx = 40,  c4Dy = -170;
+
+  if (t < 6.80) {
+    c1T = getWorldAnchor(teaseHole); c1Dx = -140; c1Dy = -140;
+  } else if (t < 11.50) {
+    c1T = getWorldAnchor(RAKA.pliersProp); c1Dx = 155; c1Dy = -125;
+  } else if (t < 15.70) {
+    c1T = getWorldAnchor(roadAirJetGroup, new THREE.Vector3(-0.20, 0.28, 0.10)); c1Dx = 145; c1Dy = -140;
+  } else if (t < 22.80) {
+    c3T = getWorldAnchor(pinchCollarUpper); c3Dx = -145; c3Dy = -120;
+  } else if (t < 26.30) {
+    c3T = getWorldAnchor(xrayNailShaft); c3Dx = -145; c3Dy = -125;
+  } else if (t < 30.65) {
+    c1T = getWorldAnchor(rimLipLeft, new THREE.Vector3(0, 0, 0.35)); c1Dx = 135; c1Dy = -160;
+  } else if (t < 34.55) {
+    c1T = getWorldAnchor(sidewallTear, new THREE.Vector3(0, 0, 0.38)); c1Dx = 135; c1Dy = -165;
+  } else if (t < 39.80) {
+    c3T = getWorldAnchor(priceLeft.objPivot, new THREE.Vector3(0, 0.16, 0));  c3Dx = -25; c3Dy = -235;
+    c2T = getWorldAnchor(priceRight.objPivot, new THREE.Vector3(0, 0.16, 0)); c2Dx = 25;  c2Dy = -235;
+  } else if (t < 47.50) {
+    c3T = getWorldAnchor(pinchCollarLower); c3Dx = -145; c3Dy = -120;
+  } else if (t < 51.00) {
+    c1T = getWorldAnchor(valveClog); c1Dx = -125; c1Dy = -145;
+  } else if (t < 54.90) {
+    c3T = getWorldAnchor(pumpAccent, new THREE.Vector3(0.08, 0.02, 0.08)); c3Dx = 145; c3Dy = -140;
+  } else if (t < 59.90) {
+    c2T = getWorldAnchor(patchLeft.objPivot, new THREE.Vector3(0, 0.16, 0));  c2Dx = -20; c2Dy = -235;
+    c4T = getWorldAnchor(patchRight.objPivot, new THREE.Vector3(0, 0.16, 0)); c4Dx = 20;  c4Dy = -235;
+  } else {
+    c2T = getWorldAnchor(finalLeft.objPivot, new THREE.Vector3(0, 0.16, 0));  c2Dx = -20; c2Dy = -235;
+    c3T = getWorldAnchor(finalRight.objPivot, new THREE.Vector3(0, 0.16, 0)); c3Dx = 20;  c3Dy = -235;
+  }
+
+  placeElbowCallout($('#line-c1'), $('#dot-c1'), $('#call1'), c1T, camera, W, H, { dx: c1Dx, dy: c1Dy, alpha: S.c1Alpha });
+  placeElbowCallout($('#line-c2'), $('#dot-c2'), $('#call2'), c2T, camera, W, H, { dx: c2Dx, dy: c2Dy, alpha: S.c2Alpha });
+  placeElbowCallout($('#line-c3'), $('#dot-c3'), $('#call3'), c3T, camera, W, H, { dx: c3Dx, dy: c3Dy, alpha: S.c3Alpha });
+  placeElbowCallout($('#line-c4'), $('#dot-c4'), $('#call4'), c4T, camera, W, H, { dx: c4Dx, dy: c4Dy, alpha: S.c4Alpha });
+}
+
+/* ============ 8. FIT, PLAYBACK & DETERMINISTIC CAPTURE HOOKS ============ */
+const stage = $('#stage');
+const fit = () => {
+  const s = Math.min(innerWidth / W, innerHeight / H);
+  stage.style.transform = `translate(-50%,-50%) scale(${s})`;
+};
+addEventListener('resize', fit);
+fit();
+
+const audioEl = $('#vo-audio');
+let isPlaying = false;
+const isDeterministicCapture = Q.has('clean') || Q.has('capture');
+
+if (!isDeterministicCapture) {
+  (function frame() {
+    if (!window.THUMB_LOCK) {
+      if (isPlaying && !audioEl.paused) tl.time(audioEl.currentTime, false);
+      render(tl.time());
+    }
+    requestAnimationFrame(frame);
+  })();
+}
+
+$('#btn-play').onclick = () => {
+  if (audioEl.paused) {
+    isPlaying = true;
+    audioEl.play();
+    tl.play(audioEl.currentTime);
+    $('#btn-play').textContent = '⏸ Pause';
+  } else {
+    isPlaying = false;
+    audioEl.pause();
+    tl.pause();
+    $('#btn-play').textContent = '▶ Play Master';
+  }
+};
+
+document.querySelectorAll('#switcher button[data-t]').forEach(btn => {
+  btn.onclick = () => {
+    const t = parseFloat(btn.dataset.t);
+    isPlaying = false;
+    audioEl.pause();
+    audioEl.currentTime = t;
+    tl.pause(t);
+    render(t);
+    $('#btn-play').textContent = '▶ Play Master';
+  };
+});
+
+const seek = (t) => {
+  document.body.classList.add('clean-snap');
+  isPlaying = false;
+  tl.pause();
+  tl.time(t, false);
+  if (gsap.ticker.tick) gsap.ticker.tick();
+  render(t);
+  const gl = renderer.getContext();
+  if (gl && gl.finish) gl.finish();
+  return new Promise((resolve) => {
+    requestAnimationFrame(() => resolve(true));
+  });
+};
+
+window.OPENER = {
+  tl, DURATION, W, H, seek, S, rig, render, RAKA, renderer, scene, camera,
+  roadGroup, xrayGroup, splitCompareGroup,
+  ready: false
+};
+
+const avatarImg = $('#outro-avatar-img');
+const avatarReady = avatarImg && avatarImg.decode ? avatarImg.decode().catch(() => {}) : Promise.resolve();
+Promise.all([document.fonts.ready, avatarReady]).then(() => {
+  window.OPENER.ready = true;
+  if (!Q.has('clean')) render(0);
+});
+</script>
+</body>
+</html>

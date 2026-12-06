@@ -1,0 +1,129 @@
+{
+  "by": "antigravity",
+  "shots": [
+    {
+      "id": "shot_001",
+      "time": "0.00-29.87",
+      "label_probs": { "cg_3d": 0.96, "ai_video": 0.04 },
+      "image_source": "graphic",
+      "evidence": [
+        "Consistent rigid 3D geometry across 30s continuous camera choreography from spinning rear wheel with realistic rotational spoke motion blur to garage floor oil puddle and macro chain pins with no frame-to-frame warping or texture boiling.",
+        "Clean specular ring-light reflections on viscous dark used oil droplet and uniform procedural/PBR concrete planks, wall geometry, and painted metallic sprockets.",
+        "Zero 24fps-to-30fps duplicate frame pulldown (dup_ratio=0), native 30fps 3D CGI render with shallow depth-of-field blur on background garage wall."
+      ],
+      "description": "3D CGI educational sequence set in a bright warm-toned garage with concrete plank flooring. Camera starts framing the spinning rear wheel, chain, dual shock absorbers, and exhaust of a moped in motion blur, briefly introduces a 3D hexagonal mascot badge and a stylized mechanic brushing oil onto the chain, then pushes down to a macro puddle of dark dirty used oil with metallic grit specks, and finally flies into a macro X-ray/side view of dry chain rollers and pins mixed with bright sand and iron particles.",
+      "narrative": {
+        "role": "hook",
+        "point": "Open with a relatable everyday maintenance habit in motion, state the counter-intuitive failure, then trace the microscopic mechanical cause inside the chain."
+      },
+      "embedded_assets": [],
+      "ai_edits": [],
+      "same_clip_as": null,
+      "replication": {
+        "image_prompt": "True 3D CGI hard-surface automotive render in a warm sunlit Indonesian home garage, close-up of a motorcycle rear wheel, swingarm, dual coilover shock, and drive chain in motion blur, warm concrete plank floor with fine cracks and pebbles, natural warm key light and soft fill, shallow depth of field.",
+        "video_prompt": "Smooth continuous 3D CGI camera tracking from spinning motorcycle rear wheel down to a macro puddle of contaminated black oil on textured concrete, then flying into a macro view of chain pins grinding with sand and iron particles.",
+        "video_prompt_en": "Smooth continuous 3D CGI camera tracking from spinning motorcycle rear wheel down to a macro puddle of contaminated black oil on textured concrete, then flying into a macro view of chain pins grinding with sand and iron particles.",
+        "motion_prompt": "Continuous smooth camera push-in and altitude drop transitioning from spinning wheel spokes to viscous oil puddle ripple and slow-motion chain roller rotation.",
+        "motion_prompt_en": "Continuous smooth camera push-in and altitude drop transitioning from spinning wheel spokes to viscous oil puddle ripple and slow-motion chain roller rotation."
+      },
+      "performance": null
+    },
+    {
+      "id": "shot_002",
+      "time": "29.87-60.47",
+      "label_probs": { "cg_3d": 0.96, "ai_video": 0.04 },
+      "image_source": "graphic",
+      "evidence": [
+        "Same exact 3D CGI moped model, garage concrete floor texture, painted wall doorway, and hard-surface chain geometry carried seamlessly from shot_001.",
+        "Clean vector-crisp 2D motion overlays composited in post: yellow pill callouts with thin white leader lines, inset owner manual wear-comparison card, and final dark summary checklist pill."
+      ],
+      "description": "Continuation in the same warm garage 3D environment: camera pulls back from the grinding chain macro to show the full rear swingarm, loose sagging chain, worn sharp sprocket teeth, and clean replacement drive set. At 41-44s a light-mode manual diagram card overlays top-left comparing Normal/Aus/Rusak sprocket teeth, followed by a smooth transition showing cleaning cloth + spray chain lube application and a final dark summary card.",
+      "narrative": {
+        "role": "payoff",
+        "point": "Show the cascading damage cost (full sprocket set) backed by manufacturer manual logic, then demonstrate the right routine concisely."
+      },
+      "embedded_assets": [
+        {
+          "kind": "graphic",
+          "description": "Top-left inset card showing owner-manual sprocket tooth wear diagram (Normal / Aus / Rusak)",
+          "is_real_material": false
+        }
+      ],
+      "ai_edits": [],
+      "same_clip_as": null,
+      "replication": {
+        "image_prompt": "True 3D CGI motorcycle side-profile rear drive train in a warm daylight garage showing front sprocket, drive chain, rear sprocket, kick stand on textured concrete floor, clean natural lighting.",
+        "video_prompt": "Camera pulls back smoothly from chain pins to reveal sagging loose chain and worn sprocket teeth, holds for manual inset comparison, then glides forward as a 3D hand wipes the chain clean and applies chain lube.",
+        "video_prompt_en": "Camera pulls back smoothly from chain pins to reveal sagging loose chain and worn sprocket teeth, holds for manual inset comparison, then glides forward as a 3D hand wipes the chain clean and applies chain lube.",
+        "motion_prompt": "Smooth pull-back to full rear swingarm, slow pan across drive train from front sprocket to rear sprocket, then steady hold during wipe and lube spray motion.",
+        "motion_prompt_en": "Smooth pull-back to full rear swingarm, slow pan across drive train from front sprocket to rear sprocket, then steady hold during wipe and lube spray motion."
+      },
+      "performance": null
+    }
+  ],
+  "aspects": {
+    "camera": {
+      "setups": "Virtual 3D continuous camera flying seamlessly from 3/4 rear wheel close-up -> floor macro -> X-ray chain pin macro -> wide rear drivetrain profile with shallow DoF.",
+      "gear_guess": "Blender 3D / Unreal Engine CGI (not camera footage)."
+    },
+    "lighting": {
+      "lighting_overall": "Warm daylight / amber workshop lighting (#C8B294 / #D8C7AE walls and floor, soft diffused ambient fill, crisp specular highlights on metal and oil; zero dark black void)."
+    },
+    "grade": {
+      "grade_overall": "Warm neutral clean commercial CGI grade with moderate contrast, readable midtones, and selective bright yellow (#FDE047) & amber accents."
+    },
+    "editing": {
+      "editing": "Continuous long-take 3D choreography (~30s segments) with smooth camera morphs instead of jarring hard cuts, paired with word-by-word yellow pill karaoke captions."
+    },
+    "format": {
+      "format": "3D CGI mechanical explainer (9:16 vertical, 1080x1920 @ 30fps)."
+    }
+  },
+  "story": {
+    "summary": "Explains why lubricating a motorcycle chain with used engine oil destroys both chain and sprockets instead of saving money, visualized inside one continuous warm 3D garage.",
+    "hook": "0.0-4.0s opens directly on a spinning rear wheel in realistic motion blur + clean borderless top-left question ('Oli bekas di rantai: awet atau habis?') with amber highlight.",
+    "highlights": [
+      "0-29s seamless scale-dive: starts at real bike scale, dives into microscopic oil grit & chain pins without harsh template slides.",
+      "41-44s drops a clean light-mode manufacturer manual comparison inset over the live 3D sprocket without obscuring the mechanical subject.",
+      "Uses warm sunlit garage architecture (concrete floor, background wall/doorway) + word-by-word yellow pill karaoke subtitles to keep frames bright, rich, and scannable."
+    ]
+  },
+  "cast": {
+    "style": "Clean unoutlined 3D CGI PBR hard-surface & stylized realism, warm sunlit workshop/garage palette (#C8B294 concrete, #8B775C shadows, dark satin metal, bright yellow #FDE047 UI pills), natural soft ambient + ring specular reflections, subtle shallow DoF bokeh in macro shots.",
+    "characters": [
+      {
+        "id": "A",
+        "name": "Stylized Mechanic & Mascot Cube",
+        "kind": "other",
+        "look": "3D simplified mechanic brushing chain briefly + small hexagonal yellow/white mascot badge",
+        "role": "Brief human scale cue and transition mascot",
+        "voice": "Off-screen Indonesian male narration",
+        "shots": [1, 2]
+      }
+    ],
+    "scenes": [
+      {
+        "id": "S1",
+        "where": "Warm home garage bay with textured concrete/wood-plank floor and painted doorway wall",
+        "when": "Daylight / warm indoor lamp lighting",
+        "look": "Rich midtone architectural background with cracks, dust specks, soft wall depth, zero pitch-black void",
+        "shots": [1, 2]
+      }
+    ],
+    "props": [
+      { "name": "3D Moped Rear Wheel & Drive Train", "note": "Realistic metallic chain links, sprocket teeth, coilover shock", "shots": [1, 2] },
+      { "name": "Used Black Oil Puddle & Metal Grit", "note": "Glossy fluid specular + suspended iron/sand specks", "shots": [1] },
+      { "name": "Manual Book Inset Card & Yellow Callout Pills", "note": "Light-mode wear diagram + thin white leader lines", "shots": [1, 2] }
+    ]
+  },
+  "packaging": {
+    "stickers": [
+      { "id": "sticker_01", "is_overlay": false, "what": "Karaoke yellow-pill word highlight inside lower-third caption bar (subtitle layer, not a sticker)" },
+      { "id": "sticker_02", "is_overlay": true, "what": "Compact dark rounded summary checklist pill at top-left (57-60s)" }
+    ],
+    "text": [],
+    "missed": [
+      { "t0": 0.0, "t1": 60.4, "what": "Word-by-word yellow pill (#FDE047) karaoke captions inside dark charcoal bar + thin-pin yellow pill 3D callouts + top-left manual card inset", "where": "top-left and lower-third safe zone" }
+    ]
+  }
+}

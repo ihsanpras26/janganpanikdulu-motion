@@ -1,0 +1,19 @@
+{
+  "skills": {
+    "antislop-pixel": {
+      "commit": "80ff9f6b59470c45bc1766d00e32c941449c97b8",
+      "computedHash": "52e00ad2ff8d70661c9fa5d9b5ea8ed3b42bf294c89238cbf23a32026fed3700",
+      "skillPath": "skills/antislop-pixel/SKILL.md",
+      "source": "miqdadbadjuber/anti-slop",
+      "sourceType": "github"
+    },
+    "rea-video": {
+      "commit": "93fd51cbeeeb21d4f1a6f0f77256fe816369a0cc",
+      "computedHash": "9941ed03c5bbe9779df925ca02538905ace065f19c0c380513c35f078a2de532",
+      "skillPath": "skills/rea-video/SKILL.md",
+      "source": "JuneYaooo/rea-video",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

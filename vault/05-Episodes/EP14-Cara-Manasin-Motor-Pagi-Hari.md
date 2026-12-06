@@ -3,12 +3,12 @@ title: "EP14 - Cara Manasin Motor Pagi Hari? Jangan Langsung Geber!"
 episode: 14
 topic: "Mekanika Pelumasan Cold-Start Mesin Motor 4-Tak (Bahaya Langsung Geber vs Mitos Manasin 10 Menit)"
 pillar: "Pilar B - Otomotif & Keselamatan Berkendara"
-visual_engine: "Visual Engine v2 (Blender 4.2.16 LTS PBR Cutaway + Google Colab Cycles GPU)"
+visual_engine: "Three.js r161 Realistic PBR + GLTFLoader (motor_hero.glb Honda Vario 150) — Local Render (Blender 4.2.16 Scene Archived)"
 mascot: "Opsional (Zero-Character Realistic Mechanical Cutaway Hero)"
 palette: "[[01-Brand-Identity-Orange-Blue|Option 2: White x Deep Indigo #261A66 x Solid Orange #EF5F18]]"
 studio_backdrop: "indigo_jpd (Deep Indigo #261A66 + Rim Orange #EF5F18)"
 playbook: "[[07-Scriptwriting-DNA-Playbook]]"
-status: production-ready-colab-render
+status: master-1080p-ready
 ---
 
 # EP14 — Cara Manasin Motor Pagi Hari? Jangan Langsung Geber! (SCRIPT, MASTER AUDIO & BLENDER v2 STORYBOARD)
@@ -181,5 +181,5 @@ Ketiga, jalan pelan dengan bukaan gas rendah di beberapa menit awal.
 2. [x] Ingest `vo_ep14.mp3` (`68.206s`) dan bangun `audio_ep14_master.wav/.mp3` (`72.40s`, `-14 LUFS`, termasuk `vo_outro_cta.mp3`) via `scripts/build_master_audio_ep14.py`.
 3. [x] Impor & optimasi aset 3D **Honda Vario 150** via Blender MCP Sketchfab (`blender_pipeline/assets/motor_hero.glb`, `74.928` faces, `3.33 MB`) serta integrasikan ke Set 1 & Set 5 di `blender_pipeline/scenes/ep14_cold_start_engine.py` (`ep14_cold_start_engine.blend`, `8.36 MB`, mode `cycles_colab`).
 4. [x] Render preview lokal (`540×960`, 20 samples + OIDN) + contact sheet `ep14_v2_contact_sheet.jpg` & verifikasi visual (Vario realistis, asap knalpot uap lembut, roda berputar).
-5. [ ] Render seluruh frame (`1–2172`, `1080×1920`) via Google Colab (`blender_pipeline/colab/JPD_Blender_Cycles_Colab.ipynb`) atau PC GPU lain.
-6. [ ] Komposit video + `audio_ep14_master.wav` + `blender_pipeline/output/ep14_subs.json` via `blender_pipeline/scripts/composite_overlay.py --style clean_minimal`.
+5. [x] Konversi & bangun `ep14.html` versi **Three.js r161 Realistic PBR Lokal** (`motor_hero.glb`, kokpit makro, cutaway mesin 4-tak + pompa oli + percikan gesekan, ECU + injektor, `blur: 0.0`) lalu render `EP14_Cara_Manasin_Motor_Pagi_Hari_MASTER_1080p.mp4` (`97.72 MB`, `2172 frame`, `-14 LUFS`, `0 decode errors`, `0.1s` low-delta total / PASS) via `scripts/render_ep14_mp4.mjs` + `scripts/qa_check_video.mjs`.
+6. [x] Bangun 3 opsi thumbnail (`scripts/build_ep14_thumbnails.mjs`) + `Publish_Kit_EP14/` (Caption IG Reels, TikTok, Facebook Reels, Metadata YouTube Shorts) dan upload + verifikasi seluruh 9 file ke Google Drive (`https://drive.google.com/drive/folders/1M4X3YawvIsTOb9jqP_a4_ppgHGTiJoyH`).

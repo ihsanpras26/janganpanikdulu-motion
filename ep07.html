@@ -1,0 +1,1889 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Jangan Panik Dulu — EP07: Mimisan? Jangan Dongakkan Kepala!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+<script src="./vendor/gsap.min.js"></script>
+<script type="importmap">
+{"imports":{
+  "three":"./vendor/three.module.js"
+}}
+</script>
+<style>
+/* ===== LOCKED BRAND IDENTITY (OPSI 2): Crisp White (#FFFFFF) x Deep Indigo (#261A66) x Solid Orange (#EF5F18) ===== */
+:root{
+  --brand-orange:#EF5F18;
+  --brand-blue:#261A66;
+  --brand-white:#FFFFFF;
+  --scrim-rgb:20,14,54;
+
+  --hook-stroke:#261A66;
+  --hook-pill-bg:#261A66; --hook-pill-ink:#FFFFFF; --hook-pill-shadow:#EF5F18;
+
+  --step-pill-bg:#FFFFFF; --step-pill-ink:#261A66; --step-pill-border:#261A66;
+  --step-num-bg:#EF5F18; --step-num-ink:#FFFFFF;
+  --prog-track:rgba(255,255,255,.45); --prog-fill:#EF5F18;
+
+  --sub-bg:#FFFFFF; --sub-ink:#261A66; --sub-border:#261A66;
+  --sub-hl-bg:#EF5F18; --sub-hl-ink:#FFFFFF;
+
+  --safe:#0FA968; --danger:#EF5F18;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{
+  width:100%;height:100%;background:#0F141A;overflow:hidden;
+  font-family:"Plus Jakarta Sans",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+#stage{
+  position:fixed;left:50%;top:50%;width:1080px;height:1920px;
+  transform:translate(-50%,-50%) scale(1);overflow:hidden;
+  background:linear-gradient(180deg,#BFD5EA 0%,#DCEAF6 48%,#CADCEB 100%);
+}
+#stage.xray-bg{
+  background:linear-gradient(180deg,#DDE9F7 0%,#F3F7FD 52%,#E5EEF8 100%);
+}
+#stage.safe-bg{
+  background:linear-gradient(180deg,#CBEAF0 0%,#EAF6F8 48%,#D9ECE5 100%);
+}
+#gl{position:absolute;inset:0;width:1080px;height:1920px;display:block;z-index:1}
+#OverlaySVG{position:absolute;inset:0;width:1080px;height:1920px;pointer-events:none;z-index:4}
+#OverlaySVG line{stroke-width:3.5;stroke-linecap:round}
+#line-c1,#line-c2{stroke:var(--danger)}
+#dot-c1,#dot-c2{fill:var(--danger);stroke:#FFFFFF;stroke-width:3}
+#line-c3,#line-c4{stroke:var(--safe)}
+#dot-c3,#dot-c4{fill:var(--safe);stroke:#FFFFFF;stroke-width:3}
+
+#hud{position:absolute;inset:0;pointer-events:none;z-index:6}
+
+.scrim-top{
+  position:absolute;left:0;right:0;top:0;height:260px;
+  background:linear-gradient(180deg,rgba(var(--scrim-rgb),.26) 0%,rgba(var(--scrim-rgb),.07) 52%,rgba(var(--scrim-rgb),0) 100%);
+}
+.scrim-bottom{
+  position:absolute;left:0;right:0;bottom:0;height:520px;
+  background:linear-gradient(0deg,rgba(var(--scrim-rgb),.18) 0%,rgba(var(--scrim-rgb),.06) 58%,rgba(var(--scrim-rgb),0) 100%);
+}
+
+/* ZONA 1: Clean Frosted Brand Card */
+.account-card{
+  position:absolute;left:44px;top:46px;
+  display:inline-flex;align-items:center;gap:10px;
+  background:rgba(255,255,255,.55);
+  backdrop-filter:blur(30px) saturate(185%);
+  -webkit-backdrop-filter:blur(30px) saturate(185%);
+  padding:8px 20px 9px 14px;
+  border-radius:999px;
+  border:1.5px solid rgba(255,255,255,.78);
+  box-shadow:0 10px 24px rgba(20,14,54,.12), inset 0 1px 0 rgba(255,255,255,.92);
+  font-size:21px;font-weight:800;letter-spacing:-.015em;
+  color:var(--brand-blue);
+}
+.account-dot{
+  width:9px;height:9px;border-radius:50%;
+  background:var(--brand-orange);
+  display:inline-block;
+  box-shadow:0 0 8px rgba(239,95,24,.5);
+}
+
+/* ZONA 2A: HOOK LOCKUP */
+#hook-card{
+  position:absolute;left:46px;right:46px;top:148px;
+  display:flex;flex-direction:column;align-items:center;gap:14px;
+  will-change:transform,opacity;
+}
+.hook-title{
+  font-size:88px;font-weight:800;letter-spacing:-.035em;line-height:1;
+  color:#FFFFFF;text-align:center;
+  -webkit-text-stroke:14px var(--hook-stroke);paint-order:stroke fill;
+  text-shadow:0 10px 24px rgba(20,14,54,.28);
+}
+.hook-pill{
+  background:var(--hook-pill-bg);color:var(--hook-pill-ink);
+  font-size:38px;font-weight:800;letter-spacing:-.02em;
+  padding:13px 34px;border-radius:16px;transform:rotate(-1.1deg);
+  border:3.5px solid #FFFFFF;
+  box-shadow:0 9px 0 var(--hook-pill-shadow), 0 16px 30px rgba(20,14,54,.28);
+}
+
+/* ZONA 2B: ULTRA-CLEAN SINGLE TOP PILL */
+#step-tracker{
+  position:absolute;left:0;right:0;top:132px;
+  display:flex;flex-direction:column;align-items:center;gap:14px;
+  opacity:0;will-change:transform,opacity;
+}
+.step-pill{
+  display:inline-flex;align-items:center;gap:14px;
+  background:rgba(255,255,255,.68);
+  backdrop-filter:blur(34px) saturate(185%);
+  -webkit-backdrop-filter:blur(34px) saturate(185%);
+  padding:10px 28px 10px 12px;border-radius:999px;
+  border:2px solid rgba(255,255,255,.86);
+  box-shadow:0 12px 28px rgba(20,14,54,.16);
+}
+.step-pill.text-only{
+  padding:11px 32px 12px;
+}
+.step-num{
+  width:48px;height:48px;border-radius:50%;
+  background:var(--step-num-bg);color:var(--step-num-ink);
+  font-family:"Space Grotesk","Plus Jakarta Sans",sans-serif;
+  font-size:25px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+}
+.step-title{
+  font-size:31px;font-weight:800;letter-spacing:-.02em;
+  color:var(--step-pill-ink);white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+.progress{display:flex;gap:14px;align-items:center}
+.progress i{
+  width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.72);
+  border:2.5px solid rgba(38,26,102,.25);
+  display:block;box-shadow:0 3px 8px rgba(20,14,54,.15);
+}
+.progress i.on{
+  background:var(--prog-fill);
+  border-color:#FFFFFF;
+}
+
+/* ZONA 3: COMPACT 3D CALLOUT LABELS */
+.callout{
+  position:absolute;left:0;top:0;
+  background:rgba(255,255,255,.82);
+  backdrop-filter:blur(24px) saturate(180%);
+  -webkit-backdrop-filter:blur(24px) saturate(180%);
+  padding:8px 18px 9px;border-radius:12px;
+  font-size:24px;font-weight:800;letter-spacing:-.015em;white-space:nowrap;opacity:0;
+  box-shadow:0 8px 20px rgba(12,10,36,.18);
+  display:inline-flex;align-items:center;
+  font-variant-numeric:tabular-nums;
+  will-change:transform;
+}
+.callout.danger{color:var(--danger);border:2.5px solid var(--danger)}
+.callout.safe{color:var(--safe);border:2.5px solid var(--safe)}
+
+/* ZONA 4: SOLID CRISP WHITE CAPTION BAR (NO BLUR) */
+#sub-wrap{
+  position:absolute;left:64px;right:64px;bottom:375px;display:flex;justify-content:center;z-index:20;
+}
+.sub-card{
+  max-width:910px;
+  padding:16px 34px 18px;
+  border-radius:20px;
+  font-size:35px;font-weight:800;letter-spacing:-.016em;line-height:1.30;
+  text-align:center;
+  display:inline-block;
+  font-variant-numeric:tabular-nums;
+  will-change:transform;
+}
+.sub-card .w{display:inline-block;padding:0;margin:0;background:transparent;position:relative}
+
+body.cap-opt-1 .sub-card,
+body:not(.cap-opt-2):not(.cap-opt-3) .sub-card{
+  background:#FFFFFF;
+  border:2.5px solid #261A66;
+  box-shadow:0 12px 28px rgba(20,14,54,.16), 0 5px 0 #261A66;
+}
+body.cap-opt-1 .sub-card .w.past,
+body:not(.cap-opt-2):not(.cap-opt-3) .sub-card .w.past{
+  color:#261A66;opacity:1;
+}
+body.cap-opt-1 .sub-card .w.active,
+body:not(.cap-opt-2):not(.cap-opt-3) .sub-card .w.active{
+  color:#EF5F18;opacity:1;transform:translateY(-1.5px);
+}
+body.cap-opt-1 .sub-card .w.future,
+body:not(.cap-opt-2):not(.cap-opt-3) .sub-card .w.future{
+  color:rgba(38,26,102,.42);
+}
+
+/* ZONA 5: REUSABLE OUTRO TRIPLE-WIPE + UNIFIED PROFILE FOLLOW BAR */
+#outro-wipe{
+  position:absolute;inset:0;pointer-events:none;z-index:16;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+.wipe-ring{
+  position:absolute;left:50%;top:50%;width:2400px;height:2400px;
+  border-radius:50%;transform:translate(-50%,-50%) scale(0);
+  will-change:transform;
+}
+#wipe-orange{background:#EF5F18;}
+#wipe-indigo{background:#261A66;}
+#wipe-white{background:#FFFFFF;}
+#outro-circle-badge{
+  position:absolute;left:50%;top:740px;width:460px;height:460px;
+  border-radius:50%;background:#261A66;border:12px solid #EF5F18;
+  box-shadow:0 22px 48px rgba(38,26,102,.18);
+  transform:translate(-50%,-50%) scale(0);
+  will-change:transform,opacity;
+}
+#stage.outro-active #gl{
+  z-index:17;
+  clip-path:path('M 0 0 H 1080 V 740 H 758 A 218 218 0 0 1 322 740 H 0 Z');
+}
+#stage.outro-active #hud{opacity:0;}
+
+#outro-ui{
+  position:absolute;left:0;right:0;top:1090px;z-index:19;
+  display:flex;flex-direction:column;align-items:center;pointer-events:none;
+}
+#outro-bar{
+  width:880px;height:156px;border-radius:999px;
+  background:#FFFFFF;border:4px solid #261A66;
+  box-shadow:0 20px 46px rgba(38,26,102,.15), 0 8px 0 #261A66;
+  padding:0 26px 0 24px;
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+  opacity:0;transform:translateY(36px) scale(.92);
+  will-change:transform,opacity;
+}
+.outro-avatar-wrap{
+  width:118px;height:118px;border-radius:50%;flex-shrink:0;
+  border:4px solid #EF5F18;padding:3px;background:#FFFFFF;
+  box-shadow:0 6px 16px rgba(239,95,24,.22);
+}
+.outro-avatar{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.outro-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.outro-handle-txt{font-size:35px;font-weight:800;letter-spacing:-.025em;color:#261A66;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.outro-sub-txt{font-size:23px;font-weight:700;letter-spacing:-.01em;color:rgba(38,26,102,.68)}
+#outro-follow-btn{
+  position:relative;flex-shrink:0;height:86px;padding:0 38px;border-radius:999px;
+  background:#EF5F18;color:#FFFFFF;border:3.5px solid #261A66;
+  font-size:30px;font-weight:800;letter-spacing:-.015em;
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  box-shadow:0 6px 0 #261A66;
+  will-change:transform,background-color;
+}
+#outro-follow-btn.followed{background:#261A66;color:#FFFFFF;box-shadow:0 4px 0 #EF5F18}
+#outro-ripple{position:absolute;inset:-8px;border-radius:999px;border:4px solid #EF5F18;opacity:0;transform:scale(.85);pointer-events:none}
+#outro-cursor{
+  position:absolute;right:116px;top:110px;width:58px;height:58px;
+  opacity:0;transform:translate(95px,95px) scale(1);
+  filter:drop-shadow(0 8px 14px rgba(20,14,54,.30));
+  will-change:transform,opacity;
+}
+
+#switcher{
+  position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:80;
+  display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:1050px;
+  background:rgba(24,30,38,.94);padding:8px 12px;border-radius:14px;color:#fff;font-size:11px;
+}
+body.clean-snap #switcher{display:none !important}
+#switcher button{background:#2D3748;color:#fff;border:none;padding:5px 8px;border-radius:7px;font:700 11px inherit;cursor:pointer}
+#switcher button.active{background:#EF5F18}
+#time-readout{font-family:"Space Grotesk",monospace;font-size:12px;font-weight:700;color:#90E0EF;min-width:92px;text-align:center}
+</style>
+</head>
+<body>
+
+<div id="stage">
+  <canvas id="gl"></canvas>
+
+  <svg id="OverlaySVG" viewBox="0 0 1080 1920">
+    <line id="line-c1" x1="0" y1="0" x2="0" y2="0" stroke="#EF5F18" stroke-width="3.5" opacity="0"/>
+    <circle id="dot-c1" cx="0" cy="0" r="7" fill="#EF5F18" stroke="#FFF" stroke-width="3" opacity="0"/>
+
+    <line id="line-c2" x1="0" y1="0" x2="0" y2="0" stroke="#EF5F18" stroke-width="3.5" opacity="0"/>
+    <circle id="dot-c2" cx="0" cy="0" r="7" fill="#EF5F18" stroke="#FFF" stroke-width="3" opacity="0"/>
+
+    <line id="line-c3" x1="0" y1="0" x2="0" y2="0" stroke="#0FA968" stroke-width="3.5" opacity="0"/>
+    <circle id="dot-c3" cx="0" cy="0" r="7" fill="#0FA968" stroke="#FFF" stroke-width="3" opacity="0"/>
+
+    <line id="line-c4" x1="0" y1="0" x2="0" y2="0" stroke="#0FA968" stroke-width="3.5" opacity="0"/>
+    <circle id="dot-c4" cx="0" cy="0" r="7" fill="#0FA968" stroke="#FFF" stroke-width="3" opacity="0"/>
+  </svg>
+
+  <div id="hud">
+    <div class="scrim-top"></div>
+    <div class="scrim-bottom"></div>
+
+    <div class="account-card"><span class="account-dot"></span>@janganpanikdulu</div>
+
+    <div id="hook-card">
+      <h1 class="hook-title" id="hook-title">MIMISAN?</h1>
+      <div class="hook-pill" id="hook-pill">JANGAN DONGAKKAN KEPALA!</div>
+    </div>
+
+    <div id="step-tracker">
+      <div class="step-pill" id="step-pill-box">
+        <span class="step-num" id="tr-badge">1</span>
+        <span class="step-title" id="tr-title">80–90% di depan hidung</span>
+      </div>
+      <div class="progress" id="prog-wrap"><i id="seg1" class="on"></i><i id="seg2"></i><i id="seg3"></i></div>
+    </div>
+
+    <div class="callout danger" id="call1"><span id="call1-text">mengalir ke tenggorokan</span></div>
+    <div class="callout danger" id="call2"><span id="call2-text">mendongak saat panik</span></div>
+    <div class="callout safe"   id="call3"><span id="call3-text">condongkan badan ke depan</span></div>
+    <div class="callout safe"   id="call4"><span id="call4-text">bernapas lewat mulut</span></div>
+
+    <div id="sub-wrap">
+      <div class="sub-card" id="sub-card"></div>
+    </div>
+  </div>
+
+  <div id="outro-wipe">
+    <div class="wipe-ring" id="wipe-orange"></div>
+    <div class="wipe-ring" id="wipe-indigo"></div>
+    <div class="wipe-ring" id="wipe-white"></div>
+    <div id="outro-circle-badge"></div>
+  </div>
+  <div id="outro-ui">
+    <div id="outro-bar">
+      <div class="outro-avatar-wrap">
+        <img class="outro-avatar" id="outro-avatar-img" src="./pp_janganpanikdulu_final.png" alt="@janganpanikdulu">
+      </div>
+      <div class="outro-meta">
+        <div class="outro-handle-txt">@janganpanikdulu</div>
+        <div class="outro-sub-txt">Sains &amp; Tips Darurat</div>
+      </div>
+      <div id="outro-follow-btn">
+        <span id="outro-btn-label">+ Ikuti</span>
+        <span id="outro-ripple"></span>
+      </div>
+      <svg id="outro-cursor" viewBox="0 0 36 36" fill="none">
+        <path d="M7 4L29 17.5L18.5 20.5L13.5 30.5L7 4Z" fill="#FFFFFF" stroke="#261A66" stroke-width="3" stroke-linejoin="round"/>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<audio id="vo-audio" src="audio_ep07_master.mp3" preload="auto"></audio>
+
+<div id="switcher">
+  <button id="btn-play" class="active">▶ Play Master</button>
+  <span id="time-readout">00.0s / 71.9s</span>
+  <button data-t="1.4">S01 Hook</button>
+  <button data-t="5.8">S02 Tease</button>
+  <button data-t="10.8">S03 Refleks</button>
+  <button data-t="16.5">S04 90%</button>
+  <button data-t="21.6">S05 Kapiler</button>
+  <button data-t="26.2">S06 Balik</button>
+  <button data-t="30.9">S07 Lambung</button>
+  <button data-t="34.9">S08 3Langkah</button>
+  <button data-t="38.8">S09 Condong</button>
+  <button data-t="43.2">S10 Pencet</button>
+  <button data-t="46.8">S11 10-15m</button>
+  <button data-t="50.3">S12 Bekuan</button>
+  <button data-t="54.6">S13 >30m IGD</button>
+  <button data-t="59.3">S14 Split</button>
+  <button data-t="63.3">S15 CTA</button>
+  <button data-t="66.3">S16 SignOff</button>
+  <button data-t="70.8">S17 Outro</button>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
+
+const $ = s => document.querySelector(s);
+const Q = new URLSearchParams(location.search);
+if (Q.has('clean') || Q.has('capture')) document.body.classList.add('clean-snap');
+
+/* ============ 1. RENDERER, LIGHTS & HELPERS ============ */
+const W = 1080, H = 1920;
+const renderer = new THREE.WebGLRenderer({
+  canvas: $('#gl'),
+  antialias: true,
+  alpha: true,
+  logarithmicDepthBuffer: true,
+  preserveDrawingBuffer: true
+});
+renderer.setPixelRatio(1);
+renderer.setSize(W, H, false);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.06;
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0xDCEAF6, 12.5, 30.0);
+const camera = new THREE.PerspectiveCamera(24, W / H, 0.15, 180);
+
+const hemi = new THREE.HemisphereLight(0xFFFDF9, 0xBCCCD8, 1.80);
+hemi.position.set(0, 20, 0);
+scene.add(hemi);
+
+const sun = new THREE.DirectionalLight(0xFFF7EA, 2.20);
+sun.position.set(7.5, 14.0, 9.5);
+scene.add(sun);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+const sd = 7.0;
+sun.shadow.camera.left = -sd; sun.shadow.camera.right = sd;
+sun.shadow.camera.top = sd;   sun.shadow.camera.bottom = -sd;
+sun.shadow.bias = -0.0005;
+
+const rim = new THREE.DirectionalLight(0x90E0EF, 0.90);
+rim.position.set(-8, 7, -6);
+scene.add(rim);
+
+const mat = (hex, rough = 0.42, metal = 0.05, emissive = 0x000000, emInt = 0) =>
+  new THREE.MeshStandardMaterial({ color: hex, roughness: rough, metalness: metal, emissive, emissiveIntensity: emInt });
+
+const outlineMat = new THREE.MeshBasicMaterial({ color: 0x181E26, side: THREE.BackSide });
+function withOutline(mesh, scale = 1.055) {
+  const out = new THREE.Mesh(mesh.geometry, outlineMat);
+  out.scale.setScalar(scale);
+  mesh.add(out);
+  return mesh;
+}
+
+/* ============ 2. STAGE 0: RUANG BELAJAR ISOMETRIK (MEJA, KURSI, KOTAK TISU, JAM, IGD) ============ */
+const roomGroup = new THREE.Group();
+scene.add(roomGroup);
+
+// Floor & Rug
+const floorMesh = new THREE.Mesh(new RoundedBoxGeometry(16, 0.4, 16, 4, 0.05), mat(0xE8EEF5, 0.78));
+floorMesh.position.set(0, -0.20, 0);
+floorMesh.receiveShadow = true;
+roomGroup.add(floorMesh);
+
+const rugMesh = new THREE.Mesh(new RoundedBoxGeometry(4.6, 0.04, 3.8, 4, 0.02), mat(0xD2DFEE, 0.85));
+rugMesh.position.set(0.25, 0.02, 0.35);
+rugMesh.receiveShadow = true;
+roomGroup.add(rugMesh);
+
+// Back & Side Walls (Clean Architectural Backdrop)
+const backWall = new THREE.Mesh(new RoundedBoxGeometry(14, 6.2, 0.28, 3, 0.04), mat(0xF4F7FB, 0.80));
+backWall.position.set(0, 3.0, -2.55);
+backWall.receiveShadow = true;
+roomGroup.add(backWall);
+
+const rightWall = new THREE.Mesh(new RoundedBoxGeometry(0.28, 6.2, 12, 3, 0.04), mat(0xE8EFF7, 0.82));
+rightWall.position.set(4.1, 3.0, 1.5);
+rightWall.receiveShadow = true;
+roomGroup.add(rightWall);
+
+// Wainscot Trim Strip
+const trimBack = new THREE.Mesh(new THREE.BoxGeometry(14, 0.14, 0.08), mat(0x261A66, 0.55));
+trimBack.position.set(0, 1.15, -2.38);
+roomGroup.add(trimBack);
+
+// Wall Shelf + Plant & Books
+const wallShelf = withOutline(new THREE.Mesh(new RoundedBoxGeometry(1.9, 0.08, 0.38, 3, 0.02), mat(0xC68B59, 0.55)), 1.04);
+wallShelf.position.set(-1.35, 2.35, -2.22);
+roomGroup.add(wallShelf);
+[0x261A66, 0xEF5F18, 0x0FA968].forEach((c, idx) => {
+  const bk = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.14, 0.36 + (idx % 2) * 0.06, 0.24, 3, 0.02), mat(c, 0.5)), 1.05);
+  bk.position.set(-1.85 + idx * 0.16, 2.57, -2.22);
+  roomGroup.add(bk);
+});
+const pot = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.09, 0.18, 12), mat(0xFFFFFF, 0.4)), 1.06);
+pot.position.set(-0.78, 2.48, -2.22);
+const leaf1 = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), mat(0x0FA968, 0.55)), 1.05);
+leaf1.position.set(-0.78, 2.66, -2.22);
+roomGroup.add(pot, leaf1);
+
+// Wall Clock with Animated Progress Ring (for S11 10-15 min & S13 >30 min)
+const wallClockGroup = new THREE.Group();
+wallClockGroup.position.set(1.15, 2.55, -2.35);
+roomGroup.add(wallClockGroup);
+
+const clockBody = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.10, 28), mat(0x261A66, 0.35)), 1.05);
+clockBody.rotation.x = Math.PI / 2;
+const clockFace = new THREE.Mesh(new THREE.CylinderGeometry(0.39, 0.39, 0.11, 28), mat(0xFFFFFF, 0.3));
+clockFace.rotation.x = Math.PI / 2;
+const clockArcMat = new THREE.MeshBasicMaterial({ color: 0x0FA968, transparent: true, opacity: 0.0, side: THREE.DoubleSide });
+const clockArcRing = new THREE.Mesh(new THREE.RingGeometry(0.24, 0.36, 32), clockArcMat);
+clockArcRing.position.z = 0.062;
+const clockHandMinPivot = new THREE.Group();
+clockHandMinPivot.position.z = 0.07;
+const clockHandMin = new THREE.Mesh(new RoundedBoxGeometry(0.035, 0.26, 0.02, 2, 0.008), new THREE.MeshBasicMaterial({ color: 0x261A66 }));
+clockHandMin.position.y = 0.11;
+clockHandMinPivot.add(clockHandMin);
+const clockHandHr = new THREE.Mesh(new RoundedBoxGeometry(0.04, 0.17, 0.02, 2, 0.008), new THREE.MeshBasicMaterial({ color: 0xEF5F18 }));
+clockHandHr.position.set(0.06, 0.03, 0.068);
+clockHandHr.rotation.z = -1.0;
+wallClockGroup.add(clockBody, clockFace, clockArcRing, clockHandMinPivot, clockHandHr);
+
+// Desk Group (Right of Mas Raka)
+const deskGroup = new THREE.Group();
+deskGroup.position.set(1.08, 0, 0.25);
+roomGroup.add(deskGroup);
+
+const deskTop = withOutline(new THREE.Mesh(new RoundedBoxGeometry(1.55, 0.10, 1.10, 5, 0.03), mat(0xD8A26E, 0.50)), 1.03);
+deskTop.position.y = 0.84;
+deskTop.castShadow = true; deskTop.receiveShadow = true;
+deskGroup.add(deskTop);
+[[-0.66, -0.44], [0.66, -0.44], [-0.66, 0.44], [0.66, 0.44]].forEach(([lx, lz]) => {
+  const leg = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.09, 0.82, 0.09, 3, 0.02), mat(0x261A66, 0.45)), 1.06);
+  leg.position.set(lx, 0.41, lz);
+  leg.castShadow = true;
+  deskGroup.add(leg);
+});
+
+// Tissue Box on Desk
+const tissueBoxGroup = new THREE.Group();
+tissueBoxGroup.position.set(-0.28, 0.99, 0.18);
+deskGroup.add(tissueBoxGroup);
+const tBox = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.42, 0.19, 0.26, 4, 0.03), mat(0xFFFFFF, 0.35)), 1.06);
+const tBand = new THREE.Mesh(new RoundedBoxGeometry(0.428, 0.055, 0.268, 3, 0.015), mat(0xEF5F18, 0.38));
+tBand.position.y = -0.02;
+const tPull = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.16, 0.14, 0.04, 3, 0.012), mat(0xFFFFFF, 0.65)), 1.06);
+tPull.position.set(0, 0.13, 0);
+tPull.rotation.z = 0.14;
+tissueBoxGroup.add(tBox, tBand, tPull);
+
+// Desk Lamp + Notebook
+const lampBase = withOutline(new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.04, 16), mat(0x261A66, 0.35)), 1.06);
+lampBase.position.set(0.42, 0.91, -0.25);
+const lampStem = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.42, 10), mat(0x261A66, 0.35));
+lampStem.position.set(0.44, 1.11, -0.28); lampStem.rotation.z = 0.18;
+const lampHead = withOutline(new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.18, 16), mat(0xEF5F18, 0.35)), 1.06);
+lampHead.position.set(0.32, 1.28, -0.24); lampHead.rotation.z = 0.65;
+deskGroup.add(lampBase, lampStem, lampHead);
+
+const notebook = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.38, 0.04, 0.48, 3, 0.012), mat(0x261A66, 0.5)), 1.05);
+notebook.position.set(0.24, 0.91, 0.18); notebook.rotation.y = -0.22;
+deskGroup.add(notebook);
+
+// Wooden Chair (Mas Raka sits at x = -0.32, z = 0.15)
+const chairGroup = new THREE.Group();
+chairGroup.position.set(-0.32, 0, 0.12);
+chairGroup.rotation.y = 0.18;
+roomGroup.add(chairGroup);
+const cSeat = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.68, 0.08, 0.64, 4, 0.03), mat(0xC68B59, 0.5)), 1.04);
+cSeat.position.y = 0.48; cSeat.castShadow = true;
+const cBack = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.66, 0.56, 0.08, 4, 0.03), mat(0xC68B59, 0.5)), 1.04);
+cBack.position.set(0, 0.80, -0.29); cBack.castShadow = true;
+chairGroup.add(cSeat, cBack);
+[[-0.26, -0.24], [0.26, -0.24], [-0.26, 0.24], [0.26, 0.24]].forEach(([cx, cz]) => {
+  const cLeg = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.07, 0.46, 0.07, 3, 0.02), mat(0x9E6B40, 0.55)), 1.06);
+  cLeg.position.set(cx, 0.23, cz);
+  chairGroup.add(cLeg);
+});
+
+// Floating 3D Medical IGD Cross Badge (S13)
+const igdBadgeGroup = new THREE.Group();
+igdBadgeGroup.position.set(0.62, 1.92, 0.25);
+roomGroup.add(igdBadgeGroup);
+const igdCard = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.76, 0.76, 0.12, 6, 0.08), mat(0xFFFFFF, 0.25)), 1.05);
+const igdRing = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.035, 12, 32), new THREE.MeshBasicMaterial({ color: 0xEF5F18 }));
+igdRing.position.z = 0.065;
+const crossH = new THREE.Mesh(new RoundedBoxGeometry(0.36, 0.12, 0.04, 3, 0.02), new THREE.MeshBasicMaterial({ color: 0xEF5F18 }));
+crossH.position.z = 0.07;
+const crossV = new THREE.Mesh(new RoundedBoxGeometry(0.12, 0.36, 0.04, 3, 0.02), new THREE.MeshBasicMaterial({ color: 0xEF5F18 }));
+crossV.position.z = 0.07;
+igdBadgeGroup.add(igdCard, igdRing, crossH, crossV);
+igdBadgeGroup.visible = false;
+
+// Green Forward Flow Arrow (S09) + Blue Mouth Air Particles (S10)
+const forwardFlowGroup = new THREE.Group();
+roomGroup.add(forwardFlowGroup);
+const fwdShaft = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.035, 0.24), new THREE.MeshBasicMaterial({ color: 0x0FA968 }));
+const fwdCone = new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.12, 12), new THREE.MeshBasicMaterial({ color: 0x0FA968 }));
+fwdCone.rotation.x = Math.PI / 2; fwdCone.position.z = 0.16;
+forwardFlowGroup.add(fwdShaft, fwdCone);
+forwardFlowGroup.visible = false;
+
+const mouthAirGroup = new THREE.Group();
+roomGroup.add(mouthAirGroup);
+const mouthAirPuffs = [];
+for (let i = 0; i < 6; i++) {
+  const puff = new THREE.Mesh(new THREE.SphereGeometry(0.038, 10, 10), new THREE.MeshBasicMaterial({ color: 0x38BDF8, transparent: true, opacity: 0.78 }));
+  puff.userData = { phase: i / 6 };
+  mouthAirGroup.add(puff);
+  mouthAirPuffs.push(puff);
+}
+mouthAirGroup.visible = false;
+
+/* ============ 3. STAGE 1: STUDIO X-RAY ANATOMI HIDUNG, TENGGOROKAN, LAMBUNG & BEKUAN DARAH ============ */
+const studioBackdropGroup = new THREE.Group();
+scene.add(studioBackdropGroup);
+const studioWall = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), mat(0xEDF3FA, 0.95));
+studioWall.position.set(0, 1.8, -4.2);
+studioBackdropGroup.add(studioWall);
+[-1.95, 1.95].forEach(px => {
+  const col = new THREE.Mesh(new RoundedBoxGeometry(0.18, 5.2, 0.24, 3, 0.03), mat(0xD5E1EE, 0.75));
+  col.position.set(px, 2.0, -3.5);
+  studioBackdropGroup.add(col);
+});
+
+const xrayHeadGroup = new THREE.Group();
+scene.add(xrayHeadGroup);
+
+const headPitchPivot = new THREE.Group();
+headPitchPivot.position.set(0, 1.72, 0);
+xrayHeadGroup.add(headPitchPivot);
+
+// --- ANATOMICAL 3D HUMAN HEAD & NECK SAGITTAL PROFILE (THREE.Shape + ExtrudeGeometry) ---
+function createHumanHeadProfileShape() {
+  const s = new THREE.Shape();
+  s.moveTo(-0.34, -0.78);
+  s.bezierCurveTo(-0.34, -0.42, -0.58, -0.22, -0.60, 0.14); // back of neck -> occiput
+  s.bezierCurveTo(-0.62, 0.56, -0.34, 0.80, 0.04, 0.80);    // back skull -> crown
+  s.bezierCurveTo(0.32, 0.80, 0.48, 0.62, 0.48, 0.36);      // forehead -> brow
+  s.bezierCurveTo(0.48, 0.28, 0.55, 0.20, 0.68, 0.06);      // nasal bridge -> nose tip
+  s.bezierCurveTo(0.71, 0.02, 0.66, -0.03, 0.50, -0.02);    // nose tip -> nostril base
+  s.bezierCurveTo(0.50, -0.06, 0.56, -0.08, 0.55, -0.12);   // philtrum -> upper lip
+  s.bezierCurveTo(0.47, -0.14, 0.54, -0.17, 0.52, -0.21);   // mouth cleft -> lower lip
+  s.bezierCurveTo(0.48, -0.26, 0.50, -0.34, 0.43, -0.39);   // chin
+  s.bezierCurveTo(0.35, -0.44, 0.20, -0.44, 0.16, -0.52);   // under-jaw -> front neck
+  s.lineTo(0.16, -0.78);
+  s.closePath();
+  return s;
+}
+
+const headProfileShape = createHumanHeadProfileShape();
+const headExtrudeGeo = new THREE.ExtrudeGeometry(headProfileShape, {
+  depth: 0.24, bevelEnabled: true, bevelSegments: 4, steps: 1, bevelSize: 0.04, bevelThickness: 0.04
+});
+headExtrudeGeo.center();
+// Re-align geometry so origin stays near center of head/nasopharynx
+const headRawGeo = new THREE.ExtrudeGeometry(headProfileShape, {
+  depth: 0.22, bevelEnabled: true, bevelSegments: 4, steps: 1, bevelSize: 0.035, bevelThickness: 0.035
+});
+
+// Outer Human Head Silhouette (Clean Medical Skin-Ivory Backing + Crisp Indigo Edge Outline)
+const headOuterMesh = new THREE.Mesh(
+  headRawGeo,
+  new THREE.MeshStandardMaterial({ color: 0xF3D5BD, roughness: 0.48, metalness: 0.02 })
+);
+headOuterMesh.position.set(0, 0, -0.18);
+headPitchPivot.add(headOuterMesh);
+
+// Crisp Dark Indigo Silhouette Contour Line around the human profile
+const profilePts = headProfileShape.getPoints(90).map(p => new THREE.Vector3(p.x, p.y, 0.085));
+const profileContour = new THREE.LineLoop(
+  new THREE.BufferGeometry().setFromPoints(profilePts),
+  new THREE.LineBasicMaterial({ color: 0x261A66 })
+);
+headPitchPivot.add(profileContour);
+
+// Hair Cap on Top/Back of Cranium (instantly reads as human head!)
+const hairCapShape = new THREE.Shape();
+hairCapShape.moveTo(-0.56, 0.02);
+hairCapShape.bezierCurveTo(-0.66, 0.46, -0.36, 0.88, 0.08, 0.86);
+hairCapShape.bezierCurveTo(0.34, 0.85, 0.50, 0.68, 0.47, 0.54);
+hairCapShape.bezierCurveTo(0.32, 0.64, 0.06, 0.68, -0.18, 0.60);
+hairCapShape.bezierCurveTo(-0.42, 0.50, -0.48, 0.24, -0.44, 0.02);
+hairCapShape.closePath();
+const hairCapMesh = new THREE.Mesh(
+  new THREE.ExtrudeGeometry(hairCapShape, { depth: 0.25, bevelEnabled: true, bevelSegments: 3, bevelSize: 0.02, bevelThickness: 0.02 }),
+  mat(0x241A14, 0.42)
+);
+hairCapMesh.position.set(0, 0, -0.19);
+headPitchPivot.add(hairCapMesh);
+
+// Subtle Translucent Medical Cutaway Window Plate (Sagittal Slice Plane)
+const sliceMat = new THREE.MeshStandardMaterial({ color: 0xEEF4FB, roughness: 0.55 });
+const sliceBack = new THREE.Mesh(new THREE.ShapeGeometry(headProfileShape), sliceMat);
+sliceBack.position.set(0, 0, 0.076);
+headPitchPivot.add(sliceBack);
+
+// Cranial Vault / Brain Silhouette (Soft Medical Indigo-Lavender)
+const brainShape = new THREE.Shape();
+brainShape.moveTo(-0.42, 0.20);
+brainShape.bezierCurveTo(-0.46, 0.52, -0.22, 0.70, 0.08, 0.68);
+brainShape.bezierCurveTo(0.34, 0.66, 0.42, 0.46, 0.34, 0.32);
+brainShape.bezierCurveTo(0.18, 0.30, -0.02, 0.28, -0.16, 0.16);
+brainShape.bezierCurveTo(-0.28, 0.12, -0.38, 0.12, -0.42, 0.20);
+const brainMesh = new THREE.Mesh(
+  new THREE.ExtrudeGeometry(brainShape, { depth: 0.04, bevelEnabled: true, bevelSegments: 2, bevelSize: 0.015, bevelThickness: 0.015 }),
+  new THREE.MeshStandardMaterial({ color: 0xC7D2FE, roughness: 0.65, transparent: true, opacity: 0.78 })
+);
+brainMesh.position.set(0, 0, 0.082);
+headPitchPivot.add(brainMesh);
+
+// Eye / Brow Landmark for Instant Human Recognition
+const eyeOrb = new THREE.Mesh(new THREE.SphereGeometry(0.038, 12, 12), mat(0x261A66, 0.35));
+eyeOrb.position.set(0.36, 0.30, 0.11);
+headPitchPivot.add(eyeOrb);
+
+// Nasal Cavity & Nasopharynx Cutaway (Warm Anatomical Rose-Coral Recess)
+const nasalCavityShape = new THREE.Shape();
+nasalCavityShape.moveTo(0.56, 0.01);
+nasalCavityShape.bezierCurveTo(0.60, 0.08, 0.48, 0.22, 0.24, 0.26);
+nasalCavityShape.bezierCurveTo(0.02, 0.28, -0.14, 0.22, -0.16, 0.04);
+nasalCavityShape.lineTo(-0.18, -0.78);
+nasalCavityShape.lineTo(-0.02, -0.78);
+nasalCavityShape.lineTo(-0.02, -0.02);
+nasalCavityShape.bezierCurveTo(0.12, 0.02, 0.34, 0.02, 0.56, 0.01);
+const nasalCavityMesh = new THREE.Mesh(
+  new THREE.ExtrudeGeometry(nasalCavityShape, { depth: 0.04, bevelEnabled: false }),
+  new THREE.MeshStandardMaterial({ color: 0xFDA4AF, roughness: 0.55, transparent: true, opacity: 0.85 })
+);
+nasalCavityMesh.position.set(0, 0, 0.088);
+headPitchPivot.add(nasalCavityMesh);
+
+// Hard Palate Divider (White Bone between Nose & Mouth)
+const palateMesh = new THREE.Mesh(
+  new RoundedBoxGeometry(0.42, 0.055, 0.06, 3, 0.02),
+  mat(0xFFFFFF, 0.35)
+);
+palateMesh.position.set(0.24, -0.045, 0.115);
+headPitchPivot.add(palateMesh);
+
+// Oral Cavity & Tongue (Soft Muted Rose below palate)
+const tongueShape = new THREE.Shape();
+tongueShape.moveTo(0.45, -0.15);
+tongueShape.bezierCurveTo(0.34, -0.10, 0.14, -0.10, 0.04, -0.22);
+tongueShape.bezierCurveTo(0.12, -0.32, 0.34, -0.30, 0.45, -0.15);
+const tongueMesh = new THREE.Mesh(
+  new THREE.ExtrudeGeometry(tongueShape, { depth: 0.045, bevelEnabled: true, bevelSize: 0.01, bevelThickness: 0.01 }),
+  mat(0xF472B6, 0.55)
+);
+tongueMesh.position.set(0, 0, 0.095);
+headPitchPivot.add(tongueMesh);
+
+// Hard Nasal Bone (Upper Bridge - Crisp White) vs Soft Nostril Cartilage (Lower Tip - Translucent Green)
+const nasalBone = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.22, 0.085, 0.10, 3, 0.025), mat(0xFFFFFF, 0.28)), 1.05);
+nasalBone.position.set(0.51, 0.21, 0.12); nasalBone.rotation.z = -0.68;
+headPitchPivot.add(nasalBone);
+
+const softNostrilMat = new THREE.MeshStandardMaterial({
+  color: 0x0FA968, roughness: 0.35, transparent: true, opacity: 0.62
+});
+const softNostril = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.19, 0.11, 0.11, 4, 0.04), softNostrilMat), 1.05);
+softNostril.position.set(0.58, 0.05, 0.12); softNostril.rotation.z = -0.25;
+headPitchPivot.add(softNostril);
+
+// Anterior Septum Vascular Mesh (Kiesselbach's Plexus — 80-90%) — Delicate Red Capillary Network!
+const plexusGroup = new THREE.Group();
+plexusGroup.position.set(0.44, 0.08, 0.15);
+headPitchPivot.add(plexusGroup);
+
+const plexusGlowMat = new THREE.MeshBasicMaterial({ color: 0xEF5F18, transparent: true, opacity: 0.32 });
+const plexusCore = new THREE.Mesh(new THREE.SphereGeometry(0.065, 16, 16), plexusGlowMat);
+plexusGroup.add(plexusCore);
+
+const plexusRingMat = new THREE.MeshBasicMaterial({ color: 0xEF5F18, transparent: true, opacity: 0.92, side: THREE.DoubleSide });
+const plexusRing = new THREE.Mesh(new THREE.RingGeometry(0.095, 0.122, 32), plexusRingMat);
+plexusRing.position.z = 0.025;
+plexusGroup.add(plexusRing);
+
+// Branching Organic 3D Capillary Tubes (TubeGeometry)
+const vesselMat = new THREE.MeshBasicMaterial({ color: 0xDC2626 });
+const capCurves = [
+  [[-0.08, 0.06], [-0.02, 0.02], [0.06, -0.04]],
+  [[-0.07, -0.05], [0.0, 0.0], [0.07, 0.05]],
+  [[-0.02, 0.08], [0.01, 0.01], [0.03, -0.07]],
+  [[-0.06, 0.01], [0.02, 0.03], [0.08, 0.01]]
+];
+capCurves.forEach(pts => {
+  const c = new THREE.CatmullRomCurve3(pts.map(([x, y]) => new THREE.Vector3(x, y, 0.015)));
+  const tube = new THREE.Mesh(new THREE.TubeGeometry(c, 12, 0.009, 8, false), vesselMat);
+  plexusGroup.add(tube);
+});
+
+// Lower Throat -> Trachea (with Cartilage Rings) & Esophagus -> Realistic J-Shaped Stomach Pouch
+const neckOrgansGroup = new THREE.Group();
+neckOrgansGroup.position.set(-0.08, -0.78, 0.09);
+headPitchPivot.add(neckOrgansGroup);
+
+const throatTube = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.072, 0.068, 0.56, 16),
+  new THREE.MeshStandardMaterial({ color: 0xFDA4AF, roughness: 0.45, transparent: true, opacity: 0.85 })
+);
+throatTube.position.set(-0.04, -0.18, 0);
+neckOrgansGroup.add(throatTube);
+
+// Trachea (Front Airway with 6 Crisp White Cartilage Rings)
+const tracheaBranch = new THREE.Group();
+tracheaBranch.position.set(0.14, -0.18, 0.02);
+tracheaBranch.rotation.z = -0.14;
+const tracheaCyl = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.065, 0.065, 0.48, 14),
+  new THREE.MeshStandardMaterial({ color: 0x38BDF8, roughness: 0.35, transparent: true, opacity: 0.52 })
+);
+tracheaBranch.add(tracheaCyl);
+for (let r = 0; r < 6; r++) {
+  const cRing = new THREE.Mesh(new THREE.TorusGeometry(0.068, 0.010, 8, 20), mat(0xFFFFFF, 0.3));
+  cRing.rotation.x = Math.PI / 2;
+  cRing.position.y = 0.18 - r * 0.072;
+  tracheaBranch.add(cRing);
+}
+neckOrgansGroup.add(tracheaBranch);
+
+// Realistic J-Shaped Stomach Pouch (Lambung)
+const stomachShape = new THREE.Shape();
+stomachShape.moveTo(-0.08, 0.18);
+stomachShape.bezierCurveTo(-0.26, 0.22, -0.34, 0.02, -0.26, -0.14);
+stomachShape.bezierCurveTo(-0.18, -0.28, 0.08, -0.28, 0.22, -0.12);
+stomachShape.bezierCurveTo(0.28, -0.04, 0.22, 0.06, 0.12, 0.04);
+stomachShape.bezierCurveTo(0.02, 0.02, 0.0, 0.12, -0.08, 0.18);
+const stomachMat = new THREE.MeshStandardMaterial({
+  color: 0xEF5F18, roughness: 0.38, transparent: true, opacity: 0.82, emissive: 0xEF5F18, emissiveIntensity: 0.22
+});
+const stomachPouch = withOutline(
+  new THREE.Mesh(new THREE.ExtrudeGeometry(stomachShape, { depth: 0.12, bevelEnabled: true, bevelSegments: 3, bevelSize: 0.03, bevelThickness: 0.03 }), stomachMat),
+  1.04
+);
+stomachPouch.position.set(-0.04, -0.58, -0.04);
+neckOrgansGroup.add(stomachPouch);
+
+// Animated Blood Flow Stream (Backward from Nose -> Nasopharynx -> Esophagus -> Stomach)
+const backFlowCurve = new THREE.CatmullRomCurve3([
+  new THREE.Vector3(0.44, 0.08, 0.15),
+  new THREE.Vector3(0.16, 0.12, 0.14),
+  new THREE.Vector3(-0.08, 0.04, 0.14),
+  new THREE.Vector3(-0.10, -0.45, 0.14),
+  new THREE.Vector3(-0.12, -0.96, 0.14),
+  new THREE.Vector3(-0.14, -1.36, 0.14)
+]);
+const backFlowOrbs = [];
+for (let i = 0; i < 16; i++) {
+  const orb = new THREE.Mesh(new THREE.SphereGeometry(0.036, 10, 10), new THREE.MeshBasicMaterial({ color: 0xDC2626 }));
+  orb.userData = { phase: i / 16 };
+  headPitchPivot.add(orb);
+  backFlowOrbs.push(orb);
+}
+
+const fwdXrayCurve = new THREE.CatmullRomCurve3([
+  new THREE.Vector3(0.46, 0.06, 0.15),
+  new THREE.Vector3(0.62, -0.04, 0.15),
+  new THREE.Vector3(0.74, -0.22, 0.15)
+]);
+const fwdFlowOrbs = [];
+for (let i = 0; i < 6; i++) {
+  const orb = new THREE.Mesh(new THREE.SphereGeometry(0.036, 10, 10), new THREE.MeshBasicMaterial({ color: 0x0FA968 }));
+  orb.userData = { phase: i / 6 };
+  headPitchPivot.add(orb);
+  fwdFlowOrbs.push(orb);
+}
+
+// S12: Macro Blood Clot & Pinch Breakaway Group
+const clotMacroGroup = new THREE.Group();
+clotMacroGroup.position.set(0, 1.38, 0);
+scene.add(clotMacroGroup);
+
+const vesselWallTop = withOutline(new THREE.Mesh(new RoundedBoxGeometry(1.75, 0.26, 0.56, 5, 0.08), mat(0xFCA5A5, 0.45)), 1.04);
+vesselWallTop.position.set(0, 0.36, 0);
+const vesselWallBot = withOutline(new THREE.Mesh(new RoundedBoxGeometry(1.75, 0.26, 0.56, 5, 0.08), mat(0xFCA5A5, 0.45)), 1.04);
+vesselWallBot.position.set(0, -0.36, 0);
+clotMacroGroup.add(vesselWallTop, vesselWallBot);
+
+const clotPlugGroup = new THREE.Group();
+clotMacroGroup.add(clotPlugGroup);
+[[-0.08, 0.04], [0.08, -0.03], [0, 0.10], [0.02, -0.11], [-0.14, -0.05]].forEach(([px, py]) => {
+  const clotSphere = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 14), mat(0x991B1B, 0.38)), 1.06);
+  clotSphere.position.set(px, py, 0.05);
+  clotPlugGroup.add(clotSphere);
+});
+
+const clotBurstOrbs = [];
+for (let i = 0; i < 12; i++) {
+  const b = new THREE.Mesh(new THREE.SphereGeometry(0.048, 10, 10), new THREE.MeshBasicMaterial({ color: 0xEF4444 }));
+  b.userData = { phase: i / 12, vx: 0.45 + (i % 3) * 0.18, vy: ((i % 5) - 2) * 0.16 };
+  clotMacroGroup.add(b);
+  clotBurstOrbs.push(b);
+}
+
+/* ============ 4. STAGE 2: SPLIT COMPARISON (SALAH VS BENAR — SILUET KEPALA MANUSIA, S14) ============ */
+const splitCompareGroup = new THREE.Group();
+splitCompareGroup.position.set(0, 1.32, 0);
+scene.add(splitCompareGroup);
+
+function buildMiniHeadCard(isSafe) {
+  const g = new THREE.Group();
+  const ringCol = isSafe ? 0x0FA968 : 0xEF5F18;
+  const frame = withOutline(new THREE.Mesh(new RoundedBoxGeometry(1.06, 1.54, 0.12, 6, 0.09), mat(0xFFFFFF, 0.3)), 1.04);
+  frame.position.z = -0.15;
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.042, 12, 32), new THREE.MeshBasicMaterial({ color: ringCol }));
+  ring.position.set(0, 0.14, 0.05);
+
+  const headPivot = new THREE.Group();
+  headPivot.position.set(-0.02, 0.12, 0.06);
+  headPivot.scale.setScalar(0.44);
+  headPivot.rotation.z = isSafe ? -0.28 : 0.48;
+
+  const miniProf = new THREE.Mesh(
+    new THREE.ExtrudeGeometry(headProfileShape, { depth: 0.18, bevelEnabled: true, bevelSegments: 3, bevelSize: 0.025, bevelThickness: 0.025 }),
+    mat(0xF1C29B, 0.40)
+  );
+  miniProf.position.z = -0.09;
+  const miniHair = new THREE.Mesh(
+    new THREE.ExtrudeGeometry(hairCapShape, { depth: 0.21, bevelEnabled: true, bevelSegments: 2, bevelSize: 0.02, bevelThickness: 0.02 }),
+    mat(0x241A14, 0.42)
+  );
+  miniHair.position.z = -0.10;
+  const miniEye = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 10), mat(0x181E26, 0.3));
+  miniEye.position.set(0.35, 0.30, 0.11);
+  const miniNoseBadge = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 12), new THREE.MeshBasicMaterial({ color: ringCol }));
+  miniNoseBadge.position.set(0.62, 0.04, 0.10);
+
+  headPivot.add(miniProf, miniHair, miniEye, miniNoseBadge);
+  g.add(frame, ring, headPivot);
+  return { g, headPivot, miniNose: miniNoseBadge };
+}
+
+const splitWrong = buildMiniHeadCard(false);
+splitWrong.g.position.set(-0.58, 0, 0);
+const splitRight = buildMiniHeadCard(true);
+splitRight.g.position.set(0.58, 0, 0);
+splitCompareGroup.add(splitWrong.g, splitRight.g);
+
+/* ============ 5. MAS RAKA RIG (360° QUIFF HAIR — TANPA HELM) ============ */
+const faceCanvas = document.createElement('canvas');
+faceCanvas.width = 512; faceCanvas.height = 512;
+const faceCtx = faceCanvas.getContext('2d');
+const faceTexture = new THREE.CanvasTexture(faceCanvas);
+faceTexture.colorSpace = THREE.SRGBColorSpace;
+let lastFaceKey = '';
+
+function updateRakaFace(mood = 'alert', isBlinking = false) {
+  const key = `${mood}_${isBlinking ? 1 : 0}`;
+  if (key === lastFaceKey) return;
+  lastFaceKey = key;
+  const ctx = faceCtx;
+  ctx.clearRect(0, 0, 512, 512);
+  ctx.fillStyle = '#181E26'; ctx.strokeStyle = '#181E26';
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+
+  ctx.lineWidth = 20;
+  ctx.beginPath();
+  if (mood === 'panic') {
+    ctx.moveTo(108, 182); ctx.quadraticCurveTo(156, 145, 206, 152);
+    ctx.moveTo(306, 152); ctx.quadraticCurveTo(356, 145, 404, 182);
+  } else if (mood === 'focused') {
+    ctx.moveTo(110, 162); ctx.quadraticCurveTo(158, 158, 208, 176);
+    ctx.moveTo(304, 176); ctx.quadraticCurveTo(354, 158, 402, 162);
+  } else if (mood === 'smile') {
+    ctx.moveTo(112, 174); ctx.quadraticCurveTo(156, 156, 204, 170);
+    ctx.moveTo(308, 170); ctx.quadraticCurveTo(356, 156, 400, 174);
+  } else {
+    ctx.moveTo(110, 168); ctx.quadraticCurveTo(156, 146, 204, 164);
+    ctx.moveTo(308, 164); ctx.quadraticCurveTo(356, 146, 402, 168);
+  }
+  ctx.stroke();
+
+  [158, 354].forEach(cx => {
+    if (isBlinking) {
+      ctx.lineWidth = 16; ctx.beginPath();
+      ctx.moveTo(cx - 24, 252); ctx.quadraticCurveTo(cx, 260, cx + 24, 252); ctx.stroke();
+    } else {
+      const eyeH = mood === 'panic' ? 64 : 56, eyeW = mood === 'panic' ? 48 : 44;
+      ctx.fillStyle = '#181E26'; ctx.beginPath(); ctx.roundRect(cx - eyeW / 2, 222, eyeW, eyeH, 21); ctx.fill();
+      ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(cx - 7, 240, mood === 'panic' ? 10.5 : 9, 0, Math.PI * 2); ctx.fill();
+    }
+  });
+
+  // Subtle Nose + Nosebleed Crimson Drop Indicator on alert/panic
+  ctx.strokeStyle = 'rgba(145, 92, 58, 0.78)'; ctx.lineWidth = 10;
+  ctx.beginPath(); ctx.moveTo(256, 238); ctx.lineTo(248, 288); ctx.lineTo(268, 292); ctx.stroke();
+
+  if (mood === 'panic' || mood === 'alert') {
+    ctx.fillStyle = '#EF4444';
+    ctx.beginPath();
+    ctx.moveTo(262, 294);
+    ctx.quadraticCurveTo(272, 312, 262, 320);
+    ctx.quadraticCurveTo(252, 312, 262, 294);
+    ctx.fill();
+  }
+
+  ctx.strokeStyle = '#181E26'; ctx.fillStyle = '#181E26'; ctx.lineWidth = 14;
+  ctx.beginPath();
+  if (mood === 'panic') { ctx.roundRect(228, 332, 56, 38, 18); ctx.fill(); }
+  else if (mood === 'alert') { ctx.moveTo(214, 354); ctx.quadraticCurveTo(256, 340, 298, 354); ctx.stroke(); }
+  else if (mood === 'focused') { ctx.moveTo(212, 348); ctx.quadraticCurveTo(256, 354, 302, 344); ctx.stroke(); }
+  else { ctx.moveTo(204, 344); ctx.quadraticCurveTo(258, 376, 312, 334); ctx.stroke(); }
+  faceTexture.needsUpdate = true;
+}
+updateRakaFace('alert', false);
+
+function buildMasRaka() {
+  const root = new THREE.Group();
+  const bodyPivot = new THREE.Group();
+  bodyPivot.position.y = 0.72;
+  root.add(bodyPivot);
+
+  const skinMat = mat(0xF1C29B, 0.36);
+  const innerTee = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.68, 0.82, 0.44, 6, 0.11), mat(0xFFFFFF, 0.32)), 1.07);
+  innerTee.position.y = 0.41; innerTee.castShadow = true; bodyPivot.add(innerTee);
+  [-0.21, 0.21].forEach(px => {
+    const panel = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.28, 0.83, 0.47, 5, 0.07), mat(0xD95D39, 0.38)), 1.06);
+    panel.position.set(px, 0.41, 0.01); panel.castShadow = true; bodyPivot.add(panel);
+  });
+  const backPanel = new THREE.Mesh(new RoundedBoxGeometry(0.70, 0.83, 0.24, 5, 0.07), mat(0xD95D39, 0.38));
+  backPanel.position.set(0, 0.41, -0.12); bodyPivot.add(backPanel);
+  [-0.16, 0.16].forEach((cx, idx) => {
+    const collar = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.20, 0.12, 0.26, 4, 0.03), mat(0xD95D39, 0.36)), 1.06);
+    collar.position.set(cx, 0.81, 0.12); collar.rotation.z = idx === 0 ? 0.35 : -0.35; bodyPivot.add(collar);
+  });
+  const pocket = new THREE.Mesh(new RoundedBoxGeometry(0.16, 0.18, 0.04, 3, 0.015), mat(0xB84627, 0.4));
+  pocket.position.set(-0.22, 0.56, 0.245); bodyPivot.add(pocket);
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.22, 16), skinMat);
+  neck.position.set(0, 0.86, 0); bodyPivot.add(neck);
+
+  const headPivot = new THREE.Group();
+  headPivot.position.y = 0.90; bodyPivot.add(headPivot);
+  const head = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.74, 0.74, 0.70, 8, 0.21), skinMat), 1.065);
+  head.position.y = 0.37; head.castShadow = true; headPivot.add(head);
+  const facePlane = new THREE.Mesh(new THREE.PlaneGeometry(0.64, 0.64), new THREE.MeshBasicMaterial({ map: faceTexture, transparent: true }));
+  facePlane.position.set(0, 0.37, 0.356); headPivot.add(facePlane);
+
+  // Nostril Pinch Highlight Ring on Mas Raka's Nose (S10-S11)
+  const nosePinchRingMat = new THREE.MeshBasicMaterial({ color: 0x0FA968, transparent: true, opacity: 0.0, side: THREE.DoubleSide });
+  const nosePinchRing = new THREE.Mesh(new THREE.RingGeometry(0.08, 0.115, 24), nosePinchRingMat);
+  nosePinchRing.position.set(0, 0.34, 0.38);
+  headPivot.add(nosePinchRing);
+
+  // 360° Sculpted Side-Part Quiff Hair
+  const hairGroup = new THREE.Group(); headPivot.add(hairGroup);
+  const hairDark = mat(0x241A14, 0.36), hairMid = mat(0x2E221A, 0.34);
+  const hairBase = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.785, 0.27, 0.72, 10, 0.13), hairDark), 1.045);
+  hairBase.position.set(0, 0.65, -0.035); hairBase.rotation.x = -0.05;
+  const sideBackTaper = new THREE.Mesh(new RoundedBoxGeometry(0.762, 0.28, 0.58, 10, 0.11), hairDark);
+  sideBackTaper.position.set(0, 0.535, -0.075); sideBackTaper.rotation.x = 0.04;
+  const waveRightMain = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.47, 0.20, 0.70, 10, 0.095), hairMid), 1.045);
+  waveRightMain.position.set(0.135, 0.735, 0.015); waveRightMain.rotation.set(-0.09, -0.06, -0.13);
+  const frontCommaR = new THREE.Mesh(new RoundedBoxGeometry(0.38, 0.165, 0.36, 8, 0.08), hairMid);
+  frontCommaR.position.set(0.155, 0.705, 0.22); frontCommaR.rotation.set(-0.20, -0.14, -0.18);
+  const waveLeftPart = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.27, 0.16, 0.67, 10, 0.078), hairDark), 1.045);
+  waveLeftPart.position.set(-0.235, 0.70, 0.005); waveLeftPart.rotation.set(-0.06, 0.05, 0.15);
+  const topStrand = new THREE.Mesh(new RoundedBoxGeometry(0.24, 0.11, 0.48, 8, 0.052), hairMid);
+  topStrand.position.set(0.05, 0.785, 0.06); topStrand.rotation.set(-0.12, -0.10, -0.08);
+  hairGroup.add(hairBase, sideBackTaper, waveRightMain, frontCommaR, waveLeftPart, topStrand);
+
+  const sleeveMat = mat(0xD95D39, 0.36);
+  let handTissueProp = null;
+  function makeArm(side) {
+    const p = new THREE.Group();
+    p.position.set(side * 0.42, 0.72, 0.02);
+    const upperSleeve = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.24, 0.44, 0.25, 5, 0.08), sleeveMat), 1.08);
+    upperSleeve.position.y = -0.18;
+    const cuffRoll = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.26, 0.08, 0.27, 4, 0.03), sleeveMat), 1.07);
+    cuffRoll.position.y = -0.38;
+    p.add(upperSleeve, cuffRoll);
+
+    const forearmPivot = new THREE.Group(); forearmPivot.position.set(0, -0.40, 0); p.add(forearmPivot);
+    const forearm = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.20, 0.40, 0.21, 5, 0.07), skinMat), 1.08);
+    forearm.position.y = -0.20; forearmPivot.add(forearm);
+    if (side === -1) {
+      const watchStrap = new THREE.Mesh(new RoundedBoxGeometry(0.22, 0.06, 0.23, 4, 0.02), mat(0x181E26, 0.3));
+      watchStrap.position.y = -0.32; forearmPivot.add(watchStrap);
+    }
+    const handPivot = new THREE.Group(); handPivot.position.set(0, -0.42, 0); forearmPivot.add(handPivot);
+    const hand = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.115, 16, 16), skinMat), 1.08);
+    const fingers = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.125, 0.065, 0.13, 3, 0.024), skinMat), 1.08);
+    fingers.position.set(0, -0.025, 0.085);
+    handPivot.add(hand, fingers);
+
+    if (side === 1) {
+      handTissueProp = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.18, 0.16, 0.04, 3, 0.015), mat(0xFFFFFF, 0.6)), 1.06);
+      handTissueProp.position.set(0, 0.05, 0.12);
+      handTissueProp.rotation.set(0.25, 0.12, -0.15);
+      handPivot.add(handTissueProp);
+    }
+
+    bodyPivot.add(p);
+    return { root: p, forearmPivot, handPivot, fingers };
+  }
+  const armL = makeArm(1);
+  const armR = makeArm(-1);
+
+  function makeLeg(side) {
+    const hip = new THREE.Group();
+    hip.position.set(side * 0.17, 0.72, 0);
+    const pantsMat = mat(0x1E293B, 0.45);
+    const thigh = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.27, 0.34, 0.30, 5, 0.07), pantsMat), 1.07);
+    thigh.position.y = -0.16;
+    hip.add(thigh);
+    const knee = new THREE.Group();
+    knee.position.set(0, -0.32, 0);
+    hip.add(knee);
+    const kneeCap = withOutline(new THREE.Mesh(new THREE.SphereGeometry(0.135, 14, 14), pantsMat), 1.06);
+    const shin = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.25, 0.30, 0.27, 5, 0.07), pantsMat), 1.07);
+    shin.position.y = -0.15;
+    const shoe = withOutline(new THREE.Mesh(new RoundedBoxGeometry(0.29, 0.16, 0.40, 4, 0.05), mat(0xF8FAFC, 0.3)), 1.08);
+    shoe.position.set(0, -0.31, 0.06);
+    knee.add(kneeCap, shin, shoe);
+    root.add(hip);
+    return { hip, knee };
+  }
+  const legL = makeLeg(1);
+  const legR = makeLeg(-1);
+
+  return { root, bodyPivot, headPivot, hairGroup, armL, armR, legL, legR, handTissueProp, nosePinchRing, nosePinchRingMat };
+}
+
+const RAKA = buildMasRaka();
+scene.add(RAKA.root);
+
+/* ============ 6. CHOREOGRAPHY TIMELINE (EP07 — 71.90s | ACOUSTIC-ALIGNED TO vo_ep07.mp3) ============ */
+const OUTRO_START = 67.71;
+const DURATION = 71.90;
+
+const S = {
+  stageIdx: 0, // 0=Room, 1=XRayHead/Clot, 2=SplitCompare
+  camX: -3.4, camY: 2.35, camZ: 7.4,
+  lookX: 0.15, lookY: 1.30, lookZ: 0.10,
+  fov: 24,
+
+  // Mas Raka States
+  rakaPose: 0, // 0=seated, 1=seated pinch nose, 2=standing calm/focus, 4=outro
+  rakaMood: 0, // 0=alert, 1=panic, 2=focused, 3=smile
+  rakaHeadPitch: 0.0,
+  rakaHeadYaw: 0.0,
+  rakaHeadRoll: 0.0,
+  rakaBodyPitch: 0.0,
+  rakaStopHand: 1.0,
+  rakaTissueVis: 1.0,
+  rakaWave: 0.0,
+  nosePinchRing: 0.0,
+  fwdFlowVis: 0.0,
+  mouthAirVis: 0.0,
+  clockActive: 0.0,
+  clockUrgent: 0.0,
+  igdVis: 0.0,
+
+  // Stage 1 X-Ray States
+  xrayTilt: 0.0,       // positive = tilt head back, negative = lean forward
+  plexusPulse: 1.0,
+  backFlowVis: 1.0,
+  fwdXrayVis: 0.0,
+  clotMode: 0.0,       // 0=head xray, 1=macro clot
+  clotSealed: 1.0,     // 1=clot closed, 0=released & bleeding again
+
+  // Callout Alphas
+  c1Alpha: 0.0, c2Alpha: 0.0, c3Alpha: 0.0, c4Alpha: 0.0,
+
+  // Outro States
+  outroWipeO: 0, outroWipeI: 0, outroWipeW: 0,
+  outroCircleScale: 0, outroHeadTilt: 0,
+  outroBarProg: 0, outroCursorProg: 0, outroClickProg: 0, outroNod: 0,
+  outroLiftY: -1.05
+};
+
+const tl = gsap.timeline({ paused: true });
+
+// S01 (00.00 - 03.70s): Hook — Frame 0 Aktif: Mas Raka duduk di meja belajar, tangan kanan STOP, tangan kiri pegang tisu
+tl.fromTo(S, {
+  stageIdx: 0,
+  camX: -3.5, camY: 2.55, camZ: 8.6,
+  lookX: 0.15, lookY: 1.52, lookZ: 0.12, fov: 24,
+  rakaPose: 0, rakaMood: 0, rakaStopHand: 1.0, rakaTissueVis: 1.0,
+  rakaHeadPitch: 0.02, rakaHeadYaw: -0.14, rakaBodyPitch: 0.0,
+  c1Alpha: 0.0, c2Alpha: 0.0, c3Alpha: 0.0, c4Alpha: 0.0
+}, {
+  camX: -3.15, camZ: 8.2,
+  duration: 3.55, ease: 'sine.inOut'
+}, 0);
+
+// S02 (03.70 - 08.14s): Flash Tease X-Ray Kepala — Darah mengalir turun ke tenggorokan
+tl.set(S, {
+  stageIdx: 1, clotMode: 0.0,
+  camX: 0.02, camY: 1.25, camZ: 7.8,
+  lookX: 0.0, lookY: 1.15, lookZ: 0.0, fov: 24,
+  xrayTilt: 0.38, plexusPulse: 1.0, backFlowVis: 1.0, fwdXrayVis: 0.0,
+  rakaStopHand: 0.0, c1Alpha: 1.0
+}, 3.70);
+tl.to(S, { camZ: 7.35, duration: 4.1, ease: 'sine.inOut' }, 3.80);
+tl.to(S, { c1Alpha: 0.0, duration: 0.25 }, 7.85);
+
+// S03 (08.14 - 13.82s): Refleks Salah di Meja Belajar — megang tisu lalu kepala nengadah ke atas
+tl.set(S, {
+  stageIdx: 0,
+  camX: 3.55, camY: 2.35, camZ: 7.4,
+  lookX: -0.08, lookY: 1.45, lookZ: 0.12, fov: 24,
+  rakaPose: 0, rakaMood: 1, rakaStopHand: 0.0, rakaTissueVis: 1.0,
+  rakaHeadPitch: -0.10, rakaHeadYaw: 0.12, rakaBodyPitch: -0.05
+}, 8.14);
+tl.to(S, {
+  rakaHeadPitch: -0.62, rakaBodyPitch: -0.14, c1Alpha: 1.0,
+  camZ: 6.95, duration: 1.4, ease: 'power2.out'
+}, 9.10);
+tl.to(S, { c1Alpha: 0.0, duration: 0.25 }, 13.52);
+
+// S04 (13.82 - 19.26s): X-Ray Cutaway Hidung — 80-90% mimisan muncul di bagian depan sekat hidung
+tl.set(S, {
+  stageIdx: 1, clotMode: 0.0,
+  camX: 0.14, camY: 1.78, camZ: 5.85,
+  lookX: 0.12, lookY: 1.72, lookZ: 0.05, fov: 23,
+  xrayTilt: 0.0, plexusPulse: 1.0, backFlowVis: 0.0, fwdXrayVis: 0.0,
+  c1Alpha: 1.0
+}, 13.82);
+tl.to(S, { camZ: 5.25, duration: 4.9, ease: 'sine.inOut' }, 13.95);
+tl.to(S, { c1Alpha: 0.0, duration: 0.25 }, 18.95);
+
+// S05 (19.26 - 24.14s): Macro Pembuluh Darah Tipis Sekat Hidung (tetap tampak profil wajah & hidung)
+tl.to(S, {
+  camX: 0.36, camY: 1.78, camZ: 3.75,
+  lookX: 0.34, lookY: 1.76, lookZ: 0.08, fov: 22,
+  plexusPulse: 1.35, c1Alpha: 1.0,
+  duration: 0.95, ease: 'power3.inOut'
+}, 19.26);
+tl.to(S, { c1Alpha: 0.0, duration: 0.25 }, 23.85);
+
+// S06 (24.14 - 28.44s): Gravitasi Mendongak — darah mengalir balik ke belakang menuju tenggorokan
+tl.to(S, {
+  camX: 0.02, camY: 1.25, camZ: 7.7,
+  lookX: 0.0, lookY: 1.15, lookZ: 0.0, fov: 24,
+  xrayTilt: 0.42, backFlowVis: 1.0, c1Alpha: 1.0,
+  duration: 0.90, ease: 'power2.inOut'
+}, 24.14);
+tl.to(S, { c1Alpha: 0.0, duration: 0.25 }, 28.15);
+
+// S07 (28.44 - 33.42s): Cutaway Leher-Lambung — mengiritasi lambung, memicu muntah, bikin tersedak
+tl.to(S, {
+  camX: -0.02, camY: 0.78, camZ: 6.2,
+  lookX: -0.04, lookY: 0.72, lookZ: 0.0, fov: 24,
+  xrayTilt: 0.28, backFlowVis: 1.0, c1Alpha: 1.0,
+  duration: 0.85, ease: 'power2.inOut'
+}, 28.44);
+tl.to(S, { c1Alpha: 0.0, duration: 0.25 }, 33.12);
+
+// S08 (33.42 - 36.43s): Hero Reset Terang — "Jadi pas mimisan, lakukan tiga langkah ini."
+tl.set(S, {
+  stageIdx: 0,
+  camX: -2.4, camY: 2.35, camZ: 7.8,
+  lookX: -0.15, lookY: 1.42, lookZ: 0.10, fov: 24,
+  rakaPose: 0, rakaMood: 2, rakaStopHand: 0.0, rakaTissueVis: 0.0,
+  rakaHeadPitch: 0.02, rakaHeadYaw: -0.15, rakaBodyPitch: 0.0,
+  nosePinchRing: 0.0, fwdFlowVis: 0.0, mouthAirVis: 0.0, clockActive: 0.0, igdVis: 0.0
+}, 33.42);
+tl.to(S, { camZ: 7.3, duration: 2.7, ease: 'sine.inOut' }, 33.50);
+
+// S09 (36.43 - 41.16s): Langkah 1 — Duduk tegak & condongkan badan ke depan supaya darah mengalir keluar
+tl.to(S, {
+  camX: 3.35, camY: 2.25, camZ: 6.45,
+  lookX: -0.25, lookY: 1.42, lookZ: 0.18, fov: 24,
+  rakaBodyPitch: 0.30, rakaHeadPitch: 0.22, rakaHeadYaw: 0.0,
+  rakaTissueVis: 1.0, fwdFlowVis: 1.0, c3Alpha: 1.0,
+  duration: 0.85, ease: 'power2.out'
+}, 36.43);
+tl.to(S, { c3Alpha: 0.0, fwdFlowVis: 0.0, duration: 0.25 }, 40.86);
+
+// S10 (41.16 - 45.24s): Langkah 2 — Pencet bagian lunak cuping hidung, lalu bernapas lewat mulut
+tl.to(S, {
+  camX: -1.65, camY: 2.25, camZ: 6.05,
+  lookX: -0.32, lookY: 1.62, lookZ: 0.22, fov: 23,
+  rakaPose: 1, rakaMood: 2, rakaBodyPitch: 0.18, rakaHeadPitch: 0.14, rakaHeadYaw: -0.06,
+  rakaTissueVis: 0.0, nosePinchRing: 1.0, mouthAirVis: 1.0, c3Alpha: 1.0, c4Alpha: 1.0,
+  duration: 0.75, ease: 'power2.out'
+}, 41.16);
+tl.to(S, { c3Alpha: 0.0, c4Alpha: 0.0, mouthAirVis: 0.0, duration: 0.25 }, 44.95);
+
+// S11 (45.24 - 48.33s): Langkah 3A — Tekan terus 10 sampai 15 menit (Wall Clock Timer)
+tl.to(S, {
+  camX: -2.45, camY: 2.35, camZ: 7.15,
+  lookX: 0.22, lookY: 1.68, lookZ: -0.35, fov: 24,
+  rakaPose: 1, clockActive: 1.0, clockUrgent: 0.0, nosePinchRing: 1.0, c3Alpha: 1.0,
+  duration: 0.65, ease: 'power2.inOut'
+}, 45.24);
+tl.to(S, { c3Alpha: 0.0, clockActive: 0.0, nosePinchRing: 0.0, duration: 0.25 }, 48.05);
+
+// S12 (48.33 - 52.30s): Macro Bekuan Darah — Jangan dilepas buat ngecek, gumpalan bisa pecah lagi
+tl.set(S, {
+  stageIdx: 1, clotMode: 1.0,
+  camX: 0.0, camY: 1.40, camZ: 4.55,
+  lookX: 0.0, lookY: 1.38, lookZ: 0.0, fov: 23,
+  clotSealed: 1.0, c1Alpha: 0.0
+}, 48.33);
+tl.to(S, {
+  clotSealed: 0.0, c1Alpha: 1.0, camZ: 4.25,
+  duration: 0.65, ease: 'back.out(2.0)'
+}, 49.65);
+tl.to(S, { c1Alpha: 0.0, duration: 0.25 }, 52.00);
+
+// S13 (52.30 - 56.97s): Indikator IGD >30 Menit
+tl.set(S, {
+  stageIdx: 0, clotMode: 0.0,
+  camX: -2.65, camY: 2.35, camZ: 7.45,
+  lookX: 0.14, lookY: 1.56, lookZ: 0.0, fov: 24,
+  rakaPose: 1, rakaMood: 1, rakaBodyPitch: 0.14, rakaHeadPitch: 0.10,
+  clockActive: 1.0, clockUrgent: 1.0, igdVis: 1.0, c1Alpha: 1.0
+}, 52.30);
+tl.to(S, { camZ: 7.05, duration: 4.2, ease: 'sine.inOut' }, 52.40);
+tl.to(S, { c1Alpha: 0.0, clockActive: 0.0, clockUrgent: 0.0, igdVis: 0.0, duration: 0.25 }, 56.68);
+
+// S14 (56.97 - 61.66s): Split Comparison Salah vs Benar
+tl.set(S, {
+  stageIdx: 2,
+  camX: 0.0, camY: 1.36, camZ: 8.85,
+  lookX: 0.0, lookY: 1.30, lookZ: 0.0, fov: 24,
+  c2Alpha: 1.0, c3Alpha: 1.0
+}, 56.97);
+tl.to(S, { camZ: 8.45, duration: 4.3, ease: 'sine.inOut' }, 57.05);
+tl.to(S, { c2Alpha: 0.0, c3Alpha: 0.0, duration: 0.25 }, 61.38);
+
+// S15 (61.66 - 65.11s): Hero Close-Up CTA — "Dulu pernah diajarin mendongak pas mimisan? Ceritain di komen."
+tl.set(S, {
+  stageIdx: 0,
+  camX: -2.15, camY: 2.25, camZ: 7.25,
+  lookX: -0.25, lookY: 1.42, lookZ: 0.12, fov: 24,
+  rakaPose: 2, rakaMood: 3, rakaBodyPitch: 0.0, rakaHeadPitch: 0.0, rakaHeadYaw: -0.14,
+  rakaStopHand: 0.0, rakaTissueVis: 0.0, rakaWave: 0.0
+}, 61.66);
+tl.to(S, { camZ: 6.85, duration: 3.1, ease: 'sine.inOut' }, 61.75);
+
+// S16 (65.11 - 67.71s): Sign-Off — "Jadi... jangan panik dulu."
+tl.to(S, {
+  rakaMood: 3, rakaWave: 1.0, rakaHeadYaw: -0.06,
+  camZ: 6.45,
+  duration: 2.2, ease: 'power2.out'
+}, 65.11);
+
+// S17 (67.71 - 71.90s): Standard Outro CTA (4.19s)
+function buildOutroTimeline(tl, t0) {
+  tl.to(S, { outroWipeO: 1.15, duration: 0.65, ease: 'expo.inOut' }, t0 + 0.45);
+  tl.to(S, { outroWipeI: 1.15, duration: 0.65, ease: 'expo.inOut' }, t0 + 0.57);
+  tl.to(S, { outroWipeW: 1.15, duration: 0.65, ease: 'expo.inOut' }, t0 + 0.69);
+
+  tl.set(S, {
+    camX: 0, camY: 1.65, camZ: 15.6, lookX: 0, lookY: 1.15, lookZ: 0, fov: 22,
+    rakaPose: 4, rakaMood: 3, rakaWave: 0,
+    outroHeadTilt: 0.12, outroLiftY: -1.05
+  }, t0 + 1.05);
+  tl.to(S, { outroCircleScale: 1, duration: 0.50, ease: 'power3.out' }, t0 + 1.05);
+
+  tl.to(S, { outroLiftY: 0.0, duration: 0.65, ease: 'power4.out' }, t0 + 1.30);
+  tl.to(S, { outroHeadTilt: 0, duration: 0.50, ease: 'power2.out' }, t0 + 1.36);
+  tl.to(S, { rakaWave: 1.0, duration: 0.55, ease: 'power3.out' }, t0 + 1.38);
+
+  tl.to(S, { outroBarProg: 1, duration: 0.50, ease: 'power3.out' }, t0 + 1.75);
+  tl.to(S, { outroCursorProg: 1, duration: 0.48, ease: 'power2.inOut' }, t0 + 2.25);
+  tl.to(S, { outroClickProg: 1, duration: 0.38, ease: 'power2.out' }, t0 + 2.73);
+  tl.to(S, { outroNod: 1, duration: 0.45, ease: 'sine.inOut' }, t0 + 2.73);
+}
+buildOutroTimeline(tl, OUTRO_START);
+tl.to({}, { duration: 0.01 }, DURATION);
+
+/* ============ 7. HUD, ACOUSTIC KARAOKE SUBTITLES & 3D CALLOUTS ============ */
+function easeOutBack(x) { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); }
+function easeInQuad(x) { return x * x; }
+function easeOutCubic(x) { return 1 - Math.pow(1 - x, 3); }
+
+function getWindowMotion(t, tIn, tOut, enterDur = 0.32, exitDur = 0.24) {
+  if (t < tIn || t > tOut) return { alpha: 0, y: -22, scale: 0.90 };
+  if (t - tIn < enterDur) {
+    const p = Math.max(0, Math.min(1, (t - tIn) / enterDur));
+    const eb = easeOutBack(p);
+    return { alpha: Math.min(1, p * 1.35), y: (1 - eb) * -22, scale: 0.88 + 0.12 * eb };
+  }
+  if (tOut - t < exitDur) {
+    const p = Math.max(0, Math.min(1, (tOut - t) / exitDur));
+    const eq = 1 - easeInQuad(1 - p);
+    return { alpha: eq, y: (1 - eq) * -18, scale: 0.94 + 0.06 * eq };
+  }
+  return { alpha: 1, y: 0, scale: 1 };
+}
+
+// 100% VERBATIM ACOUSTIC-ALIGNED CAPTION CHUNKS FOR EP07 (vo_ep07.mp3 = 67.709s)
+const CAPTION_CHUNKS = [
+  { s: 0.02,  e: 3.55,  words: ['Pas', 'mimisan,', 'kenapa', 'kamu', 'dilarang', 'keras', 'mendongakkan', 'kepala?'] },
+  { s: 3.88,  e: 8.05,  words: ['Karena', 'darahnya', 'bukan', 'berhenti,', 'tapi', 'malah', 'mengalir', 'turun', 'ke', 'tenggorokan.'] },
+  { s: 8.30,  e: 11.40, words: ['Misalnya', 'darah', 'tiba-tiba', 'netes,', 'tangan', 'refleks', 'megang', 'tisu,'] },
+  { s: 11.45, e: 13.75, words: ['lalu', 'kepala', 'nengadah', 'ke', 'atas.'] },
+
+  { s: 13.94, e: 19.18, words: ['Padahal,', '80', 'sampai', '90%', 'mimisan', 'muncul', 'di', 'bagian', 'depan', 'sekat', 'hidung.'] },
+  { s: 19.38, e: 24.08, words: ['Di', 'situ', 'ada', 'kumpulan', 'pembuluh', 'darah', 'tipis', 'yang', 'gampang', 'pecah', 'pas', 'kering', 'atau', 'terbentur.'] },
+  { s: 24.25, e: 28.36, words: ['Saat', 'kepala', 'mendongak,', 'darah', 'mengalir', 'balik', 'ke', 'belakang', 'menuju', 'tenggorokan.'] },
+  { s: 28.55, e: 33.32, words: ['Darah', 'yang', 'tertelan', 'bisa', 'mengiritasi', 'lambung,', 'memicu', 'muntah,', 'bahkan', 'bikin', 'tersedak.'] },
+
+  { s: 33.55, e: 36.32, words: ['Jadi', 'pas', 'mimisan,', 'lakukan', '3', 'langkah', 'ini.'] },
+  { s: 36.60, e: 41.05, words: ['Pertama,', 'duduk', 'tegak', 'dan', 'condongkan', 'badan', 'ke', 'depan', 'supaya', 'darah', 'mengalir', 'keluar.'] },
+  { s: 41.30, e: 45.16, words: ['Kedua,', 'pencet', 'bagian', 'lunak', 'cuping', 'hidung,', 'lalu', 'bernapas', 'lewat', 'mulut.'] },
+  { s: 45.38, e: 48.26, words: ['Ketiga,', 'tekan', 'terus', '10', 'sampai', '15', 'menit.'] },
+  { s: 48.44, e: 52.22, words: ['Jangan', 'dilepas', 'buat', 'ngecek,', 'karena', 'gumpalan', 'darahnya', 'bisa', 'pecah', 'lagi.'] },
+  { s: 52.42, e: 56.88, words: ['Kalau', 'lebih', 'dari', '30', 'menit', 'belum', 'berhenti', 'atau', 'terasa', 'pusing,', 'segera', 'ke', 'IGD.'] },
+
+  { s: 57.08, e: 61.55, words: ['Jadi', 'yang', 'bahaya', 'bukan', 'cuma', 'darahnya,', 'tapi', 'posisi', 'mendongak', 'saat', 'kita', 'panik.'] },
+  { s: 61.80, e: 65.02, words: ['Dulu', 'pernah', 'diajarin', 'mendongak', 'pas', 'mimisan?', 'Ceritain', 'di', 'komen.'] },
+
+  {
+    s: 65.20, e: 67.62,
+    words: ['Jadi...', 'jangan', 'panik', 'dulu.'],
+    customTimes: [
+      { word: 'Jadi...', ws: 65.20, we: 65.98 },
+      { word: 'jangan',  ws: 66.16, we: 66.62 },
+      { word: 'panik',   ws: 66.62, we: 67.08 },
+      { word: 'dulu.',   ws: 67.08, we: 67.62 }
+    ]
+  }
+];
+
+const SPOKEN_WEIGHT_OVERRIDES = { '80': 8, '90%': 11, '10': 6, '15': 7, '30': 8, '3': 4, 'IGD.': 7 };
+CAPTION_CHUNKS.forEach(ch => {
+  if (ch.customTimes) { ch.wordTimes = ch.customTimes; return; }
+  const weights = ch.words.map(w => SPOKEN_WEIGHT_OVERRIDES[w] || Math.max(2, w.replace(/[^a-zA-Z0-9]/g, '').length));
+  const totalW = weights.reduce((a, b) => a + b, 0);
+  const span = (ch.e - ch.s) * 0.94;
+  let cursor = ch.s + 0.02;
+  ch.wordTimes = ch.words.map((w, idx) => {
+    const dur = (weights[idx] / totalW) * span;
+    const wt = { word: w, ws: cursor, we: cursor + dur };
+    cursor += dur;
+    return wt;
+  });
+});
+
+document.body.classList.add('cap-opt-1');
+
+const TOP_SEGMENTS = [
+  { s: 0.00,  e: 3.62,  type: 'hook',   hTitle: 'MIMISAN?', hPill: 'JANGAN DONGAKKAN KEPALA!' },
+  { s: 13.82, e: 19.26, type: 'metric', badge: '',  title: '80–90% di depan sekat hidung', showDots: false },
+  { s: 24.14, e: 28.44, type: 'metric', badge: '',  title: 'Gravitasi menarik ke tenggorokan', showDots: false },
+  { s: 33.42, e: 36.43, type: 'metric', badge: '',  title: '3 langkah tangani mimisan', showDots: false },
+  { s: 36.43, e: 41.16, type: 'step',   badge: '1', title: 'Condongkan badan ke depan', showDots: true, prog: 1 },
+  { s: 41.16, e: 45.24, type: 'step',   badge: '2', title: 'Pencet cuping lunak hidung', showDots: true, prog: 2 },
+  { s: 45.24, e: 52.30, type: 'step',   badge: '3', title: 'Tekan 10–15 menit nonstop', showDots: true, prog: 3 },
+  { s: 52.30, e: 56.97, type: 'step',   badge: '3', title: '>30 menit atau pusing → ke IGD', showDots: true, prog: 3 },
+  { s: 61.66, e: 65.11, type: 'metric', badge: '',  title: 'Pernah diajarin mendongak? Komen!', showDots: false }
+];
+
+function setCalloutLine(lineId, dotId, callEl, worldTarget, offsetX, offsetY, alpha) {
+  const line = $(lineId), dot = $(dotId);
+  if (alpha <= 0.01) {
+    callEl.style.opacity = '0';
+    line.setAttribute('opacity', '0');
+    dot.setAttribute('opacity', '0');
+    return;
+  }
+  const v = worldTarget.clone().project(camera);
+  const px = (v.x * 0.5 + 0.5) * W;
+  const py = (-v.y * 0.5 + 0.5) * H;
+  const cx = Math.max(220, Math.min(860, px + offsetX));
+  const cy = Math.max(360, Math.min(1260, py + offsetY));
+
+  const lineProg = easeOutCubic(Math.min(1, alpha * 1.35));
+  const badgeProg = easeOutBack(Math.max(0, Math.min(1, (alpha - 0.18) / 0.82)));
+  const badgeAlpha = Math.max(0, Math.min(1, (alpha - 0.15) / 0.65));
+
+  line.setAttribute('x1', px.toFixed(1));
+  line.setAttribute('y1', py.toFixed(1));
+  line.setAttribute('x2', (px + (cx - px) * lineProg).toFixed(1));
+  line.setAttribute('y2', (py + (cy - py) * lineProg).toFixed(1));
+  line.setAttribute('opacity', Math.min(1, alpha * 1.4).toFixed(2));
+
+  dot.setAttribute('cx', px.toFixed(1));
+  dot.setAttribute('cy', py.toFixed(1));
+  dot.setAttribute('r', (7 * Math.min(1.12, easeOutBack(Math.min(1, alpha * 1.5)))).toFixed(1));
+  dot.setAttribute('opacity', Math.min(1, alpha * 1.5).toFixed(2));
+
+  callEl.style.left = `${cx}px`;
+  callEl.style.top = `${cy}px`;
+  callEl.style.opacity = badgeAlpha.toFixed(2);
+  const sc = (0.85 + 0.15 * badgeProg).toFixed(3);
+  const ty = ((1 - badgeProg) * 12).toFixed(1);
+  callEl.style.transform = `translate(-50%, calc(-50% + ${ty}px)) scale(${sc})`;
+}
+
+function updateHUD(t) {
+  const hook = $('#hook-card'), tracker = $('#step-tracker'), subCard = $('#sub-card');
+  const hookTitle = $('#hook-title'), hookPill = $('#hook-pill');
+  const pillBox = $('#step-pill-box'), badgeEl = $('#tr-badge'), titleEl = $('#tr-title');
+  const progWrap = $('#prog-wrap');
+  const segs = [$('#seg1'), $('#seg2'), $('#seg3')];
+
+  const seg = TOP_SEGMENTS.find(x => t >= x.s && t <= x.e);
+  if (!seg) {
+    hook.style.opacity = '0';
+    tracker.style.opacity = '0';
+  } else if (seg.type === 'hook') {
+    const m = getWindowMotion(t, seg.s, seg.e, 0.32, 0.24);
+    tracker.style.opacity = '0';
+    hook.style.opacity = m.alpha.toFixed(3);
+    hook.style.transform = `translate3d(0, ${m.y.toFixed(1)}px, 0) scale(${m.scale.toFixed(3)})`;
+    hookTitle.textContent = seg.hTitle;
+    hookPill.textContent = seg.hPill;
+  } else {
+    const m = getWindowMotion(t, seg.s, seg.e, 0.30, 0.22);
+    hook.style.opacity = '0';
+    tracker.style.opacity = m.alpha.toFixed(3);
+    tracker.style.transform = `translate3d(0, ${m.y.toFixed(1)}px, 0) scale(${m.scale.toFixed(3)})`;
+    if (seg.badge) {
+      badgeEl.style.display = 'flex';
+      badgeEl.textContent = seg.badge;
+      pillBox.classList.remove('text-only');
+    } else {
+      badgeEl.style.display = 'none';
+      pillBox.classList.add('text-only');
+    }
+    titleEl.textContent = seg.title;
+    progWrap.style.display = seg.showDots ? 'flex' : 'none';
+    if (seg.showDots) segs.forEach((el, i) => el.classList.toggle('on', i < seg.prog));
+  }
+
+  // Callout copy per scene
+  if (t < 8.14)       $('#call1-text').textContent = 'mengalir ke tenggorokan';
+  else if (t < 13.82) $('#call1-text').textContent = 'refleks salah';
+  else if (t < 19.26) $('#call1-text').textContent = 'titik pembuluh darah';
+  else if (t < 24.14) $('#call1-text').textContent = 'pembuluh darah tipis';
+  else if (t < 28.44) $('#call1-text').textContent = 'mengalir ke belakang';
+  else if (t < 33.42) $('#call1-text').textContent = 'risiko muntah & tersedak';
+  else if (t < 41.16) $('#call3-text').textContent = 'aliran keluar ke depan';
+  else if (t < 45.24) { $('#call3-text').textContent = 'pencet di bawah tulang'; $('#call4-text').textContent = 'bernapas lewat mulut'; }
+  else if (t < 48.33) $('#call3-text').textContent = 'tahan 10–15 menit';
+  else if (t < 52.30) $('#call1-text').textContent = 'bekuan bisa pecah lagi';
+  else if (t < 56.97) $('#call1-text').textContent = '>30 menit → segera IGD';
+  else                { $('#call2-text').textContent = 'mendongak saat panik'; $('#call3-text').textContent = 'condong + pencet'; }
+
+  // Verbatim Karaoke Subtitle Bar
+  let activeChunk = CAPTION_CHUNKS.find(c => t >= c.s && t <= c.e);
+  let gapAlpha = 1;
+  if (!activeChunk) {
+    activeChunk = CAPTION_CHUNKS.reduce((best, cur) => {
+      const dist = Math.min(Math.abs(t - cur.s), Math.abs(t - cur.e));
+      const bestDist = Math.min(Math.abs(t - best.s), Math.abs(t - best.e));
+      return dist < bestDist ? cur : best;
+    }, CAPTION_CHUNKS[0]);
+    const minDist = Math.min(Math.abs(t - activeChunk.s), Math.abs(t - activeChunk.e));
+    if (minDist > 0.14) gapAlpha = Math.max(0, 1 - (minDist - 0.14) / 0.18);
+  }
+
+  const dtChunk = Math.max(0, t - activeChunk.s);
+  const popEase = easeOutBack(Math.min(1, dtChunk / 0.16));
+  subCard.style.opacity = gapAlpha.toFixed(3);
+  subCard.style.transform = `translate3d(0, ${((1 - popEase) * 8 + (1 - gapAlpha) * 8).toFixed(1)}px, 0) scale(${(0.97 + 0.03 * popEase).toFixed(3)})`;
+
+  let activeIdx = 0;
+  for (let i = 0; i < activeChunk.wordTimes.length; i++) {
+    if (t >= activeChunk.wordTimes[i].ws) activeIdx = i;
+  }
+  subCard.innerHTML = activeChunk.wordTimes.map((wt, idx) => {
+    const cls = idx < activeIdx ? 'w past' : (idx === activeIdx ? 'w active' : 'w future');
+    return `<span class="${cls}">${wt.word}</span>`;
+  }).join(' ');
+}
+
+function getWorldAnchor(obj, localVec = new THREE.Vector3()) {
+  scene.updateMatrixWorld(true);
+  return localVec.clone().applyMatrix4(obj.matrixWorld);
+}
+
+function render(t) {
+  updateHUD(t);
+  const tr = $('#time-readout');
+  if (tr) tr.textContent = `${t.toFixed(1).padStart(4, '0')}s / 71.9s`;
+
+  const isOutroStage = S.outroWipeW > 0.72;
+  const stageIdx = Math.round(S.stageIdx);
+  const isSafeBg = !isOutroStage && stageIdx === 0 && t >= 33.42 && t < 65.11;
+  stage.classList.toggle('outro-active', isOutroStage);
+  stage.classList.toggle('xray-bg', !isOutroStage && (stageIdx === 1 || stageIdx === 2));
+  stage.classList.toggle('safe-bg', isSafeBg);
+
+  roomGroup.visible           = !isOutroStage && stageIdx === 0;
+  xrayHeadGroup.visible       = !isOutroStage && stageIdx === 1 && S.clotMode < 0.5;
+  clotMacroGroup.visible      = !isOutroStage && stageIdx === 1 && S.clotMode >= 0.5;
+  splitCompareGroup.visible   = !isOutroStage && stageIdx === 2;
+  studioBackdropGroup.visible = !isOutroStage && (stageIdx === 1 || stageIdx === 2);
+  RAKA.root.visible           = isOutroStage || stageIdx === 0;
+
+  if (isOutroStage) {
+    scene.fog.near = 100; scene.fog.far = 200;
+  } else if (stageIdx === 0) {
+    scene.fog.color.setHex(isSafeBg ? 0xDFEFEF : 0xDCEAF6);
+    scene.fog.near = 12.5; scene.fog.far = 30.0;
+  } else {
+    scene.fog.color.setHex(0xEAF2FA);
+    scene.fog.near = 8.8; scene.fog.far = 18.0;
+  }
+
+  // Outro DOM Updates
+  $('#wipe-orange').style.transform = `translate(-50%,-50%) scale(${S.outroWipeO.toFixed(4)})`;
+  $('#wipe-indigo').style.transform = `translate(-50%,-50%) scale(${S.outroWipeI.toFixed(4)})`;
+  $('#wipe-white').style.transform  = `translate(-50%,-50%) scale(${S.outroWipeW.toFixed(4)})`;
+  $('#outro-circle-badge').style.transform = `translate(-50%,-50%) scale(${S.outroCircleScale.toFixed(4)})`;
+  const barEl = $('#outro-bar'), btnEl = $('#outro-follow-btn');
+  const curEl = $('#outro-cursor'), ripEl = $('#outro-ripple');
+  const bp = S.outroBarProg, cp = S.outroCursorProg, kp = S.outroClickProg;
+  barEl.style.opacity = Math.min(1, bp * 1.4).toFixed(3);
+  barEl.style.transform = `translateY(${((1 - bp) * 36).toFixed(1)}px) scale(${(0.92 + 0.08 * bp).toFixed(3)})`;
+  curEl.style.opacity = Math.min(1, cp * 1.6).toFixed(3);
+  curEl.style.transform = `translate(${((1 - cp) * 95).toFixed(1)}px, ${((1 - cp) * 95).toFixed(1)}px) scale(${(kp > 0 && kp < 0.45) ? 0.86 : 1.0})`;
+  const isFollowed = kp >= 0.35;
+  btnEl.classList.toggle('followed', isFollowed);
+  $('#outro-btn-label').textContent = isFollowed ? '✓ Mengikuti' : '+ Ikuti';
+  btnEl.style.transform = `scale(${(kp > 0 ? (1 + Math.sin(Math.min(1, kp) * Math.PI) * 0.09) : 1).toFixed(3)})`;
+  ripEl.style.opacity = kp > 0.2 ? Math.max(0, 1 - (kp - 0.2) * 1.3).toFixed(3) : '0';
+  ripEl.style.transform = `scale(${(0.85 + kp * 0.55).toFixed(3)})`;
+
+  // Camera
+  camera.fov = S.fov;
+  camera.updateProjectionMatrix();
+  camera.position.set(S.camX, S.camY, S.camZ);
+  camera.lookAt(S.lookX, S.lookY, S.lookZ);
+  camera.updateMatrixWorld(true);
+  camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
+
+  // Stage 0 Updates
+  if (roomGroup.visible) {
+    clockArcMat.color.setHex(S.clockUrgent > 0.5 ? 0xEF5F18 : 0x0FA968);
+    clockArcMat.opacity = S.clockActive * (0.72 + 0.22 * Math.sin(t * 7.0));
+    clockHandMinPivot.rotation.z = -t * (S.clockActive > 0.5 ? 1.4 : 0.15);
+
+    igdBadgeGroup.visible = S.igdVis > 0.1;
+    igdBadgeGroup.position.y = 1.92 + Math.sin(t * 3.0) * 0.04;
+
+    forwardFlowGroup.visible = S.fwdFlowVis > 0.1;
+    if (forwardFlowGroup.visible) {
+      const cyc = (t * 1.3) % 1.0;
+      forwardFlowGroup.position.set(-0.32, 1.56 - cyc * 0.14, 0.46 + cyc * 0.26);
+    }
+    mouthAirGroup.visible = S.mouthAirVis > 0.1;
+    mouthAirPuffs.forEach(p => {
+      const u = (p.userData.phase + t * 0.9) % 1.0;
+      p.position.set(-0.32 + Math.sin(u * 6) * 0.04, 1.52 - u * 0.05, 0.45 + u * 0.45);
+      p.scale.setScalar(0.6 + u * 0.7);
+      p.material.opacity = (1 - u) * 0.75;
+    });
+  }
+
+  // Stage 1 X-Ray Head Updates
+  if (xrayHeadGroup.visible) {
+    headPitchPivot.rotation.z = S.xrayTilt;
+    const pScale = 0.92 + 0.14 * Math.sin(t * 8.0) * S.plexusPulse;
+    plexusRing.scale.setScalar(pScale);
+    plexusRingMat.opacity = 0.72 + 0.25 * Math.sin(t * 7.0);
+    backFlowOrbs.forEach(orb => {
+      orb.visible = S.backFlowVis > 0.1;
+      const u = (orb.userData.phase + t * 0.48) % 1.0;
+      orb.position.copy(backFlowCurve.getPointAt(u));
+    });
+    fwdFlowOrbs.forEach(orb => {
+      orb.visible = S.fwdXrayVis > 0.1;
+      const u = (orb.userData.phase + t * 0.75) % 1.0;
+      orb.position.copy(fwdXrayCurve.getPointAt(u));
+    });
+  }
+
+  // Stage 1 Clot Macro Updates
+  if (clotMacroGroup.visible) {
+    const gap = (1 - S.clotSealed) * 0.18;
+    vesselWallTop.position.y = 0.36 + gap;
+    vesselWallBot.position.y = -0.36 - gap;
+    clotPlugGroup.scale.setScalar(0.35 + S.clotSealed * 0.65);
+    clotBurstOrbs.forEach(b => {
+      b.visible = S.clotSealed < 0.5;
+      const u = (b.userData.phase + t * 1.1) % 1.0;
+      b.position.set(u * b.userData.vx * 1.6, u * b.userData.vy * 1.8, 0.10);
+      b.scale.setScalar(Math.max(0.05, 1 - u * 0.5));
+    });
+  }
+
+  // Stage 2 Split Compare Updates
+  if (splitCompareGroup.visible) {
+    splitWrong.g.position.y = Math.sin(t * 2.6) * 0.03;
+    splitRight.g.position.y = -Math.sin(t * 2.6) * 0.03;
+  }
+
+  // Mas Raka Rigging
+  const moodNames = ['alert', 'panic', 'focused', 'smile'];
+  const curMood = isOutroStage ? 'smile' : (moodNames[Math.round(S.rakaMood)] || 'alert');
+  const blinkCycle = ((t + 0.85) % 3.4);
+  const isBlinking = curMood !== 'panic' && (blinkCycle > 3.18 && blinkCycle < 3.32);
+  updateRakaFace(curMood, isBlinking);
+
+  const breath = Math.sin(t * 3.2) * 0.008;
+  const pose = isOutroStage ? 4 : Math.round(S.rakaPose);
+  RAKA.handTissueProp.visible = !isOutroStage && S.rakaTissueVis > 0.5;
+  RAKA.nosePinchRingMat.opacity = (!isOutroStage && S.nosePinchRing > 0.5) ? (0.75 + 0.25 * Math.sin(t * 8.0)) : 0.0;
+
+  if (pose === 4) {
+    // Outro Bust Centered inside Circle Badge
+    RAKA.root.position.set(0, 0.42 + S.outroLiftY + breath, 0);
+    RAKA.root.rotation.set(0, 0, 0);
+    RAKA.bodyPivot.position.set(0, 0.72, 0);
+    RAKA.bodyPivot.rotation.set(0, 0, 0);
+    RAKA.legL.hip.rotation.set(0, 0, 0); RAKA.legL.knee.rotation.set(0, 0, 0);
+    RAKA.legR.hip.rotation.set(0, 0, 0); RAKA.legR.knee.rotation.set(0, 0, 0);
+    RAKA.armL.root.rotation.set(-0.25, 0, -0.14); RAKA.armL.forearmPivot.rotation.set(0, 0, 0);
+    RAKA.armR.root.rotation.set(-0.30, 0, -2.25 - Math.sin(t * 7.5) * 0.10); RAKA.armR.forearmPivot.rotation.set(-0.22, 0, -0.18);
+    RAKA.armR.handPivot.rotation.set(0, 0, 0);
+    RAKA.headPivot.rotation.set(Math.sin(S.outroNod * Math.PI) * 0.16, Math.sin(t * 2.2) * 0.04, S.outroHeadTilt);
+  } else if (pose === 2) {
+    // Standing CTA / Sign-off beside chair/desk
+    RAKA.root.position.set(-0.32, 0.02 + breath, 0.25);
+    RAKA.root.rotation.set(0, 0.08, 0);
+    RAKA.bodyPivot.position.set(0, 0.72, 0);
+    RAKA.bodyPivot.rotation.set(0, 0, 0);
+    RAKA.legL.hip.rotation.set(0, 0, 0); RAKA.legL.knee.rotation.set(0, 0, 0);
+    RAKA.legR.hip.rotation.set(0, 0, 0); RAKA.legR.knee.rotation.set(0, 0, 0);
+    RAKA.armL.root.rotation.set(-0.26, 0, -0.16); RAKA.armL.forearmPivot.rotation.set(-0.30, 0, 0);
+    if (S.rakaWave > 0.5) {
+      RAKA.armR.root.rotation.set(-0.32, 0, -2.08 - Math.sin(t * 5.8) * 0.10);
+      RAKA.armR.forearmPivot.rotation.set(-0.24, 0, -0.18);
+    } else {
+      RAKA.armR.root.rotation.set(-0.62, 0.12, 0.18);
+      RAKA.armR.forearmPivot.rotation.set(-0.45, 0, 0);
+    }
+    RAKA.armR.handPivot.rotation.set(0, 0, 0);
+    RAKA.headPivot.rotation.set(S.rakaHeadPitch, S.rakaHeadYaw, S.rakaHeadRoll);
+  } else if (pose === 1) {
+    // Seated Pinching Soft Nostril (S10, S11, S13) — 2-bone analytical IK places right hand directly onto soft lower nose
+    RAKA.root.position.set(-0.32, 0.16 + breath, 0.12);
+    RAKA.root.rotation.set(0, 0.18, 0);
+    RAKA.bodyPivot.position.set(0, 0.66, 0);
+    RAKA.bodyPivot.rotation.set(S.rakaBodyPitch, 0, 0);
+    RAKA.legL.hip.rotation.set(-1.42, 0.10, 0); RAKA.legL.knee.rotation.set(1.42, 0, 0);
+    RAKA.legR.hip.rotation.set(-1.42, -0.10, 0); RAKA.legR.knee.rotation.set(1.42, 0, 0);
+    RAKA.headPivot.rotation.set(S.rakaHeadPitch, S.rakaHeadYaw, S.rakaHeadRoll);
+
+    const noseTarget = new THREE.Vector3(-0.02, 0.295, 0.445)
+      .applyEuler(new THREE.Euler(S.rakaHeadPitch, S.rakaHeadYaw, S.rakaHeadRoll, 'XYZ'))
+      .add(new THREE.Vector3(0, 0.90, 0));
+    const shoulder = new THREE.Vector3(-0.42, 0.72, 0.02);
+    const L1 = 0.40, L2 = 0.42;
+    const toTarget = noseTarget.clone().sub(shoulder);
+    const dist = Math.min(L1 + L2 - 0.01, Math.max(0.15, toTarget.length()));
+    const dir = toTarget.clone().normalize();
+    const pole = new THREE.Vector3(-0.68, 0.22, 0.46).sub(shoulder);
+    const bendAxis = pole.sub(dir.clone().multiplyScalar(pole.dot(dir))).normalize();
+    const cosA = (L1 * L1 + dist * dist - L2 * L2) / (2 * L1 * dist);
+    const sinA = Math.sqrt(Math.max(0, 1 - cosA * cosA));
+    const elbowPos = shoulder.clone()
+      .add(dir.clone().multiplyScalar(L1 * cosA))
+      .add(bendAxis.multiplyScalar(L1 * sinA));
+
+    const upperDir = elbowPos.clone().sub(shoulder).normalize();
+    const qUpper = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, -1, 0), upperDir);
+    RAKA.armR.root.quaternion.copy(qUpper);
+
+    const lowerDirWorld = noseTarget.clone().sub(elbowPos).normalize();
+    const lowerDirLocal = lowerDirWorld.applyQuaternion(qUpper.clone().invert()).normalize();
+    RAKA.armR.forearmPivot.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), lowerDirLocal);
+    RAKA.armR.handPivot.rotation.set(0.35, 0.0, -0.25);
+
+    RAKA.armL.root.rotation.set(-0.45, 0, -0.18);
+    RAKA.armL.forearmPivot.rotation.set(-0.40, 0, 0);
+  } else {
+    // Seated on Chair (S01 Hook STOP palm, S03 Refleks tissue tilt back, S08 Focus, S09 Lean Forward)
+    RAKA.root.position.set(-0.32, 0.16 + breath, 0.12);
+    RAKA.root.rotation.set(0, 0.18, 0);
+    RAKA.bodyPivot.position.set(0, 0.66, 0);
+    RAKA.bodyPivot.rotation.set(S.rakaBodyPitch, 0, 0);
+    RAKA.legL.hip.rotation.set(-1.42, 0.10, 0); RAKA.legL.knee.rotation.set(1.42, 0, 0);
+    RAKA.legR.hip.rotation.set(-1.42, -0.10, 0); RAKA.legR.knee.rotation.set(1.42, 0, 0);
+    RAKA.armR.handPivot.rotation.set(0, 0, 0);
+    if (S.rakaStopHand > 0.5) {
+      RAKA.armR.root.rotation.set(-1.42, -0.18, -0.26);
+      RAKA.armR.forearmPivot.rotation.set(-0.18, 0, 0);
+      RAKA.armL.root.rotation.set(-0.78, -0.18, -0.12);
+      RAKA.armL.forearmPivot.rotation.set(-0.88, 0, 0.12);
+    } else if (S.rakaTissueVis > 0.5) {
+      RAKA.armR.root.rotation.set(-0.42, 0, 0.18);
+      RAKA.armR.forearmPivot.rotation.set(-0.45, 0, 0);
+      RAKA.armL.root.rotation.set(-1.45, -0.25, -0.14);
+      RAKA.armL.forearmPivot.rotation.set(-1.32, 0, 0.18);
+    } else {
+      RAKA.armR.root.rotation.set(-0.45, 0, 0.16); RAKA.armR.forearmPivot.rotation.set(-0.55, 0, 0);
+      RAKA.armL.root.rotation.set(-0.45, 0, -0.16); RAKA.armL.forearmPivot.rotation.set(-0.55, 0, 0);
+    }
+    RAKA.headPivot.rotation.set(S.rakaHeadPitch, S.rakaHeadYaw, S.rakaHeadRoll);
+  }
+
+  // Dynamic 3D Callout Target Anchors
+  let c1T = new THREE.Vector3(), c1Ox = 165, c1Oy = -140;
+  let c2T = new THREE.Vector3(), c2Ox = -150, c2Oy = -145;
+  let c3T = new THREE.Vector3(), c3Ox = 165, c3Oy = -140;
+  let c4T = getWorldAnchor(RAKA.headPivot, new THREE.Vector3(0, 0.14, 0.36));
+
+  if (t < 8.14) {
+    c1T = getWorldAnchor(throatTube); c1Ox = -165; c1Oy = -10;
+  } else if (t < 13.82) {
+    c1T = getWorldAnchor(RAKA.headPivot, new THREE.Vector3(0, 0.32, 0.28)); c1Ox = -180; c1Oy = -110;
+  } else if (t < 24.14) {
+    c1T = getWorldAnchor(plexusCore); c1Ox = 135; c1Oy = -135;
+  } else if (t < 28.44) {
+    c1T = getWorldAnchor(throatTube); c1Ox = -165; c1Oy = -10;
+  } else if (t < 33.42) {
+    c1T = getWorldAnchor(stomachPouch); c1Ox = 165; c1Oy = -110;
+  } else if (t < 41.16) {
+    c3T = getWorldAnchor(forwardFlowGroup); c3Ox = 145; c3Oy = -110;
+  } else if (t < 45.24) {
+    c3T = getWorldAnchor(RAKA.nosePinchRing); c3Ox = -155; c3Oy = -145;
+    c4T = getWorldAnchor(RAKA.headPivot, new THREE.Vector3(0, 0.14, 0.36));
+  } else if (t < 48.33) {
+    c3T = getWorldAnchor(wallClockGroup); c3Ox = -70; c3Oy = 125;
+  } else if (t < 52.30) {
+    c1T = getWorldAnchor(clotPlugGroup); c1Ox = 145; c1Oy = -135;
+  } else if (t < 56.97) {
+    c1T = getWorldAnchor(igdBadgeGroup); c1Ox = -105; c1Oy = -135;
+  } else {
+    c2T = getWorldAnchor(splitWrong.headPivot); c2Ox = -20; c2Oy = -175;
+    c3T = getWorldAnchor(splitRight.headPivot); c3Ox = 20; c3Oy = -175;
+  }
+
+  setCalloutLine('#line-c1', '#dot-c1', $('#call1'), c1T, c1Ox, c1Oy, S.c1Alpha);
+  setCalloutLine('#line-c2', '#dot-c2', $('#call2'), c2T, c2Ox, c2Oy, S.c2Alpha);
+  setCalloutLine('#line-c3', '#dot-c3', $('#call3'), c3T, c3Ox, c3Oy, S.c3Alpha);
+  setCalloutLine('#line-c4', '#dot-c4', $('#call4'), c4T, 165, 95, S.c4Alpha);
+
+  renderer.render(scene, camera);
+}
+
+/* ============ 8. FIT, PLAYBACK & DETERMINISTIC CAPTURE HOOKS ============ */
+const stage = $('#stage');
+const fit = () => {
+  const s = Math.min(innerWidth / W, innerHeight / H);
+  stage.style.transform = `translate(-50%,-50%) scale(${s})`;
+};
+addEventListener('resize', fit);
+fit();
+
+const audioEl = $('#vo-audio');
+let isPlaying = false;
+const isDeterministicCapture = Q.has('clean') || Q.has('capture');
+
+if (!isDeterministicCapture) {
+  (function frame() {
+    if (!window.THUMB_LOCK) {
+      if (isPlaying && !audioEl.paused) tl.time(audioEl.currentTime, false);
+      render(tl.time());
+    }
+    requestAnimationFrame(frame);
+  })();
+}
+
+$('#btn-play').onclick = () => {
+  if (audioEl.paused) {
+    isPlaying = true;
+    audioEl.play();
+    tl.play(audioEl.currentTime);
+    $('#btn-play').textContent = '⏸ Pause';
+  } else {
+    isPlaying = false;
+    audioEl.pause();
+    tl.pause();
+    $('#btn-play').textContent = '▶ Play Master';
+  }
+};
+
+document.querySelectorAll('#switcher button[data-t]').forEach(btn => {
+  btn.onclick = () => {
+    const t = parseFloat(btn.dataset.t);
+    isPlaying = false;
+    audioEl.pause();
+    audioEl.currentTime = t;
+    tl.pause(t);
+    render(t);
+    $('#btn-play').textContent = '▶ Play Master';
+  };
+});
+
+const seek = (t) => {
+  document.body.classList.add('clean-snap');
+  isPlaying = false;
+  tl.pause();
+  tl.time(t, false);
+  if (gsap.ticker.tick) gsap.ticker.tick();
+  render(t);
+  const gl = renderer.getContext();
+  if (gl && gl.finish) gl.finish();
+  return new Promise((resolve) => {
+    requestAnimationFrame(() => resolve(true));
+  });
+};
+
+window.OPENER = {
+  tl, DURATION, W, H, seek, S, render, RAKA, renderer, scene, camera,
+  roomGroup, xrayHeadGroup, clotMacroGroup, splitCompareGroup,
+  ready: false
+};
+
+const avatarImg = $('#outro-avatar-img');
+const avatarReady = avatarImg && avatarImg.decode ? avatarImg.decode().catch(() => {}) : Promise.resolve();
+Promise.all([document.fonts.ready, avatarReady]).then(() => {
+  window.OPENER.ready = true;
+  if (!Q.has('clean')) render(0);
+});
+</script>
+</body>
+</html>
