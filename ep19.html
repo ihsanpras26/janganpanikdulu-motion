@@ -1,0 +1,2191 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EP19 - Cuma Bilang "Bang, Ganti Oli" di Bengkel? Awas Oli Gardan Kering &amp; Bunyi Ngiung!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="./vendor/gsap.min.js"></script>
+<script type="importmap">
+{"imports":{"three":"./vendor/three.module.js"}}
+</script>
+<style>
+:root{
+  --t1:#F4F6FA;
+  --t2:#B6BECB;
+  --t3:#8892A4;
+  --accent:#F5A623;
+  --brand-orange:#EF5F18;
+  --accent-cold:#5EA8FF;
+  --accent-hot:#F06449;
+  --accent-ok:#34D399;
+  --sans:"Plus Jakarta Sans",system-ui,sans-serif;
+  --display:"Sora",var(--sans);
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+  --glass:
+    linear-gradient(180deg, rgba(24,28,38,0.90) 0%, rgba(15,18,25,0.93) 52%, rgba(9,11,16,0.96) 100%) padding-box,
+    linear-gradient(160deg, rgba(255,255,255,0.34), rgba(255,255,255,0.10) 35%, rgba(255,255,255,0.04) 68%, rgba(245,166,35,0.32)) border-box;
+  --glass-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.14),
+    inset 0 -1px 0 rgba(0,0,0,0.45),
+    0 20px 44px -10px rgba(6,10,18,0.55);
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{
+  width:100%;height:100%;background:#121822;overflow:hidden;
+  font-family:var(--sans);color:var(--t1);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+#stage{
+  position:fixed;left:50%;top:50%;width:1080px;height:1920px;
+  transform:translate(-50%,-50%) scale(1);overflow:hidden;background:#5996D2;
+}
+#gl,#pin-svg,#hud,#vignette{position:absolute;inset:0;width:1080px;height:1920px}
+#gl{z-index:2;display:block;pointer-events:none}
+#pin-svg{z-index:4;pointer-events:none;overflow:visible}
+#hud{z-index:6;pointer-events:none}
+#vignette{
+  z-index:8;pointer-events:none;
+  background:radial-gradient(ellipse 84% 80% at 50% 48%, transparent 60%, rgba(10,16,28,0.22) 100%);
+}
+
+/* Top Chapter Pill */
+#act-bar{
+  position:absolute;left:54px;top:226px;
+  display:inline-flex;align-items:center;gap:12px;
+  padding:10px 20px;border-radius:999px;
+  border:1px solid transparent;background:var(--glass);box-shadow:var(--glass-shadow);
+  font:700 21px/1 var(--mono);letter-spacing:0.12em;text-transform:uppercase;color:var(--t2);
+  opacity:0;
+}
+#act-bar .dot{
+  width:9px;height:9px;border-radius:50%;background:var(--accent);
+  box-shadow:0 0 12px var(--accent);
+}
+#act-bar b{color:var(--t1);font-weight:700}
+
+/* Hero Display Title & Closing Card */
+#hero-title, #close-title{
+  position:absolute;left:54px;right:132px;top:286px;
+  opacity:0;will-change:transform,opacity;
+}
+.title-scrim{
+  display:inline-block;padding:20px 26px 22px;border-radius:22px;
+  background:linear-gradient(155deg, rgba(16,22,34,0.84) 0%, rgba(12,16,26,0.74) 100%);
+  border:1px solid rgba(255,255,255,0.20);
+  box-shadow:0 20px 44px rgba(5,10,20,0.42), inset 0 1px 0 rgba(255,255,255,0.16);
+}
+.disp-kicker{
+  display:inline-flex;align-items:center;gap:12px;
+  font:700 20px/1 var(--mono);letter-spacing:0.16em;text-transform:uppercase;
+  color:#CBD5E1;margin-bottom:12px;
+}
+.disp-kicker i{width:28px;height:2.5px;background:linear-gradient(90deg,var(--accent),transparent)}
+.disp-h1{
+  font-family:var(--display);font-weight:800;font-size:58px;
+  line-height:1.08;letter-spacing:-0.036em;color:#FFFFFF;
+  text-shadow:0 4px 18px rgba(0,0,0,0.45);
+}
+.disp-h1 .hl-g{color:#4ADE80}
+.disp-h1 .hl-b{color:#60A5FA}
+.disp-h1 .hl-r{color:#FB7185}
+.disp-h1 em{
+  font-style:normal;
+  background:linear-gradient(180deg,#FFE2A8 10%,#F5A623 58%,#EF5F18 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 10px rgba(0,0,0,0.35));
+}
+.disp-sub{
+  margin-top:12px;font:600 25px/1.3 var(--sans);color:#CBD5E1;
+}
+
+/* Compact Frosted-Glass Fact Metric Card */
+#metric-card{
+  position:absolute;left:54px;right:132px;top:284px;
+  padding:15px 22px;border-radius:20px;
+  border:1px solid transparent;background:var(--glass);box-shadow:var(--glass-shadow);
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  opacity:0;will-change:transform,opacity;
+}
+.mc-left .mc-k{
+  font:700 18px/1 var(--mono);letter-spacing:0.14em;text-transform:uppercase;color:var(--t3);
+  margin-bottom:5px;
+}
+.mc-left .mc-v{
+  font:800 33px/1.08 var(--display);letter-spacing:-0.03em;color:var(--t1);
+  font-variant-numeric:tabular-nums;
+}
+.mc-left .mc-s{
+  margin-top:4px;font:500 20px/1.22 var(--sans);color:var(--t2);
+}
+.mc-pill{
+  padding:11px 18px;border-radius:14px;
+  font:700 21px/1 var(--mono);font-variant-numeric:tabular-nums;
+  background:rgba(245,166,35,0.16);border:1px solid rgba(245,166,35,0.48);color:var(--accent);
+  white-space:nowrap;
+}
+.mc-pill.cold{background:rgba(94,168,255,0.16);border-color:rgba(94,168,255,0.48);color:var(--accent-cold)}
+.mc-pill.hot{background:rgba(240,100,73,0.18);border-color:rgba(240,100,73,0.52);color:var(--accent-hot)}
+.mc-pill.ok{background:rgba(52,211,153,0.16);border-color:rgba(52,211,153,0.48);color:var(--accent-ok)}
+
+/* 3D Callout Pins */
+.pin3d{
+  position:absolute;left:0;top:0;
+  padding:11px 18px;border-radius:14px;
+  border:1px solid transparent;background:var(--glass);box-shadow:var(--glass-shadow);
+  font:700 22px/1.15 var(--mono);letter-spacing:0.01em;color:var(--t1);
+  white-space:nowrap;opacity:0;will-change:transform,opacity;
+}
+.pin3d small{
+  display:block;margin-top:4px;font:600 19px/1.15 var(--sans);
+  color:var(--t2);letter-spacing:0;
+}
+.pin3d.amber b{color:var(--accent)}
+.pin3d.cold b{color:var(--accent-cold)}
+.pin3d.hot b{color:var(--accent-hot)}
+.pin3d.ok b{color:var(--accent-ok)}
+.pin-line-halo{fill:none;stroke:rgba(10,14,22,0.65);stroke-width:5.5;stroke-linecap:round;stroke-linejoin:round}
+.pin-line{fill:none;stroke:rgba(255,255,255,0.92);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.pin-dot{stroke:#FFFFFF;stroke-width:2.5}
+
+/* Universal Prevention Rules Panel (Top Zone World 4) */
+#schedule-panel, #cost-panel{
+  position:absolute;left:52px;width:892px;top:284px;
+  border-radius:24px;overflow:hidden;
+  border:1px solid transparent;background:var(--glass);box-shadow:var(--glass-shadow);
+  opacity:0;will-change:transform,opacity;
+}
+.cmp-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 24px;border-bottom:1px solid rgba(255,255,255,0.10);
+  background:linear-gradient(180deg,rgba(255,255,255,0.06),transparent);
+}
+.cmp-head-title{
+  display:flex;align-items:center;gap:11px;
+  font:700 21px/1 var(--mono);letter-spacing:0.09em;text-transform:uppercase;color:var(--t1);
+}
+.cmp-head-title i{width:10px;height:10px;border-radius:50%;background:var(--accent-ok);box-shadow:0 0 10px var(--accent-ok)}
+.cmp-head-scale{font:600 18px/1 var(--mono);color:var(--t3)}
+.cmp-rows{padding:12px 18px 14px;display:flex;flex-direction:column;gap:9px}
+.cmp-row{
+  padding:12px 16px;border-radius:15px;
+  background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);
+  transition:opacity 0.25s ease;
+}
+.cmp-row.is-active{
+  background:rgba(255,255,255,0.09);border-color:rgba(245,166,35,0.48);
+  box-shadow:0 10px 24px rgba(0,0,0,0.34);
+}
+.cmp-row.is-dim{opacity:0.42}
+.cmp-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cmp-name{
+  display:flex;align-items:center;gap:10px;
+  font:700 24px/1.15 var(--display);letter-spacing:-0.02em;color:var(--t1);
+}
+.cmp-swatch{width:12px;height:12px;border-radius:4px;display:inline-block;flex-shrink:0}
+.cmp-vals{display:flex;align-items:center;gap:10px;font:700 19px/1 var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cmp-ratio{padding:5px 10px;border-radius:7px;background:rgba(255,255,255,0.08);color:var(--t2)}
+.cmp-ron{padding:5px 11px;border-radius:7px;background:rgba(52,211,153,0.18);border:1px solid rgba(52,211,153,0.48);color:#6EE7B7}
+.cmp-ron.hot{background:rgba(240,100,73,0.20);border-color:rgba(240,100,73,0.52);color:#FDA4AF}
+.cmp-ron.amber{background:rgba(245,166,35,0.18);border-color:rgba(245,166,35,0.48);color:#FCD34D}
+.cmp-track{height:12px;border-radius:6px;background:rgba(255,255,255,0.08);overflow:hidden;margin-top:9px}
+.cmp-bar{height:100%;border-radius:6px;width:0%}
+
+/* Closing Question Card */
+#ask-card{
+  position:absolute;left:52px;width:892px;top:286px;
+  padding:24px 28px;border-radius:24px;
+  border:1px solid transparent;background:var(--glass);box-shadow:var(--glass-shadow);
+  text-align:left;opacity:0;will-change:transform,opacity;
+}
+.ask-k{
+  font:700 19px/1 var(--mono);letter-spacing:0.14em;text-transform:uppercase;
+  color:var(--accent);margin-bottom:10px;
+}
+.ask-q{font:700 34px/1.22 var(--display);letter-spacing:-0.03em;color:var(--t1);margin-bottom:18px}
+.ask-chips{display:flex;gap:12px;flex-wrap:wrap}
+.ask-chip{
+  padding:10px 20px;border-radius:12px;
+  background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.16);
+  font:600 22px/1 var(--mono);color:var(--t1);
+}
+
+/* Subtitles */
+#sub-wrap{
+  position:absolute;left:52px;width:892px;bottom:438px;
+  display:flex;justify-content:center;pointer-events:none;
+}
+#sub-card{
+  max-width:872px;padding:15px 28px 17px;border-radius:20px;
+  background:rgba(10,12,18,0.82);
+  border:1px solid rgba(255,255,255,0.15);
+  box-shadow:0 16px 36px rgba(0,0,0,0.48);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  color:#E6EBF4;font:600 39px/1.30 var(--sans);letter-spacing:-0.015em;
+  text-align:center;text-wrap:balance;opacity:0;
+}
+#sub-card .kw{color:#DCE4F2}
+#sub-card .kw.is-spoken{color:#FFFFFF}
+#sub-card .kw.is-active{
+  color:#F5A623;font-weight:800;
+  text-shadow:0 0 18px rgba(245,166,35,0.52);
+}
+#sub-card .kw.is-active.c-ok{color:#34D399;text-shadow:0 0 18px rgba(52,211,153,0.52)}
+#sub-card .kw.is-active.c-cold{color:#5EA8FF;text-shadow:0 0 18px rgba(94,168,255,0.52)}
+#sub-card .kw.is-active.c-hot{color:#FF6B50;text-shadow:0 0 18px rgba(255,107,80,0.55)}
+
+/* Debug & Safe Guides */
+#debug-bar{
+  position:fixed;left:16px;right:16px;bottom:14px;z-index:99;
+  display:none;align-items:center;gap:12px;padding:10px 16px;
+  border-radius:14px;background:rgba(12,14,20,0.94);border:1px solid rgba(255,255,255,0.18);
+  font:600 14px/1 var(--mono);color:#F8FAFC;
+}
+body.debug-mode #debug-bar{display:flex}
+#debug-bar button{
+  padding:6px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.25);
+  background:rgba(255,255,255,0.1);color:#FFF;cursor:pointer;font:inherit;
+}
+#debug-range{flex:1;accent-color:var(--accent)}
+
+#safe-guides{position:absolute;inset:0;z-index:50;pointer-events:none;display:none}
+body.show-safe #safe-guides{display:block}
+.safe-band{
+  position:absolute;background:rgba(240,64,90,0.22);
+  display:flex;align-items:center;justify-content:center;
+  font:700 22px/1 var(--mono);color:#FFE2E6;letter-spacing:0.08em;
+}
+.safe-top{left:0;right:0;top:0;height:220px;border-bottom:2px dashed rgba(255,120,140,0.75)}
+.safe-bottom{left:0;right:0;bottom:0;height:420px;border-top:2px dashed rgba(255,120,140,0.75)}
+.safe-right{right:0;top:220px;bottom:420px;width:110px;border-left:2px dashed rgba(255,120,140,0.75);writing-mode:vertical-rl}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl" width="1080" height="1920"></canvas>
+
+  <svg id="pin-svg" viewBox="0 0 1080 1920">
+    <path id="pin-halo-1" class="pin-line-halo" d="" opacity="0"/>
+    <path id="pin-line-1" class="pin-line" d="" opacity="0"/>
+    <circle id="pin-dot-1" class="pin-dot" cx="0" cy="0" r="6.5" fill="#F5A623" opacity="0"/>
+    <path id="pin-halo-2" class="pin-line-halo" d="" opacity="0"/>
+    <path id="pin-line-2" class="pin-line" d="" opacity="0"/>
+    <circle id="pin-dot-2" class="pin-dot" cx="0" cy="0" r="6.5" fill="#5EA8FF" opacity="0"/>
+  </svg>
+
+  <div id="hud">
+    <div id="act-bar"><span class="dot" id="act-dot"></span><b id="act-num">01</b><span id="act-name">SERVIS BENGKEL</span></div>
+
+    <div id="hero-title">
+      <div class="title-scrim">
+        <div class="disp-kicker"><i></i><span>EDUKASI GARDAN MATIC</span></div>
+        <h1 class="disp-h1">
+          Cuma Bilang <span class="hl-g">"Ganti Oli"</span>?<br>
+          <em>Awas Gardan Ngiung!</em>
+        </h1>
+        <div class="disp-sub">Oli kedua 20 ribuan yang sering terlupakan</div>
+      </div>
+    </div>
+
+    <div id="close-title">
+      <div class="title-scrim">
+        <div class="disp-kicker"><i></i><span>KESIMPULAN</span></div>
+        <h1 class="disp-h1">Cek oli gardan<br><em>sebelum ngiung.</em></h1>
+      </div>
+    </div>
+
+    <div id="metric-card">
+      <div class="mc-left">
+        <div class="mc-k" id="mc-k">ANATOMI OLI MATIC</div>
+        <div class="mc-v" id="mc-v">DUA RUANG OLI TERPISAH</div>
+        <div class="mc-s" id="mc-s">Oli mesin di tengah · Oli gardan di belakang CVT</div>
+      </div>
+      <div class="mc-pill cold" id="mc-pill">100-150 ML</div>
+    </div>
+
+    <div class="pin3d ok" id="pin-1"><b>PIN 1</b><small>Detail</small></div>
+    <div class="pin3d cold" id="pin-2"><b>PIN 2</b><small>Detail</small></div>
+
+    <div id="schedule-panel">
+      <div class="cmp-head">
+        <div class="cmp-head-title"><i></i><span>PATOKAN UNIVERSAL OLI GARDAN</span></div>
+        <div class="cmp-head-scale">SEMUA MOTOR MATIC</div>
+      </div>
+      <div class="cmp-rows">
+        <div class="cmp-row" id="sc-row-0">
+          <div class="cmp-top">
+            <div class="cmp-name"><span class="cmp-swatch" style="background:#34D399"></span>Jadwal Ganti Rutin</div>
+            <div class="cmp-vals"><span class="cmp-ratio">2-3x Oli Mesin</span><span class="cmp-ron">Maks 8.000 km</span></div>
+          </div>
+        </div>
+        <div class="cmp-row" id="sc-row-1">
+          <div class="cmp-top">
+            <div class="cmp-name"><span class="cmp-swatch" style="background:#5EA8FF"></span>Takaran Pas Pabrik</div>
+            <div class="cmp-vals"><span class="cmp-ratio">Cek Angka Blok</span><span class="cmp-ron amber">Jangan Kepenuhan</span></div>
+          </div>
+        </div>
+        <div class="cmp-row" id="sc-row-2">
+          <div class="cmp-top">
+            <div class="cmp-name"><span class="cmp-swatch" style="background:#F06449"></span>Banjir &amp; Cuci Steam</div>
+            <div class="cmp-vals"><span class="cmp-ratio">Cek Pasca Banjir</span><span class="cmp-ron hot">Jauhkan As Roda</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="cost-panel">
+      <div class="cmp-head">
+        <div class="cmp-head-title"><i style="background:#F5A623;box-shadow:0 0 10px #F5A623"></i><span>PERBANDINGAN BIAYA SERVIS</span></div>
+        <div class="cmp-head-scale">ESTIMASI BENGKEL</div>
+      </div>
+      <div class="cmp-rows">
+        <div class="cmp-row" id="cp-row-0">
+          <div class="cmp-top">
+            <div class="cmp-name"><span class="cmp-swatch" style="background:#34D399"></span>Ganti Oli Gardan Rutin</div>
+            <div class="cmp-vals"><span class="cmp-ron">Rp15 - 25 rb</span></div>
+          </div>
+          <div class="cmp-track"><div class="cmp-bar" id="bar-cheap" style="background:linear-gradient(90deg,#059669,#34D399)"></div></div>
+        </div>
+        <div class="cmp-row" id="cp-row-1">
+          <div class="cmp-top">
+            <div class="cmp-name"><span class="cmp-swatch" style="background:#F06449"></span>Laher + 1 Set Gigi Rasio Asli</div>
+            <div class="cmp-vals"><span class="cmp-ron hot">Rp250 - 600 rb</span></div>
+          </div>
+          <div class="cmp-track"><div class="cmp-bar" id="bar-costly" style="background:linear-gradient(90deg,#DC2626,#F06449)"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="ask-card">
+      <div class="ask-k">TULIS DI KOMENTAR</div>
+      <div class="ask-q">Motormu sekarang masih halus, atau sudah mulai bunyi ngiung pas lepas gas?</div>
+      <div class="ask-chips">
+        <span class="ask-chip">Masih Halus</span>
+        <span class="ask-chip">Mulai Bunyi Ngiung</span>
+      </div>
+    </div>
+
+    <div id="sub-wrap"><div id="sub-card"></div></div>
+  </div>
+
+  <div id="vignette"></div>
+
+  <div id="safe-guides">
+    <div class="safe-band safe-top">TOP APP CHROME (220px)</div>
+    <div class="safe-band safe-right">RIGHT ICONS</div>
+    <div class="safe-band safe-bottom">BOTTOM APP CHROME (420px)</div>
+  </div>
+</div>
+
+<audio id="vo-audio" src="./audio_ep19_master.mp3" preload="auto"></audio>
+<div id="debug-bar">
+  <button id="btn-play">Play</button>
+  <input id="debug-range" type="range" min="0" max="124" step="0.05" value="0">
+  <span id="debug-time">00.00 / 124.00s</span>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
+import { GLTFLoader } from './vendor/GLTFLoader.js';
+
+const W = 1080, H = 1920, DURATION = 124.00;
+const Q = new URLSearchParams(location.search);
+const IS_CAPTURE = Q.has('clean') || Q.has('capture');
+if (Q.has('debug')) document.body.classList.add('debug-mode');
+if (Q.has('safe')) document.body.classList.add('show-safe');
+const $ = (s) => document.querySelector(s);
+
+function fitStage() {
+  const s = IS_CAPTURE ? 1 : Math.min(window.innerWidth / W, window.innerHeight / H);
+  $('#stage').style.transform = `translate(-50%,-50%) scale(${s.toFixed(4)})`;
+}
+fitStage();
+window.addEventListener('resize', fitStage);
+
+/* ============================================================================
+   1. RENDERER, DUAL REALISTIC SKY/ENV RIGS (SUNNY TROPICAL + OVERCAST RAIN)
+   ============================================================================ */
+const canvas = $('#gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H, false);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.03;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+
+function makeSkyTex(storm = false) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+  const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 0, 512);
+  if (!storm) {
+    g.addColorStop(0.00, '#1E5BA8');
+    g.addColorStop(0.24, '#3D84CC');
+    g.addColorStop(0.46, '#87BEEB');
+    g.addColorStop(0.54, '#D9ECFA');
+    g.addColorStop(0.62, '#96A4B4');
+    g.addColorStop(1.00, '#3C434E');
+  } else {
+    g.addColorStop(0.00, '#46586B');
+    g.addColorStop(0.26, '#62768B');
+    g.addColorStop(0.48, '#8DA1B5');
+    g.addColorStop(0.56, '#A8B9C9');
+    g.addColorStop(0.66, '#647280');
+    g.addColorStop(1.00, '#262E38');
+  }
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 512);
+
+  const puffs = storm
+    ? [[65, 195, 76], [145, 180, 92], [235, 192, 84], [335, 182, 95], [430, 198, 78]]
+    : [[70, 210, 48], [110, 204, 62], [156, 214, 42], [320, 196, 54], [368, 188, 70], [420, 202, 46]];
+  puffs.forEach(([x, y, r]) => {
+    const rg = ctx.createRadialGradient(x, y - r * 0.2, r * 0.1, x, y, r);
+    rg.addColorStop(0, storm ? 'rgba(130,145,162,0.82)' : 'rgba(255,252,245,0.88)');
+    rg.addColorStop(0.6, storm ? 'rgba(92,108,124,0.45)' : 'rgba(242,247,255,0.45)');
+    rg.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = rg;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  });
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  return tex;
+}
+
+const skyDayTex = makeSkyTex(false);
+const skyStormTex = makeSkyTex(true);
+
+function bakeEnv(tex, sunHex, gndHex) {
+  const es = new THREE.Scene();
+  es.add(new THREE.Mesh(new THREE.SphereGeometry(20, 32, 16), new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide })));
+  const disc = new THREE.Mesh(new THREE.SphereGeometry(2.6, 16, 16), new THREE.MeshBasicMaterial({ color: sunHex }));
+  disc.position.set(11, 14, 8);
+  es.add(disc);
+  const gnd = new THREE.Mesh(new THREE.CircleGeometry(18, 32), new THREE.MeshBasicMaterial({ color: gndHex, side: THREE.DoubleSide }));
+  gnd.rotation.x = -Math.PI / 2; gnd.position.y = -4;
+  es.add(gnd);
+  const pm = new THREE.PMREMGenerator(renderer);
+  const out = pm.fromScene(es, 0.035).texture;
+  pm.dispose();
+  return out;
+}
+
+const envDay = bakeEnv(skyDayTex, 0xFFF4DC, 0x222730);
+const envStorm = bakeEnv(skyStormTex, 0xCBD8E6, 0x1A222B);
+
+scene.background = skyDayTex;
+scene.environment = envDay;
+scene.environmentIntensity = 0.90;
+scene.fog = new THREE.FogExp2(0xC2DAF0, 0.009);
+
+const camera = new THREE.PerspectiveCamera(34, W / H, 0.08, 160);
+
+const hemi = new THREE.HemisphereLight(0x8CC4F4, 0x2C333F, 0.56);
+scene.add(hemi);
+
+const sunKey = new THREE.DirectionalLight(0xFFF0D4, 3.10);
+sunKey.castShadow = true;
+sunKey.shadow.mapSize.set(2048, 2048);
+sunKey.shadow.camera.near = 1; sunKey.shadow.camera.far = 48;
+sunKey.shadow.camera.left = -10; sunKey.shadow.camera.right = 10;
+sunKey.shadow.camera.top = 10; sunKey.shadow.camera.bottom = -10;
+sunKey.shadow.bias = -0.0004; sunKey.shadow.normalBias = 0.024;
+scene.add(sunKey, sunKey.target);
+
+const rimLight = new THREE.DirectionalLight(0xB8DAFF, 0.92);
+scene.add(rimLight, rimLight.target);
+
+const heatLight = new THREE.PointLight(0xFF5A1F, 0.0, 5.5, 2.0);
+scene.add(heatLight);
+
+/* ============================================================================
+   PROCEDURAL TEXTURES & MATERIALS
+   ============================================================================ */
+function makeAsphaltTex(repX = 12, repY = 12, wet = false) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = wet ? '#242A33' : '#363C46'; ctx.fillRect(0, 0, 512, 512);
+  let s = wet ? 9127 : 7331;
+  const rnd = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+  for (let i = 0; i < 9000; i++) {
+    const x = rnd() * 512, y = rnd() * 512, sz = 0.9 + rnd() * 2.2, v = rnd();
+    ctx.fillStyle = v > 0.68 ? 'rgba(130,142,158,0.22)' : (v < 0.30 ? 'rgba(12,16,22,0.38)' : 'rgba(72,80,92,0.25)');
+    ctx.fillRect(x, y, sz, sz);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(repX, repY);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeGarageTileTex(rep = 8) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+  const ctx = c.getContext('2d');
+  const q = 256;
+  ctx.fillStyle = '#A8B2C0'; ctx.fillRect(0, 0, 512, 512);
+  ctx.fillStyle = '#6E7A8B'; ctx.fillRect(0, 0, q, q); ctx.fillRect(q, q, q, q);
+  let s = 5192;
+  const rnd = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+  for (let i = 0; i < 3200; i++) {
+    ctx.fillStyle = rnd() > 0.5 ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.10)';
+    ctx.fillRect(rnd() * 512, rnd() * 512, 2, 2);
+  }
+  ctx.strokeStyle = 'rgba(30,41,59,0.38)'; ctx.lineWidth = 4;
+  ctx.strokeRect(0, 0, 512, 512);
+  ctx.beginPath(); ctx.moveTo(256, 0); ctx.lineTo(256, 512); ctx.moveTo(0, 256); ctx.lineTo(512, 256); ctx.stroke();
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(rep, rep);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeZebraCurbTex() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 128;
+  const ctx = c.getContext('2d');
+  for (let i = 0; i < 8; i++) {
+    ctx.fillStyle = i % 2 === 0 ? '#181C24' : '#ECEFF4';
+    ctx.fillRect(i * 64, 0, 64, 128);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(6, 1);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeBrushedMetalTex() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#B8C2D0'; ctx.fillRect(0, 0, 256, 256);
+  let s = 1802;
+  const rnd = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+  for (let y = 0; y < 256; y++) {
+    ctx.fillStyle = rnd() > 0.5 ? `rgba(255,255,255,${0.05 + rnd() * 0.14})` : `rgba(20,30,45,${0.06 + rnd() * 0.16})`;
+    ctx.fillRect(0, y, 256, 1);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(2, 2);
+  return tex;
+}
+
+function makeCadHatchTex() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#B8C2CF'; ctx.fillRect(0, 0, 256, 256);
+  ctx.strokeStyle = '#6C788A'; ctx.lineWidth = 12;
+  for (let i = -256; i < 512; i += 34) {
+    ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i + 256, 256); ctx.stroke();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(3, 3);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeShadowDecalTex() {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(64, 64, 8, 64, 64, 62);
+  g.addColorStop(0, 'rgba(6,10,16,0.68)');
+  g.addColorStop(0.55, 'rgba(6,10,16,0.30)');
+  g.addColorStop(1, 'rgba(6,10,16,0.0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(c);
+}
+
+const shadowTex = makeShadowDecalTex();
+function addContactShadow(parent, x, y, z, w, d, op = 0.85) {
+  const m = new THREE.Mesh(
+    new THREE.PlaneGeometry(w, d),
+    new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: op, depthWrite: false })
+  );
+  m.rotation.x = -Math.PI / 2; m.position.set(x, y, z);
+  parent.add(m);
+  return m;
+}
+
+const asphaltTex = makeAsphaltTex(12, 12, false);
+const wetAsphaltTex = makeAsphaltTex(10, 10, true);
+const tileTex = makeGarageTileTex(8);
+const zebraTex = makeZebraCurbTex();
+const brushedTex = makeBrushedMetalTex();
+const hatchTex = makeCadHatchTex();
+
+const MAT = {
+  asphalt: new THREE.MeshStandardMaterial({ map: asphaltTex, roughness: 0.86, metalness: 0.05 }),
+  wetAsphalt: new THREE.MeshPhysicalMaterial({ map: wetAsphaltTex, roughness: 0.16, metalness: 0.12, clearcoat: 0.90, clearcoatRoughness: 0.10 }),
+  garageTile: new THREE.MeshStandardMaterial({ map: tileTex, roughness: 0.42, metalness: 0.12 }),
+  wallUpper: new THREE.MeshStandardMaterial({ color: 0xC2CCD9, roughness: 0.85, metalness: 0.02 }),
+  wallSlate: new THREE.MeshStandardMaterial({ color: 0x3A4556, roughness: 0.72, metalness: 0.08 }),
+  zebra: new THREE.MeshStandardMaterial({ map: zebraTex, roughness: 0.72 }),
+  cadHatch: new THREE.MeshStandardMaterial({ map: hatchTex, roughness: 0.45, metalness: 0.24, side: THREE.DoubleSide }),
+  aluCast: new THREE.MeshStandardMaterial({ color: 0x9CA7B6, metalness: 0.78, roughness: 0.34, bumpMap: brushedTex, bumpScale: 0.010, side: THREE.DoubleSide }),
+  aluDark: new THREE.MeshStandardMaterial({ color: 0x2F3745, metalness: 0.65, roughness: 0.38, side: THREE.DoubleSide }),
+  steelMach: new THREE.MeshStandardMaterial({ color: 0xBCC5D3, metalness: 0.90, roughness: 0.18, bumpMap: brushedTex, bumpScale: 0.005 }),
+  steelGear: new THREE.MeshStandardMaterial({ color: 0x8F9BAD, metalness: 0.92, roughness: 0.22, bumpMap: brushedTex, bumpScale: 0.006 }),
+  chrome: new THREE.MeshStandardMaterial({ color: 0xEDF2F8, metalness: 0.96, roughness: 0.08 }),
+  brass: new THREE.MeshStandardMaterial({ color: 0xC89648, metalness: 0.82, roughness: 0.24 }),
+  liftBlue: new THREE.MeshStandardMaterial({ color: 0x0A58A6, roughness: 0.34, metalness: 0.20 }),
+  toolRed: new THREE.MeshStandardMaterial({ color: 0xC61D2A, roughness: 0.35, metalness: 0.18 }),
+  safetyOrange: new THREE.MeshStandardMaterial({ color: 0xEF5F18, roughness: 0.38, metalness: 0.15 }),
+  whitePanel: new THREE.MeshStandardMaterial({ color: 0xE8EEF5, roughness: 0.36, metalness: 0.14 }),
+  rubber: new THREE.MeshStandardMaterial({ color: 0x181B22, roughness: 0.88, metalness: 0.05 }),
+  glass: new THREE.MeshPhysicalMaterial({ color: 0xDCF0FC, roughness: 0.06, metalness: 0.0, transmission: 0.35, transparent: true, opacity: 0.22, clearcoat: 1.0, side: THREE.DoubleSide, depthWrite: false })
+};
+
+/* ============================================================================
+   SHARED HELPERS: BENGKEL SHELL, GEARS, BEARINGS, OIL BOTTLES, PALMS, SCOOTER
+   ============================================================================ */
+function buildBengkelShell(parent, opts = {}) {
+  const winLeft = opts.winLeft ?? true;
+  const openDoor = opts.openDoor ?? false;
+
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(26, 26), MAT.garageTile);
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true;
+  parent.add(floor);
+
+  // Back wall (with optional open rolling door revealing sunlit street)
+  if (!openDoor) {
+    const wallUpper = new THREE.Mesh(new THREE.PlaneGeometry(24, 9.5), MAT.wallUpper);
+    wallUpper.position.set(0, 7.4, -5.8); wallUpper.receiveShadow = true;
+    const wallLow = new THREE.Mesh(new THREE.PlaneGeometry(24, 2.65), MAT.wallSlate);
+    wallLow.position.set(0, 1.32, -5.78); wallLow.receiveShadow = true;
+    const dado = new THREE.Mesh(new THREE.BoxGeometry(24, 0.14, 0.08), new THREE.MeshStandardMaterial({ color: 0xF59E0B, roughness: 0.45 }));
+    dado.position.set(0, 2.65, -5.74);
+    parent.add(wallUpper, wallLow, dado);
+  } else {
+    // Left/Right jamb walls + rolled-up corrugated shutter at top
+    [-5.8, 5.8].forEach(jx => {
+      const jp = new THREE.Mesh(new THREE.BoxGeometry(5.6, 9.0, 0.25), MAT.wallUpper);
+      jp.position.set(jx, 4.5, -5.8); jp.receiveShadow = true; jp.castShadow = true;
+      const jl = new THREE.Mesh(new THREE.BoxGeometry(5.64, 2.65, 0.28), MAT.wallSlate);
+      jl.position.set(jx, 1.32, -5.8);
+      parent.add(jp, jl);
+    });
+    const header = new THREE.Mesh(new THREE.BoxGeometry(17.5, 4.5, 0.28), MAT.wallUpper);
+    header.position.set(0, 6.75, -5.8);
+    const shutter = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.65, 0.36), MAT.steelMach);
+    shutter.position.set(0, 4.35, -5.75);
+    parent.add(header, shutter);
+  }
+
+  // Steel-Framed Window on Back Wall
+  const wx = openDoor ? -5.8 : (winLeft ? -4.2 : 4.2);
+  const skyPane = new THREE.Mesh(new THREE.PlaneGeometry(4.0, 3.2), new THREE.MeshBasicMaterial({ color: 0x9AD0F5 }));
+  skyPane.position.set(wx, 4.9, -5.62);
+  parent.add(skyPane);
+  [-2.0, -0.66, 0.66, 2.0].forEach(mx => {
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.09, 3.3, 0.12), MAT.aluDark);
+    bar.position.set(wx + mx, 4.9, -5.58); parent.add(bar);
+  });
+  [-1.6, 0, 1.6].forEach(my => {
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(4.1, 0.09, 0.12), MAT.aluDark);
+    bar.position.set(wx, 4.9 + my, -5.58); parent.add(bar);
+  });
+
+  // Side Return Walls + Overhead Roof Trusses (prevents void during wide 360 orbits)
+  [-9.2, 9.2].forEach(sx => {
+    const sUp = new THREE.Mesh(new THREE.PlaneGeometry(22, 9.5), MAT.wallUpper);
+    sUp.position.set(sx, 7.4, 2.5); sUp.rotation.y = sx < 0 ? Math.PI / 2 : -Math.PI / 2; sUp.receiveShadow = true;
+    const sLow = new THREE.Mesh(new THREE.PlaneGeometry(22, 2.65), MAT.wallSlate);
+    sLow.position.set(sx + (sx < 0 ? 0.02 : -0.02), 1.32, 2.5); sLow.rotation.y = sx < 0 ? Math.PI / 2 : -Math.PI / 2; sLow.receiveShadow = true;
+    const sDado = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.14, 22), new THREE.MeshStandardMaterial({ color: 0xF59E0B, roughness: 0.45 }));
+    sDado.position.set(sx + (sx < 0 ? 0.04 : -0.04), 2.65, 2.5);
+    parent.add(sUp, sLow, sDado);
+  });
+  [-2.5, 2.5].forEach(tz => {
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(18.5, 0.24, 0.24), MAT.aluDark);
+    beam.position.set(0, 6.85, tz);
+    const tube = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.07, 0.16), new THREE.MeshBasicMaterial({ color: 0xFFFFFF }));
+    tube.position.set(0, 6.70, tz);
+    parent.add(beam, tube);
+  });
+
+  // Pegboard Tool Wall + Red Mechanic Rolling Cabinet + Blue Air Compressor + Oil Drum + Tires
+  const px = openDoor ? 5.6 : (winLeft ? 3.0 : -3.0);
+  const peg = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.5, 0.08), MAT.aluDark);
+  peg.position.set(px, 3.75, -5.58);
+  parent.add(peg);
+  for (let i = 0; i < 6; i++) {
+    const wr = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.52 - (i % 3) * 0.08, 0.03), MAT.chrome);
+    wr.position.set(px - 0.8 + i * 0.32, 3.82, -5.52); parent.add(wr);
+  }
+
+  const cabX = openDoor ? 4.4 : (winLeft ? 3.8 : -3.8);
+  const cab = new THREE.Mesh(new RoundedBoxGeometry(1.38, 1.42, 0.78, 3, 0.04), MAT.toolRed);
+  cab.position.set(cabX, 0.71, -4.3); cab.castShadow = true; cab.receiveShadow = true;
+  parent.add(cab);
+  addContactShadow(parent, cabX, 0.008, -4.3, 1.8, 1.15, 0.72);
+  [0.32, 0.56, 0.82, 1.08].forEach(dy => {
+    const h = new THREE.Mesh(new THREE.BoxGeometry(1.10, 0.04, 0.04), MAT.chrome);
+    h.position.set(cabX, dy, -3.90); parent.add(h);
+  });
+
+  const compX = openDoor ? -4.3 : (winLeft ? -3.8 : 3.8);
+  const compTank = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.30, 1.08, 20), MAT.liftBlue);
+  compTank.rotation.z = Math.PI / 2; compTank.position.set(compX, 0.40, -4.4); compTank.castShadow = true;
+  const compHead = new THREE.Mesh(new RoundedBoxGeometry(0.36, 0.30, 0.30, 2, 0.03), MAT.aluDark);
+  compHead.position.set(compX, 0.84, -4.4); compHead.castShadow = true;
+  parent.add(compTank, compHead);
+  addContactShadow(parent, compX, 0.008, -4.4, 1.4, 0.85, 0.70);
+
+  const drumX = winLeft ? 6.0 : -6.0;
+  const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 1.0, 20), MAT.liftBlue);
+  drum.position.set(drumX, 0.50, -2.5); drum.castShadow = true;
+  const drumBand = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.12, 20), new THREE.MeshStandardMaterial({ color: 0xF59E0B, roughness: 0.45 }));
+  drumBand.position.set(drumX, 0.50, -2.5);
+  parent.add(drum, drumBand);
+  addContactShadow(parent, drumX, 0.008, -2.5, 1.0, 1.0, 0.70);
+
+  [0, 1, 2].forEach(ti => {
+    const tire = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.095, 10, 22), MAT.rubber);
+    tire.rotation.x = Math.PI / 2; tire.position.set(-drumX, 0.10 + ti * 0.19, -2.4); tire.castShadow = true;
+    parent.add(tire);
+  });
+}
+
+function makeGearMesh(pitchR, teeth, thickness, boreR, mat) {
+  const shape = new THREE.Shape();
+  const addH = Math.min(0.065, pitchR * 0.16);
+  const dedH = addH * 1.15;
+  const rRoot = pitchR - dedH;
+  const rTip = pitchR + addH;
+  const step = (Math.PI * 2) / teeth;
+
+  for (let i = 0; i < teeth; i++) {
+    const a0 = i * step;
+    const a1 = a0 + step * 0.18;
+    const a2 = a0 + step * 0.32;
+    const a3 = a0 + step * 0.54;
+    const a4 = a0 + step * 0.68;
+    const pts = [
+      [Math.cos(a0) * rRoot, Math.sin(a0) * rRoot],
+      [Math.cos(a1) * rRoot, Math.sin(a1) * rRoot],
+      [Math.cos(a2) * rTip, Math.sin(a2) * rTip],
+      [Math.cos(a3) * rTip, Math.sin(a3) * rTip],
+      [Math.cos(a4) * rRoot, Math.sin(a4) * rRoot]
+    ];
+    if (i === 0) shape.moveTo(pts[0][0], pts[0][1]);
+    else shape.lineTo(pts[0][0], pts[0][1]);
+    for (let k = 1; k < pts.length; k++) shape.lineTo(pts[k][0], pts[k][1]);
+  }
+  shape.closePath();
+
+  const hole = new THREE.Path();
+  hole.absarc(0, 0, boreR, 0, Math.PI * 2, true);
+  shape.holes.push(hole);
+
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: thickness,
+    bevelEnabled: true,
+    bevelThickness: 0.012,
+    bevelSize: 0.010,
+    bevelSegments: 2
+  });
+  geo.center();
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.castShadow = true; mesh.receiveShadow = true;
+  return mesh;
+}
+
+function makeBallBearing(outerR, innerR, width) {
+  const grp = new THREE.Group();
+  const outer = new THREE.Mesh(new THREE.CylinderGeometry(outerR, outerR, width, 28, 1, true), MAT.steelMach);
+  outer.rotation.x = Math.PI / 2;
+  const rimF = new THREE.Mesh(new THREE.RingGeometry(outerR * 0.78, outerR, 28), MAT.chrome);
+  rimF.position.z = width * 0.5;
+  const rimB = rimF.clone(); rimB.rotation.y = Math.PI; rimB.position.z = -width * 0.5;
+  const inner = new THREE.Mesh(new THREE.CylinderGeometry(innerR, innerR, width * 1.02, 24), MAT.aluDark);
+  inner.rotation.x = Math.PI / 2;
+  grp.add(outer, rimF, rimB, inner);
+
+  const midR = (outerR * 0.78 + innerR) * 0.52;
+  const ballR = Math.max(0.022, (outerR * 0.78 - innerR) * 0.36);
+  const cage = new THREE.Group();
+  for (let i = 0; i < 9; i++) {
+    const a = (i / 9) * Math.PI * 2;
+    const b = new THREE.Mesh(new THREE.SphereGeometry(ballR, 12, 12), MAT.chrome);
+    b.position.set(Math.cos(a) * midR, Math.sin(a) * midR, 0);
+    cage.add(b);
+  }
+  grp.add(cage);
+  grp.userData.cage = cage;
+  return grp;
+}
+
+function makeOilBottleTex(title, sub, colHex, accentHex) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#F8FAFC'; ctx.fillRect(0, 0, 256, 256);
+  ctx.fillStyle = colHex; ctx.fillRect(0, 0, 256, 86);
+  ctx.fillStyle = '#FFFFFF'; ctx.font = '800 30px "Sora",sans-serif'; ctx.fillText(title, 18, 54);
+  ctx.fillStyle = accentHex; ctx.fillRect(18, 108, 220, 56);
+  ctx.fillStyle = '#FFFFFF'; ctx.font = '800 32px "JetBrains Mono",monospace'; ctx.fillText(sub, 30, 146);
+  ctx.fillStyle = '#334155'; ctx.font = '700 20px "Plus Jakarta Sans",sans-serif'; ctx.fillText('PELUMAS MATIC', 18, 208);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+function makeOilBottle(scale = 1.0, bodyHex = 0x1E293B, capHex = 0xEF5F18, labelTex = null) {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new RoundedBoxGeometry(0.24 * scale, 0.42 * scale, 0.14 * scale, 3, 0.03 * scale), new THREE.MeshStandardMaterial({ color: bodyHex, roughness: 0.34, metalness: 0.12 }));
+  body.position.y = 0.21 * scale; body.castShadow = true;
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.038 * scale, 0.055 * scale, 0.09 * scale, 16), new THREE.MeshStandardMaterial({ color: bodyHex, roughness: 0.34 }));
+  neck.position.set(0.05 * scale, 0.45 * scale, 0);
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.042 * scale, 0.042 * scale, 0.055 * scale, 16), new THREE.MeshStandardMaterial({ color: capHex, roughness: 0.30 }));
+  cap.position.set(0.05 * scale, 0.51 * scale, 0);
+  g.add(body, neck, cap);
+  if (labelTex) {
+    const lbl = new THREE.Mesh(new THREE.PlaneGeometry(0.19 * scale, 0.26 * scale), new THREE.MeshStandardMaterial({ map: labelTex, roughness: 0.28 }));
+    lbl.position.set(0, 0.21 * scale, 0.072 * scale);
+    g.add(lbl);
+  }
+  return g;
+}
+
+function addPalmTree(parent, px, pz, h = 3.8) {
+  const tg = new THREE.Group(); tg.position.set(px, 0, pz);
+  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6B543E, roughness: 0.90 });
+  const frondMat = new THREE.MeshStandardMaterial({ color: 0x296E36, roughness: 0.58, side: THREE.DoubleSide });
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.16, h, 10), trunkMat);
+  trunk.position.y = h * 0.5; trunk.castShadow = true;
+  tg.add(trunk);
+  for (let i = 0; i < 12; i++) {
+    const yaw = (i / 12) * Math.PI * 2 + px * 0.4;
+    const holder = new THREE.Group(); holder.position.y = h - 0.05; holder.rotation.y = yaw;
+    const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.55, 0.42, 0), new THREE.Vector3(1.15, 0.20, 0), new THREE.Vector3(1.50, -0.32, 0)]);
+    holder.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 10, 0.022, 6, false), frondMat));
+    for (let lf = 1; lf <= 5; lf++) {
+      const u = lf / 5.5, pt = curve.getPoint(u);
+      const blade = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 0.48 * (1 - u * 0.4)), frondMat);
+      blade.position.set(pt.x, pt.y - 0.14, 0.05 * (lf % 2 ? 1 : -1));
+      blade.rotation.y = lf % 2 ? 0.52 : -0.52; blade.rotation.z = -0.35;
+      holder.add(blade);
+    }
+    tg.add(holder);
+  }
+  parent.add(tg);
+}
+
+/* ============================================================================
+   WORLD 0 (X = 0): INDONESIAN BENGKEL MOTOR + HYDRAULIC LIFT + MOTOR HERO
+   ============================================================================ */
+const world0 = new THREE.Group();
+scene.add(world0);
+buildBengkelShell(world0, { winLeft: true, openDoor: true });
+
+// Exterior Sunlit Indonesian Street Visible Behind Rolling Door
+const extAsphalt = new THREE.Mesh(new THREE.PlaneGeometry(36, 26), MAT.asphalt);
+extAsphalt.rotation.x = -Math.PI / 2; extAsphalt.position.set(0, -0.02, -18.5); extAsphalt.receiveShadow = true;
+const extCurb = new THREE.Mesh(new THREE.BoxGeometry(28, 0.18, 0.36), MAT.zebra);
+extCurb.position.set(0, 0.08, -9.2);
+world0.add(extAsphalt, extCurb);
+addPalmTree(world0, -3.6, -10.5, 3.6);
+addPalmTree(world0, 3.4, -10.5, 3.9);
+[[-8.5, 3.8, -19.5, 5.0, 7.6], [-2.2, 4.2, -20.0, 5.2, 8.4], [4.2, 4.0, -19.5, 5.0, 8.0], [10.0, 3.8, -18.5, 4.8, 7.6]].forEach(([rx, ry, rz, rw, rh], idx) => {
+  const cols = [0xC9D6DE, 0xD9C8AE, 0xC8D3DC, 0xDFC1AF];
+  const b = new THREE.Mesh(new THREE.BoxGeometry(rw, rh, 4.0), new THREE.MeshStandardMaterial({ color: cols[idx], roughness: 0.88 }));
+  b.position.set(rx, ry, rz);
+  const awn = new THREE.Mesh(new THREE.BoxGeometry(rw + 0.1, 0.16, 1.1), idx % 2 ? MAT.liftBlue : MAT.toolRed);
+  awn.position.set(rx, 3.1, rz + 2.2); awn.rotation.x = 0.22;
+  world0.add(b, awn);
+});
+
+// Blue Hydraulic Motorcycle Service Lift
+const liftGroup = new THREE.Group();
+liftGroup.position.set(-0.25, 0, 0.40);
+world0.add(liftGroup);
+addContactShadow(world0, -0.25, 0.008, 0.40, 2.7, 1.35, 0.82);
+
+const liftBase = new THREE.Mesh(new RoundedBoxGeometry(2.35, 0.06, 0.95, 2, 0.02), MAT.aluDark);
+liftBase.position.y = 0.03;
+const liftDeck = new THREE.Mesh(new RoundedBoxGeometry(2.45, 0.09, 1.05, 3, 0.03), MAT.liftBlue);
+liftDeck.position.y = 0.24; liftDeck.castShadow = true; liftDeck.receiveShadow = true;
+const liftRamp = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.05, 0.98), MAT.aluDark);
+liftRamp.position.set(-1.45, 0.12, 0); liftRamp.rotation.z = 0.36;
+const liftPad = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.02, 0.84), MAT.rubber);
+liftPad.position.y = 0.29; liftPad.receiveShadow = true;
+liftGroup.add(liftBase, liftDeck, liftRamp, liftPad);
+[-0.75, 0.75].forEach(lx => {
+  const strut = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.22, 0.65), MAT.aluDark);
+  strut.position.set(lx, 0.13, 0); liftGroup.add(strut);
+});
+
+// Hero Scooter Mount on Lift
+const motorW0 = new THREE.Group();
+motorW0.position.set(0, 0.30, 0.02);
+motorW0.rotation.y = Math.PI * 0.5;
+liftGroup.add(motorW0);
+
+// Foreground Service Trolley with Engine Oil vs Gear Oil Bottles
+const cartW0 = new THREE.Group();
+cartW0.position.set(1.55, 0, 1.45);
+world0.add(cartW0);
+addContactShadow(world0, 1.55, 0.008, 1.45, 1.2, 0.85, 0.70);
+const cartTop = new THREE.Mesh(new RoundedBoxGeometry(0.95, 0.07, 0.62, 2, 0.02), MAT.toolRed);
+cartTop.position.y = 0.78; cartTop.castShadow = true; cartTop.receiveShadow = true;
+[[-0.40, -0.24], [0.40, -0.24], [-0.40, 0.24], [0.40, 0.24]].forEach(([cx, cz]) => {
+  const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.76, 10), MAT.aluDark);
+  leg.position.set(cx, 0.38, cz); cartW0.add(leg);
+});
+cartW0.add(cartTop);
+
+const texEngOil = makeOilBottleTex('OLI MESIN', '800 ML', '#16A34A', '#0F172A');
+const texGearOil = makeOilBottleTex('OLI GARDAN', '120 ML', '#EF5F18', '#0F172A');
+const botEngW0 = makeOilBottle(1.12, 0x1E293B, 0x16A34A, texEngOil);
+botEngW0.position.set(-0.22, 0.82, 0.04); botEngW0.rotation.y = -0.22;
+const botGearW0 = makeOilBottle(0.68, 0xCBD5E1, 0xEF5F18, texGearOil);
+botGearW0.position.set(0.20, 0.82, 0.08); botGearW0.rotation.y = -0.28;
+cartW0.add(botEngW0, botGearW0);
+
+// Acoustic Ngiung Wave Rings at Rear Axle of Lift Scooter
+const ngiungW0Rings = [];
+const ngiungMat0 = new THREE.MeshBasicMaterial({ color: 0xEF5F18, transparent: true, opacity: 0, side: THREE.DoubleSide });
+for (let i = 0; i < 3; i++) {
+  const r = new THREE.Mesh(new THREE.RingGeometry(0.18, 0.23, 36), ngiungMat0.clone());
+  r.position.set(-0.88, 0.58, 0.64);
+  world0.add(r); ngiungW0Rings.push(r);
+}
+
+const anchEngBot0 = new THREE.Object3D(); anchEngBot0.position.set(1.33, 1.32, 1.50); world0.add(anchEngBot0);
+const anchGearBot0 = new THREE.Object3D(); anchGearBot0.position.set(1.75, 1.15, 1.54); world0.add(anchGearBot0);
+const anchAxle0 = new THREE.Object3D(); anchAxle0.position.set(-0.86, 0.56, 0.56); world0.add(anchAxle0);
+
+/* ============================================================================
+   WORLD 1 (X = 32): TRANSPARENT X-RAY MOTOR MATIC (DUAL OIL ANATOMY)
+   ============================================================================ */
+const world1 = new THREE.Group();
+world1.position.set(32, 0, 0);
+scene.add(world1);
+buildBengkelShell(world1, { winLeft: false, openDoor: false });
+
+const liftW1 = new THREE.Mesh(new RoundedBoxGeometry(2.5, 0.16, 1.15, 3, 0.03), MAT.aluDark);
+liftW1.position.set(0, 0.08, 0); liftW1.receiveShadow = true;
+world1.add(liftW1);
+
+const motorW1 = new THREE.Group();
+motorW1.position.set(0, 0.16, 0);
+motorW1.rotation.y = Math.PI * 0.5;
+world1.add(motorW1);
+
+// Internal Solid Assemblies Inside X-Ray Scooter (Engine Oil Sump + CVT Belt + Rear Gardan)
+const xrayInternals = new THREE.Group();
+world1.add(xrayInternals);
+
+const midCrankCase = new THREE.Mesh(new RoundedBoxGeometry(0.42, 0.28, 0.34, 3, 0.04), MAT.aluCast);
+midCrankCase.position.set(-0.08, 0.48, 0.02);
+const engOilGlow = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.11, 0.12, 0.18, 24),
+  new THREE.MeshPhysicalMaterial({ color: 0x22C55E, emissive: 0x16A34A, emissiveIntensity: 0.65, roughness: 0.15, transparent: true, opacity: 0.92 })
+);
+engOilGlow.position.set(-0.08, 0.45, 0.14);
+xrayInternals.add(midCrankCase, engOilGlow);
+
+// CVT Variator + Clutch Pulley + Moving Belt
+const cvtFront = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.06, 24), MAT.chrome);
+cvtFront.rotation.x = Math.PI / 2; cvtFront.position.set(-0.10, 0.48, 0.24);
+const cvtRear = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.07, 24), MAT.steelMach);
+cvtRear.rotation.x = Math.PI / 2; cvtRear.position.set(-0.62, 0.45, 0.24);
+const cvtBeltCurve = new THREE.CatmullRomCurve3([
+  new THREE.Vector3(-0.10, 0.59, 0.24),
+  new THREE.Vector3(-0.62, 0.57, 0.24),
+  new THREE.Vector3(-0.74, 0.45, 0.24),
+  new THREE.Vector3(-0.62, 0.33, 0.24),
+  new THREE.Vector3(-0.10, 0.37, 0.24),
+  new THREE.Vector3(0.01, 0.48, 0.24)
+], true);
+const cvtBelt = new THREE.Mesh(new THREE.TubeGeometry(cvtBeltCurve, 36, 0.018, 8, true), MAT.rubber);
+xrayInternals.add(cvtFront, cvtRear, cvtBelt);
+
+// Rear Gearbox (Gardan) Assembly Highlighted Behind CVT
+const gardanHousing1 = new THREE.Mesh(new RoundedBoxGeometry(0.24, 0.24, 0.18, 3, 0.04), MAT.aluDark);
+gardanHousing1.position.set(-0.68, 0.44, 0.16);
+const gardanOilGlow = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.09, 0.09, 0.12, 24),
+  new THREE.MeshPhysicalMaterial({ color: 0xF59E0B, emissive: 0xEF5F18, emissiveIntensity: 0.85, roughness: 0.12 })
+);
+gardanOilGlow.rotation.x = Math.PI / 2; gardanOilGlow.position.set(-0.68, 0.44, 0.22);
+xrayInternals.add(gardanHousing1, gardanOilGlow);
+
+const anchXrayEng = new THREE.Object3D(); anchXrayEng.position.set(-0.08, 0.58, 0.22); world1.add(anchXrayEng);
+const anchXrayGar = new THREE.Object3D(); anchXrayGar.position.set(-0.68, 0.54, 0.26); world1.add(anchXrayGar);
+
+/* ============================================================================
+   WORLD 2 (X = 64): CAD 45-DEG CUTAWAY GEARBOX + BEARINGS + SHAVINGS TRAY
+   ============================================================================ */
+const world2 = new THREE.Group();
+world2.position.set(64, 0, 0);
+scene.add(world2);
+buildBengkelShell(world2, { winLeft: true, openDoor: false });
+
+// Mechanic Steel Workbench + Stainless Oil Drip Tray
+const wbTop = new THREE.Mesh(new RoundedBoxGeometry(4.4, 0.16, 2.2, 3, 0.04), new THREE.MeshStandardMaterial({ color: 0x4E3F33, roughness: 0.72 }));
+wbTop.position.set(0, 0.74, 0); wbTop.receiveShadow = true; wbTop.castShadow = true;
+const wbMat = new THREE.Mesh(new RoundedBoxGeometry(3.6, 0.04, 1.75, 2, 0.02), MAT.rubber);
+wbMat.position.set(0, 0.83, 0); wbMat.receiveShadow = true;
+[[-1.9, -0.8], [1.9, -0.8], [-1.9, 0.8], [1.9, 0.8]].forEach(([lx, lz]) => {
+  const leg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.72, 0.14), MAT.aluDark);
+  leg.position.set(lx, 0.36, lz); leg.castShadow = true; world2.add(leg);
+});
+world2.add(wbTop, wbMat);
+addContactShadow(world2, 0, 0.008, 0, 4.9, 2.8, 0.75);
+
+const dripTray = new THREE.Mesh(new RoundedBoxGeometry(2.1, 0.12, 1.35, 3, 0.02), MAT.steelMach);
+dripTray.position.set(0, 0.90, 0.12); dripTray.receiveShadow = true; dripTray.castShadow = true;
+const dripPoolMat = new THREE.MeshPhysicalMaterial({ color: 0x1A140D, roughness: 0.06, metalness: 0.15, clearcoat: 1.0 });
+const dripPool = new THREE.Mesh(new THREE.PlaneGeometry(1.92, 1.18), dripPoolMat);
+dripPool.rotation.x = -Math.PI / 2; dripPool.position.set(0, 0.965, 0.12);
+world2.add(dripTray, dripPool);
+
+// Twin Support Brackets holding Cutaway Gearbox above Drip Tray
+[-0.86, 0.86].forEach(bx => {
+  const post = new THREE.Mesh(new RoundedBoxGeometry(0.14, 0.92, 0.34, 2, 0.02), MAT.aluDark);
+  post.position.set(bx, 1.36, -0.25); post.castShadow = true;
+  world2.add(post);
+});
+
+const gbGroup = new THREE.Group();
+gbGroup.position.set(0, 2.15, 0);
+world2.add(gbGroup);
+
+// Cast-Aluminium Gearbox Housing Shell + CAD 45-deg Hatch Rim
+const gbBack = new THREE.Mesh(new RoundedBoxGeometry(1.92, 1.48, 0.44, 5, 0.08), MAT.aluCast);
+gbBack.position.z = -0.26; gbBack.castShadow = true; gbBack.receiveShadow = true;
+const gbBottom = new THREE.Mesh(new RoundedBoxGeometry(1.88, 0.18, 0.66, 3, 0.04), MAT.aluCast);
+gbBottom.position.set(0, -0.68, -0.05); gbBottom.castShadow = true;
+const gbTop = new THREE.Mesh(new RoundedBoxGeometry(1.88, 0.18, 0.66, 3, 0.04), MAT.aluCast);
+gbTop.position.set(0, 0.68, -0.05); gbTop.castShadow = true;
+const gbLeft = new THREE.Mesh(new RoundedBoxGeometry(0.18, 1.48, 0.66, 3, 0.04), MAT.aluCast);
+gbLeft.position.set(-0.86, 0, -0.05);
+const gbRight = new THREE.Mesh(new RoundedBoxGeometry(0.18, 1.48, 0.66, 3, 0.04), MAT.aluCast);
+gbRight.position.set(0.86, 0, -0.05);
+gbGroup.add(gbBack, gbBottom, gbTop, gbLeft, gbRight);
+
+// CAD 45-degree Section Hatch Borders around Front Cutaway Opening
+[
+  [0, 0.68, 0.285, 1.90, 0.16, 0.03],
+  [0, -0.68, 0.285, 1.90, 0.16, 0.03],
+  [-0.86, 0, 0.285, 0.16, 1.24, 0.03],
+  [0.86, 0, 0.285, 0.16, 1.24, 0.03]
+].forEach(([hx, hy, hz, hw, hh, hd]) => {
+  const hm = new THREE.Mesh(new THREE.BoxGeometry(hw, hh, hd), MAT.cadHatch);
+  hm.position.set(hx, hy, hz);
+  gbGroup.add(hm);
+});
+
+// 4 Interlocking Spur Gears + 3 Ball Bearings
+const gearMat1 = MAT.steelGear.clone();
+const gearMat2 = MAT.steelMach.clone();
+const gInput = makeGearMesh(0.24, 14, 0.14, 0.06, gearMat1);
+gInput.position.set(-0.48, 0.18, 0.06);
+const gCounterA = makeGearMesh(0.36, 21, 0.14, 0.07, gearMat2);
+gCounterA.position.set(0.12, 0.18, 0.06);
+const gCounterB = makeGearMesh(0.21, 12, 0.14, 0.07, gearMat1);
+gCounterB.position.set(0.12, 0.18, -0.10);
+const gFinal = makeGearMesh(0.42, 24, 0.14, 0.09, gearMat2);
+gFinal.position.set(0.46, -0.26, -0.10);
+
+const shaftInput = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.058, 0.48, 16), MAT.chrome);
+shaftInput.rotation.x = Math.PI / 2; shaftInput.position.set(-0.48, 0.18, -0.02);
+const shaftMid = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.50, 16), MAT.chrome);
+shaftMid.rotation.x = Math.PI / 2; shaftMid.position.set(0.12, 0.18, -0.04);
+const shaftWheel = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.088, 0.56, 16), MAT.chrome);
+shaftWheel.rotation.x = Math.PI / 2; shaftWheel.position.set(0.46, -0.26, -0.06);
+
+const bear1 = makeBallBearing(0.17, 0.065, 0.07); bear1.position.set(-0.48, 0.18, 0.18);
+const bear2 = makeBallBearing(0.18, 0.072, 0.07); bear2.position.set(0.12, 0.18, 0.18);
+const bear3 = makeBallBearing(0.21, 0.092, 0.08); bear3.position.set(0.46, -0.26, 0.18);
+gbGroup.add(gInput, gCounterA, gCounterB, gFinal, shaftInput, shaftMid, shaftWheel, bear1, bear2, bear3);
+
+// Loose Broken Gear Tooth Fragment that Jams Mesh on 53.1s+
+const brokenTooth = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.12, 0.15), MAT.safetyOrange);
+brokenTooth.position.set(-0.18, 0.42, 0.08);
+gbGroup.add(brokenTooth);
+
+// Dynamic Gear Oil Bath Inside Cutaway + Brass Drain Bolt + Drain Stream + 80 Glittering Metal Shavings!
+const gbOilMat = new THREE.MeshPhysicalMaterial({
+  color: 0xD97706, emissive: 0x78350F, emissiveIntensity: 0.18, roughness: 0.10, clearcoat: 1.0, transparent: true, opacity: 0.84
+});
+const gbOilPool = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.62, 0.46), gbOilMat);
+gbOilPool.position.set(0, -0.28, -0.02);
+gbGroup.add(gbOilPool);
+
+const drainBolt = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.14, 6), MAT.brass);
+drainBolt.position.set(0.0, -0.82, 0.05);
+gbGroup.add(drainBolt);
+
+const drainStreamMat = new THREE.MeshPhysicalMaterial({ color: 0x2B2118, roughness: 0.12, metalness: 0.25, transparent: true, opacity: 0.0 });
+const drainStream = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.048, 1.15, 16), drainStreamMat);
+drainStream.position.set(0.0, 1.48, 0.08);
+world2.add(drainStream);
+
+// Fresh Golden Oil Pour Stream from Top Filler
+const freshPourMat = new THREE.MeshPhysicalMaterial({ color: 0xF59E0B, emissive: 0xD97706, emissiveIntensity: 0.25, roughness: 0.08, transparent: true, opacity: 0.0 });
+const freshPour = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.036, 0.95, 14), freshPourMat);
+freshPour.position.set(-0.55, 2.75, 0.08);
+world2.add(freshPour);
+
+// 80 Glittering Chrome Metal Shavings in Drip Tray + Drain Stream
+const shavings = [];
+const shavMat = new THREE.MeshStandardMaterial({ color: 0xF8FAFC, metalness: 0.98, roughness: 0.06, emissive: 0x94A3B8, emissiveIntensity: 0.35 });
+for (let i = 0; i < 80; i++) {
+  const s = new THREE.Mesh(new THREE.OctahedronGeometry(0.015 + (i % 3) * 0.008, 0), shavMat);
+  const ang = i * 0.83, rad = 0.08 + ((i * 19) % 62) * 0.011;
+  s.userData = { tx: Math.cos(ang) * rad, tz: 0.12 + Math.sin(ang) * rad * 0.68, ph: i * 0.27, inStream: i < 16 };
+  s.position.set(s.userData.tx, 0.975, s.userData.tz);
+  world2.add(s); shavings.push(s);
+}
+
+// Dry-Friction Sparks Ring between Input & Counter Gear
+const sparkPts = [];
+const sparkMat2 = new THREE.MeshBasicMaterial({ color: 0xFBBF24, transparent: true, opacity: 0 });
+for (let i = 0; i < 12; i++) {
+  const sp = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.055, 0.018), sparkMat2);
+  sp.userData = { ang: (i / 12) * Math.PI * 2 };
+  gbGroup.add(sp); sparkPts.push(sp);
+}
+
+// Comparison Measuring Cups Beside Gearbox (120 ml)
+const cupSmall = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.13, 0.30, 20), MAT.glass);
+cupSmall.position.set(-1.22, 0.99, 0.38);
+const cupSmallLiq = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.12, 0.16, 20), new THREE.MeshStandardMaterial({ color: 0xF59E0B, roughness: 0.12 }));
+cupSmallLiq.position.set(-1.22, 0.92, 0.38);
+world2.add(cupSmall, cupSmallLiq);
+
+const anchGearMesh2 = new THREE.Object3D(); anchGearMesh2.position.set(0.12, 2.34, 0.28); world2.add(anchGearMesh2);
+const anchShavings2 = new THREE.Object3D(); anchShavings2.position.set(0.0, 1.00, 0.28); world2.add(anchShavings2);
+const anchCup2 = new THREE.Object3D(); anchCup2.position.set(-1.22, 1.18, 0.40); world2.add(anchCup2);
+
+/* ============================================================================
+   WORLD 3A (X = 96): SUNLIT ASPHALT HIGHWAY (COASTING DECELERATION "NGIUNG")
+   ============================================================================ */
+const world3a = new THREE.Group();
+world3a.position.set(96, 0, 0);
+scene.add(world3a);
+
+const road3a = new THREE.Mesh(new THREE.PlaneGeometry(42, 28), MAT.asphalt);
+road3a.rotation.x = -Math.PI / 2; road3a.receiveShadow = true;
+const curb3a = new THREE.Mesh(new THREE.BoxGeometry(42, 0.18, 0.42), MAT.zebra);
+curb3a.position.set(0, 0.09, -3.8); curb3a.receiveShadow = true;
+world3a.add(road3a, curb3a);
+
+// Scrolling Dashed Road Center Lines + Trees + Distant Ruko
+const roadDashes = [];
+for (let i = -4; i <= 5; i++) {
+  const d = new THREE.Mesh(new THREE.PlaneGeometry(1.75, 0.14), new THREE.MeshStandardMaterial({ color: 0xF8FAFC, roughness: 0.65 }));
+  d.rotation.x = -Math.PI / 2; d.position.set(i * 4.0, 0.005, 1.55);
+  world3a.add(d); roadDashes.push({ mesh: d, base: i * 4.0 });
+}
+const roadPropsScroll = [];
+for (let i = -2; i <= 3; i++) {
+  const pg = new THREE.Group();
+  pg.position.set(i * 7.5, 0, -5.2);
+  addPalmTree(pg, 0, 0, 3.8);
+  const b = new THREE.Mesh(new THREE.BoxGeometry(4.8, 6.2, 3.5), new THREE.MeshStandardMaterial({ color: i % 2 ? 0xD9C8AE : 0xC8D3DC, roughness: 0.85 }));
+  b.position.set(0, 3.1, -5.8);
+  pg.add(b);
+  world3a.add(pg); roadPropsScroll.push({ grp: pg, base: i * 7.5 });
+}
+
+const motorW3a = new THREE.Group();
+motorW3a.position.set(0, 0, 0);
+motorW3a.rotation.y = Math.PI * 0.5;
+world3a.add(motorW3a);
+addContactShadow(world3a, 0, 0.008, 0, 1.85, 0.85, 0.88);
+
+const ngiung3aRings = [];
+for (let i = 0; i < 3; i++) {
+  const r = new THREE.Mesh(new THREE.RingGeometry(0.18, 0.24, 36), new THREE.MeshBasicMaterial({ color: 0xF06449, transparent: true, opacity: 0, side: THREE.DoubleSide }));
+  r.position.set(-0.68, 0.34, 0.34);
+  world3a.add(r); ngiung3aRings.push(r);
+}
+const anchAxle3a = new THREE.Object3D(); anchAxle3a.position.set(-0.68, 0.42, 0.28); world3a.add(anchAxle3a);
+
+/* ============================================================================
+   WORLD 3B (X = 128): OVERCAST RAINY FLOOD + BREATHER HOSE + KOPI SUSU + STEAM
+   ============================================================================ */
+const world3b = new THREE.Group();
+world3b.position.set(128, 0, 0);
+scene.add(world3b);
+
+const wetRoad = new THREE.Mesh(new THREE.PlaneGeometry(42, 26), MAT.wetAsphalt);
+wetRoad.rotation.x = -Math.PI / 2; wetRoad.receiveShadow = true;
+const curb3b = new THREE.Mesh(new THREE.BoxGeometry(42, 0.18, 0.40), MAT.zebra);
+curb3b.position.set(0, 0.09, -4.4);
+world3b.add(wetRoad, curb3b);
+
+// Overcast Roadside Shophouse & Cuci Steam Canopy Backdrop (eliminates empty void!)
+[[-5.5, 3.2, -7.8, 5.2, 6.4], [0.2, 3.5, -8.2, 5.6, 7.0], [5.8, 3.2, -7.8, 5.2, 6.4]].forEach(([rx, ry, rz, rw, rh], idx) => {
+  const b = new THREE.Mesh(new THREE.BoxGeometry(rw, rh, 3.2), new THREE.MeshStandardMaterial({ color: idx === 1 ? 0x64748B : 0x526071, roughness: 0.85 }));
+  b.position.set(rx, ry, rz);
+  const awn = new THREE.Mesh(new THREE.BoxGeometry(rw + 0.15, 0.16, 1.4), idx === 2 ? MAT.liftBlue : MAT.aluDark);
+  awn.position.set(rx, 2.8, rz + 1.8); awn.rotation.x = 0.22;
+  world3b.add(b, awn);
+});
+addPalmTree(world3b, -3.2, -5.2, 3.6);
+addPalmTree(world3b, 4.8, -5.2, 3.8);
+
+// Cuci Steam Shelter Pillars & Overhead Blue Canopy on Right Zone (X = +2.8 relative)
+const steamCanopy = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.18, 3.8), MAT.liftBlue);
+steamCanopy.position.set(2.8, 3.35, -0.4); steamCanopy.castShadow = true;
+[[0.9, -2.0], [4.7, -2.0]].forEach(([px, pz]) => {
+  const col = new THREE.Mesh(new THREE.BoxGeometry(0.16, 3.35, 0.16), MAT.aluDark);
+  col.position.set(px, 1.675, pz); world3b.add(col);
+});
+world3b.add(steamCanopy);
+
+// Flood Water Plane Reaching CVT Height (y = 0.25m) on Left Flood Zone
+const floodMat = new THREE.MeshPhysicalMaterial({
+  color: 0x4A5B6B, roughness: 0.12, metalness: 0.18, clearcoat: 0.95, transparent: true, opacity: 0.78
+});
+const floodPlane = new THREE.Mesh(new THREE.PlaneGeometry(11.5, 16.0), floodMat);
+floodPlane.rotation.x = -Math.PI / 2; floodPlane.position.set(-4.6, 0.24, 1.0);
+world3b.add(floodPlane);
+
+// Left Zone Scooter in Flood Water (X = -2.2 relative => 125.8)
+const motorW3b = new THREE.Group();
+motorW3b.position.set(-2.2, 0, 0.25);
+motorW3b.rotation.y = Math.PI * 0.5;
+world3b.add(motorW3b);
+
+// Diagonal Rain Streaks Across World 3B
+const rainStreaks = [];
+const rainMat = new THREE.MeshBasicMaterial({ color: 0xCBD5E1, transparent: true, opacity: 0.44 });
+for (let i = 0; i < 65; i++) {
+  const rs = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.52, 4), rainMat);
+  rs.rotation.z = 0.14;
+  rs.userData = { rx: -7.5 + (i % 13) * 1.15, ry: 0.5 + (i % 5) * 1.2, rz: -2.2 + Math.floor(i / 13) * 1.25, sp: 6.5 + (i % 4) * 1.1 };
+  rs.position.set(rs.userData.rx, rs.userData.ry, rs.userData.rz);
+  world3b.add(rs); rainStreaks.push(rs);
+}
+
+// Center Zone (X = +0.2 relative => 128.2): Macro Cutaway Breather Hose + Kopi Susu Gearbox + Leaking Axle Seal
+const floodRig = new THREE.Group();
+floodRig.position.set(0.2, 0.78, 0);
+world3b.add(floodRig);
+const floodPed = new THREE.Mesh(new RoundedBoxGeometry(2.1, 0.78, 1.3, 3, 0.04), MAT.aluDark);
+floodPed.position.set(0.2, 0.39, 0); floodPed.receiveShadow = true;
+world3b.add(floodPed);
+
+const fgBox = new THREE.Mesh(new RoundedBoxGeometry(1.32, 1.06, 0.14, 4, 0.04), MAT.aluCast);
+fgBox.position.set(0, 0.58, -0.24); fgBox.castShadow = true;
+const fgWindow = new THREE.Mesh(new THREE.PlaneGeometry(1.04, 0.82), MAT.glass);
+fgWindow.position.set(0, 0.58, 0.18);
+// Hollow Cutaway Walls + Front CAD 45-deg Hatch Rim
+const fgHatchGroup = new THREE.Group();
+[
+  [0, 1.04, -0.03, 1.32, 0.14, 0.42, MAT.aluCast],
+  [0, 0.12, -0.03, 1.32, 0.14, 0.42, MAT.aluCast],
+  [-0.59, 0.58, -0.03, 0.14, 0.80, 0.42, MAT.aluCast],
+  [0.59, 0.58, -0.03, 0.14, 0.80, 0.42, MAT.aluCast],
+  [0, 1.04, 0.185, 1.32, 0.14, 0.02, MAT.cadHatch],
+  [0, 0.12, 0.185, 1.32, 0.14, 0.02, MAT.cadHatch],
+  [-0.59, 0.58, 0.185, 0.14, 0.80, 0.02, MAT.cadHatch],
+  [0.59, 0.58, 0.185, 0.14, 0.80, 0.02, MAT.cadHatch]
+].forEach(([hx, hy, hz, hw, hh, hd, mat]) => {
+  const hm = new THREE.Mesh(new THREE.BoxGeometry(hw, hh, hd), mat);
+  hm.position.set(hx, hy, hz);
+  fgHatchGroup.add(hm);
+});
+const kopiMat = new THREE.MeshPhysicalMaterial({ color: 0xD97706, emissive: 0x4A2E14, emissiveIntensity: 0.22, roughness: 0.38, clearcoat: 0.28, transparent: true, opacity: 0.82 });
+const fgOil = new THREE.Mesh(new RoundedBoxGeometry(1.02, 0.72, 0.24, 2, 0.03), kopiMat);
+fgOil.position.set(0, 0.44, -0.06);
+const fgGear = makeGearMesh(0.28, 16, 0.10, 0.06, MAT.steelGear);
+fgGear.position.set(0.14, 0.56, 0.08);
+floodRig.add(fgBox, fgHatchGroup, fgOil, fgGear);
+
+// Cracked Rubber Breather Hose on Top of Gearbox + Water Drops Entering
+const hoseLower = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+  new THREE.Vector3(-0.22, 1.10, -0.02),
+  new THREE.Vector3(-0.22, 1.38, -0.02)
+]), 12, 0.042, 10, false), MAT.rubber);
+const hoseUpper = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+  new THREE.Vector3(-0.18, 1.54, 0.04),
+  new THREE.Vector3(-0.34, 1.88, -0.08),
+  new THREE.Vector3(-0.62, 2.02, -0.18)
+]), 16, 0.042, 10, false), MAT.rubber);
+const crackRing = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.015, 8, 20), new THREE.MeshBasicMaterial({ color: 0xF06449 }));
+crackRing.position.set(-0.20, 1.46, 0.02);
+floodRig.add(hoseLower, hoseUpper, crackRing);
+
+const waterDrops = [];
+const dropMat = new THREE.MeshStandardMaterial({ color: 0x38BDF8, emissive: 0x0284C7, emissiveIntensity: 0.45, roughness: 0.1 });
+for (let i = 0; i < 8; i++) {
+  const wd = new THREE.Mesh(new THREE.SphereGeometry(0.030, 10, 10), dropMat);
+  wd.userData = { ph: i / 8 };
+  floodRig.add(wd); waterDrops.push(wd);
+}
+
+// Leaking Black Axle Rubber Seal + Brown Drip Droplets
+const axleSeal = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.036, 12, 28), MAT.rubber);
+axleSeal.position.set(0.46, 0.36, 0.20);
+const sealCrack = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.10, 0.05), new THREE.MeshBasicMaterial({ color: 0xF06449 }));
+sealCrack.position.set(0.46, 0.22, 0.21);
+floodRig.add(axleSeal, sealCrack);
+
+const leakDrops = [];
+const leakMat = new THREE.MeshStandardMaterial({ color: 0x8C6D4E, roughness: 0.2 });
+for (let i = 0; i < 4; i++) {
+  const ld = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 10), leakMat);
+  ld.userData = { ph: i / 4 };
+  floodRig.add(ld); leakDrops.push(ld);
+}
+
+// Right Zone (X = +2.8 relative => 130.8): Wet Cuci Steam Wash Bay (Rear Wheel + Pressure Washer Lance)
+const steamBay = new THREE.Group();
+steamBay.position.set(2.8, 0, 0.2);
+world3b.add(steamBay);
+
+const wheelRim = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.10, 14, 28), MAT.rubber);
+wheelRim.position.set(0.38, 0.46, 0);
+const wheelHub = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.20, 0.15, 24), MAT.aluCast);
+wheelHub.rotation.x = Math.PI / 2; wheelHub.position.set(0.38, 0.46, 0);
+const axleTarget = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.24, 16), MAT.chrome);
+axleTarget.rotation.x = Math.PI / 2; axleTarget.position.set(0.38, 0.46, 0.06);
+steamBay.add(wheelRim, wheelHub, axleTarget);
+
+const steamGunGroup = new THREE.Group();
+steamGunGroup.position.set(-0.22, 0.56, 0.28);
+const lance = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 0.72, 12), MAT.chrome);
+lance.rotation.z = Math.PI / 2; lance.position.x = -0.36;
+const nozzleTip = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.020, 0.07, 12), MAT.brass);
+nozzleTip.rotation.z = Math.PI / 2;
+const gunHandle = new THREE.Mesh(new RoundedBoxGeometry(0.16, 0.24, 0.08, 2, 0.02), MAT.liftBlue);
+gunHandle.position.set(-0.76, -0.06, 0);
+steamGunGroup.add(lance, nozzleTip, gunHandle);
+steamBay.add(steamGunGroup);
+
+const steamMist = [];
+const mistMat = new THREE.MeshBasicMaterial({ color: 0xE0F2FE, transparent: true, opacity: 0.48, depthWrite: false });
+for (let i = 0; i < 55; i++) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(0.008 + (i % 3) * 0.003, 10, 10), mistMat);
+  m.userData = { ph: i / 55, sy: ((i % 11) - 5) * 0.022, sz: ((i % 7) - 3) * 0.024 };
+  steamGunGroup.add(m); steamMist.push(m);
+}
+const coneGeo = new THREE.ConeGeometry(0.24, 1.0, 20, 1, true);
+coneGeo.translate(0, -0.5, 0);
+coneGeo.rotateZ(Math.PI / 2);
+const coneMat = new THREE.MeshBasicMaterial({ color: 0xE0F2FE, transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false });
+const steamCone = new THREE.Mesh(coneGeo, coneMat);
+steamCone.position.set(0.05, 0, 0);
+steamGunGroup.add(steamCone);
+
+const anchFloodScooter = new THREE.Object3D(); anchFloodScooter.position.set(-2.2, 0.55, 0.25); world3b.add(anchFloodScooter);
+const anchBreather = new THREE.Object3D(); anchBreather.position.set(0.0, 2.25, 0.05); world3b.add(anchBreather);
+const anchKopi = new THREE.Object3D(); anchKopi.position.set(0.66, 1.15, 0.25); world3b.add(anchKopi);
+const anchSteamTip = new THREE.Object3D(); anchSteamTip.position.set(3.15, 0.56, 0.28); world3b.add(anchSteamTip);
+
+/* ============================================================================
+   WORLD 4 (X = 160): UNIVERSAL PREVENTION + EMBOSSED CAPACITY + COST SHOWDOWN
+   ============================================================================ */
+const world4 = new THREE.Group();
+world4.position.set(160, 0, 0);
+scene.add(world4);
+buildBengkelShell(world4, { winLeft: false, openDoor: false });
+
+// Long Clean Exhibition Service Bench Across All 3 Stations
+const benchW4 = new THREE.Mesh(new RoundedBoxGeometry(11.6, 0.82, 2.1, 3, 0.04), MAT.aluDark);
+benchW4.position.set(0, 0.41, 0); benchW4.receiveShadow = true; benchW4.castShadow = true;
+const benchW4Top = new THREE.Mesh(new RoundedBoxGeometry(11.8, 0.10, 2.25, 3, 0.03), MAT.whitePanel);
+benchW4Top.position.set(0, 0.85, 0); benchW4Top.receiveShadow = true;
+world4.add(benchW4, benchW4Top);
+addContactShadow(world4, 0, 0.008, 0, 12.4, 2.8, 0.72);
+
+// Station A (X = -3.8): 3 Engine Oil Bottles -> 1 Gear Oil Bottle
+const stA = new THREE.Group();
+stA.position.set(-3.8, 0.90, 0.1);
+world4.add(stA);
+[-0.65, -0.22, 0.21].forEach(bx => {
+  const b = makeOilBottle(0.95, 0x1E293B, 0x16A34A, texEngOil);
+  b.position.set(bx, 0, 0); stA.add(b);
+});
+const stAGearBot = makeOilBottle(0.68, 0xCBD5E1, 0xEF5F18, texGearOil);
+stAGearBot.position.set(0.88, 0, 0.05);
+stA.add(stAGearBot);
+
+// Station B (X = 0.0): Macro Gearbox Casting with Embossed "120 ml" Plate + Funnel + Seal Overfill Test
+const stB = new THREE.Group();
+stB.position.set(0.0, 0.90, 0.05);
+world4.add(stB);
+
+function makeEmbossTex() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#9BA6B6'; ctx.fillRect(0, 0, 512, 256);
+  ctx.strokeStyle = '#64748B'; ctx.lineWidth = 8; ctx.strokeRect(10, 10, 492, 236);
+  ctx.fillStyle = '#0F172A'; ctx.font = '800 108px "JetBrains Mono",monospace';
+  ctx.fillText('120 ml', 52, 152);
+  ctx.fillStyle = '#334155'; ctx.font = '700 32px "JetBrains Mono",monospace';
+  ctx.fillText('KAPASITAS GARDAN (cm3)', 42, 212);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const castBodyB = new THREE.Mesh(new RoundedBoxGeometry(1.75, 1.15, 0.65, 4, 0.06), MAT.aluCast);
+castBodyB.position.set(0, 0.58, -0.10); castBodyB.castShadow = true;
+const embossPlaque = new THREE.Mesh(new THREE.PlaneGeometry(0.94, 0.47), new THREE.MeshStandardMaterial({ map: makeEmbossTex(), roughness: 0.36, metalness: 0.52 }));
+embossPlaque.position.set(-0.22, 0.62, 0.232);
+const fillerBolt = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.12, 18), MAT.brass);
+fillerBolt.rotation.x = Math.PI / 2; fillerBolt.position.set(0.48, 0.72, 0.24);
+const funnelCone = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.34, 20, 1, true), MAT.safetyOrange);
+funnelCone.rotation.x = Math.PI; funnelCone.position.set(0.48, 0.98, 0.38);
+const overfillSeal = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.04, 12, 28), MAT.rubber.clone());
+overfillSeal.position.set(0.48, 0.28, 0.24);
+stB.add(castBodyB, embossPlaque, fillerBolt, funnelCone, overfillSeal);
+
+// Station C (X = +3.8): Physical Cost Showdown (1 Bottle vs Full Gear + Bearing Overhaul Kit)
+const stC = new THREE.Group();
+stC.position.set(3.8, 0.90, 0.05);
+world4.add(stC);
+
+const leftPadC = new THREE.Mesh(new RoundedBoxGeometry(0.95, 0.08, 0.85, 2, 0.02), new THREE.MeshStandardMaterial({ color: 0x059669, roughness: 0.35 }));
+leftPadC.position.set(-0.78, 0.04, 0);
+const stCBottle = makeOilBottle(1.05, 0xE2E8F0, 0x34D399, texGearOil);
+stCBottle.position.set(-0.78, 0.08, 0.02);
+
+const rightTrayC = new THREE.Mesh(new RoundedBoxGeometry(1.55, 0.08, 1.05, 2, 0.02), MAT.steelMach);
+rightTrayC.position.set(0.62, 0.04, 0);
+const overhaulGears = [
+  makeGearMesh(0.24, 18, 0.08, 0.06, MAT.steelGear),
+  makeGearMesh(0.18, 14, 0.08, 0.05, MAT.steelMach),
+  makeGearMesh(0.22, 16, 0.08, 0.06, MAT.steelGear)
+];
+overhaulGears[0].rotation.x = Math.PI / 2; overhaulGears[0].position.set(0.32, 0.13, -0.18);
+overhaulGears[1].rotation.x = Math.PI / 2; overhaulGears[1].position.set(0.84, 0.13, -0.22);
+overhaulGears[2].rotation.x = Math.PI / 2; overhaulGears[2].position.set(0.56, 0.13, 0.20);
+const ob1 = makeBallBearing(0.12, 0.05, 0.05); ob1.rotation.x = Math.PI / 2; ob1.position.set(1.08, 0.11, 0.16);
+const ob2 = makeBallBearing(0.12, 0.05, 0.05); ob2.rotation.x = Math.PI / 2; ob2.position.set(0.16, 0.11, 0.24);
+stC.add(leftPadC, stCBottle, rightTrayC, ...overhaulGears, ob1, ob2);
+
+const anchBotA = new THREE.Object3D(); anchBotA.position.set(-2.92, 1.38, 0.15); world4.add(anchBotA);
+const anchEmbossB = new THREE.Object3D(); anchEmbossB.position.set(-0.22, 1.54, 0.30); world4.add(anchEmbossB);
+const anchSealB = new THREE.Object3D(); anchSealB.position.set(0.48, 1.18, 0.32); world4.add(anchSealB);
+const anchCheapC = new THREE.Object3D(); anchCheapC.position.set(3.02, 1.48, 0.10); world4.add(anchCheapC);
+const anchCostlyC = new THREE.Object3D(); anchCostlyC.position.set(4.42, 1.25, 0.12); world4.add(anchCostlyC);
+
+/* ============================================================================
+   LOAD HERO SCOOTER GLB ONCE & CLONE ACROSS WORLDS 0, 1 (X-RAY), 3A, 3B
+   ============================================================================ */
+let bikeReady = false;
+const glbLoader = new GLTFLoader();
+function prepScooterMaterials(root, mode = 'solid') {
+  root.traverse((ch) => {
+    if (!ch.isMesh || !ch.material) return;
+    ch.castShadow = mode !== 'xray';
+    ch.receiveShadow = true;
+    const orig = Array.isArray(ch.material) ? ch.material : [ch.material];
+    const cloned = orig.map((m) => {
+      const nm = m.clone();
+      const c = nm.color ? nm.color.clone() : new THREE.Color(0x999999);
+      const hsl = { h: 0, s: 0, l: 0 };
+      c.getHSL(hsl);
+
+      if (mode === 'xray') {
+        if (hsl.l < 0.22) {
+          nm.color.setHex(0x1D222B);
+          nm.transparent = true; nm.opacity = 0.42; nm.depthWrite = false;
+        } else {
+          nm.color.setHex(0xCBD5E1);
+          if (nm.map) nm.map = null;
+          nm.transparent = true; nm.opacity = 0.20; nm.depthWrite = false;
+        }
+        return nm;
+      }
+
+      if (hsl.l < 0.22) {
+        nm.color.setHex(0x1D222B);
+        if ('metalness' in nm) nm.metalness = 0.08;
+        if ('roughness' in nm) nm.roughness = 0.72;
+      } else if (hsl.s > 0.14 || nm.map) {
+        nm.color.setHex(mode === 'maroon' ? 0x7F1D1D : (mode === 'slate' ? 0x475569 : 0xDDE4EE));
+        if (nm.map) nm.map = null;
+        if ('metalness' in nm) nm.metalness = 0.34;
+        if ('roughness' in nm) nm.roughness = 0.16;
+      } else {
+        nm.color.setHex(0xAAB6C6);
+        if ('metalness' in nm) nm.metalness = 0.76;
+        if ('roughness' in nm) nm.roughness = 0.22;
+      }
+      if (nm.isMeshPhysicalMaterial) { nm.clearcoat = 0.96; nm.clearcoatRoughness = 0.08; }
+      nm.needsUpdate = true;
+      return nm;
+    });
+    ch.material = Array.isArray(ch.material) ? cloned : cloned[0];
+  });
+}
+
+window.__ep19Ready = new Promise((resolve) => {
+  glbLoader.load('./blender_pipeline/assets/motor_hero.glb', (gltf) => {
+    const base = gltf.scene;
+    const box = new THREE.Box3().setFromObject(base);
+    const size = new THREE.Vector3(), center = new THREE.Vector3();
+    box.getSize(size); box.getCenter(center);
+    const maxDim = Math.max(size.x, size.y, size.z) || 1;
+    const sc = 2.02 / maxDim;
+
+    const placeClone = (parent, mode) => {
+      const cl = base.clone(true);
+      cl.scale.setScalar(sc);
+      cl.position.set(-center.x * sc, -box.min.y * sc, -center.z * sc);
+      prepScooterMaterials(cl, mode);
+      parent.add(cl);
+      return cl;
+    };
+
+    placeClone(motorW0, 'pearl');
+    // Background 2nd scooter parked inside World 0
+    const parkW0 = new THREE.Group();
+    parkW0.position.set(-3.1, 0, -2.5); parkW0.rotation.y = 0.45;
+    placeClone(parkW0, 'maroon');
+    world0.add(parkW0);
+    addContactShadow(world0, -3.1, 0.008, -2.5, 1.8, 0.85, 0.78);
+
+    placeClone(motorW1, 'xray');
+    placeClone(motorW3a, 'pearl');
+    placeClone(motorW3b, 'slate');
+
+    bikeReady = true;
+    resolve(true);
+  }, undefined, () => resolve(false));
+});
+
+/* ============================================================================
+   2. MASTER STATE, ACTS, AND EXACT 38-SEGMENT VO SUBTITLE SYNC
+   ============================================================================ */
+const S = {
+  camX: 3.10, camY: 2.35, camZ: 5.45,
+  lookX: -0.15, lookY: 1.05, lookZ: 0.40,
+  fov: 35, camRoll: 0.0,
+  worldMood: 0, // 0=WorkshopDay, 1=OvercastRain, 2=RoadDay
+  ngiungAmp0: 0.0, ngiungAmp3a: 0.0,
+  cvtRpm: 4.0,
+  gearRpm: 6.5, oilLevel: 1.0, wearLevel: 0.0, drainStream: 0.0, boltDrop: 0.0,
+  freshPour: 0.0, gearBroken: 0.0, heatGlow: 0.0,
+  breatherFlow: 0.0, kopiT: 0.0, sealLeak: 0.0,
+  steamDist: 0.0, steamSafe: 0.0, steamOn: 0.0,
+  overfillT: 0.0,
+  schedActive: -1, costActive: -1, barCheap: 0, barCostly: 0
+};
+
+const ACTS = [
+  { t: 0.0,   num: '01', name: 'KEBIASAAN BENGKEL',     col: '#F5A623' },
+  { t: 14.55, num: '02', name: 'DUA OLI MATIC',         col: '#5EA8FF' },
+  { t: 22.45, num: '03', name: 'BEDAH KOTAK GARDAN',    col: '#F5A623' },
+  { t: 42.30, num: '04', name: 'EFEK BUNYI NGIUNG',     col: '#F06449' },
+  { t: 56.85, num: '05', name: 'BANJIR & CUCI STEAM',   col: '#5EA8FF' },
+  { t: 74.55, num: '06', name: 'PATOKAN UNIVERSAL',     col: '#34D399' },
+  { t: 104.5, num: '07', name: 'KONTRAS BIAYA SERVIS',  col: '#F5A623' }
+];
+
+function wordColorClass(word) {
+  const w = word.toLowerCase().replace(/[^a-z0-9-]/g, '');
+  if (/^(halus|enteng|aman|pas|rutin|15|25)$/.test(w)) return 'c-ok';
+  if (/^(gardan|cvt|mililiter|100|150|8000|banjir|steam)$/.test(w)) return 'c-cold';
+  if (/^(ngiung|kering|terkikis|longgar|serbuk|patah|macet|kopi|susu|bocor|hancur|250|600)$/.test(w)) return 'c-hot';
+  return '';
+}
+
+const SUB_SEGMENTS = [
+  { s: 0.00,  e: 1.82,  words: ['Kalau', 'ke', 'bengkel', 'kamu', 'cuma', 'bilang,'] },
+  { s: 2.05,  e: 3.02,  words: ['"Bang,', 'ganti', 'oli."'] },
+  { s: 3.43,  e: 6.06,  words: ['Siap-siap', 'roda', 'belakang', 'maticmu', 'bunyi', 'ngiung.'] },
+  { s: 6.45,  e: 9.07,  words: ['Soalnya,', 'yang', 'diganti', 'biasanya', 'cuma', 'oli', 'mesin,'] },
+  { s: 9.30,  e: 12.10, words: ['sementara', 'oli', 'gardan', 'yang', 'harganya', '20', 'ribuan'] },
+  { s: 12.28, e: 14.27, words: ['dibiarkan', 'kering', 'sampai', 'bertahun-tahun.'] },
+
+  { s: 14.70, e: 17.81, words: ['Banyak', 'yang', 'nggak', 'tahu,', 'motor', 'matic', 'punya', 'dua', 'oli', 'terpisah.'] },
+  { s: 18.14, e: 19.14, words: ['Oli', 'mesin', 'di', 'tengah,'] },
+  { s: 19.30, e: 22.24, words: ['dan', 'oli', 'gardan', 'di', 'belakang', 'CVT,', 'dekat', 'ban', 'belakang.'] },
+
+  { s: 22.63, e: 26.10, words: ['Di', 'dalam', 'gardan', 'ada', 'gerigi', 'besi', 'dan', 'bantalan', 'laher', 'pemutar', 'ban.'] },
+  { s: 26.47, e: 27.39, words: ['Isi', 'olinya', 'sedikit,'] },
+  { s: 27.63, e: 30.19, words: ['cuma', '100', 'sampai', '150', 'mililiter.'] },
+  { s: 30.50, e: 31.58, words: ['Kalau', 'lupa', 'diganti,'] },
+  { s: 31.79, e: 36.02, words: ['oli', 'menyusut', 'sampai', 'gerigi', 'bergesekan', 'kering', 'dan', 'ujungnya', 'terkikis', 'longgar.'] },
+  { s: 36.40, e: 38.32, words: ['Di', 'bengkel,', 'pas', 'olinya', 'dibuang,'] },
+  { s: 38.48, e: 42.11, words: ['sering', 'kelihatan', 'penuh', 'serbuk', 'besi', 'mengkilap', 'dari', 'rontokan', 'gerigi', 'tadi.'] },
+
+  { s: 42.44, e: 46.68, words: ['Pas', 'lepas', 'gas,', 'gerigi', 'longgar', 'ini', 'saling', 'berbenturan', 'dan', 'keluar', 'suara', 'ngiung,'] },
+  { s: 46.83, e: 47.79, words: ['mirip', 'mobil', 'mundur.'] },
+
+  { s: 48.10, e: 49.95, words: ['Karena', 'besinya', 'terlanjur', 'terkikis,'] },
+  { s: 50.11, e: 52.93, words: ['dituang', 'oli', 'baru', 'pun', 'bunyinya', 'nggak', 'bakal', 'hilang.'] },
+  { s: 53.25, e: 56.65, words: ['Kalau', 'sampai', 'patah,', 'ban', 'belakang', 'bisa', 'mendadak', 'macet', 'di', 'jalan.'] },
+
+  { s: 57.01, e: 60.44, words: ['Kerusakan', 'ini', 'juga', 'sering', 'dialami', 'motor', 'yang', 'pemakaiannya', 'belum', 'lama.'] },
+  { s: 60.72, e: 63.83, words: ['Di', 'atas', 'gardan', 'ada', 'selang', 'kecil', 'tempat', 'keluar', 'masuk', 'udara.'] },
+  { s: 64.09, e: 65.84, words: ['Kalau', 'selang', 'ini', 'retak', 'atau', 'lepas,'] },
+  { s: 66.02, e: 68.40, words: ['air', 'banjir', 'dan', 'cuci', 'steam', 'gampang', 'masuk.'] },
+  { s: 68.73, e: 70.76, words: ['Oli', 'langsung', 'keruh', 'kayak', 'kopi', 'susu,'] },
+  { s: 70.92, e: 74.26, words: ['karet', 'seal', 'penahan', 'oli', 'bocor,', 'dan', 'geriginya', 'cepat', 'hancur.'] },
+
+  { s: 74.71, e: 77.66, words: ['Cara', 'mencegahnya', 'berlaku', 'untuk', 'semua', 'motor', 'matic.'] },
+  { s: 77.86, e: 83.00, words: ['Ganti', 'oli', 'gardan', 'tiap', 'dua', 'sampai', 'tiga', 'kali', 'oli', 'mesin,', 'maksimal', '8.000', 'kilometer.'] },
+  { s: 83.31, e: 85.72, words: ['Soal', 'takaran,', 'nggak', 'perlu', 'hafal', 'tipe', 'motor.'] },
+  { s: 85.94, e: 89.55, words: ['Cek', 'saja', 'angka', 'ukuran', 'yang', 'dicetak', 'pabrik', 'di', 'dekat', 'lubang', 'isi', 'olinya.'] },
+  { s: 89.81, e: 91.40, words: ['Isi', 'pas', 'sesuai', 'angka', 'itu.'] },
+  { s: 91.59, e: 95.58, words: ['Jangan', 'kepenuhan,', 'biar', 'karet', 'seal', 'nggak', 'bocor', 'dan', 'tarikan', 'tetap', 'enteng.'] },
+  { s: 95.88, e: 100.46, words: ['Habis', 'terobos', 'banjir', 'setinggi', 'CVT,', 'langsung', 'cek', 'oli', 'gardan', 'tanpa', 'tunggu', 'jadwal.'] },
+  { s: 100.70, e: 104.03, words: ['Saat', 'cuci', 'steam,', 'jauhkan', 'semprotan', 'dari', 'as', 'roda', 'belakang.'] },
+
+  { s: 104.92, e: 108.63, words: ['Harga', 'sebotol', 'oli', 'gardan', 'cuma', '15', 'sampai', '25', 'ribuan.'] },
+  { s: 108.90, e: 116.41, words: ['Sekali', 'laher', 'dan', 'satu', 'set', 'geriginya', 'aus,', 'biaya', 'ganti', 'suku', 'cadang', 'aslinya', 'tembus', '250', 'sampai', '600', 'ribuan.'] },
+  { s: 116.78, e: 120.97, words: ['Motormu', 'sekarang', 'masih', 'halus,', 'atau', 'sudah', 'mulai', 'bunyi', 'ngiung', 'pas', 'lepas', 'gas?'] },
+  { s: 121.26, e: 122.02, words: ['Tulis', 'di', 'komen.'] }
+];
+
+const KARAOKE_WINDOWS = [];
+SUB_SEGMENTS.forEach((seg) => {
+  const CHUNK_SIZE = 7;
+  const totalChars = seg.words.reduce((acc, w) => acc + w.length + 1, 0);
+  const segDur = seg.e - seg.s;
+  let curT = seg.s;
+  const timedWords = seg.words.map((w) => {
+    const wd = segDur * ((w.length + 1) / totalChars);
+    const item = { text: w, ws: curT, we: curT + wd, cc: wordColorClass(w) };
+    curT += wd;
+    return item;
+  });
+  for (let i = 0; i < timedWords.length; i += CHUNK_SIZE) {
+    const slice = timedWords.slice(i, i + CHUNK_SIZE);
+    KARAOKE_WINDOWS.push({ s: slice[0].ws, e: slice[slice.length - 1].we, words: slice });
+  }
+});
+
+/* ============================================================================
+   3. MASTER GSAP CHOREOGRAPHY (23 DYNAMIC SHOTS ACROSS 6 WORLDS, 0 STATIC HOLDS)
+   ============================================================================ */
+const tl = gsap.timeline({ paused: true });
+const actBar = $('#act-bar'), ht = $('#hero-title'), ct = $('#close-title'), mc = $('#metric-card');
+const scPanel = $('#schedule-panel'), cpPanel = $('#cost-panel'), ask = $('#ask-card');
+
+// --- WORLD 0 (0.00 - 14.55s): SUNLIT INDONESIAN BENGKEL HOOK ---
+tl.set(S, { camX: 3.10, camY: 2.35, camZ: 5.45, lookX: -0.15, lookY: 1.05, lookZ: 0.40, fov: 35, worldMood: 0 }, 0);
+tl.set([ct, mc, scPanel, cpPanel, ask], { autoAlpha: 0, y: 20 }, 0);
+tl.fromTo(actBar, { autoAlpha: 0, y: -10 }, { autoAlpha: 1, y: 0, duration: 0.35 }, 0.05);
+tl.fromTo(ht, { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power3.out' }, 0.05);
+
+// Shot 1 (0.00-3.35s): Establishing Bengkel Crane-In toward Lift & Oil Cart
+tl.to(S, { camX: 0.65, camY: 1.75, camZ: 4.85, lookX: -0.25, lookY: 0.92, lookZ: 0.40, duration: 3.35, ease: 'power1.inOut' }, 0);
+// Shot 2 (3.35-6.35s): Sweep Low-Left to Rear Axle emitting NGIUNG rings
+tl.to(ht, { autoAlpha: 0, y: -14, duration: 0.38 }, 5.65);
+tl.to(S, { ngiungAmp0: 1.0, duration: 0.35 }, 3.45);
+tl.to(S, { camX: -2.05, camY: 1.12, camZ: 3.65, lookX: -0.78, lookY: 0.68, lookZ: 0.42, duration: 3.00, ease: 'power2.inOut' }, 3.35);
+tl.to(S, { ngiungAmp0: 0.0, duration: 0.35 }, 6.05);
+// Shot 3 (6.35-10.20s): Crisp Cut to Service Cart Framing Both Bottles Dead-Center
+tl.set(S, { camX: 1.25, camY: 1.56, camZ: 3.35, lookX: 1.55, lookY: 1.08, lookZ: 1.45 }, 6.35);
+tl.to(S, { camX: 1.92, camY: 1.48, camZ: 3.35, lookX: 1.55, lookY: 1.06, lookZ: 1.45, duration: 3.85, ease: 'sine.inOut' }, 6.35);
+// Shot 4 (10.20-14.55s): Cut Back to Scooter Rear CVT -> Speed-Dive Transition into X-Ray World 1
+tl.set(S, { camX: 0.55, camY: 1.25, camZ: 3.15, lookX: -0.68, lookY: 0.60, lookZ: 0.45 }, 10.20);
+tl.to(S, { camX: 0.25, camY: 1.12, camZ: 2.75, lookX: -0.68, lookY: 0.60, lookZ: 0.45, duration: 3.70, ease: 'power1.inOut' }, 10.20);
+tl.to(S, { camX: -0.45, camY: 0.72, camZ: 1.65, fov: 44, camRoll: 0.05, duration: 0.65, ease: 'power3.in' }, 13.90);
+
+// --- WORLD 1 (14.55 - 22.45s): X-RAY DUAL OIL ANATOMY ---
+tl.set(S, { camX: 30.2, camY: 1.55, camZ: 3.45, lookX: 31.7, lookY: 0.56, lookZ: 0.15, fov: 44, camRoll: -0.04, cvtRpm: 5.5 }, 14.55);
+tl.fromTo(mc, { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.40, ease: 'power3.out' }, 14.65);
+// Shot 5 (14.55-18.30s): Decelerate into Full Transparent Side View
+tl.to(S, { camX: 31.65, camY: 1.05, camZ: 3.15, lookX: 31.68, lookY: 0.52, fov: 34, camRoll: 0.0, duration: 3.75, ease: 'power3.out' }, 14.55);
+// Shot 6 (18.30-22.45s): Tracking Pan from Mid Engine Oil -> Rear Gardan -> Dive into Gearbox Cutaway
+tl.to(S, { camX: 31.25, camY: 0.85, camZ: 2.35, lookX: 31.32, lookY: 0.48, duration: 3.55, ease: 'sine.inOut' }, 18.30);
+tl.to(S, { camX: 31.32, camY: 0.54, camZ: 1.15, fov: 44, camRoll: -0.05, duration: 0.60, ease: 'power3.in' }, 21.85);
+
+// --- WORLD 2 (22.45 - 42.30s): CAD 45-DEG GEARBOX, WEAR & SHAVINGS DRAIN ---
+tl.set(S, {
+  camX: 61.5, camY: 3.35, camZ: 4.15, lookX: 64.0, lookY: 2.05, lookZ: 0.0, fov: 44, camRoll: 0.04,
+  gearRpm: 6.5, oilLevel: 1.0, wearLevel: 0.0, drainStream: 0.0, boltDrop: 0.0, freshPour: 0.0, gearBroken: 0.0, heatGlow: 0.0
+}, 22.45);
+// Shot 7 (22.45-26.50s): High 3/4 Orbit around CAD 45° Gearbox & Bearings
+tl.to(S, { camX: 63.2, camY: 2.75, camZ: 4.55, lookX: 64.0, lookY: 2.08, fov: 33, camRoll: 0.0, duration: 4.05, ease: 'power3.out' }, 22.45);
+// Shot 8 (26.50-30.50s): Pan Left to 120ml Measuring Cup vs Gearbox Interior
+tl.to(S, { camX: 62.7, camY: 2.18, camZ: 5.05, lookX: 63.48, lookY: 1.68, duration: 4.00, ease: 'sine.inOut' }, 26.50);
+// Shot 9 (30.50-36.25s): Oil Level Drains, Dry Friction Glows Orange, Teeth Wear & Wobble
+tl.to(S, { oilLevel: 0.14, wearLevel: 1.0, heatGlow: 1.0, duration: 4.20, ease: 'power2.inOut' }, 30.80);
+tl.to(S, { camX: 64.85, camY: 2.38, camZ: 3.65, lookX: 64.05, lookY: 2.12, duration: 5.75, ease: 'sine.inOut' }, 30.50);
+// Shot 10 (36.25-42.30s): Drop Camera Low to Drip Tray as Drain Bolt Opens & Glittering Metal Shavings Pour
+tl.to(S, { boltDrop: 1.0, drainStream: 1.0, heatGlow: 0.2, duration: 1.40, ease: 'power2.out' }, 36.25);
+tl.to(S, { camX: 64.65, camY: 1.72, camZ: 2.85, lookX: 64.0, lookY: 1.06, lookZ: 0.12, duration: 3.40, ease: 'power2.inOut' }, 36.25);
+tl.to(S, { camX: 63.35, camY: 1.62, camZ: 2.45, lookX: 64.0, lookY: 1.00, lookZ: 0.14, duration: 2.65, ease: 'sine.inOut' }, 39.65);
+
+// --- WORLD 3A (42.30 - 48.00s): ASPHALT ROAD COASTING DECELERATION "NGIUNG" ---
+tl.set(S, { camX: 94.5, camY: 1.18, camZ: 3.75, lookX: 96.05, lookY: 0.65, lookZ: 0.0, fov: 35, camRoll: 0.0, worldMood: 2, ngiungAmp3a: 1.0, drainStream: 0.0 }, 42.30);
+// Shot 11 (42.30-48.00s): Dynamic Low-Angle Chase Tracking Scooter Rear Axle on Moving Road
+tl.to(S, { camX: 95.9, camY: 0.98, camZ: 3.45, lookX: 96.05, lookY: 0.60, duration: 3.20, ease: 'sine.inOut' }, 42.30);
+tl.to(S, { camX: 97.3, camY: 1.38, camZ: 3.70, lookX: 96.05, lookY: 0.65, duration: 2.50, ease: 'power1.inOut' }, 45.50);
+
+// --- WORLD 2 RETURN (48.00 - 56.85s): FRESH OIL FAILS ON WORN TEETH + TOOTH SNAP LOCK ---
+tl.set(S, {
+  camX: 63.1, camY: 2.55, camZ: 3.95, lookX: 64.0, lookY: 2.15, lookZ: 0.0, fov: 34, worldMood: 0,
+  ngiungAmp3a: 0.0, oilLevel: 0.85, wearLevel: 1.0, boltDrop: 0.0, drainStream: 0.0, freshPour: 1.0, gearBroken: 0.0, gearRpm: 7.5
+}, 48.00);
+// Shot 12 (48.00-53.15s): Fresh Oil Pours In, Yet Worn Teeth Still Chatter
+tl.to(S, { camX: 64.8, camY: 2.25, camZ: 3.55, lookX: 64.0, lookY: 2.12, duration: 5.15, ease: 'sine.inOut' }, 48.00);
+// Shot 13 (53.15-56.85s): Gear Tooth Breaks & Wedges Mesh -> Instant Jam & Push-In
+tl.to(S, { freshPour: 0.0, gearBroken: 1.0, gearRpm: 0.0, duration: 0.35, ease: 'power4.in' }, 53.25);
+tl.to(S, { camX: 63.75, camY: 2.30, camZ: 2.75, lookX: 63.95, lookY: 2.18, fov: 31, duration: 3.70, ease: 'power2.out' }, 53.15);
+
+// --- WORLD 3B (56.85 - 74.55s): OVERCAST RAINY FLOOD + BREATHER HOSE + KOPI SUSU + STEAM ---
+tl.set(S, {
+  camX: 124.2, camY: 1.25, camZ: 3.85, lookX: 125.7, lookY: 0.56, lookZ: 0.25, fov: 35, worldMood: 1,
+  breatherFlow: 1.0, kopiT: 0.0, sealLeak: 0.0, steamDist: 0.0, steamOn: 1.0, steamSafe: 0.0
+}, 56.85);
+// Shot 14 (56.85-60.80s): Rainy Flood Scooter Standing in CVT-Height Water (X=125.8)
+tl.to(S, { camX: 126.9, camY: 1.05, camZ: 3.55, lookX: 125.8, lookY: 0.52, duration: 3.95, ease: 'sine.inOut' }, 56.85);
+// Shot 15 (60.80-66.15s): Crisp Cut & Orbit Around Breather Hose Crack + Blue Water Entering (X=128.2)
+tl.set(S, { camX: 127.0, camY: 2.38, camZ: 3.45, lookX: 128.15, lookY: 1.98, lookZ: 0.0 }, 60.80);
+tl.to(S, { camX: 129.0, camY: 2.15, camZ: 3.35, lookX: 128.15, lookY: 1.88, duration: 5.35, ease: 'sine.inOut' }, 60.80);
+// Shot 16 (66.15-68.60s): Crisp Cut to Close Steam Nozzle Blasting Axle (X=130.8)
+tl.set(S, { camX: 129.5, camY: 1.02, camZ: 2.85, lookX: 130.85, lookY: 0.52, lookZ: 0.2 }, 66.15);
+tl.to(S, { camX: 131.6, camY: 0.88, camZ: 2.75, lookX: 130.85, lookY: 0.50, duration: 2.45, ease: 'sine.inOut' }, 66.15);
+// Shot 17 (68.60-74.55s): Crisp Cut to Center Gearbox Turning "Kopi Susu" + Axle Seal Leaking (X=128.2)
+tl.set(S, { camX: 127.4, camY: 1.65, camZ: 3.95, lookX: 128.22, lookY: 1.32, lookZ: 0.05 }, 68.60);
+tl.to(S, { kopiT: 1.0, sealLeak: 1.0, duration: 3.20, ease: 'power1.inOut' }, 68.70);
+tl.to(S, { camX: 129.1, camY: 1.52, camZ: 3.75, lookX: 128.22, lookY: 1.28, duration: 5.95, ease: 'sine.inOut' }, 68.60);
+
+// --- WORLD 4 (74.55 - 95.75s): UNIVERSAL PREVENTION & FACTORY CAPACITY EMBOSS ---
+tl.set(S, {
+  camX: 155.3, camY: 2.08, camZ: 4.85, lookX: 156.25, lookY: 1.12, lookZ: 0.1, fov: 35, worldMood: 0,
+  steamOn: 0.0, schedActive: 0, overfillT: 0.0
+}, 74.55);
+tl.to(mc, { autoAlpha: 0, y: -12, duration: 0.30 }, 74.45);
+tl.fromTo(scPanel, { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.42, ease: 'power3.out' }, 74.75);
+// Shot 18 (74.55-83.15s): Orbit Station A (3 Engine Oil Bottles -> 1 Gear Oil Bottle)
+tl.to(S, { camX: 157.2, camY: 1.88, camZ: 4.85, lookX: 156.25, lookY: 1.12, duration: 8.60, ease: 'sine.inOut' }, 74.55);
+// Shot 19 (83.15-91.45s): Glide to Station B Embossed "120 ml" Plaque & Exact Funnel Pour (wider framing!)
+tl.to(S, { schedActive: 1 }, 83.20);
+tl.to(S, { camX: 159.4, camY: 1.95, camZ: 3.95, lookX: 160.05, lookY: 1.38, duration: 4.20, ease: 'power2.inOut' }, 83.15);
+tl.to(S, { camX: 160.45, camY: 1.82, camZ: 3.65, lookX: 160.05, lookY: 1.40, duration: 4.10, ease: 'sine.inOut' }, 87.35);
+// Shot 20 (91.45-95.75s): Overfill Stress on Rubber Seal (keep 120 ml unclipped)
+tl.to(S, { overfillT: 1.0, duration: 2.20, ease: 'power2.inOut' }, 91.75);
+tl.to(S, { camX: 160.95, camY: 1.82, camZ: 4.55, lookX: 160.15, lookY: 1.32, duration: 4.30, ease: 'sine.inOut' }, 91.45);
+
+// --- WORLD 3B REVISIT (95.75 - 104.50s): POST-FLOOD CHECK & SAFE STEAM DISTANCE ---
+tl.set(S, {
+  camX: 124.5, camY: 1.32, camZ: 3.85, lookX: 125.8, lookY: 0.56, lookZ: 0.25, worldMood: 1,
+  schedActive: 2, overfillT: 0.0, breatherFlow: 0.3, kopiT: 0.85, sealLeak: 0.2, steamOn: 1.0, steamDist: 0.0, steamSafe: 0.0
+}, 95.75);
+// Shot 21A (95.75-98.40s): Flooded Scooter -> Shot 21B (98.40-100.55s): Gearbox Oil Check
+tl.to(S, { camX: 126.5, camY: 1.15, camZ: 3.65, lookX: 125.8, lookY: 0.54, duration: 2.65, ease: 'sine.inOut' }, 95.75);
+tl.set(S, { camX: 127.6, camY: 1.60, camZ: 3.35, lookX: 128.25, lookY: 1.22, lookZ: 0.05 }, 98.40);
+tl.to(S, { camX: 128.7, camY: 1.50, camZ: 3.25, lookX: 128.25, lookY: 1.20, duration: 2.15, ease: 'sine.inOut' }, 98.40);
+// Shot 22 (100.55-104.50s): Crisp Cut to Steam Bay -> Nozzle Pulls Back to Safe Distance (X=130.8)
+tl.set(S, { camX: 129.4, camY: 1.15, camZ: 3.45, lookX: 130.65, lookY: 0.56, lookZ: 0.20 }, 100.55);
+tl.to(S, { steamDist: 1.0, steamSafe: 1.0, duration: 1.40, ease: 'power2.out' }, 100.70);
+tl.to(S, { camX: 131.6, camY: 1.12, camZ: 3.35, lookX: 130.65, lookY: 0.56, duration: 3.95, ease: 'sine.inOut' }, 100.55);
+tl.to(scPanel, { autoAlpha: 0, y: -14, duration: 0.32 }, 104.25);
+
+// --- WORLD 4 STATION C (104.50 - 116.65s): COST SHOWDOWN (Rp15-25rb vs Rp250-600rb) ---
+tl.set(S, {
+  camX: 163.0, camY: 2.12, camZ: 5.35, lookX: 163.76, lookY: 1.04, lookZ: 0.05, worldMood: 0,
+  steamOn: 0.0, costActive: 0, barCheap: 0, barCostly: 0
+}, 104.50);
+tl.fromTo(cpPanel, { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.42, ease: 'power3.out' }, 104.70);
+tl.to(S, { barCheap: 14, duration: 0.75, ease: 'power2.out' }, 105.20);
+// Shot 23A (104.50-108.90s): Low-Left Orbit Framing Bottle & Overhaul Parts
+tl.to(S, { camX: 163.45, camY: 1.98, camZ: 5.25, lookX: 163.76, lookY: 1.04, duration: 4.40, ease: 'sine.inOut' }, 104.50);
+// Shot 23B (108.90-116.65s): Sweep Right Across Full Gear + Bearing Overhaul Kit (both sides clearly inside!)
+tl.to(S, { costActive: 1, barCostly: 100, duration: 0.85, ease: 'power2.out' }, 109.10);
+tl.to(S, { camX: 164.45, camY: 2.08, camZ: 5.35, lookX: 163.76, lookY: 1.04, duration: 7.75, ease: 'sine.inOut' }, 108.90);
+tl.to(cpPanel, { autoAlpha: 0, y: -14, duration: 0.35 }, 116.30);
+
+// --- CLOSING WORLD 0 (116.65 - 124.00s): GOLDEN WORKSHOP ORBIT + ASK + SIGN-OFF ---
+tl.set(S, { camX: -2.45, camY: 1.45, camZ: 4.65, lookX: -0.25, lookY: 0.82, lookZ: 0.40, worldMood: 0, ngiungAmp0: 0.65 }, 116.65);
+tl.fromTo(ask, { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.42, ease: 'power3.out' }, 116.80);
+tl.to(S, { camX: 1.25, camY: 1.92, camZ: 5.15, lookX: 0.05, lookY: 0.92, ngiungAmp0: 0.0, duration: 4.40, ease: 'sine.inOut' }, 116.65);
+tl.to(ask, { autoAlpha: 0, y: -14, duration: 0.35 }, 121.05);
+tl.fromTo(ct, { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power3.out' }, 121.25);
+tl.to(S, { camX: 2.35, camY: 2.35, camZ: 5.85, lookX: 0.15, lookY: 1.05, duration: 2.95, ease: 'power1.out' }, 121.05);
+
+/* ============================================================================
+   4. DETERMINISTIC RENDER LOOP, MULTI-MOOD LIGHTING & HUD UPDATER
+   ============================================================================ */
+const _proj = new THREE.Vector3();
+function updatePin(idx, anchor, html, vis, offX, offY, kind, dotCol) {
+  const el = $(`#pin-${idx}`), line = $(`#pin-line-${idx}`), halo = $(`#pin-halo-${idx}`), dot = $(`#pin-dot-${idx}`);
+  if (vis < 0.04 || !anchor) {
+    el.style.opacity = '0'; line.setAttribute('opacity', '0'); halo.setAttribute('opacity', '0'); dot.setAttribute('opacity', '0');
+    return;
+  }
+  anchor.getWorldPosition(_proj);
+  _proj.project(camera);
+  const ax = (_proj.x * 0.5 + 0.5) * W;
+  const ay = (-_proj.y * 0.5 + 0.5) * H;
+  const tNow = tl.time();
+  const minY = (tNow >= 74.55 && tNow < 116.50) ? 580 : 465;
+  const px = Math.max(54, Math.min(700, ax + offX));
+  const py = Math.max(minY, Math.min(1225, ay + offY));
+  el.className = `pin3d ${kind}`;
+  if (el.innerHTML !== html) el.innerHTML = html;
+  el.style.opacity = vis.toFixed(3);
+  el.style.transform = `translate(${px.toFixed(1)}px,${py.toFixed(1)}px)`;
+  const mx = (ax + px) * 0.5;
+  const pyMid = (py + 28).toFixed(1);
+  const dStr = `M ${ax.toFixed(1)} ${ay.toFixed(1)} L ${mx.toFixed(1)} ${pyMid} L ${px.toFixed(1)} ${pyMid}`;
+  line.setAttribute('d', dStr); halo.setAttribute('d', dStr);
+  line.setAttribute('opacity', (vis * 0.94).toFixed(3));
+  halo.setAttribute('opacity', (vis * 0.85).toFixed(3));
+  dot.setAttribute('cx', ax.toFixed(1)); dot.setAttribute('cy', ay.toFixed(1));
+  dot.setAttribute('fill', dotCol); dot.setAttribute('opacity', vis.toFixed(3));
+}
+
+function updateDynamicText(t) {
+  let act = ACTS[0];
+  for (let i = 0; i < ACTS.length; i++) if (t >= ACTS[i].t) act = ACTS[i];
+  $('#act-num').textContent = act.num;
+  $('#act-name').textContent = act.name;
+  $('#act-dot').style.background = act.col;
+  $('#act-dot').style.boxShadow = `0 0 12px ${act.col}`;
+
+  const mk = $('#mc-k'), mv = $('#mc-v'), ms = $('#mc-s'), mp = $('#mc-pill');
+  if (t >= 14.55 && t < 22.45) {
+    mk.textContent = 'ANATOMI OLI MATIC';
+    mv.textContent = 'DUA RUANG OLI TERPISAH';
+    ms.textContent = 'Oli mesin di tengah · Oli gardan di belakang CVT';
+    mp.textContent = '100-150 ML'; mp.className = 'mc-pill cold';
+  } else if (t >= 22.45 && t < 36.25) {
+    mk.textContent = 'MEKANIKA KOTAK GARDAN';
+    mv.textContent = t < 30.5 ? 'GERIGI BESI & LAHER' : 'OLI MENYUSUT KERING';
+    ms.textContent = t < 30.5 ? 'Volume kecil cuma 100-150 mililiter' : 'Ujung gigi bergesekan & terkikis longgar';
+    mp.textContent = t < 30.5 ? 'VOLUME KECIL' : 'AUS LONGGAR';
+    mp.className = t < 30.5 ? 'mc-pill' : 'mc-pill hot';
+  } else if (t >= 36.25 && t < 42.30) {
+    mk.textContent = 'BUKTI DI BENGKEL';
+    mv.textContent = 'SERBUK BESI MENGKILAP';
+    ms.textContent = 'Rontokan gerigi besi keluar bersama oli bekas';
+    mp.textContent = 'GRAM LOGAM'; mp.className = 'mc-pill hot';
+  } else if (t >= 42.30 && t < 48.00) {
+    mk.textContent = 'EFEK SAAT LEPAS GAS';
+    mv.textContent = 'BUNYI "NGIUNG" MIRIP MOBIL MUNDUR';
+    ms.textContent = 'Benturan gerigi yang sudah longgar';
+    mp.textContent = 'NGIUNG!'; mp.className = 'mc-pill hot';
+  } else if (t >= 48.00 && t < 56.85) {
+    mk.textContent = 'BATAS KERUSAKAN';
+    mv.textContent = t < 53.15 ? 'OLI BARU TIDAK MENGHILANGKAN BUNYI' : 'GIGI PATAH = RODA MACET!';
+    ms.textContent = t < 53.15 ? 'Logam terlanjur terkikis secara fisik' : 'Berisiko mengunci ban belakang di jalan';
+    mp.textContent = t < 53.15 ? 'TELANJUR AUS' : 'BAHAYA MACET';
+    mp.className = 'mc-pill hot';
+  } else if (t >= 56.85 && t < 74.55) {
+    mk.textContent = 'PENYEBAB TERSEMBUNYI';
+    mv.textContent = t < 68.60 ? 'SELANG UDARA RETAK / LEPAS' : 'OLI JADI KOPI SUSU & SEAL BOCOR';
+    ms.textContent = t < 68.60 ? 'Air banjir & cuci steam menyusup masuk' : 'Pelumasan hilang dan gerigi cepat hancur';
+    mp.textContent = t < 68.60 ? 'MASUK AIR' : 'KOPI SUSU';
+    mp.className = t < 68.60 ? 'mc-pill cold' : 'mc-pill hot';
+  }
+
+  const sa = Math.round(S.schedActive);
+  ['sc-row-0', 'sc-row-1', 'sc-row-2'].forEach((id, i) => {
+    const el = $(`#${id}`);
+    el.classList.toggle('is-active', sa === i);
+    el.classList.toggle('is-dim', sa >= 0 && sa !== i);
+  });
+
+  $('#bar-cheap').style.width = `${S.barCheap.toFixed(1)}%`;
+  $('#bar-costly').style.width = `${S.barCostly.toFixed(1)}%`;
+  const ca = Math.round(S.costActive);
+  ['cp-row-0', 'cp-row-1'].forEach((id, i) => {
+    const el = $(`#${id}`);
+    el.classList.toggle('is-active', ca === i);
+    el.classList.toggle('is-dim', ca >= 0 && ca !== i);
+  });
+
+  let curWin = null;
+  for (let i = 0; i < KARAOKE_WINDOWS.length; i++) {
+    if (t >= KARAOKE_WINDOWS[i].s - 0.04 && t <= KARAOKE_WINDOWS[i].e + 0.06) {
+      curWin = KARAOKE_WINDOWS[i]; break;
+    }
+  }
+  const subEl = $('#sub-card');
+  if (curWin) {
+    const html = curWin.words.map((w) => {
+      const act = t >= w.ws - 0.02 && t <= w.we + 0.03;
+      const spoken = t > w.we + 0.03;
+      return `<span class="kw${act ? ' is-active ' + w.cc : (spoken ? ' is-spoken' : '')}">${w.text}</span>`;
+    }).join(' ');
+    if (subEl.innerHTML !== html) subEl.innerHTML = html;
+    subEl.style.opacity = '1';
+  } else {
+    subEl.style.opacity = '0';
+  }
+}
+
+const cTmp = new THREE.Color(), cGold = new THREE.Color(0xD97706), cKopi = new THREE.Color(0x9A7248);
+const cDarkOil = new THREE.Color(0x2B2118), cMetalClean = new THREE.Color(0x8F9BAD), cMetalWorn = new THREE.Color(0x63574D);
+
+function renderFrame(t) {
+  tl.time(Math.max(0, Math.min(DURATION, t)), false);
+
+  // Switch Realistic Lighting & Atmosphere per World Mood (0=Sunny Workshop, 1=Overcast Rain, 2=Warm Road)
+  const isStorm = Math.round(S.worldMood) === 1;
+  const isRoad = Math.round(S.worldMood) === 2;
+  scene.background = isStorm ? skyStormTex : skyDayTex;
+  scene.environment = isStorm ? envStorm : envDay;
+  scene.environmentIntensity = isStorm ? 0.74 : 0.90;
+  scene.fog.color.setHex(isStorm ? 0x7C90A6 : 0xC2DAF0);
+  scene.fog.density = isStorm ? 0.019 : (isRoad ? 0.010 : 0.0075);
+  sunKey.color.setHex(isStorm ? 0xDCE8F6 : (isRoad ? 0xFFEAC8 : 0xFFF0D4));
+  sunKey.intensity = isStorm ? 1.65 : (isRoad ? 3.25 : 3.12);
+  hemi.color.setHex(isStorm ? 0x9DB4CC : 0x8CC4F4);
+  hemi.groundColor.setHex(isStorm ? 0x222B36 : 0x2C333F);
+  hemi.intensity = isStorm ? 0.78 : 0.56;
+
+  // World 0 Acoustic Ngiung Wave Rings
+  ngiungW0Rings.forEach((r, idx) => {
+    if (S.ngiungAmp0 > 0.02) {
+      const ph = (t * 1.45 + idx * 0.33) % 1;
+      r.visible = true; r.scale.setScalar(0.65 + ph * 2.4);
+      r.material.opacity = (1 - ph) * S.ngiungAmp0 * 0.85;
+    } else r.visible = false;
+  });
+
+  // World 1 CVT Belt & Pulleys Rotation
+  cvtFront.rotation.z = -t * S.cvtRpm;
+  cvtRear.rotation.z = -t * S.cvtRpm * 0.85;
+
+  // World 2 Gears, Bearings, Wear, Drain Stream, Shavings & Tooth Jam
+  const gAng = S.gearBroken > 0.5 ? 53.25 * 6.5 : t * S.gearRpm;
+  const chatter = S.wearLevel > 0.25 && S.gearRpm > 0.1 ? Math.sin(t * 58) * 0.022 * S.wearLevel : 0;
+  gInput.rotation.z = gAng + chatter;
+  gCounterA.rotation.z = -gAng * (14 / 21) - chatter * 0.8;
+  gCounterB.rotation.z = -gAng * (14 / 21) - chatter * 0.8;
+  gFinal.rotation.z = gAng * (14 / 21) * (12 / 24) + chatter * 0.6;
+  bear1.userData.cage.rotation.z = gAng * 0.45;
+  bear2.userData.cage.rotation.z = -gAng * 0.32;
+  bear3.userData.cage.rotation.z = gAng * 0.22;
+
+  gearMat1.color.copy(cMetalClean).lerp(cMetalWorn, S.wearLevel * 0.85);
+  gearMat2.color.copy(cMetalClean).lerp(cMetalWorn, S.wearLevel * 0.65);
+
+  gbOilPool.scale.y = Math.max(0.06, S.oilLevel);
+  gbOilPool.position.y = -0.59 + 0.31 * Math.max(0.06, S.oilLevel);
+  gbOilMat.color.copy(cGold).lerp(cDarkOil, S.wearLevel * 0.72 * (1 - S.freshPour * 0.6));
+  drainBolt.position.y = -0.82 - S.boltDrop * 0.24;
+  drainStream.visible = S.drainStream > 0.02;
+  drainStreamMat.opacity = S.drainStream * 0.90;
+  freshPour.visible = S.freshPour > 0.02;
+  freshPourMat.opacity = S.freshPour * 0.88;
+
+  brokenTooth.visible = S.gearBroken > 0.05;
+  if (S.gearBroken > 0.05) {
+    brokenTooth.position.set(-0.18, 0.42 - Math.min(1, S.gearBroken) * 0.24, 0.08);
+    brokenTooth.rotation.z = S.gearBroken * 0.75;
+  }
+
+  sparkMat2.opacity = S.heatGlow * (0.35 + 0.65 * Math.abs(Math.sin(t * 28)));
+  sparkPts.forEach((sp) => {
+    const a = sp.userData.ang + t * 9.0;
+    const rad = 0.09 + 0.08 * Math.abs(Math.sin(t * 17 + a));
+    sp.position.set(-0.22 + Math.cos(a) * rad, 0.18 + Math.sin(a) * rad, 0.14);
+    sp.rotation.z = a;
+  });
+
+  heatLight.position.set(64, 2.25, 0.45);
+  heatLight.intensity = S.heatGlow * 2.4;
+
+  // Shavings swirl into drip tray when drainStream active
+  shavings.forEach((s) => {
+    const u = (t * 0.85 + s.userData.ph) % 1;
+    if (s.userData.inStream && S.drainStream > 0.1) {
+      s.position.set(Math.sin(u * 12) * 0.03, 1.98 - u * 1.01, 0.08 + Math.cos(u * 9) * 0.02);
+    } else {
+      const rot = S.drainStream > 0.1 ? t * 0.25 : 0;
+      s.position.set(s.userData.tx + Math.sin(rot + s.userData.ph) * 0.04, 0.975, s.userData.tz);
+    }
+    s.rotation.set(t * 2.2 + s.userData.ph, t * 1.6, 0);
+  });
+
+  // World 3A Moving Road Parallax + Ngiung Acoustic Rings
+  roadDashes.forEach((d) => {
+    const span = 40;
+    let x = ((d.base - t * 6.5) % span);
+    if (x < -18) x += span;
+    d.mesh.position.x = x;
+  });
+  roadPropsScroll.forEach((p) => {
+    const span = 45;
+    let x = ((p.base - t * 4.5) % span);
+    if (x < -18) x += span;
+    p.grp.position.x = x;
+  });
+  ngiung3aRings.forEach((r, idx) => {
+    if (S.ngiungAmp3a > 0.02) {
+      const ph = (t * 1.55 + idx * 0.33) % 1;
+      r.visible = true; r.scale.setScalar(0.65 + ph * 2.6);
+      r.material.opacity = (1 - ph) * S.ngiungAmp3a * 0.85;
+    } else r.visible = false;
+  });
+
+  // World 3B Overcast Rain + Breather Drops + Kopi Susu + Steam Gun Distance
+  rainStreaks.forEach((rs) => {
+    const fall = (t * rs.userData.sp + rs.userData.ry) % 5.5;
+    rs.position.set(rs.userData.rx - fall * 0.14, 5.5 - fall, rs.userData.rz);
+  });
+  fgGear.rotation.z = t * 3.8;
+  kopiMat.color.copy(cGold).lerp(cKopi, S.kopiT);
+  kopiMat.emissive.copy(kopiMat.color).multiplyScalar(0.30);
+  waterDrops.forEach((wd) => {
+    wd.visible = S.breatherFlow > 0.05;
+    const u = (t * 0.9 + wd.userData.ph) % 1;
+    wd.position.set(-0.20, 1.54 - u * 0.85, 0.02);
+  });
+  leakDrops.forEach((ld) => {
+    ld.visible = S.sealLeak > 0.05;
+    const u = (t * 0.7 + ld.userData.ph) % 1;
+    ld.position.set(0.46, 0.22 - u * 0.72, 0.22);
+  });
+
+  steamGunGroup.position.x = -0.20 - S.steamDist * 1.05;
+  const sprayHex = S.steamSafe > 0.5 ? 0xA7F3D0 : 0xE0F2FE;
+  mistMat.color.setHex(sprayHex);
+  coneMat.color.setHex(sprayHex);
+  const dist = 0.55 + S.steamDist * 0.95;
+  steamCone.visible = S.steamOn > 0.05;
+  steamCone.scale.set(dist, 0.70 + dist * 0.40, 0.70 + dist * 0.40);
+  steamMist.forEach((m) => {
+    m.visible = S.steamOn > 0.05;
+    const u = (t * 2.8 + m.userData.ph) % 1;
+    m.position.set(0.05 + u * dist, m.userData.sy * u * 2.0, m.userData.sz * u * 2.0);
+    m.scale.set(2.4 + u * 1.0, 0.55, 0.55);
+  });
+
+  // World 4 Station B Overfill Seal Stress
+  overfillSeal.scale.setScalar(1.0 + S.overfillT * 0.18);
+  overfillSeal.material.color.setHex(S.overfillT > 0.45 ? 0xEF4444 : 0x181B22);
+
+  // Camera + Sun & Rim Light Tracking
+  const shX = S.gearBroken > 0.1 && t < 54.0 ? Math.sin(t * 72) * 0.028 * (1 - Math.min(1, (t - 53.25) / 0.6)) : 0;
+  const shY = S.gearBroken > 0.1 && t < 54.0 ? Math.cos(t * 61) * 0.022 * (1 - Math.min(1, (t - 53.25) / 0.6)) : 0;
+  camera.fov = S.fov;
+  camera.up.set(0, 1, 0);
+  camera.position.set(S.camX + shX, S.camY + shY, S.camZ);
+  camera.lookAt(S.lookX, S.lookY, S.lookZ);
+  if (Math.abs(S.camRoll) > 0.0001) camera.rotateZ(S.camRoll);
+  camera.updateProjectionMatrix();
+  camera.updateMatrixWorld();
+
+  sunKey.position.set(S.lookX + 7.5, 11.5, 6.5);
+  sunKey.target.position.set(S.lookX, S.lookY, S.lookZ);
+  sunKey.target.updateMatrixWorld();
+  rimLight.position.set(S.lookX - 7.0, 6.2, -5.0);
+  rimLight.target.position.set(S.lookX, S.lookY, S.lookZ);
+  rimLight.target.updateMatrixWorld();
+
+  renderer.render(scene, camera);
+  updateDynamicText(t);
+
+  // Contextual 3D Pins Across All 6 Worlds
+  if (t >= 3.45 && t < 6.15) {
+    updatePin(1, anchAxle0, '<b>BUNYI NGIUNG</b><small>Dari gardan roda belakang</small>', 1, 20, -145, 'hot', '#F06449');
+    updatePin(2, null, '', 0, 0, 0, '', '#F5A623');
+  } else if (t >= 6.45 && t < 10.15) {
+    updatePin(1, anchEngBot0, '<b>OLI MESIN</b><small>Rutin diganti</small>', 1, -210, -175, 'ok', '#34D399');
+    updatePin(2, anchGearBot0, '<b>OLI GARDAN</b><small>Rp20 rb · Sering lupa</small>', 1, -20, -60, 'amber', '#F5A623');
+  } else if (t >= 10.25 && t < 13.85) {
+    updatePin(1, anchAxle0, '<b>GARDAN MATIC</b><small>Dibiarkan kering</small>', 1, 18, -140, 'amber', '#F5A623');
+    updatePin(2, null, '', 0, 0, 0, '', '#5EA8FF');
+  } else if (t >= 15.0 && t < 22.0) {
+    updatePin(1, anchXrayEng, '<b>1. OLI MESIN</b><small>Bagian tengah mesin</small>', 1, -80, -210, 'ok', '#34D399');
+    updatePin(2, anchXrayGar, '<b>2. OLI GARDAN</b><small>Belakang CVT · 100-150 ml</small>', 1, -210, 75, 'amber', '#F5A623');
+  } else if (t >= 23.2 && t < 36.0) {
+    updatePin(1, anchGearMesh2, t < 30.5 ? '<b>GERIGI &amp; LAHER</b><small>Volume 100-150 ml</small>' : '<b>GERIGI TERKIKIS</b><small>Gesekan kering &amp; longgar</small>', 1, 18, -145, t < 30.5 ? 'amber' : 'hot', t < 30.5 ? '#F5A623' : '#F06449');
+    updatePin(2, anchCup2, '<b>100-150 ML</b><small>Jauh lebih sedikit</small>', t >= 26.5 && t < 31.2 ? 1 : 0, -20, -145, 'cold', '#5EA8FF');
+  } else if (t >= 36.4 && t < 42.1) {
+    updatePin(1, anchShavings2, '<b>SERBUK BESI MENGKILAP</b><small>Rontokan gerigi aus</small>', 1, -180, -165, 'hot', '#F06449');
+    updatePin(2, null, '', 0, 0, 0, '', '#F5A623');
+  } else if (t >= 42.5 && t < 47.8) {
+    updatePin(1, anchAxle3a, '<b>SUARA NGIUNG</b><small>Mirip mobil mundur</small>', 1, 20, -160, 'hot', '#F06449');
+    updatePin(2, null, '', 0, 0, 0, '', '#F5A623');
+  } else if (t >= 48.2 && t < 56.6) {
+    updatePin(1, anchGearMesh2, t < 53.1 ? '<b>OLI BARU GAGAL</b><small>Besi terlanjur terkikis</small>' : '<b>GIGI PATAH!</b><small>Roda belakang macet</small>', 1, 18, -145, 'hot', '#F06449');
+    updatePin(2, null, '', 0, 0, 0, '', '#F5A623');
+  } else if (t >= 60.9 && t < 66.0) {
+    updatePin(1, anchBreather, '<b>SELANG UDARA</b><small>Retak / lepas masuk air</small>', 1, 18, -110, 'cold', '#5EA8FF');
+    updatePin(2, null, '', 0, 0, 0, '', '#F5A623');
+  } else if (t >= 66.2 && t < 68.5) {
+    updatePin(1, anchSteamTip, '<b>SEMPROTAN DEKAT</b><small>Air masuk ke gardan</small>', 1, -240, -130, 'hot', '#F06449');
+    updatePin(2, null, '', 0, 0, 0, '', '#F5A623');
+  } else if (t >= 68.7 && t < 74.3) {
+    updatePin(1, anchKopi, '<b>OLI KOPI SUSU</b><small>Seal bocor &amp; gerigi hancur</small>', 1, 18, -140, 'hot', '#F06449');
+    updatePin(2, null, '', 0, 0, 0, '', '#F5A623');
+  } else if (t >= 76.5 && t < 83.0) {
+    updatePin(1, anchBotA, '<b>2-3x OLI MESIN</b><small>= 1x Ganti Oli Gardan</small>', 1, 18, -110, 'ok', '#34D399');
+    updatePin(2, null, '', 0, 0, 0, '', '#F5A623');
+  } else if (t >= 85.8 && t < 95.5) {
+    updatePin(1, anchEmbossB, '<b>CETAKAN PABRIK</b><small>Takaran pas di blok</small>', 1, -210, -195, 'cold', '#5EA8FF');
+    updatePin(2, anchSealB, '<b>JANGAN KEPENUHAN</b><small>Biar seal tidak bocor</small>', t >= 91.5 ? 1 : 0, -240, -75, 'hot', '#F06449');
+  } else if (t >= 96.0 && t < 100.4) {
+    if (t < 98.4) {
+      updatePin(1, anchFloodScooter, '<b>BANJIR SETINGGI CVT</b><small>Langsung cek oli gardan</small>', 1, 20, -190, 'cold', '#5EA8FF');
+    } else {
+      updatePin(1, anchKopi, '<b>CEK WARNA OLI</b><small>Pastikan tidak kopi susu</small>', 1, -180, -155, 'cold', '#5EA8FF');
+    }
+    updatePin(2, null, '', 0, 0, 0, '', '#F5A623');
+  } else if (t >= 100.7 && t < 104.2) {
+    updatePin(1, anchSteamTip, '<b>JAGA JARAK AMAN</b><small>Jauhkan dari as roda</small>', 1, -245, -150, 'ok', '#34D399');
+    updatePin(2, null, '', 0, 0, 0, '', '#F5A623');
+  } else if (t >= 104.9 && t < 116.4) {
+    updatePin(1, anchCheapC, '<b>Rp15 - 25 RIBUAN</b><small>Sebotol oli gardan</small>', 1, 10, -145, 'ok', '#34D399');
+    updatePin(2, anchCostlyC, '<b>Rp250 - 600 RIBUAN</b><small>Laher &amp; 1 set gerigi asli</small>', t >= 109.0 ? 1 : 0, -180, -165, 'hot', '#F06449');
+  } else {
+    updatePin(1, null, '', 0, 0, 0, '', '#F5A623');
+    updatePin(2, null, '', 0, 0, 0, '', '#5EA8FF');
+  }
+}
+
+/* ============================================================================
+   5. PLAYBACK & DETERMINISTIC CAPTURE API
+   ============================================================================ */
+const audioEl = $('#vo-audio');
+let playing = false, playStartT = 0, curT = 0;
+
+function tick(now) {
+  if (!playing) return;
+  curT = (!audioEl.paused && !isNaN(audioEl.currentTime)) ? audioEl.currentTime : (now - playStartT) * 0.001;
+  if (curT >= DURATION) { curT = 0; audioEl.currentTime = 0; playStartT = now; }
+  renderFrame(curT);
+  if (Q.has('debug')) {
+    $('#debug-range').value = curT.toFixed(2);
+    $('#debug-time').textContent = `${curT.toFixed(2).padStart(5,'0')} / ${DURATION.toFixed(2)}s`;
+  }
+  requestAnimationFrame(tick);
+}
+
+function startPlay() {
+  playing = true; playStartT = performance.now() - curT * 1000;
+  audioEl.currentTime = curT; audioEl.play().catch(() => {});
+  $('#btn-play').textContent = 'Pause'; requestAnimationFrame(tick);
+}
+function stopPlay() { playing = false; audioEl.pause(); $('#btn-play').textContent = 'Play'; }
+
+window.EP19 = {
+  duration: DURATION,
+  ready: window.__ep19Ready,
+  seek(t) { playing = false; curT = Math.max(0, Math.min(DURATION, Number(t) || 0)); renderFrame(curT); }
+};
+window.OPENER = window.EP19;
+
+$('#btn-play').addEventListener('click', () => playing ? stopPlay() : startPlay());
+$('#debug-range').addEventListener('input', (e) => {
+  stopPlay(); curT = parseFloat(e.target.value); renderFrame(curT);
+  $('#debug-time').textContent = `${curT.toFixed(2).padStart(5,'0')} / ${DURATION.toFixed(2)}s`;
+});
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'Space') { e.preventDefault(); playing ? stopPlay() : startPlay(); }
+  if (e.key === 'r' || e.key === 'R') { curT = 0; startPlay(); }
+});
+
+window.__ep19Ready.then(() => {
+  renderFrame(0);
+  if (!IS_CAPTURE && !Q.has('debug')) {
+    audioEl.play().then(() => {
+      playing = true; playStartT = performance.now(); requestAnimationFrame(tick);
+    }).catch(() => {
+      window.addEventListener('pointerdown', () => startPlay(), { once: true });
+    });
+  }
+});
+</script>
+</body>
+</html>

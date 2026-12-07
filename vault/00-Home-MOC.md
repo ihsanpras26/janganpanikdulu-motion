@@ -4,7 +4,7 @@ tags:
   - moc
   - janganpanikdulu
   - production-system
-updated: 2026-12-01
+updated: 2026-12-07
 status: active
 ---
 
@@ -51,3 +51,4 @@ Selamat datang di **Single Source of Truth (SSOT)** untuk produksi konten **Code
 - **[[05-Episodes/EP16-Matikan-Motor-Pakai-Standar-Samping|EP16 - Matikan Motor Matic Pakai Standar Samping Bikin Fuel Pump Jebol & Aki Tekor?]]** *(Three.js r161 Realistic PBR Zero-Character + Zero-BGM Local Render — Master 1080p, 3 Thumbnail, QA Passed & Uploaded to Google Drive)*
 - **[[05-Episodes/EP17-Ganti-Oli-Motor-Matic-Kilometer-Atau-Bulan|EP17 - Ganti Oli Motor Matic: Patokan Kilometer atau Patokan Bulan?]]** *(Realistic PBR 3D + Motion v2 Studio + Bang-Motion, Zero Cartoon, Zero Branding, Zero-BGM — Master 1080p, 3 Thumbnail, QA Passed & Uploaded to Google Drive)*
 - **[[05-Episodes/EP18-Campur-Pertalite-Dan-Pertamax|EP18 - Campur Pertalite & Pertamax di Tangki: Aman atau Bikin Mesin Ngelitik?]]** *(Authentic Indonesian SPBU & Bengkel 3D, 12-Shot Seamless Multi-Angle Camera Flight, Frosted-Glass Brand UI — Master 1080p, 3 Thumbnail, Publish Kit, QA Passed & Uploaded to Google Drive)*
+- **[[05-Episodes/EP19-Lupa-Ganti-Oli-Gardan-Bunyi-Ngiung|EP19 - Cuma Bilang "Bang, Ganti Oli" di Bengkel? Awas Oli Gardan Kering & Bunyi Ngiung!]]** *(Realistic PBR 3D 6-World 23-Shot, Master Audio 0% BGM, 24 Previews & Render Pipeline Ready; Pending Render & QA)*
