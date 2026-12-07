@@ -30,6 +30,10 @@ Selamat datang di **Single Source of Truth (SSOT)** untuk produksi konten **Code
    - Log evaluasi teknis, visual, copywriting, dan alur render dari EP01 hingga episode terbaru.
 8. **[[09-Bank-Ide-Viral-Retensi-EP06-EP15|09 — Bank Ide Konten Viral & Retensi Tinggi (EP06–EP15)]]**
    - Riset 10 topik terverifikasi sains, lolos *strict packaging linter*, audit celah portofolio, dan jadwal batch EP06–EP15.
+9. **[[10-Reference-Visual-Standard-KitaBedah|10 — Reference Visual Standard (@kitabedah.id)]]**
+   - Benchmark visual CGI 3D kontinu, cutaway CAD 45°, dan subtitle karaoke mulai EP18+.
+10. **[[11-Rangkuman-Masukan-dan-Ide-Konten-Komentar|11 — Rangkuman Komentar, Masukan Audiens & Bank Ide Konten (EP12-EP18)]]**
+   - Rekap masukan, pertanyaan teknis, kritik visual, status spam, dan peta ide EP20-EP23 dari komentar FB & IG.
 
 ## Daftar Episode (`05-Episodes/`)
 
