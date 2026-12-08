@@ -6,7 +6,7 @@ pillar: "Pilar B - Otomotif & Keselamatan Berkendara"
 visual_engine: "Realistic PBR 3D (Three.js ACESFilmic Tropical Daylight) - Authentic Indonesian Bengkel & Jalanan Siang, CAD Cutaway 45° Gardan & CVT"
 mascot: "Zero-Character Pure Realistic PBR Hero"
 audio_mode: "Pure VO (vo_ep19.mp3) + Realistic Mechanical & Bengkel Foley SFX (0% BGM)"
-status: ready-for-render-and-qa
+status: uploaded-to-gdrive
 updated: 2026-12-07
 ---
 
@@ -181,12 +181,17 @@ Motormu sekarang masih halus, atau sudah mulai bunyi ngiung pas lepas gas? Tulis
 
 ---
 
-## 6. Status Aset Produksi & Cara Render / QA
+## 6. Status Aset Produksi & Hasil Render / QA
 
-* **`ep19.html`:** Scene 3D PBR (`Three.js r161 + GSAP`), `6` world 3D, `23` shot kamera dinamis, `38` segmen subtitle karaoke presisi, durasi `124.00s @ 30fps`.
+* **`ep19.html`:** Scene 3D PBR (`Three.js r161 + GSAP`), `6` world 3D, `23` shot kamera dinamis, `38` segmen subtitle karaoke presisi, durasi `124.00s @ 30fps`. Overlay menerapkan gaya **Opsi 1 (Frost Daylight Glassmorphism)**: kartu kaca terang *backdrop-filter blur*, callout pin 3D matte putih kontras tinggi, kapsul caption pill oranye/hijau/biru/merah, dan bebas label chapter pill (`#act-bar` dihapus sesuai arahan bersih).
 * **Audio (`vo_ep19.mp3`, `audio_ep19_master.wav`, `audio_ep19_master.mp3`):** `-14.2 LUFS`, `-1.5 dBTP`, `0% BGM` dengan foley mekanis realistis, suara berdehem di `104.18s-104.80s` sudah di-mute halus.
 * **Preview (`previews_ep19/`):** `24` keyframe PNG + `safe_zone_check.png` + `ep19_contact_sheet.jpg` terverifikasi `0` error.
-* **Perintah Render & QA (dijalankan saat siap):**
-  * Preview ulang 24 frame: `node scripts/snap_ep19_preview.mjs`
-  * Render master 1080p: `node scripts/render_ep19_mp4.mjs` (menghasilkan `EP19_Oli_Gardan_Matic_Bunyi_Ngiung_MASTER_1080p.mp4`)
-  * Audit video & audio QA: `node scripts/qa_check_video.mjs EP19_Oli_Gardan_Matic_Bunyi_Ngiung_MASTER_1080p.mp4 --sheets-dir qa_sheets_ep19`
+* **Master Video (`EP19_Oli_Gardan_Matic_Bunyi_Ngiung_MASTER_1080p.mp4`):** `128.94 MB`, `1080x1920`, `3720` frame (`124.000s @ 30.00 fps`), H.264 `yuv420p` `bt709` + AAC stereo `48000 Hz`.
+* **Hasil Audit QA (`node scripts/qa_check_video.mjs` & `ffprobe`):**
+  * `Decode`: `CLEAN (0 errors)`
+  * `Frozen-time`: `0.0s low-delta total | PASS (no hold >= 0.6s)`
+  * `Loudness`: `-14.2 LUFS`, `LRA 1.9 LU`, `True Peak -1.4 dBFS`
+  * Contact sheet video final (`4` lembar): `qa_sheets_ep19/`
+* **Publish Kit & Google Drive (`Publish_Kit_EP19/`):** `9/9` file lengkap (master MP4 `128.94 MB`, caption IG/TikTok/FB tanpa em-dash, metadata YouTube SEO, `3` thumbnail `1080x1920`, dan `thumb_ep19_3_opsi_sheet.jpg`).
+  * **Link Folder Drive (`EP19 - Oli Gardan Matic & Bunyi Ngiung`):** https://drive.google.com/drive/folders/1BePpFK0kBwY6Wq0DGStUsg2AfR0-is3T
+  * **Akses Drive:** Dibuat oleh `ihsanpras23@gmail.com` dan dibagikan (`writer`) ke `ihsangemini26@gmail.com` (muncul via link langsung & menu **Dibagikan kepada saya** / `Shared with me`).
