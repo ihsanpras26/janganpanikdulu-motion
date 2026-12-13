@@ -1,0 +1,1528 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+<title>EP22: Rahasia Fisika Standar Tengah Motor Matic</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --brand-white: #FFFFFF;
+    --brand-blue: #261A66;
+    --brand-orange: #EF5F18;
+    --ink: #0F172A;
+    --safe: #0FA968;
+    --danger: #E11D48;
+    --cyan: #0284C7;
+  }
+
+  html, body {
+    width: 1080px; height: 1920px; overflow: hidden;
+    background: #FFFFFF;
+    font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+    user-select: none;
+  }
+
+  #stage {
+    position: relative; width: 1080px; height: 1920px; overflow: hidden;
+    background: #F4F7FC;
+  }
+  canvas {
+    position: absolute; inset: 0; width: 1080px; height: 1920px; display: block;
+    z-index: 1;
+  }
+
+  /* Soft vignette only when dark cutaway studio is active */
+  #studio-vignette {
+    position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    background: radial-gradient(circle at 50% 48%, rgba(38,26,102,0) 42%, rgba(11,16,32,0.52) 100%);
+    opacity: 0; transition: opacity 0.25s linear;
+  }
+
+  /* Safe-zone debug guide (off during headless clean snap) */
+  #safe-zone {
+    position: absolute; inset: 0; z-index: 90; pointer-events: none; opacity: 0;
+  }
+  body.show-safe #safe-zone { opacity: 1; }
+  .safe-band-top { position: absolute; top: 0; left: 0; right: 0; height: 220px; background: rgba(239,95,24,0.12); border-bottom: 2px dashed #EF5F18; }
+  .safe-band-bot { position: absolute; bottom: 0; left: 0; right: 0; height: 420px; background: rgba(38,26,102,0.12); border-top: 2px dashed #261A66; }
+
+  #hud { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
+
+  /* Persistent brand watermark pill (top-left) */
+  .account-card {
+    position: absolute; left: 44px; top: 46px; z-index: 25;
+    display: flex; align-items: center; gap: 12px;
+    padding: 9px 18px 9px 10px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.94);
+    border: 1.5px solid rgba(38,26,102,0.16);
+    box-shadow: 0 8px 24px rgba(15,23,42,0.12);
+    transition: opacity 0.15s linear;
+  }
+  .account-badge {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--brand-orange);
+    color: #fff; font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    letter-spacing: -0.5px;
+  }
+  .account-meta { display: flex; flex-direction: column; line-height: 1.05; }
+  .account-name { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 15px; color: var(--brand-blue); letter-spacing: 0.2px; }
+  .account-handle { font-weight: 700; font-size: 13px; color: #475569; margin-top: 2px; }
+
+  /* Hook headline (S01 only, strictly below 220px top safe margin) */
+  #hook-card {
+    position: absolute; left: 50%; top: 238px; transform: translateX(-50%);
+    padding: 15px 30px; border-radius: 22px;
+    background: rgba(255,255,255,0.95);
+    border: 2.5px solid rgba(38,26,102,0.16);
+    box-shadow: 0 14px 36px rgba(15,23,42,0.16);
+    display: flex; align-items: center; gap: 14px;
+    opacity: 0;
+  }
+  .hook-bar { width: 8px; height: 42px; border-radius: 6px; background: var(--brand-orange); }
+  .hook-text {
+    font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 32px;
+    color: var(--brand-blue); letter-spacing: 0.4px; white-space: nowrap;
+  }
+
+  /* Step tracker pill (S07-S11) */
+  #step-tracker {
+    position: absolute; left: 50%; top: 238px; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 24px 10px 12px; border-radius: 999px;
+    background: rgba(255,255,255,0.96);
+    border: 2px solid rgba(38,26,102,0.16);
+    box-shadow: 0 12px 30px rgba(15,23,42,0.14);
+    opacity: 0;
+  }
+  .step-num {
+    min-width: 68px; height: 38px; padding: 0 14px; border-radius: 999px;
+    background: var(--brand-orange); color: #fff;
+    font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 18px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .step-label {
+    font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 22px;
+    color: var(--brand-blue); white-space: nowrap;
+  }
+
+  /* Contrast / Poll Split HUD (S12 comparison, S13 audience poll) */
+  #split-hud {
+    position: absolute; left: 48px; right: 48px; top: 296px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 22px;
+    opacity: 0;
+  }
+  .split-card {
+    padding: 16px 20px; border-radius: 20px;
+    background: rgba(255,255,255,0.96);
+    box-shadow: 0 12px 28px rgba(15,23,42,0.16);
+    border: 2.5px solid rgba(15,23,42,0.10);
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .split-card.danger { border-color: rgba(225,29,72,0.38); }
+  .split-card.safe { border-color: rgba(15,169,104,0.42); }
+  .split-card.orange { border-color: rgba(239,95,24,0.42); }
+  .split-kicker {
+    font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 15px;
+    letter-spacing: 1px; text-transform: uppercase;
+  }
+  .split-card.danger .split-kicker { color: var(--danger); }
+  .split-card.safe .split-kicker { color: var(--safe); }
+  .split-card.orange .split-kicker { color: var(--brand-orange); }
+  .split-title {
+    font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 24px;
+    color: var(--ink); line-height: 1.15;
+  }
+
+  /* 3D world-projected SVG elbow leaders + clean pill callouts */
+  #leader-svg {
+    position: absolute; inset: 0; width: 1080px; height: 1920px;
+    z-index: 21; pointer-events: none;
+  }
+  .world-tag {
+    position: absolute; z-index: 22; pointer-events: none;
+    transform: translate(-50%, -50%);
+    padding: 9px 18px; border-radius: 14px;
+    background: rgba(255,255,255,0.96);
+    border: 2px solid var(--brand-blue);
+    box-shadow: 0 10px 24px rgba(15,23,42,0.18);
+    font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 20px;
+    color: var(--brand-blue); white-space: nowrap;
+    opacity: 0;
+  }
+  .world-tag.danger { border-color: var(--danger); color: var(--danger); }
+  .world-tag.safe { border-color: var(--safe); color: var(--safe); }
+  .world-tag.orange { border-color: var(--brand-orange); color: var(--brand-orange); }
+  .world-tag.cyan { border-color: var(--cyan); color: var(--cyan); }
+  .world-tag.dark-card {
+    background: rgba(15,23,42,0.92); color: #FFFFFF;
+    border-color: var(--brand-orange);
+  }
+  .world-tag.dark-card.safe { border-color: var(--safe); color: #6EE7B7; }
+  .world-tag.dark-card.orange { border-color: var(--brand-orange); color: #FDBA74; }
+
+  /* Sound effect visual pop cue */
+  #sfx-pop {
+    position: absolute; transform: translate(-50%, -50%);
+    padding: 7px 16px; border-radius: 12px;
+    background: var(--brand-orange); color: #fff;
+    font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 20px;
+    letter-spacing: 0.6px; box-shadow: 0 8px 20px rgba(239,95,24,0.38);
+    opacity: 0; z-index: 23;
+  }
+
+  /* 1-4 word verbatim Karaoke Subtitle (safely above 420px bottom zone) */
+  #sub-wrap {
+    position: absolute; left: 50%; bottom: 438px; transform: translateX(-50%);
+    z-index: 30; max-width: 940px; text-align: center;
+    padding: 12px 26px; border-radius: 20px;
+    background: rgba(255,255,255,0.94);
+    border: 1.5px solid rgba(38,26,102,0.14);
+    box-shadow: 0 12px 30px rgba(15,23,42,0.16);
+    opacity: 0;
+  }
+  #sub-wrap.dark-sub {
+    background: rgba(15,23,42,0.88);
+    border-color: rgba(255,255,255,0.22);
+  }
+  #sub-line {
+    font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 38px;
+    line-height: 1.22; letter-spacing: 0.1px; color: #334155;
+    display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 0 10px;
+  }
+  #sub-wrap.dark-sub #sub-line { color: rgba(255,255,255,0.72); }
+  .sub-w { display: inline-block; transition: color 0.06s linear; }
+  .sub-w.past { color: var(--brand-blue); }
+  .sub-w.cur { color: var(--brand-orange); }
+  #sub-wrap.dark-sub .sub-w.past { color: #FFFFFF; }
+  #sub-wrap.dark-sub .sub-w.cur { color: #FDBA74; }
+
+  /* ==============================================================
+     4.19s SILKY TRIPLE-WIPE OUTRO CTA (MANDATORY @janganpanikdulu)
+     ============================================================== */
+  #outro-wipe { position: absolute; inset: 0; z-index: 40; pointer-events: none; overflow: hidden; }
+  .wipe-panel {
+    position: absolute; left: -165%; top: 0; width: 145%; height: 100%;
+    transform: skewX(-10deg);
+  }
+  .wipe-panel.w1 { background: #FFFFFF; }
+  .wipe-panel.w2 { background: #EF5F18; }
+  .wipe-panel.w3 { background: #261A66; }
+
+  #outro-circle-badge {
+    position: absolute; left: 540px; top: 740px;
+    width: 480px; height: 480px; transform: translate(-50%, -50%);
+    border-radius: 50%; z-index: 44; pointer-events: none;
+    box-shadow: 0 0 0 10px #FFFFFF, 0 0 0 18px #EF5F18, 0 24px 60px rgba(0,0,0,0.45);
+    opacity: 0;
+  }
+
+  #outro-ui {
+    position: absolute; left: 0; right: 0; top: 1070px; z-index: 46;
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    padding: 0 72px; opacity: 0;
+  }
+  .outro-kicker {
+    font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 20px;
+    letter-spacing: 3px; text-transform: uppercase; color: #FDBA74; margin-bottom: 10px;
+  }
+  .outro-brand {
+    font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 56px;
+    color: #FFFFFF; letter-spacing: -0.5px; line-height: 1.05;
+  }
+  .outro-pill {
+    margin-top: 22px; padding: 14px 34px; border-radius: 999px;
+    background: var(--brand-orange); color: #FFFFFF;
+    font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 26px;
+    box-shadow: 0 14px 36px rgba(239,95,24,0.45);
+  }
+  .outro-sub {
+    margin-top: 18px; font-weight: 700; font-size: 22px; color: rgba(255,255,255,0.86);
+    line-height: 1.35;
+  }
+
+  /* Interactive playback preview bar (hidden automatically during clean-snap) */
+  #preview-controls {
+    position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 100;
+    background: rgba(15,23,42,0.88); color: #fff; padding: 8px 16px; border-radius: 999px;
+    display: flex; align-items: center; gap: 12px; font-size: 13px;
+  }
+  body.clean-snap #preview-controls { display: none !important; }
+  #preview-controls button {
+    background: var(--brand-orange); color: #fff; border: none; border-radius: 999px;
+    padding: 5px 14px; font-weight: 700; cursor: pointer;
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.js"
+  }
+}
+</script>
+</head>
+<body>
+<div id="stage">
+  <div id="studio-vignette"></div>
+  <div id="safe-zone">
+    <div class="safe-band-top"></div>
+    <div class="safe-band-bot"></div>
+  </div>
+
+  <div id="hud">
+    <div class="account-card" id="brand-pill">
+      <div class="account-badge">JP</div>
+      <div class="account-meta">
+        <div class="account-name">Jangan Panik Dulu</div>
+        <div class="account-handle">@janganpanikdulu</div>
+      </div>
+    </div>
+
+    <div id="hook-card">
+      <div class="hook-bar"></div>
+      <div class="hook-text">STANDAR TENGAH SUSAH NAIK?</div>
+    </div>
+
+    <div id="step-tracker">
+      <div class="step-num" id="step-num">1 / 3</div>
+      <div class="step-label" id="step-label">Luruskan Setang & Pegang Behel</div>
+    </div>
+
+    <div id="split-hud">
+      <div class="split-card danger" id="split-left">
+        <div class="split-kicker" id="split-kicker-l">SALAH</div>
+        <div class="split-title" id="split-title-l">Tarik Otot Lengan</div>
+      </div>
+      <div class="split-card safe" id="split-right">
+        <div class="split-kicker" id="split-kicker-r">BENAR</div>
+        <div class="split-title" id="split-title-r">Injak Berat Badan</div>
+      </div>
+    </div>
+
+    <svg id="leader-svg" viewBox="0 0 1080 1920"></svg>
+    <div class="world-tag" id="tag-a">Tag A</div>
+    <div class="world-tag" id="tag-b">Tag B</div>
+    <div id="sfx-pop">KLIK-TAP!</div>
+
+    <div id="sub-wrap"><div id="sub-line"></div></div>
+
+    <div id="outro-wipe">
+      <div class="wipe-panel w1"></div>
+      <div class="wipe-panel w2"></div>
+      <div class="wipe-panel w3"></div>
+    </div>
+    <div id="outro-circle-badge"></div>
+    <div id="outro-ui">
+      <div class="outro-kicker">TIPS FISIKA BERKENDARA</div>
+      <div class="outro-brand">@janganpanikdulu</div>
+      <div class="outro-pill">Follow untuk tips aman lainnya</div>
+      <div class="outro-sub">Standar tengah itu soal tuas pengungkit, bukan adu kuat tenaga.</div>
+    </div>
+  </div>
+</div>
+
+<div id="preview-controls">
+  <button id="btn-play">Play / Pause</button>
+  <span id="time-readout">0.00s / 59.75s</span>
+</div>
+
+<script src="./vendor/gsap.min.js"></script>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
+import { GLTFLoader } from './vendor/GLTFLoader.js';
+import { RoomEnvironment } from './vendor/RoomEnvironment.js';
+import { createOrbitalRig } from './vendor/cinematic-rig.js';
+
+const W = 1080, H = 1920;
+const OUTRO_START = 55.562;
+const DURATION = 59.75;
+const Q = new URLSearchParams(location.search);
+if (Q.has('clean')) document.body.classList.add('clean-snap');
+if (Q.has('safe')) document.body.classList.add('show-safe');
+
+// =========================================================================
+// 1. RENDERER, SCENE, RIG & PBR LIGHTING
+// =========================================================================
+const stageEl = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+renderer.setSize(W, H, false);
+renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.06;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+stageEl.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xEEF3FA);
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
+scene.environment = envRT.texture;
+scene.environmentIntensity = 0.72;
+
+const camera = new THREE.PerspectiveCamera(42, W / H, 0.05, 80);
+
+// Tight high-res directional sunlight + studio fill
+const sunLight = new THREE.DirectionalLight(0xFFFDF8, 2.35);
+sunLight.position.set(2.2, 5.4, -3.4);
+sunLight.castShadow = true;
+sunLight.shadow.mapSize.set(2048, 2048);
+sunLight.shadow.camera.near = 0.5;
+sunLight.shadow.camera.far = 14;
+sunLight.shadow.camera.left = -2.4;
+sunLight.shadow.camera.right = 2.4;
+sunLight.shadow.camera.top = 2.4;
+sunLight.shadow.camera.bottom = -2.4;
+sunLight.shadow.bias = -0.0004;
+sunLight.shadow.normalBias = 0.015;
+scene.add(sunLight);
+
+const hemiLight = new THREE.HemisphereLight(0xF8FAFC, 0xCBD5E1, 0.95);
+scene.add(hemiLight);
+
+const rimLight = new THREE.DirectionalLight(0xDDE9FB, 0.85);
+rimLight.position.set(-3.2, 2.8, -3.5);
+scene.add(rimLight);
+
+const underFill = new THREE.PointLight(0xFFF4E6, 0.0, 3.8, 1.5);
+underFill.position.set(-0.35, 0.25, -0.75);
+scene.add(underFill);
+
+const rig = createOrbitalRig(renderer, scene, camera, {
+  W, H, keyLight: sunLight, coupleKeyLight: false, maxBlur: 0.0
+});
+
+// =========================================================================
+// 2. PROCEDURAL TEXTURES & STAGES (DAYLIGHT PARKING LOT + INDIGO STUDIO)
+// =========================================================================
+function makeAsphaltTex() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+  const x = c.getContext('2d');
+  x.fillStyle = '#333C4A';
+  x.fillRect(0, 0, 512, 512);
+  let seed = 4219;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  for (let i = 0; i < 16000; i++) {
+    const px = rnd() * 512, py = rnd() * 512;
+    const v = 42 + Math.floor(rnd() * 34);
+    x.fillStyle = `rgb(${v},${v+4},${v+10})`;
+    x.fillRect(px, py, 2, 2);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(8, 8);
+  return tex;
+}
+
+function makeSkyDomeTex(topHex, botHex) {
+  const c = document.createElement('canvas'); c.width = 16; c.height = 256;
+  const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 0, 256);
+  g.addColorStop(0, topHex);
+  g.addColorStop(0.68, botHex);
+  g.addColorStop(1, botHex);
+  x.fillStyle = g;
+  x.fillRect(0, 0, 16, 256);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function makeShadowBlobTex() {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+  const x = c.getContext('2d');
+  const g = x.createRadialGradient(64, 64, 6, 64, 64, 62);
+  g.addColorStop(0, 'rgba(15,23,42,0.58)');
+  g.addColorStop(0.55, 'rgba(15,23,42,0.22)');
+  g.addColorStop(1, 'rgba(15,23,42,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(c);
+}
+
+const shadowBlobTex = makeShadowBlobTex();
+const daySkyTex = makeSkyDomeTex('#C9DCF5', '#F1F5FB');
+const indigoSkyTex = makeSkyDomeTex('#120C36', '#261A66');
+
+// Stage 1: Sunlit Urban Scooter Parking Lot
+const parkingStage = new THREE.Group();
+scene.add(parkingStage);
+
+const asphaltMat = new THREE.MeshStandardMaterial({
+  map: makeAsphaltTex(), roughness: 0.86, metalness: 0.04, envMapIntensity: 0.45
+});
+const asphaltFloor = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), asphaltMat);
+asphaltFloor.rotation.x = -Math.PI / 2;
+asphaltFloor.receiveShadow = true;
+parkingStage.add(asphaltFloor);
+
+// Crisp painted white parking bay lines
+const bayLineMat = new THREE.MeshStandardMaterial({ color: 0xE2E8F0, roughness: 0.72, metalness: 0.02 });
+[-1.15, 1.15].forEach(lz => {
+  const line = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 0.09), bayLineMat);
+  line.rotation.x = -Math.PI / 2;
+  line.position.set(0.0, 0.002, lz);
+  line.receiveShadow = true;
+  parkingStage.add(line);
+});
+const frontStopLine = new THREE.Mesh(new THREE.PlaneGeometry(0.11, 2.38), bayLineMat);
+frontStopLine.rotation.x = -Math.PI / 2;
+frontStopLine.position.set(1.38, 0.002, 0);
+frontStopLine.receiveShadow = true;
+parkingStage.add(frontStopLine);
+
+// Minimal concrete wheel stop & bright daylight parapet wall + foliage accents far back
+const wheelStop = new THREE.Mesh(new RoundedBoxGeometry(0.14, 0.09, 1.85, 3, 0.02), new THREE.MeshStandardMaterial({ color: 0xCBD5E1, roughness: 0.85 }));
+wheelStop.position.set(1.62, 0.045, 0);
+wheelStop.castShadow = true; wheelStop.receiveShadow = true;
+parkingStage.add(wheelStop);
+
+const orangeStripe = new THREE.Mesh(new THREE.BoxGeometry(0.146, 0.028, 0.42), new THREE.MeshStandardMaterial({ color: 0xEF5F18, roughness: 0.6 }));
+orangeStripe.position.set(1.62, 0.075, 0);
+parkingStage.add(orangeStripe);
+
+const backWall = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.45, 22), new THREE.MeshStandardMaterial({ color: 0xE2E8F0, roughness: 0.88 }));
+backWall.position.set(4.8, 0.725, 0);
+backWall.receiveShadow = true;
+parkingStage.add(backWall);
+
+const wallTrim = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.14, 22), new THREE.MeshStandardMaterial({ color: 0x261A66, roughness: 0.6 }));
+wallTrim.position.set(4.8, 1.45, 0);
+parkingStage.add(wallTrim);
+
+const skyBackdrop = new THREE.Mesh(
+  new THREE.SphereGeometry(28, 24, 16),
+  new THREE.MeshBasicMaterial({ map: daySkyTex, side: THREE.BackSide })
+);
+parkingStage.add(skyBackdrop);
+
+// Stage 2: Deep Indigo Physics Lever Cutaway Studio (S05-S06)
+const studioStage = new THREE.Group();
+studioStage.visible = false;
+scene.add(studioStage);
+
+const studioFloor = new THREE.Mesh(
+  new THREE.CircleGeometry(6.5, 48),
+  new THREE.MeshStandardMaterial({ color: 0x1A134A, roughness: 0.68, metalness: 0.14, envMapIntensity: 0.65 })
+);
+studioFloor.rotation.x = -Math.PI / 2;
+studioFloor.receiveShadow = true;
+studioStage.add(studioFloor);
+
+const studioGrid = new THREE.GridHelper(6.0, 24, 0x4F46E5, 0x312E81);
+studioGrid.position.y = 0.002;
+studioGrid.material.opacity = 0.35;
+studioGrid.material.transparent = true;
+studioStage.add(studioGrid);
+
+// 3D Seesaw / Fulcrum Physics Diagram Mesh (shown gently in S05 before macro stand reveal)
+const seesawDemo = new THREE.Group();
+seesawDemo.position.set(-0.36, 0.0, -0.42);
+seesawDemo.visible = false;
+const wedgeGeo = new THREE.CylinderGeometry(0.06, 0.09, 0.16, 3);
+wedgeGeo.rotateY(Math.PI / 2);
+const fulcrumMesh = new THREE.Mesh(wedgeGeo, new THREE.MeshStandardMaterial({ color: 0x0FA968, roughness: 0.32, metalness: 0.25 }));
+fulcrumMesh.scale.set(1, 0.72, 1.3);
+fulcrumMesh.position.y = 0.058;
+fulcrumMesh.castShadow = true;
+const beamPivot = new THREE.Group();
+beamPivot.position.y = 0.115;
+const beamBar = new THREE.Mesh(new RoundedBoxGeometry(0.86, 0.036, 0.11, 2, 0.01), new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.28, metalness: 0.15 }));
+beamBar.position.x = 0.10;
+beamBar.castShadow = true;
+const beamAccent = new THREE.Mesh(new RoundedBoxGeometry(0.24, 0.042, 0.12, 2, 0.01), new THREE.MeshStandardMaterial({ color: 0xEF5F18, roughness: 0.32 }));
+beamAccent.position.x = -0.22;
+beamPivot.add(beamBar, beamAccent);
+seesawDemo.add(fulcrumMesh, beamPivot);
+studioStage.add(seesawDemo);
+
+// =========================================================================
+// 3. SCOOTER ASSEMBLY (REAL motor_hero.glb + ep22_center_stand.glb + STEERING)
+// =========================================================================
+const bikeWorldRoot = new THREE.Group(); // translates smoothly backward during lift
+scene.add(bikeWorldRoot);
+
+const bikeRollPivot = new THREE.Group(); // tilts left (-X rot) to illustrate uneven tilt error
+bikeWorldRoot.add(bikeRollPivot);
+
+// Pivot chassis pitching nose-down around FRONT tire ground contact (X = +0.713, Y = 0)
+const FRONT_TIRE_X = 0.7131;
+const FRONT_TIRE_R = 0.2506;
+const REAR_TIRE_X = -0.6483;
+const REAR_TIRE_R = 0.2615;
+const STAND_PIVOT_X = -0.245;
+const STAND_PIVOT_Y = 0.145;
+const STAND_LEG_L = 0.215;
+
+const bikePitchPivot = new THREE.Group();
+bikePitchPivot.position.set(FRONT_TIRE_X, 0.0, 0.0);
+bikeRollPivot.add(bikePitchPivot);
+
+const bikeChassis = new THREE.Group();
+bikeChassis.position.set(-FRONT_TIRE_X, 0.0, 0.0);
+bikePitchPivot.add(bikeChassis);
+
+const frontSteeringPivot = new THREE.Group();
+// Caster head pivot on Vario steering axis
+const STEER_ORIGIN = new THREE.Vector3(0.485, 0.720, 0.0);
+const CASTER_AXIS = new THREE.Vector3(-Math.sin(0.40), Math.cos(0.40), 0.0).normalize();
+frontSteeringPivot.position.copy(STEER_ORIGIN);
+bikeChassis.add(frontSteeringPivot);
+
+const bikeModelChassisWrap = new THREE.Group();
+bikeChassis.add(bikeModelChassisWrap);
+const bikeModelSteerWrap = new THREE.Group();
+bikeModelSteerWrap.position.copy(STEER_ORIGIN).negate();
+frontSteeringPivot.add(bikeModelSteerWrap);
+
+// Realistic soft contact shadows beneath front tire, rear tire, and stand feet
+const frontContactShadow = new THREE.Mesh(
+  new THREE.PlaneGeometry(0.46, 0.34),
+  new THREE.MeshBasicMaterial({ map: shadowBlobTex, transparent: true, opacity: 0.78, depthWrite: false })
+);
+frontContactShadow.rotation.x = -Math.PI / 2;
+frontContactShadow.position.set(FRONT_TIRE_X, 0.004, 0.0);
+bikeWorldRoot.add(frontContactShadow);
+
+const rearContactShadow = frontContactShadow.clone();
+rearContactShadow.material = frontContactShadow.material.clone();
+rearContactShadow.position.set(REAR_TIRE_X, 0.004, 0.0);
+bikeWorldRoot.add(rearContactShadow);
+
+const standFootShadowL = new THREE.Mesh(
+  new THREE.PlaneGeometry(0.24, 0.20),
+  new THREE.MeshBasicMaterial({ map: shadowBlobTex, transparent: true, opacity: 0.0, depthWrite: false })
+);
+standFootShadowL.rotation.x = -Math.PI / 2;
+standFootShadowL.position.set(-0.404, 0.004, -0.146);
+scene.add(standFootShadowL);
+const standFootShadowR = standFootShadowL.clone();
+standFootShadowR.material = standFootShadowL.material.clone();
+standFootShadowR.position.set(-0.404, 0.004, 0.146);
+scene.add(standFootShadowR);
+
+// Subtle asphalt ripple rings for KLIK-TAP dual foot touchdown
+const tapRippleMat = new THREE.MeshBasicMaterial({ color: 0x0FA968, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false });
+const tapRippleL = new THREE.Mesh(new THREE.RingGeometry(0.04, 0.075, 28), tapRippleMat);
+tapRippleL.rotation.x = -Math.PI / 2; tapRippleL.position.set(-0.404, 0.007, -0.146);
+const tapRippleR = new THREE.Mesh(new THREE.RingGeometry(0.04, 0.075, 28), tapRippleMat);
+tapRippleR.rotation.x = -Math.PI / 2; tapRippleR.position.set(-0.404, 0.007, 0.146);
+scene.add(tapRippleL, tapRippleR);
+
+// =========================================================================
+// 4. 3D FORCE VECTOR ARROWS (WRONG PULL RED VS DOWNWARD STOMP ORANGE/GREEN)
+// =========================================================================
+function createVectorArrow(colorHex, radius = 0.016, length = 0.42) {
+  const g = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({ color: colorHex, emissive: colorHex, emissiveIntensity: 0.35, roughness: 0.28 });
+  const shaftLen = length - 0.10;
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, shaftLen, 16), mat);
+  shaft.position.y = shaftLen * 0.5;
+  const head = new THREE.Mesh(new THREE.ConeGeometry(radius * 2.35, 0.11, 18), mat);
+  head.position.y = shaftLen + 0.055;
+  g.add(shaft, head);
+  return g;
+}
+
+const wrongPullArrow = createVectorArrow(0xE11D48, 0.018, 0.48);
+wrongPullArrow.rotation.z = Math.PI / 2; // points toward -X (pulling backward!)
+wrongPullArrow.position.set(-0.52, 0.90, -0.22);
+wrongPullArrow.visible = false;
+scene.add(wrongPullArrow);
+
+const stompDownArrow = createVectorArrow(0xEF5F18, 0.018, 0.44);
+stompDownArrow.rotation.z = Math.PI; // points STRAIGHT DOWN (-Y)!
+stompDownArrow.position.set(-0.40, 0.62, -0.44);
+stompDownArrow.visible = false;
+scene.add(stompDownArrow);
+
+const rearLiftArrow = createVectorArrow(0x0FA968, 0.013, 0.22);
+rearLiftArrow.position.set(-0.84, 0.015, -0.22);
+rearLiftArrow.visible = false;
+scene.add(rearLiftArrow);
+
+// Side-by-side comparison scooter miniatures for S12
+const compareGroup = new THREE.Group();
+compareGroup.visible = false;
+scene.add(compareGroup);
+
+// =========================================================================
+// 5. LOAD BLENDER PBR GLBs & ANALYTICAL 2-BONE IK RIDER SOLVER
+// =========================================================================
+const gltfLoader = new GLTFLoader();
+const STEER_PART_NAMES = new Set([
+  'Object_50','Object_103','Object_104','Object_105','Object_106',
+  'Object_134','Object_135','Object_136','Object_137','Object_138','Object_139','Object_149','Object_150',
+  'Object_11','Object_12','Object_13','Object_14','Object_18','Object_46','Object_47','Object_48',
+  'Object_52','Object_53','Object_54','Object_55','Object_72','Object_108','Object_109','Object_152','Object_153','Object_154'
+]);
+
+function upgradeMotorMaterials(root) {
+  root.traverse((obj) => {
+    if (!obj.isMesh) return;
+    obj.castShadow = true; obj.receiveShadow = true;
+    const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+    const upgraded = mats.map((m) => {
+      if (!m) return m;
+      const name = (m.name || '').toLowerCase();
+      const col = m.color ? m.color.clone() : new THREE.Color(0xcccccc);
+      if (name.includes('1bodiputi') || name.includes('body') || (col.r > 0.72 && col.g > 0.72 && col.b > 0.72)) {
+        if (col.b > 0.25 && col.r > 0.45) {
+          return new THREE.MeshPhysicalMaterial({
+            color: 0xF5F7FC, roughness: 0.16, metalness: 0.14, clearcoat: 0.92, clearcoatRoughness: 0.08, envMapIntensity: 1.2
+          });
+        }
+      }
+      if (name.includes('chrome') || name.includes('silv') || name.includes('metal') || (m.metalness > 0.65 && col.r > 0.5)) {
+        return new THREE.MeshStandardMaterial({ color: 0xDCE3EC, roughness: 0.22, metalness: 0.88, envMapIntensity: 1.25 });
+      }
+      if (col.r < 0.18 && col.g < 0.18 && col.b < 0.18) {
+        return new THREE.MeshStandardMaterial({ color: 0x1D2330, roughness: 0.62, metalness: 0.12, envMapIntensity: 0.8 });
+      }
+      if (m.isMeshStandardMaterial || m.isMeshPhysicalMaterial) m.envMapIntensity = 1.05;
+      return m;
+    });
+    obj.material = Array.isArray(obj.material) ? upgraded : upgraded[0];
+  });
+}
+
+function refinePbrMaterials(root) {
+  root.traverse((obj) => {
+    if (!obj.isMesh) return;
+    obj.castShadow = true; obj.receiveShadow = true;
+    const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+    mats.forEach((m) => {
+      if (m && (m.isMeshStandardMaterial || m.isMeshPhysicalMaterial)) {
+        m.envMapIntensity = 0.92;
+      }
+    });
+  });
+}
+
+let standPivot = null, standGroup = null, standPedalHighlightMat = null;
+let frontWheelObj = null;
+let riderRoot = null, bones = {}, restQuats = {};
+let sneakerHeroRoot = null;
+let compareLeftScooter = null, compareRightScooter = null;
+
+function setFrontSteer(angleRad) {
+  frontSteeringPivot.rotation.set(0, 0, 0);
+  frontSteeringPivot.quaternion.setFromAxisAngle(CASTER_AXIS, angleRad);
+}
+
+// Compute left handlebar world position even when turned by steerRad & pitched/rolled
+function getHandleGripWorld(steerRad) {
+  // Base left grip in chassis coords: (+0.355, 0.840, -0.335)
+  const localGrip = new THREE.Vector3(0.355, 0.840, -0.335).sub(STEER_ORIGIN);
+  localGrip.applyAxisAngle(CASTER_AXIS, steerRad).add(STEER_ORIGIN);
+  bikeChassis.updateWorldMatrix(true, false);
+  return localGrip.applyMatrix4(bikeChassis.matrixWorld);
+}
+
+function getBehelGrabWorld() {
+  bikeChassis.updateWorldMatrix(true, false);
+  return new THREE.Vector3(-0.605, 0.785, -0.132).applyMatrix4(bikeChassis.matrixWorld);
+}
+
+function getPedalPadWorld() {
+  if (!standPivot) return new THREE.Vector3(-0.396, 0.110, -0.308);
+  standPivot.updateWorldMatrix(true, false);
+  return new THREE.Vector3(-0.075, -0.135, -0.308).applyMatrix4(standPivot.matrixWorld);
+}
+
+const pMotor = new Promise((resolve) => {
+  gltfLoader.load('./blender_pipeline/assets/motor_hero.glb', (gltf) => {
+    const model = gltf.scene;
+    model.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(model);
+    const center = box.getCenter(new THREE.Vector3());
+    const offset = new THREE.Vector3(-center.x, -box.min.y, -center.z);
+    upgradeMotorMaterials(model);
+
+    // Build side-by-side miniature scooters from pristine copy before reparenting steer parts
+    compareLeftScooter = model.clone(true);
+    compareLeftScooter.position.copy(offset);
+    const cLeftWrap = new THREE.Group(); cLeftWrap.add(compareLeftScooter);
+    cLeftWrap.scale.setScalar(0.35); cLeftWrap.position.set(-0.46, 0.04, 0.0);
+    cLeftWrap.rotation.set(-0.08, Math.PI * 0.94, 0.0);
+
+    compareRightScooter = model.clone(true);
+    compareRightScooter.position.copy(offset);
+    const cRightWrap = new THREE.Group(); cRightWrap.add(compareRightScooter);
+    cRightWrap.scale.setScalar(0.35); cRightWrap.position.set(0.46, 0.08, 0.0);
+    cRightWrap.rotation.set(0.0, Math.PI * 0.94, -0.068);
+
+    const padRed = new THREE.Mesh(new RoundedBoxGeometry(0.82, 0.04, 0.44, 2, 0.02), new THREE.MeshStandardMaterial({ color: 0xFEE2E2, roughness: 0.7 }));
+    padRed.position.set(-0.46, 0.02, 0);
+    const padGreen = new THREE.Mesh(new RoundedBoxGeometry(0.82, 0.04, 0.44, 2, 0.02), new THREE.MeshStandardMaterial({ color: 0xD1FAE5, roughness: 0.7 }));
+    padGreen.position.set(0.46, 0.02, 0);
+    compareGroup.add(padRed, padGreen, cLeftWrap, cRightWrap);
+
+    pStand.then(() => {
+      if (standGroup) {
+        const rightStand = standGroup.clone(true);
+        let rsPivot = null;
+        rightStand.traverse(o => { if (o.name === 'Stand_Pivot') rsPivot = o; });
+        if (rsPivot) rsPivot.rotation.set(0, 0, (8.3 * Math.PI / 180) + 0.07);
+        cRightWrap.add(rightStand);
+      }
+    });
+
+    // Split motor_hero meshes into Steering group vs Chassis group (keep Object_25 engine visible!)
+    model.position.copy(offset);
+    model.updateMatrixWorld(true);
+    const toSteer = [];
+    model.traverse((obj) => {
+      if (!obj.isMesh) return;
+      if (obj.name === 'Object_147') {
+        // Hide tucked side-stand mesh on hero during clean stand action (or keep tucked cleanly)
+        obj.visible = true;
+      }
+      if (STEER_PART_NAMES.has(obj.name)) toSteer.push(obj);
+    });
+    bikeModelChassisWrap.add(model);
+    toSteer.forEach((m) => {
+      bikeModelSteerWrap.attach(m);
+    });
+    resolve(true);
+  });
+});
+
+const pStand = new Promise((resolve) => {
+  gltfLoader.load('./blender_pipeline/assets/ep22_center_stand.glb', (gltf) => {
+    standGroup = gltf.scene;
+    refinePbrMaterials(standGroup);
+    standGroup.position.set(STAND_PIVOT_X, STAND_PIVOT_Y, 0.0);
+    standGroup.traverse((o) => {
+      if (o.name === 'Stand_Pivot') standPivot = o;
+      if (o.isMesh && o.name && o.name.includes('Pedal')) {
+        standPedalHighlightMat = o.material.clone();
+        o.material = standPedalHighlightMat;
+      }
+    });
+    if (!standPivot) standPivot = standGroup;
+    bikeChassis.add(standGroup);
+    resolve(true);
+  });
+});
+
+const pRider = new Promise((resolve) => {
+  gltfLoader.load('./blender_pipeline/assets/ep22_rider_standing.glb', (gltf) => {
+    riderRoot = gltf.scene;
+    refinePbrMaterials(riderRoot);
+    riderRoot.traverse((o) => {
+      if (o.isBone) {
+        bones[o.name] = o;
+        restQuats[o.name] = o.quaternion.clone();
+      }
+      if (o.isSkinnedMesh) {
+        o.frustumCulled = false;
+      }
+    });
+    riderRoot.position.set(-0.22, 0.0, -0.45);
+    riderRoot.rotation.y = -Math.PI / 2; // rider faces +Z toward scooter!
+    scene.add(riderRoot);
+    resolve(true);
+  });
+});
+
+const pSneaker = new Promise((resolve) => {
+  gltfLoader.load('./blender_pipeline/assets/ep22_sneaker_hero.glb', (gltf) => {
+    sneakerHeroRoot = gltf.scene;
+    refinePbrMaterials(sneakerHeroRoot);
+    sneakerHeroRoot.visible = false;
+    scene.add(sneakerHeroRoot);
+    resolve(true);
+  });
+});
+
+// =========================================================================
+// 6. ANALYTICAL 2-BONE IK & EXACT CENTER-STAND FULCRUM KINEMATICS
+// =========================================================================
+const _vA = new THREE.Vector3(), _vB = new THREE.Vector3(), _vC = new THREE.Vector3();
+const _vD = new THREE.Vector3(), _vE = new THREE.Vector3(), _qA = new THREE.Quaternion(), _qB = new THREE.Quaternion();
+
+function solve2BoneIK(rootName, midName, endName, targetWorld, poleDirWorld) {
+  const bRoot = bones[rootName], bMid = bones[midName], bEnd = bones[endName];
+  if (!bRoot || !bMid || !bEnd || !bRoot.parent) return;
+
+  bRoot.quaternion.copy(restQuats[rootName]);
+  bMid.quaternion.copy(restQuats[midName]);
+  bRoot.parent.updateWorldMatrix(true, true);
+
+  const r0 = bRoot.getWorldPosition(new THREE.Vector3());
+  const m0 = bMid.getWorldPosition(new THREE.Vector3());
+  const e0 = bEnd.getWorldPosition(new THREE.Vector3());
+  const L1 = r0.distanceTo(m0);
+  const L2 = m0.distanceTo(e0);
+
+  const toT = targetWorld.clone().sub(r0);
+  const maxD = Math.max(0.05, L1 + L2 - 0.004);
+  const minD = Math.abs(L1 - L2) + 0.008;
+  const d = Math.min(maxD, Math.max(minD, toT.length()));
+  const tDir = toT.normalize();
+
+  const cosA = Math.min(1, Math.max(-1, (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d)));
+  const sinA = Math.sqrt(Math.max(0, 1 - cosA * cosA));
+
+  const bendDir = poleDirWorld.clone().addScaledVector(tDir, -poleDirWorld.dot(tDir));
+  if (bendDir.lengthSq() < 1e-5) bendDir.set(0, 0, -1);
+  bendDir.normalize();
+
+  const mTarget = r0.clone().addScaledVector(tDir, L1 * cosA).addScaledVector(bendDir, L1 * sinA);
+
+  // Stage 1: Swing rootBone from u0 -> u1
+  const u0 = m0.clone().sub(r0).normalize();
+  const u1 = mTarget.clone().sub(r0).normalize();
+  const qW1 = new THREE.Quaternion().setFromUnitVectors(u0, u1);
+  const qP = bRoot.parent.getWorldQuaternion(new THREE.Quaternion());
+  bRoot.quaternion.copy(qP.clone().invert().multiply(qW1).multiply(qP).multiply(restQuats[rootName]));
+  bRoot.updateWorldMatrix(true, true);
+
+  // Stage 2: Swing midBone from f0 -> f1
+  const mNow = bMid.getWorldPosition(new THREE.Vector3());
+  const eNow = bEnd.getWorldPosition(new THREE.Vector3());
+  const f0 = eNow.clone().sub(mNow).normalize();
+  const f1 = targetWorld.clone().sub(mNow).normalize();
+  const qW2 = new THREE.Quaternion().setFromUnitVectors(f0, f1);
+  const qMidP = bRoot.getWorldQuaternion(new THREE.Quaternion());
+  bMid.quaternion.copy(qMidP.clone().invert().multiply(qW2).multiply(qMidP).multiply(restQuats[midName]));
+  bRoot.updateWorldMatrix(true, true);
+}
+
+// Compute exact ground contact + rear wheel lift for standPhase in [0, 1]:
+// 0.00 -> tucked (-72 deg)
+// 0.45 -> BOTH stand feet kiss asphalt at X = -0.404, Y = 0
+// 0.45..1.00 -> over-center fulcrum sweep to +8.3 deg -> rear wheel +9.6cm off asphalt!
+function applyCenterStandPhysics(standPhase, bikeRollRad, steerRad) {
+  const thetaTuck = -72 * Math.PI / 180;
+  const thetaTouch = -Math.acos(STAND_PIVOT_Y / STAND_LEG_L); // ~ -47.59 deg (-0.8306 rad)
+  const thetaLock = 8.3 * Math.PI / 180; // over-center forward stop (+0.1449 rad)
+  const touchWorldX = STAND_PIVOT_X + STAND_LEG_L * Math.sin(thetaTouch); // ~ -0.404m
+
+  let thetaWorld = thetaTuck;
+  let pitchRad = 0.0;
+  let worldShiftX = 0.0;
+  let rearLiftMeters = 0.0;
+  let footClearanceY = STAND_PIVOT_Y - STAND_LEG_L * Math.cos(thetaTuck);
+
+  if (standPhase <= 0.45) {
+    const u = Math.min(1, Math.max(0, standPhase / 0.45));
+    thetaWorld = THREE.MathUtils.lerp(thetaTuck, thetaTouch, u);
+    footClearanceY = Math.max(0, STAND_PIVOT_Y - STAND_LEG_L * Math.cos(thetaWorld));
+  } else {
+    const u = Math.min(1, Math.max(0, (standPhase - 0.45) / 0.55));
+    thetaWorld = THREE.MathUtils.lerp(thetaTouch, thetaLock, u);
+    const pivotWorldY = STAND_LEG_L * Math.cos(thetaWorld);
+    const pivotWorldX = touchWorldX - STAND_LEG_L * Math.sin(thetaWorld);
+    const armDist = FRONT_TIRE_X - STAND_PIVOT_X; // 0.958m
+    pitchRad = Math.asin(Math.min(0.35, Math.max(0, (pivotWorldY - STAND_PIVOT_Y) / armDist)));
+    const pitchedPivotX = FRONT_TIRE_X - armDist * Math.cos(pitchRad) + STAND_PIVOT_Y * Math.sin(pitchRad);
+    worldShiftX = pivotWorldX - pitchedPivotX;
+    rearLiftMeters = (FRONT_TIRE_X - REAR_TIRE_X) * Math.sin(pitchRad);
+    footClearanceY = 0;
+  }
+
+  bikeWorldRoot.position.set(worldShiftX, 0.0, 0.0);
+  bikeRollPivot.rotation.set(bikeRollRad, 0.0, 0.0);
+  bikePitchPivot.rotation.set(0.0, 0.0, -pitchRad);
+  setFrontSteer(steerRad);
+  if (standPivot) {
+    standPivot.rotation.set(0.0, 0.0, thetaWorld + pitchRad);
+  }
+
+  // Ground shadows track exact physics contact / fade with wheel or foot lift
+  const footActive = Math.max(0, 1 - footClearanceY / 0.08);
+  standFootShadowL.position.set(touchWorldX, 0.004, -0.146);
+  standFootShadowR.position.set(touchWorldX, 0.004, 0.146);
+  standFootShadowL.material.opacity = 0.72 * footActive;
+  standFootShadowR.material.opacity = 0.72 * footActive * (bikeRollRad < -0.02 ? 0.18 : 1.0);
+  rearContactShadow.material.opacity = Math.max(0.16, 0.78 - rearLiftMeters * 5.2);
+
+  return { thetaWorld, pitchRad, worldShiftX, rearLiftMeters, footClearanceY, touchWorldX };
+}
+
+function applyWorldBoneDelta(bone, restQ, axisWorld, angleRad) {
+  if (!bone || !bone.parent || Math.abs(angleRad) < 1e-5) return;
+  bone.parent.updateWorldMatrix(true, false);
+  const qP = bone.parent.getWorldQuaternion(new THREE.Quaternion());
+  const qW = new THREE.Quaternion().setFromAxisAngle(axisWorld, angleRad);
+  bone.quaternion.copy(qP.clone().invert().multiply(qW).multiply(qP).multiply(restQ));
+}
+
+function applyRiderPose(S, steerRad) {
+  if (!riderRoot || !bones.Pelvis) return;
+  riderRoot.visible = S.riderAlpha > 0.02;
+  if (!riderRoot.visible) return;
+
+  // Reset all bones to pristine rest bind pose first
+  for (const k in restQuats) bones[k].quaternion.copy(restQuats[k]);
+
+  // Base rider world placement close beside left side of scooter
+  const shiftX = bikeWorldRoot.position.x + S.riderPullBack * -0.06;
+  const crouchY = S.riderDropY;
+  const zOffset = S.armIdle > 0.5 ? -0.56 : S.riderZ;
+  riderRoot.position.set(-0.14 + shiftX, crouchY, zOffset);
+  riderRoot.rotation.set(0, -Math.PI / 2 + S.riderYaw, 0);
+  riderRoot.updateWorldMatrix(true, true);
+
+  // World-space torso lean toward +Z (toward scooter!) when gripping, upright when idle
+  const leanMul = S.armIdle > 0.5 ? 0.0 : 1.0;
+  applyWorldBoneDelta(bones.Spine, restQuats.Spine, new THREE.Vector3(1, 0, 0), S.spinePitch * leanMul);
+  riderRoot.updateWorldMatrix(true, true);
+  applyWorldBoneDelta(bones.Chest, restQuats.Chest, new THREE.Vector3(1, 0, 0), S.chestPitch * leanMul);
+  riderRoot.updateWorldMatrix(true, true);
+  if (Math.abs(S.headYaw) > 1e-4) {
+    applyWorldBoneDelta(bones.Head, restQuats.Head, new THREE.Vector3(0, 1, 0), S.headYaw);
+    riderRoot.updateWorldMatrix(true, true);
+  }
+
+  // 1. Arms: Left hand grasps Left Handlebar Grip, Right hand grasps Behel Belakang
+  const gripTarget = S.armIdle > 0.5
+    ? new THREE.Vector3(0.06 + shiftX, 0.80, zOffset - 0.05)
+    : getHandleGripWorld(steerRad).add(new THREE.Vector3(S.armStrainL * -0.03, 0.02, -0.02));
+  const behelTarget = S.armIdle > 0.5
+    ? new THREE.Vector3(-0.34 + shiftX, 0.80, zOffset - 0.02)
+    : getBehelGrabWorld().add(new THREE.Vector3(S.armStrainR * -0.04, 0.02, -0.02));
+
+  const armPoleL = S.armIdle > 0.5 ? new THREE.Vector3(0.25, -0.25, -0.45) : new THREE.Vector3(0.25, -0.35, -1.0);
+  const armPoleR = S.armIdle > 0.5 ? new THREE.Vector3(-0.25, -0.25, -0.45) : new THREE.Vector3(-0.30, -0.35, -1.0);
+  solve2BoneIK('UpperArm_L', 'Forearm_L', 'Hand_L', gripTarget, armPoleL);
+  solve2BoneIK('UpperArm_R', 'Forearm_R', 'Hand_R', behelTarget, armPoleR);
+
+  // 2. Legs: Left leg planted solidly on asphalt; Right foot either on asphalt OR poised cleanly atop Stand_PedalPad!
+  const footTargetL = new THREE.Vector3(-0.02 + shiftX, 0.088 + S.leftFootLift, zOffset - 0.04);
+  let footTargetR;
+  if (S.rightFootOnPedal > 0.02 && S.armIdle < 0.5) {
+    const pPad = getPedalPadWorld();
+    const restFoot = new THREE.Vector3(-0.26 + shiftX, 0.088, zOffset - 0.04);
+    const padAnkle = pPad.clone().add(new THREE.Vector3(0.015, 0.072, -0.005));
+    footTargetR = restFoot.lerp(padAnkle, S.rightFootOnPedal);
+  } else {
+    footTargetR = new THREE.Vector3(-0.26 + shiftX, 0.088, zOffset - 0.04);
+  }
+  const kneePole = new THREE.Vector3(0.0, 0.20, 1.0);
+  solve2BoneIK('Thigh_L', 'Shin_L', 'Foot_L', footTargetL, kneePole);
+  solve2BoneIK('Thigh_R', 'Shin_R', 'Foot_R', footTargetR, kneePole);
+  if (bones.Foot_R && S.rightFootOnPedal > 0.1 && S.armIdle < 0.5) {
+    applyWorldBoneDelta(bones.Foot_R, restQuats.Foot_R, new THREE.Vector3(1, 0, 0), 0.30 * S.rightFootOnPedal);
+  }
+}
+
+// =========================================================================
+// 7. ANIMATION STATE S & GSAP 59.75s CHOREOGRAPHY (CAMERA IN DEGREES!)
+// =========================================================================
+const S = {
+  // Camera (DEGREES for createOrbitalRig — negative/positive >= 90 orbits onto LEFT -Z CVT side!)
+  az: -146, el: 14, dist: 3.00, tx: -0.18, ty: 0.74, tz: -0.15,
+  fov: 40, roll: 0, sway: 0.18, blur: 0.0, focus: 2.8, focusRange: 1.5, bgOnly: 0,
+  // Mode & Lights
+  studioBlend: 0,   // 0 = bright parking lot, 1 = deep indigo lever cutaway
+  compareBlend: 0,  // 1 = side-by-side miniature scooters in S12
+  seesawAlpha: 0,
+  seesawTilt: 0.18,
+  pedalGlow: 0,
+  // Scooter Mechanics
+  standPhase: 0.0,  // 0 tucked -> 0.45 ground touchdown -> 1.0 over-center rear wheel lifted
+  bikeRoll: -0.08,  // starts tilted slightly on kickstand side, straightens cleanly
+  steerAngle: 0.28, // +16 deg turned left in S01-S07 -> 0 deg straight in S08!
+  // Rider Pose
+  riderAlpha: 1,
+  riderZ: -0.40,
+  riderYaw: 0.0,
+  riderDropY: 0.0,
+  riderPullBack: 0.0,
+  spinePitch: 0.22,
+  chestPitch: 0.18,
+  headYaw: 0.08,
+  armStrainL: 0.0,
+  armStrainR: 0.0,
+  armIdle: 0.0,
+  leftFootLift: 0.0,
+  rightFootOnPedal: 0.0,
+  // 3D Force Vectors
+  wrongArrowAlpha: 0,
+  stompArrowAlpha: 0,
+  liftArrowAlpha: 0,
+  // Overlays (non-crowded)
+  hookAlpha: 0,
+  stepAlpha: 0, stepNum: '1 / 3', stepText: 'Luruskan Setang & Pegang Behel',
+  splitAlpha: 0,
+  tagAAlpha: 0, tagAText: '', tagAStyle: 'danger', tagAX: -0.5, tagAY: 0.8, tagAZ: -0.2, tagAPosX: 250, tagAPosY: 520,
+  tagBAlpha: 0, tagBText: '', tagBStyle: 'orange', tagBX: -0.4, tagBY: 0.1, tagBZ: -0.3, tagBPosX: 780, tagBPosY: 1120,
+  sfxPopAlpha: 0, sfxPopText: 'KLIK-TAP!', sfxX: -0.40, sfxY: 0.05, sfxZ: -0.18,
+  rippleProgress: 0,
+  // Outro circle spin
+  outroMode: 0
+};
+
+const tl = gsap.timeline({ paused: true });
+
+// --- S01 (0.00 - 4.42s): Hook — Woman tugging parked scooter backward helplessly (Left-Rear 3/4 view!)
+tl.to(S, { hookAlpha: 1, duration: 0.35, ease: 'power2.out' }, 0.15)
+  .to(S, { riderPullBack: 1.0, armStrainL: 1.0, armStrainR: 1.0, spinePitch: 0.14, az: -156, dist: 2.92, ty: 0.74, duration: 1.8, ease: 'sine.inOut' }, 0.3)
+  .to(S, { riderPullBack: 0.15, armStrainL: 0.2, armStrainR: 0.2, spinePitch: 0.22, duration: 1.2, ease: 'sine.inOut' }, 2.2)
+  .to(S, { riderPullBack: 0.95, armStrainR: 1.0, duration: 1.0, ease: 'sine.inOut' }, 3.4)
+  .to(S, { hookAlpha: 0, duration: 0.28, ease: 'power2.in' }, 4.10);
+
+// --- S02 (4.42 - 8.33s): Wrong force direction revealed
+tl.to(S, {
+    az: -162, el: 16, dist: 2.90, tx: -0.22, ty: 0.72, tz: -0.12,
+    wrongArrowAlpha: 1, stompArrowAlpha: 0.92, duration: 0.75, ease: 'power2.out'
+  }, 4.45)
+  .to(S, { az: -168, duration: 2.9, ease: 'none' }, 5.20);
+
+// --- S03 (8.33 - 12.12s): Pulling backward with arm muscle alone
+tl.to(S, {
+    az: -148, el: 15, dist: 2.38, tx: -0.34, ty: 0.82, tz: -0.18,
+    stompArrowAlpha: 0, armStrainR: 1.2, riderPullBack: 1.0,
+    tagAAlpha: 1, tagAX: -0.58, tagAY: 0.80, tagAZ: -0.14, tagAPosX: 290, tagAPosY: 500,
+    duration: 0.75, ease: 'power2.out'
+  }, 8.35)
+  .to(S, { riderPullBack: 0.35, duration: 1.1, ease: 'sine.inOut' }, 9.5)
+  .to(S, { riderPullBack: 1.05, duration: 1.0, ease: 'sine.inOut' }, 10.7);
+
+// --- S04 (12.12 - 16.10s): Full weight burden on the arm
+tl.to(S, {
+    az: -165, el: 15, dist: 2.88, tx: -0.18, ty: 0.72, tz: -0.10,
+    tagAX: -0.10, tagAY: 0.56, tagAZ: -0.08, tagAPosX: 310, tagAPosY: 470,
+    duration: 0.85, ease: 'power2.inOut'
+  }, 12.15)
+  .to(S, { tagAAlpha: 0, wrongArrowAlpha: 0, duration: 0.35, ease: 'power2.in' }, 15.65);
+
+// --- S05 (16.10 - 19.93s): Deep Indigo Lever Cutaway Studio reveal
+tl.to(S, {
+    studioBlend: 1, riderAlpha: 0, bikeRoll: 0.0, steerAngle: 0.0,
+    seesawAlpha: 1, seesawTilt: 0.22,
+    az: -170, el: 12, dist: 2.20, tx: -0.34, ty: 0.28, tz: -0.10,
+    duration: 0.80, ease: 'power2.inOut'
+  }, 16.10)
+  .to(S, { seesawTilt: -0.22, duration: 1.25, ease: 'power2.inOut' }, 17.55)
+  .to(S, { seesawTilt: 0.20, duration: 0.90, ease: 'power2.inOut' }, 18.85);
+
+// --- S06 (19.93 - 24.17s): Macro Cutaway — CVT + 2 Feet Fulcrum + Pedal Lever Arm
+tl.to(S, {
+    seesawAlpha: 0, pedalGlow: 1,
+    az: -152, el: 10, dist: 1.48, tx: -0.36, ty: 0.16, tz: -0.14,
+    standPhase: 0.45,
+    duration: 1.10, ease: 'power2.inOut'
+  }, 19.95)
+  .to(S, {
+    tagAAlpha: 1, tagAX: -0.404, tagAY: 0.025, tagAZ: -0.146, tagAPosX: 740, tagAPosY: 1160,
+    tagBAlpha: 1, tagBX: -0.396, tagBY: 0.115, tagBZ: -0.308, tagBPosX: 300, tagBPosY: 540,
+    duration: 0.45, ease: 'power2.out'
+  }, 20.65)
+  .to(S, { standPhase: 0.65, duration: 1.3, ease: 'sine.inOut' }, 21.85)
+  .to(S, { standPhase: 0.45, duration: 0.85, ease: 'sine.inOut' }, 23.15)
+  .to(S, { tagAAlpha: 0, tagBAlpha: 0, pedalGlow: 0, duration: 0.28 }, 23.85);
+
+// --- S07 (24.17 - 26.63s): Return to Sunlit Parking Lot, 3-Step Intro
+tl.to(S, {
+    studioBlend: 0, riderAlpha: 1, standPhase: 0.0, bikeRoll: -0.06, steerAngle: 0.28,
+    riderPullBack: 0, armStrainL: 0, armStrainR: 0, spinePitch: 0.20,
+    az: -146, el: 15, dist: 2.95, tx: -0.18, ty: 0.74, tz: -0.14,
+    duration: 0.70, ease: 'power2.inOut'
+  }, 24.18)
+  .to(S, { stepAlpha: 1, duration: 0.35, ease: 'power2.out' }, 25.00);
+
+// --- S08 (26.63 - 31.72s): STEP 1 — Straighten handlebar 16deg->0deg & grip rear grab rail (Left-Front 3/4!)
+tl.to(S, {
+    az: 146, el: 22, dist: 2.48, tx: -0.10, ty: 0.82, tz: -0.12,
+    duration: 0.75, ease: 'power2.inOut'
+  }, 26.65)
+  .to(S, {
+    steerAngle: 0.0, bikeRoll: 0.0,
+    duration: 1.35, ease: 'power2.inOut'
+  }, 27.35)
+  .to(S, {
+    tagAAlpha: 1, tagAX: -0.605, tagAY: 0.785, tagAZ: -0.132, tagAPosX: 770, tagAPosY: 510,
+    duration: 0.40, ease: 'power2.out'
+  }, 28.90)
+  .to(S, { tagAAlpha: 0, duration: 0.28 }, 31.35);
+
+// --- S09 (31.72 - 36.05s): STEP 2 — S09a wrong 1-foot hover on tilted bike -> S09b level 2-foot touchdown
+tl.to(S, {
+    az: -116, el: 7, dist: 1.54, tx: -0.40, ty: 0.14, tz: -0.06,
+    rightFootOnPedal: 1.0, pedalGlow: 0.75,
+    duration: 0.65, ease: 'power2.inOut'
+  }, 31.74)
+  .to(S, {
+    bikeRoll: -0.115, standPhase: 0.42,
+    tagAAlpha: 1, tagAX: -0.404, tagAY: 0.045, tagAZ: 0.146, tagAPosX: 730, tagAPosY: 620,
+    duration: 0.65, ease: 'power2.out'
+  }, 32.15)
+  .to(S, {
+    bikeRoll: 0.0, standPhase: 0.45,
+    tagAX: -0.404, tagAY: 0.015, tagAZ: 0.0, tagAPosX: 730, tagAPosY: 560,
+    sfxPopAlpha: 1, sfxX: -0.38, sfxY: 0.14, sfxZ: -0.18, rippleProgress: 1.0,
+    duration: 0.55, ease: 'power3.out'
+  }, 33.75)
+  .to(S, { sfxPopAlpha: 0, tagAAlpha: 0, duration: 0.30 }, 35.65);
+
+// --- S10 (36.05 - 40.58s): STEP 3 — Stomp straight down using body weight
+tl.to(S, {
+    az: -158, el: 12, dist: 2.58, tx: -0.24, ty: 0.68, tz: -0.14,
+    stompArrowAlpha: 1.0, rippleProgress: 0,
+    duration: 0.70, ease: 'power2.inOut'
+  }, 36.08)
+  .to(S, {
+    leftFootLift: 0.085, riderDropY: -0.025, spinePitch: 0.28,
+    standPhase: 0.68,
+    tagAAlpha: 1, tagAX: -0.396, tagAY: 0.25, tagAZ: -0.308, tagAPosX: 290, tagAPosY: 510,
+    duration: 2.20, ease: 'power2.inOut'
+  }, 36.85)
+  .to(S, { tagAAlpha: 0, stompArrowAlpha: 0, duration: 0.30 }, 40.25);
+
+// --- S11 (40.58 - 44.26s): Smooth over-center lift — broadside rear-left low view of lifted rear tire!
+tl.to(S, {
+    az: -146, el: 7, dist: 2.86, tx: -0.44, ty: 0.54, tz: -0.06,
+    standPhase: 1.0, leftFootLift: 0.0, riderDropY: 0.02, spinePitch: 0.16,
+    rightFootOnPedal: 0.15, pedalGlow: 0,
+    duration: 2.10, ease: 'power3.out'
+  }, 40.60)
+  .to(S, {
+    sfxPopAlpha: 1, sfxX: -0.43, sfxY: 0.18, sfxZ: -0.18,
+    liftArrowAlpha: 1,
+    tagAAlpha: 1, tagAX: -0.84, tagAY: 0.095, tagAZ: -0.10, tagAPosX: 720, tagAPosY: 1080,
+    duration: 0.38, ease: 'power2.out'
+  }, 42.95)
+  .to(S, { sfxPopAlpha: 0, tagAAlpha: 0, liftArrowAlpha: 0, stepAlpha: 0, rightFootOnPedal: 0, duration: 0.30 }, 43.95);
+
+// --- S12 (44.26 - 48.25s): Side-by-side miniature comparison
+tl.to(S, {
+    compareBlend: 1, riderAlpha: 0,
+    az: 0, el: 18, dist: 4.35, tx: 0.0, ty: 0.32, tz: 0.0,
+    splitAlpha: 1,
+    duration: 0.60, ease: 'power2.inOut'
+  }, 44.28);
+
+// --- S13 (48.25 - 53.15s): Audience Poll Split Showdown (Left-Front 3/4 view, clean clearance below split cards!)
+tl.to(S, {
+    compareBlend: 0, riderAlpha: 1, armIdle: 1, riderYaw: -0.25, headYaw: -0.35,
+    standPhase: 1.0, bikeRoll: 0, steerAngle: 0,
+    az: 132, el: 13, dist: 3.45, tx: -0.22, ty: 1.00, tz: -0.14,
+    duration: 0.65, ease: 'power2.inOut'
+  }, 48.28);
+
+// --- S14 (53.15 - 55.562s): Clean Signature Sign-off Wrap
+tl.to(S, {
+    splitAlpha: 0,
+    az: 146, el: 14, dist: 3.20, tx: -0.18, ty: 0.80, tz: -0.10,
+    duration: 1.85, ease: 'power2.out'
+  }, 53.18);
+
+// --- S15 (55.562 - 59.75s): 4.19s Silky Triple-Wipe Outro CTA (scooter centered inside 540,740 circle!)
+tl.to('.wipe-panel.w1', { left: '-18%', duration: 0.42, ease: 'power3.inOut' }, OUTRO_START)
+  .to('.wipe-panel.w2', { left: '-18%', duration: 0.45, ease: 'power3.inOut' }, OUTRO_START + 0.08)
+  .to('.wipe-panel.w3', { left: '-18%', duration: 0.48, ease: 'power3.inOut' }, OUTRO_START + 0.16)
+  .to(S, {
+    outroMode: 1, riderAlpha: 0, standPhase: 1.0,
+    az: 145, el: 14, dist: 8.4, tx: 0.0, ty: -0.30, tz: 0.0, fov: 44,
+    duration: 0.08, ease: 'none'
+  }, OUTRO_START + 0.28)
+  .to('#outro-circle-badge', { opacity: 1, duration: 0.35, ease: 'power2.out' }, OUTRO_START + 0.42)
+  .to('#outro-ui', { opacity: 1, duration: 0.42, ease: 'power2.out' }, OUTRO_START + 0.54)
+  .to(S, { az: 195, duration: 3.2, ease: 'none' }, OUTRO_START + 0.45);
+
+// =========================================================================
+// 8. VERBATIM 1-4 WORD KARAOKE SUBTITLES MATCHED TO vo_ep22.mp3
+// =========================================================================
+const SUB_CUES = [
+  { t0: 0.00, t1: 1.75, words: ['Mau', 'standar', 'tengah'] },
+  { t0: 1.75, t1: 3.15, words: ['motor', 'matic,'] },
+  { t0: 3.15, t1: 4.42, words: ['nggak', 'naik-naik?'] },
+
+  { t0: 4.42, t1: 6.35, words: ['Bukan', 'tenagamu', 'kurang,'] },
+  { t0: 6.35, t1: 8.33, words: ['arah', 'gayanya', 'kebalik.'] },
+
+  { t0: 8.33, t1: 10.25, words: ['Refleks', 'narik', 'ke belakang'] },
+  { t0: 10.25, t1: 12.12, words: ['pakai', 'otot', 'tangan.'] },
+
+  { t0: 12.12, t1: 14.15, words: ['Lenganmu', 'melawan'] },
+  { t0: 14.15, t1: 16.10, words: ['bobot', 'motor', 'sendirian.'] },
+
+  { t0: 16.10, t1: 18.00, words: ['Standar', 'tengah', 'pakai'] },
+  { t0: 18.00, t1: 19.93, words: ['prinsip', 'tuas', 'pengungkit.'] },
+
+  { t0: 19.93, t1: 22.05, words: ['Dua', 'kaki', 'titik', 'tumpu,'] },
+  { t0: 22.05, t1: 24.17, words: ['pedalnya', 'lengan', 'tuas.'] },
+
+  { t0: 24.17, t1: 26.63, words: ['Lakukan', 'tiga', 'langkah', 'ini.'] },
+
+  { t0: 26.63, t1: 29.10, words: ['Pertama,', 'luruskan', 'setang'] },
+  { t0: 29.10, t1: 31.72, words: ['lalu', 'pegang', 'behel', 'belakang.'] },
+
+  { t0: 31.72, t1: 33.90, words: ['Kedua,', 'turunkan', 'standar'] },
+  { t0: 33.90, t1: 36.05, words: ['kedua', 'kaki', 'menapak', 'rata.'] },
+
+  { t0: 36.05, t1: 38.45, words: ['Ketiga,', 'injak', 'pedal'] },
+  { t0: 38.45, t1: 40.58, words: ['lurus', 'pakai', 'berat', 'badan.'] },
+
+  { t0: 40.58, t1: 42.35, words: ['Tangan', 'bantu', 'mengarahkan,'] },
+  { t0: 42.35, t1: 44.26, words: ['motor', 'naik', 'ringan!'] },
+
+  { t0: 44.26, t1: 46.20, words: ['Bukan', 'motornya', 'berat,'] },
+  { t0: 46.20, t1: 48.25, words: ['tapi', 'cara', 'nariknya.'] },
+
+  { t0: 48.25, t1: 50.65, words: ['Tim', 'sekali', 'injak', 'naik,'] },
+  { t0: 50.65, t1: 53.15, words: ['atau', 'minta', 'tukang', 'parkir?'] },
+
+  { t0: 53.15, t1: 55.56, words: ['Jadi...', 'jangan', 'panik', 'dulu.'] }
+];
+
+const hookCardEl = document.getElementById('hook-card');
+const stepTrackerEl = document.getElementById('step-tracker');
+const stepNumEl = document.getElementById('step-num');
+const stepLabelEl = document.getElementById('step-label');
+const splitHudEl = document.getElementById('split-hud');
+const subWrapEl = document.getElementById('sub-wrap');
+const subLineEl = document.getElementById('sub-line');
+const tagAEl = document.getElementById('tag-a');
+const tagBEl = document.getElementById('tag-b');
+const sfxPopEl = document.getElementById('sfx-pop');
+const leaderSvg = document.getElementById('leader-svg');
+const studioVignette = document.getElementById('studio-vignette');
+const outroWipeEl = document.getElementById('outro-wipe');
+const brandPillEl = document.getElementById('brand-pill');
+
+function projectPoint(wx, wy, wz) {
+  const v = new THREE.Vector3(wx, wy, wz).project(camera);
+  return { x: (v.x * 0.5 + 0.5) * W, y: (-v.y * 0.5 + 0.5) * H };
+}
+
+function drawLeaderTag(el, alpha, text, style, ax, ay, az, px, py) {
+  if (alpha <= 0.02 || S.outroMode > 0.5) {
+    el.style.opacity = 0; return '';
+  }
+  const pt = projectPoint(ax, ay, az);
+  const clampedY = Math.max(370, Math.min(1340, py));
+  const clampedX = Math.max(175, Math.min(905, px));
+  el.textContent = text;
+  el.className = `world-tag ${style}`;
+  el.style.left = `${clampedX}px`;
+  el.style.top = `${clampedY}px`;
+  el.style.opacity = alpha.toFixed(3);
+
+  const elbowX = clampedX + (pt.x > clampedX ? 55 : -55);
+  const stroke = style.includes('danger') ? '#E11D48'
+    : style.includes('safe') ? '#0FA968'
+    : style.includes('orange') ? '#EF5F18'
+    : '#0284C7';
+  return `<polyline points="${clampedX},${clampedY} ${elbowX},${clampedY} ${pt.x.toFixed(1)},${pt.y.toFixed(1)}" fill="none" stroke="${stroke}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="${alpha.toFixed(2)}" />` +
+         `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="7" fill="${stroke}" stroke="#FFFFFF" stroke-width="2.5" opacity="${alpha.toFixed(2)}" />`;
+}
+
+function updateSubtitles(t) {
+  if (t >= OUTRO_START - 0.05) { subWrapEl.style.opacity = 0; return; }
+  const cue = SUB_CUES.find(c => t >= c.t0 && t < c.t1);
+  if (!cue) { subWrapEl.style.opacity = 0; return; }
+  subWrapEl.style.opacity = 1;
+  subWrapEl.classList.toggle('dark-sub', S.studioBlend > 0.5);
+  const p = (t - cue.t0) / Math.max(0.01, cue.t1 - cue.t0);
+  const curIdx = Math.min(cue.words.length - 1, Math.floor(p * cue.words.length));
+  subLineEl.innerHTML = cue.words.map((w, i) => {
+    const cls = i < curIdx ? 'past' : (i === curIdx ? 'cur' : '');
+    return `<span class="sub-w ${cls}">${w}</span>`;
+  }).join('');
+}
+
+function resolveDiscreteCues(t) {
+  if (t < 12.12) {
+    S.tagAText = 'Tarik ke Belakang'; S.tagAStyle = 'danger';
+  } else if (t < 16.10) {
+    S.tagAText = 'Beban Penuh ke Lengan'; S.tagAStyle = 'danger';
+  } else if (t < 24.50) {
+    S.tagAText = 'Titik Tumpu (2 Kaki)'; S.tagAStyle = 'dark-card safe';
+    S.tagBText = 'Lengan Tuas (Pedal)'; S.tagBStyle = 'dark-card orange';
+  } else if (t < 31.72) {
+    S.tagAText = 'Pegang Behel Belakang'; S.tagAStyle = 'cyan';
+  } else if (t < 33.75) {
+    S.tagAText = 'Miring: 1 Kaki Ngambang'; S.tagAStyle = 'danger';
+  } else if (t < 36.05) {
+    S.tagAText = '2 Kaki Menapak Rata'; S.tagAStyle = 'safe';
+    S.sfxPopText = 'KLIK-TAP!';
+  } else if (t < 40.58) {
+    S.tagAText = 'Dorong Lurus ke Bawah'; S.tagAStyle = 'orange';
+  } else {
+    S.tagAText = 'Ban Belakang Terangkat'; S.tagAStyle = 'safe';
+    S.sfxPopText = 'KLANG!';
+  }
+
+  if (t < 31.72) {
+    S.stepNum = '1 / 3'; S.stepText = 'Luruskan Setang & Pegang Behel';
+  } else if (t < 36.05) {
+    S.stepNum = '2 / 3'; S.stepText = 'Kedua Kaki Menapak Rata';
+  } else {
+    S.stepNum = '3 / 3'; S.stepText = 'Injak Lurus ke Bawah';
+  }
+
+  const leftCard = document.getElementById('split-left');
+  const rightCard = document.getElementById('split-right');
+  if (t >= 48.25) {
+    leftCard.className = 'split-card safe';
+    document.getElementById('split-kicker-l').textContent = 'TIM A';
+    document.getElementById('split-title-l').textContent = 'Sekali Injak Naik';
+    rightCard.className = 'split-card orange';
+    document.getElementById('split-kicker-r').textContent = 'TIM B';
+    document.getElementById('split-title-r').textContent = 'Minta Tukang Parkir';
+  } else {
+    leftCard.className = 'split-card danger';
+    document.getElementById('split-kicker-l').textContent = 'SALAH';
+    document.getElementById('split-title-l').textContent = 'Tarik Otot Lengan';
+    rightCard.className = 'split-card safe';
+    document.getElementById('split-kicker-r').textContent = 'BENAR';
+    document.getElementById('split-title-r').textContent = 'Injak Berat Badan';
+  }
+}
+
+// =========================================================================
+// 9. PER-FRAME RENDER LOOP
+// =========================================================================
+function render(t) {
+  resolveDiscreteCues(t);
+  // Stage switching (Daylight Parking vs Dark Indigo Cutaway vs S12 Compare)
+  const inStudio = S.studioBlend > 0.5;
+  parkingStage.visible = !inStudio && S.compareBlend < 0.5;
+  studioStage.visible = inStudio;
+  compareGroup.visible = S.compareBlend >= 0.5;
+  bikeWorldRoot.visible = S.compareBlend < 0.5;
+  studioVignette.style.opacity = inStudio ? '1' : '0';
+
+  if (inStudio) {
+    scene.background = new THREE.Color(0x160F42);
+    underFill.intensity = 2.4;
+    sunLight.intensity = 1.65;
+  } else {
+    scene.background = new THREE.Color(S.compareBlend >= 0.5 ? 0xF8FAFC : 0xDCE7F5);
+    underFill.intensity = 0.0;
+    sunLight.intensity = 2.35;
+  }
+
+  // Highlight pedal in orange during S06 & S09
+  if (standPedalHighlightMat) {
+    standPedalHighlightMat.emissive.setHex(0xEF5F18);
+    standPedalHighlightMat.emissiveIntensity = S.pedalGlow * 0.45;
+  }
+
+  seesawDemo.visible = S.seesawAlpha > 0.02;
+  beamPivot.rotation.z = S.seesawTilt;
+
+  // Center-stand mechanics + rider 2-bone IK
+  applyCenterStandPhysics(S.standPhase, S.bikeRoll, S.steerAngle);
+  applyRiderPose(S, S.steerAngle);
+
+  // Force arrows + ripple cues
+  wrongPullArrow.visible = S.wrongArrowAlpha > 0.02;
+  wrongPullArrow.position.x = -0.52 - Math.sin(t * 4.2) * 0.05;
+  stompDownArrow.visible = S.stompArrowAlpha > 0.02;
+  stompDownArrow.position.y = 0.62 - Math.sin(t * 4.5) * 0.04;
+  rearLiftArrow.visible = S.liftArrowAlpha > 0.02;
+
+  if (S.rippleProgress > 0.01 && S.rippleProgress < 1.05) {
+    tapRippleL.visible = tapRippleR.visible = true;
+    const sc = 0.7 + S.rippleProgress * 2.4;
+    tapRippleL.scale.setScalar(sc); tapRippleR.scale.setScalar(sc);
+    tapRippleMat.opacity = Math.max(0, 0.85 * (1 - S.rippleProgress));
+  } else {
+    tapRippleL.visible = tapRippleR.visible = false;
+  }
+
+  // Camera rig update (strict blur: 0.0!)
+  Object.assign(rig.cam, {
+    az: S.az, el: S.el, dist: S.dist, tx: S.tx, ty: S.ty, tz: S.tz,
+    fov: S.fov, roll: S.roll, sway: S.sway, focus: S.focus, focusRange: S.focusRange,
+    bgOnly: S.bgOnly > 0.5, blur: 0.0
+  });
+
+  // Circular badge clip in Outro (`S15`)
+  if (S.outroMode > 0.5) {
+    renderer.domElement.style.clipPath = 'circle(228px at 540px 740px)';
+    renderer.domElement.style.zIndex = '43';
+    brandPillEl.style.opacity = '0';
+  } else {
+    renderer.domElement.style.clipPath = 'none';
+    renderer.domElement.style.zIndex = '1';
+    brandPillEl.style.opacity = '1';
+  }
+
+  rig.render(t);
+
+  // HUD Overlays
+  hookCardEl.style.opacity = S.hookAlpha.toFixed(3);
+  stepTrackerEl.style.opacity = S.stepAlpha.toFixed(3);
+  stepNumEl.textContent = S.stepNum;
+  stepLabelEl.textContent = S.stepText;
+  splitHudEl.style.opacity = S.splitAlpha.toFixed(3);
+
+  let svgMarkup = '';
+  svgMarkup += drawLeaderTag(tagAEl, S.tagAAlpha, S.tagAText, S.tagAStyle, S.tagAX, S.tagAY, S.tagAZ, S.tagAPosX, S.tagAPosY);
+  svgMarkup += drawLeaderTag(tagBEl, S.tagBAlpha, S.tagBText, S.tagBStyle, S.tagBX, S.tagBY, S.tagBZ, S.tagBPosX, S.tagBPosY);
+  leaderSvg.innerHTML = svgMarkup;
+
+  if (S.sfxPopAlpha > 0.02 && S.outroMode < 0.5) {
+    const sp = projectPoint(S.sfxX, S.sfxY, S.sfxZ);
+    sfxPopEl.textContent = S.sfxPopText;
+    sfxPopEl.style.left = `${Math.max(150, Math.min(930, sp.x))}px`;
+    sfxPopEl.style.top = `${Math.max(360, Math.min(1380, sp.y - 45))}px`;
+    sfxPopEl.style.opacity = S.sfxPopAlpha.toFixed(3);
+  } else {
+    sfxPopEl.style.opacity = 0;
+  }
+
+  updateSubtitles(t);
+}
+
+// Deterministic frame seek API for Playwright/CDP snap & render scripts
+const seek = (t) => {
+  document.body.classList.add('clean-snap');
+  isPlaying = false;
+  tl.pause();
+  tl.time(t, false);
+  if (gsap.ticker.tick) gsap.ticker.tick();
+  render(t);
+  const gl = renderer.getContext();
+  if (gl && gl.finish) gl.finish();
+  return new Promise((resolve) => requestAnimationFrame(() => resolve(true)));
+};
+
+window.OPENER = {
+  THREE, tl, DURATION, OUTRO_START, W, H, seek, S, rig, render,
+  bikeWorldRoot, bikeChassis, frontSteeringPivot,
+  get standPivot() { return standPivot; },
+  get riderRoot() { return riderRoot; },
+  renderer, scene, camera, ready: false
+};
+
+Promise.all([document.fonts.ready, pMotor, pStand, pRider, pSneaker]).then(() => {
+  window.OPENER.ready = true;
+  if (!Q.has('clean')) render(0);
+});
+
+// Interactive preview playback loop when viewing directly in browser
+let isPlaying = false, lastMs = 0;
+const btnPlay = document.getElementById('btn-play');
+const readout = document.getElementById('time-readout');
+btnPlay.onclick = () => { isPlaying = !isPlaying; lastMs = performance.now(); };
+function tick(now) {
+  requestAnimationFrame(tick);
+  if (!window.OPENER.ready || document.body.classList.contains('clean-snap')) return;
+  if (isPlaying) {
+    const dt = Math.min(0.05, (now - lastMs) / 1000);
+    lastMs = now;
+    const nt = (tl.time() + dt) % DURATION;
+    tl.time(nt, false);
+    render(nt);
+  }
+  readout.textContent = `${tl.time().toFixed(2)}s / ${DURATION.toFixed(2)}s`;
+}
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
