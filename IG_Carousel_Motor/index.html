@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Carousel Edukasi Motor | @janganpanikdulu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-mode="grid" data-slide="1">
+
+  <!-- Shared Metallic 3D Checkmark Badge & Orbital Arcs -->
+  <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+    <defs>
+      <radialGradient id="badge-rim-grad" cx="32%" cy="28%" r="75%">
+        <stop offset="0%" stop-color="#FF9F68"/>
+        <stop offset="52%" stop-color="#EF5F18"/>
+        <stop offset="100%" stop-color="#8A2D03"/>
+      </radialGradient>
+      <radialGradient id="badge-core-grad" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#35258A"/>
+        <stop offset="70%" stop-color="#17103B"/>
+        <stop offset="100%" stop-color="#0B081D"/>
+      </radialGradient>
+      <linearGradient id="check-gloss" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#FFFFFF"/>
+        <stop offset="60%" stop-color="#FFE0CE"/>
+        <stop offset="100%" stop-color="#FF8A4C"/>
+      </linearGradient>
+
+      <symbol id="badge-check" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="54" fill="url(#badge-rim-grad)"/>
+        <circle cx="60" cy="60" r="46" fill="url(#badge-core-grad)" stroke="rgba(255,255,255,0.22)" stroke-width="2"/>
+        <path d="M36 62l16 16 33-35" fill="none" stroke="rgba(239,95,24,0.65)" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M36 59l16 16 33-35" fill="none" stroke="url(#check-gloss)" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+
+      <symbol id="bg-arcs-left" viewBox="0 0 400 400">
+        <circle cx="10" cy="190" r="175" fill="none" stroke="#EF5F18" stroke-width="1.6" stroke-opacity="0.65"/>
+        <line x1="255" y1="355" x2="395" y2="295" stroke="#EF5F18" stroke-width="1.6" stroke-opacity="0.65"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- Studio Header & Controls -->
+  <header class="studio-header">
+    <div class="studio-brand">
+      <div class="studio-squircle" aria-hidden="true">jpd</div>
+      <div class="studio-title-wrap">
+        <h1>Edukasi Motor: 6 Bagian Motor yang Sering Lupa Dicek</h1>
+        <p>@janganpanikdulu · 8 Slide Carousel 3D (1080x1080)</p>
+      </div>
+    </div>
+    <nav class="studio-nav" aria-label="Mode Tampilan Carousel">
+      <button type="button" class="nav-btn is-active" data-set-mode="grid" aria-pressed="true">Grid 2x4</button>
+      <button type="button" class="nav-btn" data-set-mode="carousel" aria-pressed="false">Mode Carousel</button>
+      <button type="button" class="nav-btn nav-btn--secondary" id="copy-caption-btn">Salin Caption IG</button>
+      <span class="copy-status" id="copy-msg" aria-live="polite"></span>
+    </nav>
+  </header>
+
+  <ul class="slide-tabs" role="tablist" aria-label="Navigasi Slide 1 sampai 8">
+    <li><button type="button" class="slide-tab-btn" data-go-slide="1" aria-selected="true">1 · Cover</button></li>
+    <li><button type="button" class="slide-tab-btn" data-go-slide="2" aria-selected="false">2 · Risiko</button></li>
+    <li><button type="button" class="slide-tab-btn" data-go-slide="3" aria-selected="false">3 · Rem</button></li>
+    <li><button type="button" class="slide-tab-btn" data-go-slide="4" aria-selected="false">4 · Oli Mesin</button></li>
+    <li><button type="button" class="slide-tab-btn" data-go-slide="5" aria-selected="false">5 · Busi</button></li>
+    <li><button type="button" class="slide-tab-btn" data-go-slide="6" aria-selected="false">6 · Ban</button></li>
+    <li><button type="button" class="slide-tab-btn" data-go-slide="7" aria-selected="false">7 · Gardan &amp; Filter</button></li>
+    <li><button type="button" class="slide-tab-btn" data-go-slide="8" aria-selected="false">8 · CTA</button></li>
+  </ul>
+
+  <main class="stage-main">
+    <section class="carousel-grid" aria-label="8 Slide Carousel Edukasi Motor">
+
+      <!-- ==================== SLIDE 1: HOOK COVER ==================== -->
+      <article class="slide-card s1" data-slide-id="1" aria-label="Slide 1: 6 Bagian Motor yang Sering Lupa Dicek">
+        <img class="slide-bg-photo" src="assets/bg_workshop_dark.jpg" width="1080" height="1080" alt="">
+        <svg class="slide-arcs" aria-hidden="true"><use href="#bg-arcs-left"/></svg>
+
+        <div class="ghost-stack" aria-hidden="true">CEK!<br>CEK!<br>CEK!<br>CEK!</div>
+
+        <div class="s1-panel">
+          <h2 class="s1-title">6 BAGIAN MOTOR<span class="s1-title-accent">YANG SERING LUPA DICEK</span></h2>
+          <p class="s1-sub">Cek rutin sebelum keluar biaya ratusan ribu.</p>
+        </div>
+
+        <div class="hero-stage">
+          <img class="hero-3d-img" src="assets/slide1_sparkplugs.png" width="609" height="892" fetchpriority="high" alt="Render 3D dua busi motor krom diagonal">
+        </div>
+
+        <span class="brand-handle brand-handle--bl">@janganpanikdulu</span>
+      </article>
+
+      <!-- ==================== SLIDE 2: RISIKO MOGOK ==================== -->
+      <article class="slide-card s2" data-slide-id="2" aria-label="Slide 2: Jangan tunggu mogok di jalan">
+        <img class="slide-bg-photo" src="assets/bg_workshop_dark.jpg" width="1080" height="1080" alt="">
+        <div class="s2-diag-accent" aria-hidden="true"></div>
+        <div class="s2-diag" aria-hidden="true"></div>
+
+        <div class="s2-head">
+          <h2>
+            <span class="s2-head-big">Jangan tunggu</span>
+            <span class="s2-head-sub">mogok di jalan</span>
+          </h2>
+        </div>
+
+        <div class="s2-smoke" aria-hidden="true"></div>
+
+        <div class="hero-stage">
+          <img class="hero-3d-img" src="assets/slide2_scooter_smoke.png" width="712" height="678" alt="Render 3D motor matic tampak belakang samping">
+        </div>
+
+        <div class="s2-callout">
+          Part harga 20 ribuan kalau telat diganti bisa bikin biaya servis tembus ratusan ribu.
+        </div>
+
+        <span class="brand-handle brand-handle--bl">@janganpanikdulu</span>
+      </article>
+
+      <!-- ==================== SLIDE 3: REM CAKRAM ==================== -->
+      <article class="slide-card s3" data-slide-id="3" aria-label="Slide 3: Rem bunyi decit atau tuas dalam">
+        <img class="slide-bg-photo" src="assets/bg_workshop_dark.jpg" width="1080" height="1080" alt="">
+        <div class="s3-wedge-edge" aria-hidden="true"></div>
+        <div class="s3-wedge" aria-hidden="true"></div>
+        <svg class="slide-arcs" aria-hidden="true"><use href="#bg-arcs-left"/></svg>
+
+        <div class="s3-head">
+          <h2 class="s3-head-top">REM BUNYI DECIT</h2>
+          <span class="s3-head-highlight">ATAU TUAS DALAM?</span>
+        </div>
+
+        <div class="hero-stage">
+          <img class="hero-3d-img" src="assets/slide3_brake_disc.png" width="782" height="850" alt="Render 3D piringan cakram rem motor dengan kaliper oranye">
+        </div>
+
+        <img class="s3-fg-blur" src="assets/slide3_brake_disc.png" width="782" height="850" alt="" aria-hidden="true">
+
+        <div class="s3-card">
+          Itu tanda kampas tipis atau minyak rem sudah tua. Di turunan panjang, cakram panas &gt;200&deg;C bikin rem rawan ngelos.
+        </div>
+
+        <span class="brand-handle brand-handle--tl">@janganpanikdulu</span>
+      </article>
+
+      <!-- ==================== SLIDE 4: OLI MESIN ==================== -->
+      <article class="slide-card s4" data-slide-id="4" aria-label="Slide 4: Oli matic itu kurang dari 1 liter">
+        <img class="slide-bg-photo" src="assets/bg_workshop_dark.jpg" width="1080" height="1080" alt="">
+        <div class="s4-sweep" aria-hidden="true"></div>
+        <svg class="check-badge check-badge--tl" aria-hidden="true"><use href="#badge-check"/></svg>
+        <svg class="check-badge check-badge--br" aria-hidden="true"><use href="#badge-check"/></svg>
+
+        <div class="ghost-vertical" aria-hidden="true">OLI</div>
+
+        <div class="s4-copy">
+          <h2>
+            Oli matic itu <strong>kurang dari 1 liter</strong>
+          </h2>
+          <span class="s4-subfact">Isinya cuma 650-800 ml di balik bodi tertutup, jadi cepat panas &amp; encer. Ganti tiap 1.500-5.000 km atau 2-6 bulan (mana lebih dulu).</span>
+          <span class="s4-pill">Jangan tunggu lampu Oil Change</span>
+        </div>
+
+        <div class="hero-stage">
+          <img class="hero-3d-img" src="assets/slide4_engine_3d.png" width="705" height="827" alt="Render 3D blok mesin motor 4-tak dengan tutup klep indigo">
+        </div>
+
+        <span class="brand-handle brand-handle--bl">@janganpanikdulu</span>
+      </article>
+
+      <!-- ==================== SLIDE 5: BUSI & MAS RAKA ==================== -->
+      <article class="slide-card s5" data-slide-id="5" aria-label="Slide 5: Pagi susah distarter, cek busi sebelum ganti aki">
+        <img class="slide-bg-photo" src="assets/bg_workshop_dark.jpg" width="1080" height="1080" alt="">
+        <svg class="slide-arcs" aria-hidden="true"><use href="#bg-arcs-left"/></svg>
+        <svg class="check-badge check-badge--tl" aria-hidden="true"><use href="#badge-check"/></svg>
+        <svg class="check-badge check-badge--br" aria-hidden="true"><use href="#badge-check"/></svg>
+
+        <div class="ghost-vertical" aria-hidden="true">BUSI</div>
+
+        <div class="s5-card">
+          <h2 class="s5-card-title">PAGI SUSAH</h2>
+          <p class="s5-card-sub">DISTARTER?</p>
+          <p class="s5-card-body">Sebelum panik ganti aki, cek dulu kondisi busi. Busi aus bikin motor brebet dan bensin lebih boros.</p>
+          <span class="s5-tag-chip">Ganti tiap 8.000-12.000 km</span>
+        </div>
+
+        <div class="hero-stage">
+          <img class="hero-3d-img" src="assets/slide5_masraka_3d.png" width="603" height="934" alt="Render 3D Mas Raka @janganpanikdulu bersedekap ramah">
+        </div>
+
+        <span class="brand-handle brand-handle--bl">@janganpanikdulu</span>
+      </article>
+
+      <!-- ==================== SLIDE 6: BAN LICIN & ANGIN ==================== -->
+      <article class="slide-card s6" data-slide-id="6" aria-label="Slide 6: Ban licin dan cepat aus">
+        <img class="slide-bg-photo" src="assets/bg_workshop_dark.jpg" width="1080" height="1080" alt="">
+        <div class="s6-pillar" aria-hidden="true"></div>
+        <svg class="check-badge check-badge--tl" aria-hidden="true"><use href="#badge-check"/></svg>
+        <svg class="check-badge check-badge--br" aria-hidden="true"><use href="#badge-check"/></svg>
+
+        <div class="ghost-vertical" aria-hidden="true">BAN</div>
+
+        <div class="s6-head">
+          <h2 class="s6-head-big">BAN LICIN</h2>
+          <p class="s6-head-sub">&amp; CEPAT AUS?</p>
+          <span class="s6-pill">Angin dingin: Depan 29 &middot; Belakang 33 PSI</span>
+          <p class="s6-helper">Cek benjolan batas tipis di dalam alur ban.</p>
+        </div>
+
+        <div class="hero-stage">
+          <img class="hero-3d-img" src="assets/slide6_tires_3d.png" width="870" height="641" alt="Render 3D ban tubeless dengan pelek alloy dan tumpukan tiga ban">
+        </div>
+
+        <span class="brand-handle brand-handle--bl">@janganpanikdulu</span>
+      </article>
+
+      <!-- ==================== SLIDE 7: GARDAN & FILTER UDARA ==================== -->
+      <article class="slide-card s7" data-slide-id="7" aria-label="Slide 7: Tarikan berat dan bunyi ngiung">
+        <img class="slide-bg-photo" src="assets/bg_workshop_dark.jpg" width="1080" height="1080" alt="">
+        <div class="s7-stripe-edge" aria-hidden="true"></div>
+        <div class="s7-stripe" aria-hidden="true"></div>
+        <svg class="slide-arcs" aria-hidden="true"><use href="#bg-arcs-left"/></svg>
+
+        <div class="ghost-vertical" aria-hidden="true">GARDAN</div>
+
+        <div class="s7-head">
+          <h2 class="s7-title">TARIKAN BERAT<span>&amp; BUNYI NGIUNG?</span></h2>
+          <ul class="s7-list">
+            <li><strong>Oli gardan (100-150 ml):</strong> ganti tiap 2-3x oli mesin (maks 8.000 km) biar roda belakang nggak ngiung.</li>
+            <li><strong>Filter udara:</strong> ganti tiap 12.000-16.000 km supaya mesin nggak sesak napas.</li>
+          </ul>
+        </div>
+
+        <div class="hero-stage">
+          <img class="hero-3d-img" src="assets/slide7_filter_gardan.png" width="935" height="622" alt="Render 3D filter kertas berlipat dan gir rasio gardan baja">
+        </div>
+
+        <img class="s7-fg-blur" src="assets/slide7_filter_gardan.png" width="935" height="622" alt="" aria-hidden="true">
+
+        <span class="brand-handle brand-handle--tl">@janganpanikdulu</span>
+      </article>
+
+      <!-- ==================== SLIDE 8: CLOSING / CTA ==================== -->
+      <article class="slide-card s8" data-slide-id="8" aria-label="Slide 8: Cek rutin lebih murah, simpan buat patokan ke bengkel">
+        <img class="slide-bg-photo" src="assets/bg_workshop_dark.jpg" width="1080" height="1080" alt="">
+        <svg class="check-badge check-badge--tr" aria-hidden="true"><use href="#badge-check"/></svg>
+        <svg class="check-badge check-badge--ml" aria-hidden="true"><use href="#badge-check"/></svg>
+
+        <div class="s8-left-col">
+          <h2 class="s8-title">CEK RUTIN<span>LEBIH MURAH</span></h2>
+          <span class="s8-pill">Simpan buat patokan ke bengkel</span>
+          <div class="s8-signoff">
+            <span class="s8-squircle" aria-hidden="true">jpd</span>
+            <span class="s8-signoff-txt">@janganpanikdulu<span>Jadi... jangan panik dulu.</span></span>
+          </div>
+        </div>
+
+        <div class="s8-mascot-wrap">
+          <img class="hero-3d-img" src="assets/slide5_masraka_3d.png" width="603" height="934" alt="Mas Raka @janganpanikdulu tersenyum ramah">
+        </div>
+
+        <div class="hero-stage">
+          <img class="hero-3d-img" src="assets/slide8_scooter_front.png" width="831" height="850" alt="Render 3D motor matic warna indigo dan oranye tampak depan">
+        </div>
+      </article>
+
+    </section>
+
+    <nav class="carousel-pager" aria-label="Kontrol Slide Sebelumnya dan Berikutnya">
+      <button type="button" class="nav-btn" id="prev-slide-btn">&larr; Sebelumnya</button>
+      <span class="pager-indicator" id="pager-status">Slide 1 / 8</span>
+      <button type="button" class="nav-btn" id="next-slide-btn">Berikutnya &rarr;</button>
+    </nav>
+
+    <!-- Caption Siap Upload Instagram -->
+    <section class="caption-panel" aria-labelledby="caption-heading">
+      <div class="caption-panel-head">
+        <h2 id="caption-heading">Konsep Caption Instagram Carousel (Siap Pakai)</h2>
+      </div>
+      <pre class="caption-pre" id="ig-caption-text">Part motor harga 20 ribuan kalau telat dicek bisa bikin keluar biaya ratusan ribu di bengkel.
+
+Geser sampai habis buat simpan patokan cek 6 bagian paling sering kelewat: rem, oli mesin, busi, ban, oli gardan, dan filter udara.
+
+Dari 6 bagian di atas, mana yang paling sering lupa kamu cek? Tulis di komen.
+Jadi... jangan panik dulu.
+
+#edukasimotor #perawatanmotor #motormatic #servismotor #olimotor #oligardan #remmotor #bantubeless #otomotifindonesia #janganpanikdulu</pre>
+    </section>
+  </main>
+
+  <script>
+    const q = new URLSearchParams(location.search), b = document.body, pg = document.getElementById('pager-status');
+    const setMode = (m, s) => {
+      b.dataset.mode = m;
+      if (s) b.dataset.slide = String(Math.min(8, Math.max(1, Number(s))));
+      pg.textContent = `Slide ${b.dataset.slide} / 8`;
+      document.querySelectorAll('[data-set-mode]').forEach(x => { const on = x.dataset.setMode === m; x.classList.toggle('is-active', on); x.setAttribute('aria-pressed', on); });
+      document.querySelectorAll('[data-go-slide]').forEach(t => t.setAttribute('aria-selected', t.dataset.goSlide === b.dataset.slide));
+    };
+    if (q.get('slide')) setMode('single', q.get('slide')); else if (q.get('view') === 'rawgrid') setMode('rawgrid'); else if (q.get('view') === 'carousel') setMode('carousel', '1');
+    document.querySelectorAll('[data-set-mode]').forEach(el => el.addEventListener('click', () => setMode(el.dataset.setMode, b.dataset.slide)));
+    document.querySelectorAll('[data-go-slide]').forEach(el => el.addEventListener('click', () => setMode('carousel', el.dataset.goSlide)));
+    document.getElementById('prev-slide-btn').addEventListener('click', () => setMode('carousel', Number(b.dataset.slide) - 1));
+    document.getElementById('next-slide-btn').addEventListener('click', () => setMode('carousel', Number(b.dataset.slide) + 1));
+    document.addEventListener('keydown', e => { if (b.dataset.mode === 'carousel' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) setMode('carousel', Number(b.dataset.slide) + (e.key === 'ArrowRight' ? 1 : -1)); });
+    document.getElementById('copy-caption-btn').addEventListener('click', () => { const txt = document.getElementById('ig-caption-text').textContent, msg = document.getElementById('copy-msg'); navigator.clipboard ? navigator.clipboard.writeText(txt).then(() => msg.textContent = 'Caption tersalin!') : (msg.textContent = 'Silakan salin manual.'); });
+  </script>
+</body>
+</html>

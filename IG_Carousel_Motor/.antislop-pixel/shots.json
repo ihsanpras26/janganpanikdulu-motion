@@ -1,0 +1,40 @@
+{
+ "count": 1,
+ "dsf": 1.75,
+ "crop": {
+  "x": 0,
+  "y": 0,
+  "w": 576,
+  "h": 1024
+ },
+ "css_viewport": {
+  "width": 329,
+  "height": 585
+ },
+ "preflight": {
+  "status": "PASS",
+  "reasons": [],
+  "shot_count": 1,
+  "disjoint_gaps": [],
+  "snippets": []
+ },
+ "shots": [
+  {
+   "index": 1,
+   "source": "C:\\Users\\HP\\.gemini\\antigravity\\brain\\b4581f5c-c5d8-48e6-8b6f-d6f012002b36\\.user_uploaded\\media_1796850816142_259f4d59.jpg",
+   "ref": "ref.png",
+   "raw_size": [
+    576,
+    1024
+   ],
+   "size": [
+    576,
+    1024
+   ],
+   "kind": "base",
+   "est_scroll_y_css": 0.0,
+   "sticky_header_px": 0,
+   "note": "top/base reference frame"
+  }
+ ]
+}

@@ -12,3 +12,6 @@ Only an explicit choice of antislop during or after selects a session mode. A re
 If the mode is unresolved, ask during/after and end the response; wait for the answer before any UI review, planning, or concept. For read-only tasks, put the active-mode notice only at the start of the final answer, never in progress messages. For editing tasks, announce before the first edit and omit it from the final answer.
 To update antislop later: `npx antislop-ai --update`, or run `npx antislop-ai` and pick Overwrite them.
 <!-- antislop:end -->
+
+## Vertical Comparison Rule (Atas-Bawah Mandatory)
+For ALL episodes, comparison scenes, and split polls (`1080x1920` 9:16), ALWAYS use **TOP vs BOTTOM (`Atas-Bawah`)** vertical stacking (Option/Wrong on Top, Option/Right on Bottom, cleanly above bottom subtitles) and **NEVER** use Left-Right (`Kiri-Kanan`) side-by-side comparison splits. See `.agents/rules/jpd-comparison-vertical.md`.

@@ -1,0 +1,2659 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Jangan Panik Dulu - EP21: Kaca Helm Burem dan Silau Pas Hujan Malam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+<script src="./vendor/gsap.min.js"></script>
+<script type="importmap">
+{"imports":{
+  "three":"./vendor/three.module.js"
+}}
+</script>
+<style>
+/* ===== LOCKED BRAND IDENTITY: Solid White (#FFFFFF) x Deep Indigo (#261A66) x Signal Orange (#EF5F18) ===== */
+:root{
+  --brand-orange:#EF5F18;
+  --brand-blue:#261A66;
+  --brand-white:#FFFFFF;
+  --scrim-rgb:8,11,26;
+  --safe:#0FA968;
+  --danger:#E11D48;
+  --cyan:#0284C7;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{
+  width:100%;height:100%;background:#060914;overflow:hidden;
+  font-family:"Plus Jakarta Sans",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+#stage{
+  position:fixed;left:50%;top:50%;width:1080px;height:1920px;
+  transform:translate(-50%,-50%) scale(1);overflow:hidden;
+  background:radial-gradient(ellipse at 50% 24%, #1A2346 0%, #0E142B 54%, #060916 100%);
+}
+#stage.mood-studio{
+  background:radial-gradient(ellipse at 50% 28%, #261A66 0%, #131638 52%, #070918 100%);
+}
+#stage.mood-macro{
+  background:radial-gradient(ellipse at 50% 34%, #1B294B 0%, #0D1428 56%, #050812 100%);
+}
+#stage.mood-workshop{
+  background:radial-gradient(ellipse at 50% 28%, #212C54 0%, #111834 55%, #070B1A 100%);
+}
+#stage.mood-split{
+  background:linear-gradient(108deg, #2A1636 0%, #1C144A 48%, #101D48 52%, #0C1536 100%);
+}
+#gl{position:absolute;inset:0;width:1080px;height:1920px;display:block;z-index:1}
+
+#hud{position:absolute;inset:0;pointer-events:none;z-index:6}
+#leader-svg{position:absolute;inset:0;width:1080px;height:1920px;pointer-events:none;z-index:4}
+
+.scrim-top{
+  position:absolute;left:0;right:0;top:0;height:270px;
+  background:linear-gradient(180deg,rgba(var(--scrim-rgb),.52) 0%,rgba(var(--scrim-rgb),.14) 64%,rgba(var(--scrim-rgb),0) 100%);
+}
+.scrim-bottom{
+  position:absolute;left:0;right:0;bottom:0;height:520px;
+  background:linear-gradient(0deg,rgba(var(--scrim-rgb),.58) 0%,rgba(var(--scrim-rgb),.18) 58%,rgba(var(--scrim-rgb),0) 100%);
+}
+
+/* ZONA 1: Upgraded Frosted Brand Pill */
+.account-card{
+  position:absolute;left:44px;top:46px;z-index:8;
+  display:inline-flex;align-items:center;gap:11px;
+  background:rgba(255,255,255,.94);
+  backdrop-filter:blur(22px) saturate(180%);
+  -webkit-backdrop-filter:blur(22px) saturate(180%);
+  padding:9px 22px 10px 15px;
+  border-radius:999px;
+  border:2px solid #FFFFFF;
+  box-shadow:0 12px 26px rgba(6,5,24,.34), 0 3px 0 #261A66;
+  font-size:21px;font-weight:800;letter-spacing:-.015em;
+  color:var(--brand-blue);
+}
+.account-dot{
+  width:10px;height:10px;border-radius:50%;
+  background:var(--brand-orange);
+  display:inline-block;
+  box-shadow:0 0 10px rgba(239,95,24,.75);
+}
+
+/* ZONA 2: HOOK LOCKUP (0.08s - 3.55s, strictly below 230px top safe zone) */
+#hook-card{
+  position:absolute;left:46px;right:46px;top:236px;z-index:8;
+  display:flex;flex-direction:column;align-items:center;gap:14px;
+  opacity:0;will-change:transform,opacity;
+}
+.hook-title{
+  font-size:60px;font-weight:800;letter-spacing:-.035em;line-height:1.06;
+  color:#FFFFFF;text-align:center;
+  -webkit-text-stroke:14px #261A66;paint-order:stroke fill;
+  text-shadow:0 14px 30px rgba(6,5,24,.58);
+}
+.hook-pill{
+  background:#261A66;color:#FFFFFF;
+  font-size:27px;font-weight:800;letter-spacing:-.01em;
+  padding:11px 28px 12px;border-radius:16px;transform:rotate(-1.0deg);
+  border:3.5px solid #FFFFFF;
+  box-shadow:0 9px 0 #EF5F18, 0 20px 36px rgba(6,5,24,.48);
+}
+
+/* STEP / CARE PHASE TRACKER PILL */
+#step-tracker{
+  position:absolute;left:50%;top:236px;transform:translateX(-50%);z-index:8;
+  display:flex;flex-direction:column;align-items:center;gap:12px;
+  opacity:0;will-change:transform,opacity;
+}
+.step-pill{
+  display:inline-flex;align-items:center;gap:13px;
+  background:rgba(255,255,255,.97);
+  padding:9px 26px 9px 11px;border-radius:999px;
+  border:3px solid #261A66;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,1), 0 14px 30px rgba(6,5,24,.38), 0 6px 0 #EF5F18;
+}
+.step-pill.text-only{padding:10px 28px 11px;}
+.step-pill.safe-pill{box-shadow:inset 0 2px 0 rgba(255,255,255,1), 0 14px 30px rgba(6,5,24,.38), 0 6px 0 #0FA968;}
+.step-pill.danger-pill{box-shadow:inset 0 2px 0 rgba(255,255,255,1), 0 14px 30px rgba(6,5,24,.38), 0 6px 0 #E11D48;}
+.step-num{
+  width:44px;height:44px;border-radius:50%;
+  background:#EF5F18;color:#FFFFFF;
+  font-family:"Space Grotesk","Plus Jakarta Sans",sans-serif;
+  font-size:24px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+}
+.step-num.safe{background:#0FA968;}
+.step-num.danger{background:#E11D48;}
+.step-title{
+  font-size:25px;font-weight:800;letter-spacing:-.02em;
+  color:#261A66;white-space:nowrap;
+}
+.progress{display:flex;gap:12px;align-items:center}
+.progress i{
+  width:19px;height:19px;border-radius:50%;background:rgba(255,255,255,.82);
+  border:2.5px solid rgba(38,26,102,.42);display:block;
+}
+.progress i.on{background:#EF5F18;border-color:#FFFFFF;}
+.progress i.safe-on{background:#0FA968;border-color:#FFFFFF;}
+
+/* UPGRADED IN-WORLD PROJECTED TECH TAGS (Paired with SVG Elbow Leader Lines) */
+.world-tag{
+  position:absolute;left:0;top:0;z-index:7;
+  transform:translate(-50%,-50%);
+  padding:9px 21px 10px;border-radius:999px;
+  font-family:"Space Grotesk","Plus Jakarta Sans",sans-serif;
+  font-size:22px;font-weight:700;letter-spacing:.02em;white-space:nowrap;
+  background:rgba(255,255,255,.97);color:#EF5F18;
+  border:3px solid #261A66;
+  box-shadow:inset 0 2px 0 #FFFFFF, 0 12px 26px rgba(6,5,24,.42), 0 5px 0 #EF5F18;
+  opacity:0;will-change:transform,opacity;
+}
+.world-tag.safe{color:#0FA968;box-shadow:inset 0 2px 0 #FFFFFF, 0 12px 26px rgba(6,5,24,.38), 0 5px 0 #0FA968;}
+.world-tag.indigo{color:#261A66;box-shadow:inset 0 2px 0 #FFFFFF, 0 12px 26px rgba(6,5,24,.38), 0 5px 0 #261A66;}
+.world-tag.danger{color:#E11D48;box-shadow:inset 0 2px 0 #FFFFFF, 0 12px 26px rgba(6,5,24,.42), 0 5px 0 #E11D48;}
+.world-tag.cyan{color:#0284C7;box-shadow:inset 0 2px 0 #FFFFFF, 0 12px 26px rgba(6,5,24,.38), 0 5px 0 #0284C7;}
+
+/* SPLIT SHOWDOWN HUD (S22) */
+#split-hud{
+  position:absolute;left:36px;right:36px;top:296px;z-index:8;
+  display:flex;justify-content:space-between;align-items:center;
+  opacity:0;will-change:transform,opacity;
+}
+.split-badge{
+  padding:14px 26px;border-radius:20px;
+  font-size:29px;font-weight:800;letter-spacing:-.02em;color:#FFFFFF;
+  border:3.5px solid #FFFFFF;
+  box-shadow:0 14px 30px rgba(6,5,24,.48);
+}
+.split-badge.left{background:#EF5F18;transform:rotate(-2deg);}
+.split-badge.right{background:#261A66;transform:rotate(2deg);}
+.split-vs{
+  width:72px;height:72px;border-radius:50%;
+  background:#FFFFFF;color:#261A66;border:4px solid #EF5F18;
+  font-family:"Space Grotesk",sans-serif;font-size:28px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 12px 28px rgba(6,5,24,.48);
+}
+
+/* ZONA 4: UPGRADED VERBATIM KARAOKE SUBTITLES (1-4 Words Max | Strictly Above 430px Safe Zone) */
+#sub-wrap{
+  position:absolute;left:46px;right:46px;bottom:438px;z-index:8;
+  display:flex;justify-content:center;align-items:center;
+}
+.sub-card{
+  max-width:940px;
+  padding:15px 30px 17px;
+  border-radius:22px;
+  font-size:46px;font-weight:800;letter-spacing:-.02em;line-height:1.22;
+  text-align:center;
+  display:inline-block;
+  font-variant-numeric:tabular-nums;
+  will-change:transform;
+  background:rgba(255,255,255,.97);
+  border:3px solid #261A66;
+  box-shadow:inset 0 2px 0 #FFFFFF, 0 16px 34px rgba(6,5,24,.40), 0 7px 0 #261A66;
+}
+.sub-card .w{display:inline-block;padding:0;margin:0;background:transparent;position:relative}
+.sub-card .w.past{color:#261A66;opacity:1}
+.sub-card .w.active{color:#EF5F18;opacity:1;transform:translateY(-2px)}
+.sub-card .w.future{color:rgba(38,26,102,.56)}
+
+/* ZONA 5: 4.19s BRAND OUTRO TRIPLE-WIPE + HERO HELMET BADGE + UNIFIED PROFILE FOLLOW BAR */
+#outro-wipe{
+  position:absolute;inset:0;pointer-events:none;z-index:16;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+.wipe-ring{
+  position:absolute;left:50%;top:50%;width:2400px;height:2400px;
+  border-radius:50%;transform:translate(-50%,-50%) scale(0);
+  will-change:transform;
+}
+#wipe-orange{background:#EF5F18;}
+#wipe-indigo{background:#261A66;}
+#wipe-white{background:#FFFFFF;}
+#outro-circle-badge{
+  position:absolute;left:50%;top:740px;width:480px;height:480px;
+  border-radius:50%;background:radial-gradient(circle at 50% 42%, #2B207A 0%, #18134A 68%, #100C33 100%);
+  border:12px solid #EF5F18;
+  box-shadow:0 24px 54px rgba(38,26,102,.22);
+  transform:translate(-50%,-50%) scale(0);
+  will-change:transform,opacity;
+}
+#stage.outro-active #gl{
+  z-index:17;
+  clip-path:circle(228px at 540px 740px);
+}
+#stage.outro-active #hud{opacity:0;}
+
+#outro-ui{
+  position:absolute;left:0;right:0;top:1080px;z-index:19;
+  display:flex;flex-direction:column;align-items:center;pointer-events:none;
+}
+#outro-bar{
+  width:880px;height:156px;border-radius:999px;
+  background:#FFFFFF;border:4px solid #261A66;
+  box-shadow:0 20px 46px rgba(38,26,102,.15), 0 8px 0 #261A66;
+  padding:0 26px 0 24px;
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+  opacity:0;transform:translateY(36px) scale(.92);
+  will-change:transform,opacity;
+}
+.outro-avatar-wrap{
+  width:118px;height:118px;border-radius:50%;flex-shrink:0;
+  border:4px solid #EF5F18;padding:3px;background:#FFFFFF;
+  box-shadow:0 6px 16px rgba(239,95,24,.22);
+}
+.outro-avatar{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.outro-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.outro-handle-txt{font-size:35px;font-weight:800;letter-spacing:-.025em;color:#261A66;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.outro-sub-txt{font-size:23px;font-weight:700;letter-spacing:-.01em;color:rgba(38,26,102,.68)}
+#outro-follow-btn{
+  position:relative;flex-shrink:0;height:86px;padding:0 38px;border-radius:999px;
+  background:#EF5F18;color:#FFFFFF;border:3.5px solid #261A66;
+  font-size:30px;font-weight:800;letter-spacing:-.015em;
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  box-shadow:0 6px 0 #261A66;
+  will-change:transform,background-color;
+}
+#outro-follow-btn.followed{background:#261A66;color:#FFFFFF;box-shadow:0 4px 0 #EF5F18}
+#outro-ripple{position:absolute;inset:-8px;border-radius:999px;border:4px solid #EF5F18;opacity:0;transform:scale(.85);pointer-events:none}
+#outro-cursor{
+  position:absolute;right:116px;top:110px;width:58px;height:58px;
+  opacity:0;transform:translate(95px,95px) scale(1);
+  filter:drop-shadow(0 8px 14px rgba(20,14,54,.30));
+  will-change:transform,opacity;
+}
+
+#safe-guides{display:none;position:absolute;inset:0;z-index:60;pointer-events:none}
+body.show-safe #safe-guides{display:block}
+.safe-band{position:absolute;background:rgba(239,95,24,.18);border:2px dashed rgba(239,95,24,.75);color:#FFFFFF;font:800 18px/1 "Space Grotesk",monospace;display:flex;align-items:center;justify-content:center}
+.safe-top{left:0;right:0;top:0;height:230px}
+.safe-bottom{left:0;right:0;bottom:0;height:430px}
+.safe-right{right:0;top:230px;bottom:430px;width:150px;writing-mode:vertical-rl}
+
+#switcher{
+  position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:80;
+  display:flex;gap:5px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:1060px;
+  background:rgba(14,17,34,.94);padding:8px 12px;border-radius:14px;color:#fff;font-size:11px;
+}
+body.clean-snap #switcher{display:none !important}
+#switcher button{background:#2D3748;color:#fff;border:none;padding:5px 8px;border-radius:7px;font:700 11px inherit;cursor:pointer}
+#switcher button:hover{background:#EF5F18}
+#time-readout{font-family:"Space Grotesk",monospace;font-size:12px;font-weight:700;color:#90E0EF;min-width:104px;text-align:center}
+</style>
+</head>
+<body>
+
+<div id="stage">
+  <canvas id="gl"></canvas>
+
+  <div id="hud">
+    <div class="scrim-top"></div>
+    <div class="scrim-bottom"></div>
+
+    <svg id="leader-svg" viewBox="0 0 1080 1920"></svg>
+
+    <div class="account-card"><span class="account-dot"></span>@janganpanikdulu</div>
+
+    <div id="hook-card">
+      <h1 class="hook-title">KACA HELM BUREM<br>PAS HUJAN MALAM?</h1>
+      <div class="hook-pill">SALAH RAWAT BIKIN RUSAK PERMANEN</div>
+    </div>
+
+    <div id="step-tracker">
+      <div class="step-pill" id="step-pill-box">
+        <span class="step-num" id="tr-badge">1</span>
+        <span class="step-title" id="tr-title">Bilas Air &amp; Microfiber</span>
+      </div>
+      <div class="progress" id="prog-wrap"><i id="seg1"></i><i id="seg2"></i><i id="seg3"></i></div>
+    </div>
+
+    <div id="split-hud">
+      <div class="split-badge left">TUTUP RAPAT</div>
+      <div class="split-vs">VS</div>
+      <div class="split-badge right">BUKA DIKIT</div>
+    </div>
+
+    <div class="world-tag" id="tag1">SISI LUAR VISOR</div>
+    <div class="world-tag cyan" id="tag2">SISI DALAM VISOR</div>
+
+    <div id="sub-wrap">
+      <div class="sub-card" id="sub-card"></div>
+    </div>
+  </div>
+
+  <div id="outro-wipe">
+    <div class="wipe-ring" id="wipe-orange"></div>
+    <div class="wipe-ring" id="wipe-indigo"></div>
+    <div class="wipe-ring" id="wipe-white"></div>
+    <div id="outro-circle-badge"></div>
+  </div>
+  <div id="outro-ui">
+    <div id="outro-bar">
+      <div class="outro-avatar-wrap">
+        <img class="outro-avatar" id="outro-avatar-img" src="./pp_janganpanikdulu_final.png" alt="@janganpanikdulu">
+      </div>
+      <div class="outro-meta">
+        <div class="outro-handle-txt">@janganpanikdulu</div>
+        <div class="outro-sub-txt">Fakta cepat &middot; Anti panik di jalan</div>
+      </div>
+      <div id="outro-follow-btn"><span id="outro-btn-label">+ Ikuti</span><div id="outro-ripple"></div></div>
+      <svg id="outro-cursor" viewBox="0 0 36 36" fill="none">
+        <path d="M7 4L29 17.5L18.5 20.5L13.5 30.5L7 4Z" fill="#FFFFFF" stroke="#261A66" stroke-width="3" stroke-linejoin="round"/>
+      </svg>
+    </div>
+  </div>
+
+  <div id="safe-guides">
+    <div class="safe-band safe-top">TOP APP CHROME (230px)</div>
+    <div class="safe-band safe-right">RIGHT ICONS (150px)</div>
+    <div class="safe-band safe-bottom">BOTTOM CAPTION / UI CHROME (430px)</div>
+  </div>
+</div>
+
+<audio id="vo-audio" src="./audio_ep21_master.mp3" preload="auto"></audio>
+
+<div id="switcher">
+  <button id="btn-play">▶ Play Master</button>
+  <span id="time-readout">00.0s / 74.1s</span>
+  <button data-t="0.80">S01 Hujan</button>
+  <button data-t="2.55">S02 Kabut</button>
+  <button data-t="4.30">S03 Perih</button>
+  <button data-t="6.05">S04 Lap</button>
+  <button data-t="8.15">S05 Silau</button>
+  <button data-t="10.95">S06 Botol</button>
+  <button data-t="14.55">S07 Beda</button>
+  <button data-t="19.30">S08 Bias</button>
+  <button data-t="22.90">S09 Pasir</button>
+  <button data-t="26.85">S10 Kimia</button>
+  <button data-t="31.10">S11 Retak</button>
+  <button data-t="34.80">S12 Napas</button>
+  <button data-t="38.90">S13 Embun</button>
+  <button data-t="42.10">S14 2Sisi</button>
+  <button data-t="44.75">S15 Bilas</button>
+  <button data-t="46.95">S16 Micro</button>
+  <button data-t="49.75">S17 AntiAir</button>
+  <button data-t="53.15">S18 Angin</button>
+  <button data-t="55.85">S19 Stiker</button>
+  <button data-t="58.05">S20 Bening</button>
+  <button data-t="61.30">S21 Dual</button>
+  <button data-t="65.20">S22 Split</button>
+  <button data-t="68.70">S23 Finale</button>
+  <button data-t="72.55">S24 Outro</button>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
+import { GLTFLoader } from './vendor/GLTFLoader.js';
+import { RoomEnvironment } from './vendor/RoomEnvironment.js';
+import { createOrbitalRig } from './vendor/cinematic-rig.js';
+
+const $ = (s) => document.querySelector(s);
+const Q = new URLSearchParams(location.search);
+if (Q.has('clean') || Q.has('capture')) document.body.classList.add('clean-snap');
+if (Q.has('safe')) document.body.classList.add('show-safe');
+
+const W = 1080, H = 1920;
+const canvas = $('#gl');
+const renderer = new THREE.WebGLRenderer({
+  canvas, antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: 'high-performance'
+});
+renderer.setSize(W, H, false);
+renderer.setPixelRatio(1);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.18;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x0B1226, 0.022);
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+const roomEnv = new RoomEnvironment(renderer);
+const envRT = pmrem.fromScene(roomEnv, 0.04);
+scene.environment = envRT.texture;
+scene.environmentIntensity = 0.98;
+roomEnv.dispose();
+pmrem.dispose();
+
+const camera = new THREE.PerspectiveCamera(28, W / H, 0.06, 120);
+
+const hemi = new THREE.HemisphereLight(0xDCEBFF, 0x161B38, 0.94);
+scene.add(hemi);
+
+const keyLight = new THREE.DirectionalLight(0xFFF5E6, 2.35);
+keyLight.position.set(5.2, 9.2, 6.4);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(2048, 2048);
+keyLight.shadow.camera.near = 0.8;
+keyLight.shadow.camera.far = 34;
+keyLight.shadow.camera.left = -6.5;
+keyLight.shadow.camera.right = 6.5;
+keyLight.shadow.camera.top = 6.5;
+keyLight.shadow.camera.bottom = -6.5;
+keyLight.shadow.bias = -0.0005;
+keyLight.shadow.normalBias = 0.02;
+scene.add(keyLight, keyLight.target);
+
+const rimOrange = new THREE.SpotLight(0xEF5F18, 7.8, 18, Math.PI * 0.36, 0.65, 1.3);
+rimOrange.position.set(-4.2, 3.2, -3.0);
+scene.add(rimOrange, rimOrange.target);
+
+const rimCyan = new THREE.SpotLight(0x38BDF8, 7.0, 18, Math.PI * 0.38, 0.65, 1.3);
+rimCyan.position.set(4.4, 3.4, 3.2);
+scene.add(rimCyan, rimCyan.target);
+
+const rig = createOrbitalRig(renderer, scene, camera, {
+  W, H, keyLight, coupleKeyLight: false, maxBlur: 0.0
+});
+
+/* ============ PROCEDURAL PBR TEXTURES ============ */
+function makeWetAsphaltTextures() {
+  const cCol = document.createElement('canvas'); cCol.width = 512; cCol.height = 512;
+  const ctx = cCol.getContext('2d');
+  const cBump = document.createElement('canvas'); cBump.width = 512; cBump.height = 512;
+  const bCtx = cBump.getContext('2d');
+  const cRough = document.createElement('canvas'); cRough.width = 512; cRough.height = 512;
+  const rCtx = cRough.getContext('2d');
+  ctx.fillStyle = '#0D121F'; ctx.fillRect(0, 0, 512, 512);
+  bCtx.fillStyle = '#707070'; bCtx.fillRect(0, 0, 512, 512);
+  rCtx.fillStyle = '#555555'; rCtx.fillRect(0, 0, 512, 512);
+  let seed = 2121;
+  const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  for (let i = 0; i < 14000; i++) {
+    const x = rand() * 512, y = rand() * 512, r = 0.8 + rand() * 2.0;
+    const v = Math.floor(10 + rand() * 24);
+    ctx.fillStyle = `rgb(${v},${v + 3},${v + 10})`;
+    ctx.fillRect(x, y, r, r);
+    const bv = Math.floor(65 + rand() * 155);
+    bCtx.fillStyle = `rgb(${bv},${bv},${bv})`;
+    bCtx.fillRect(x, y, r, r);
+    const rv = Math.floor(24 + rand() * 90);
+    rCtx.fillStyle = `rgb(${rv},${rv},${rv})`;
+    rCtx.fillRect(x, y, r * 2.2, r * 2.2);
+  }
+  const map = new THREE.CanvasTexture(cCol);
+  map.colorSpace = THREE.SRGBColorSpace; map.wrapS = map.wrapT = THREE.RepeatWrapping; map.repeat.set(12, 12);
+  const bump = new THREE.CanvasTexture(cBump);
+  bump.wrapS = bump.wrapT = THREE.RepeatWrapping; bump.repeat.set(12, 12);
+  const rough = new THREE.CanvasTexture(cRough);
+  rough.wrapS = rough.wrapT = THREE.RepeatWrapping; rough.repeat.set(12, 12);
+  return { map, bump, rough };
+}
+const wetAsphaltTex = makeWetAsphaltTextures();
+
+function makeRadialGlowTex(innerRgba, midRgba) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(128, 128, 4, 128, 128, 126);
+  g.addColorStop(0, innerRgba);
+  g.addColorStop(0.42, midRgba);
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 256, 256);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+const shadowBlobTex = makeRadialGlowTex('rgba(5,7,18,0.84)', 'rgba(6,8,20,0.40)');
+const warmGlowTex = makeRadialGlowTex('rgba(255,236,185,0.98)', 'rgba(255,185,75,0.42)');
+const cyanGlowTex = makeRadialGlowTex('rgba(186,230,253,0.96)', 'rgba(56,189,248,0.36)');
+const orangeGlowTex = makeRadialGlowTex('rgba(255,175,95,0.98)', 'rgba(239,95,24,0.44)');
+
+function makeGlareStarTex() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+  const ctx = c.getContext('2d');
+  const cx = 256, cy = 256;
+  const rg = ctx.createRadialGradient(cx, cy, 4, cx, cy, 230);
+  rg.addColorStop(0, 'rgba(255,255,242,1)');
+  rg.addColorStop(0.16, 'rgba(255,228,140,0.75)');
+  rg.addColorStop(0.46, 'rgba(239,145,50,0.22)');
+  rg.addColorStop(1, 'rgba(255,180,60,0)');
+  ctx.fillStyle = rg; ctx.fillRect(0, 0, 512, 512);
+  ctx.save();
+  ctx.translate(cx, cy);
+  for (let i = 0; i < 16; i++) {
+    ctx.rotate((i === 0 ? 0 : 0.20) + (i % 2 === 0 ? 0.04 : -0.05));
+    const lg = ctx.createLinearGradient(-250, 0, 250, 0);
+    lg.addColorStop(0, 'rgba(255,240,200,0)');
+    lg.addColorStop(0.5, i % 3 === 0 ? 'rgba(255,250,220,0.72)' : 'rgba(255,215,120,0.36)');
+    lg.addColorStop(1, 'rgba(255,240,200,0)');
+    ctx.fillStyle = lg;
+    ctx.fillRect(-250, -2.5 - (i % 3) * 1.5, 500, 5 + (i % 3) * 3);
+  }
+  ctx.restore();
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+const glareStarTex = makeGlareStarTex();
+
+function makeCrazingTex() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, 512, 512);
+  const hg = ctx.createRadialGradient(256, 256, 15, 256, 256, 240);
+  hg.addColorStop(0, 'rgba(226,232,240,0.72)');
+  hg.addColorStop(0.65, 'rgba(203,213,225,0.44)');
+  hg.addColorStop(1, 'rgba(203,213,225,0.14)');
+  ctx.fillStyle = hg; ctx.fillRect(0, 0, 512, 512);
+  let seed = 9091;
+  const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  ctx.strokeStyle = 'rgba(255,255,255,0.90)';
+  for (let b = 0; b < 44; b++) {
+    let x = 80 + rand() * 352, y = 95 + rand() * 320;
+    let ang = rand() * Math.PI * 2;
+    ctx.lineWidth = 1.0 + rand() * 1.5;
+    ctx.beginPath(); ctx.moveTo(x, y);
+    for (let s = 0; s < 9; s++) {
+      ang += (rand() - 0.5) * 0.95;
+      x += Math.cos(ang) * (14 + rand() * 20);
+      y += Math.sin(ang) * (14 + rand() * 20);
+      ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+const crazingTex = makeCrazingTex();
+
+function makeScratchTex() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, 512, 256);
+  let seed = 4451;
+  const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  for (let i = 0; i < 48; i++) {
+    const y = 30 + rand() * 196;
+    const x1 = 20 + rand() * 160;
+    const x2 = x1 + 140 + rand() * 220;
+    ctx.strokeStyle = i % 3 === 0 ? 'rgba(255,255,255,0.78)' : 'rgba(226,232,240,0.48)';
+    ctx.lineWidth = 1.1 + rand() * 1.8;
+    ctx.beginPath();
+    ctx.moveTo(x1, y);
+    ctx.quadraticCurveTo((x1 + x2) * 0.5, y + (rand() - 0.5) * 28, x2, y + (rand() - 0.5) * 18);
+    ctx.stroke();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+const scratchTex = makeScratchTex();
+
+function makeFogCloudTex() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, 512, 256);
+  let seed = 7731;
+  const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  for (let i = 0; i < 58; i++) {
+    const x = 35 + rand() * 442, y = 35 + rand() * 186, r = 34 + rand() * 68;
+    const g = ctx.createRadialGradient(x, y, 4, x, y, r);
+    g.addColorStop(0, 'rgba(248,250,252,0.46)');
+    g.addColorStop(0.6, 'rgba(226,232,240,0.24)');
+    g.addColorStop(1, 'rgba(226,232,240,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+const fogCloudTex = makeFogCloudTex();
+
+function makeBottleLabelTex(title, sub, accentHex, bgHex, dangerFlag) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = bgHex; ctx.fillRect(0, 0, 512, 512);
+  ctx.fillStyle = accentHex; ctx.fillRect(0, 0, 512, 118);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '800 34px "Plus Jakarta Sans", sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(title, 256, 62);
+  ctx.fillStyle = dangerFlag ? '#991B1B' : '#0F172A';
+  ctx.font = '800 40px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText(sub, 256, 232);
+  ctx.fillStyle = dangerFlag ? '#DC2626' : '#059669';
+  ctx.font = '700 28px "Space Grotesk", sans-serif';
+  ctx.fillText(dangerFlag ? 'ALKOHOL & AMONIA' : 'AMAN POLIKARBONAT', 256, 315);
+  ctx.strokeStyle = accentHex; ctx.lineWidth = 10;
+  ctx.strokeRect(24, 152, 464, 224);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+const carBottleLabelTex = makeBottleLabelTex('KACA MOBIL', 'WATER REPELLENT', '#DC2626', '#FEF2F2', true);
+const visorBottleLabelTex = makeBottleLabelTex('KHUSUS VISOR', 'ANTI AIR PLASTIK', '#0FA968', '#F0FDF4', false);
+
+function makeMicrofiberTex() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#1E3A8A'; ctx.fillRect(0, 0, 256, 256);
+  let seed = 5512;
+  const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  for (let i = 0; i < 6500; i++) {
+    const x = rand() * 256, y = rand() * 256;
+    ctx.fillStyle = rand() > 0.5 ? 'rgba(96,165,250,0.32)' : 'rgba(15,23,42,0.34)';
+    ctx.fillRect(x, y, 2.2, 2.2);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(3, 3);
+  return tex;
+}
+const microfiberTex = makeMicrofiberTex();
+
+function makeStickerTex() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, 512, 256);
+  // Subtle crystal optical tint + authentic perimeter silicone gasket (no giant text obscuring view)
+  const g = ctx.createLinearGradient(0, 20, 0, 236);
+  g.addColorStop(0, 'rgba(224,242,254,0.22)');
+  g.addColorStop(0.5, 'rgba(186,230,253,0.12)');
+  g.addColorStop(1, 'rgba(209,250,229,0.20)');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.roundRect(14, 18, 484, 220, 44);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(16,185,129,0.92)';
+  ctx.lineWidth = 7;
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(22, 26, 468, 204, 38);
+  ctx.stroke();
+  // Tiny subtle optical corner seal stamp
+  ctx.fillStyle = 'rgba(16,185,129,0.90)';
+  ctx.font = '700 13px "Space Grotesk", sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillText('ANTI-FOG INSERT', 466, 212);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+const stickerTex = makeStickerTex();
+
+const pbr = (color, roughness = 0.36, metalness = 0.22, emissive = 0x000000, emissiveIntensity = 0) =>
+  new THREE.MeshStandardMaterial({ color, roughness, metalness, emissive, emissiveIntensity });
+
+const chromeMat = new THREE.MeshStandardMaterial({ color: 0xF1F5F9, roughness: 0.12, metalness: 0.96 });
+const steelMat = new THREE.MeshStandardMaterial({ color: 0x94A3B8, roughness: 0.26, metalness: 0.88 });
+const darkMetalMat = new THREE.MeshStandardMaterial({ color: 0x1E2536, roughness: 0.34, metalness: 0.78 });
+const darkPlasticMat = new THREE.MeshStandardMaterial({ color: 0x141923, roughness: 0.58, metalness: 0.10 });
+const orangeMetalMat = new THREE.MeshPhysicalMaterial({
+  color: 0xEF5F18, roughness: 0.20, metalness: 0.72, clearcoat: 0.65, clearcoatRoughness: 0.10
+});
+const rubberMat = new THREE.MeshStandardMaterial({ color: 0x11141C, roughness: 0.84, metalness: 0.04 });
+
+/* ============ SEAMLESS SCULPTED SPORT-TOURING FULL-FACE HELMET BUILDER ============ */
+function createVisorArcGeometry(radius, height, arcSpan, segW = 36, segH = 14) {
+  const geo = new THREE.CylinderGeometry(radius, radius * 0.985, height, segW, segH, true, -arcSpan * 0.5, arcSpan);
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    const yn = y / (height * 0.5);
+    const bulge = 1.0 + 0.06 * (1.0 - yn * yn);
+    pos.setXYZ(i, x * (1.0 - 0.04 * Math.abs(yn)), y, z * bulge);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
+// Unified sculpted shell surface sampler (used by both mesh and closed eye-port trim gasket!)
+function evalHelmetShellPoint(phi, theta, scaleFactor = 1.0) {
+  const r = 0.162 * scaleFactor;
+  const sinP = Math.sin(phi), cosP = Math.cos(phi);
+  const sinT = Math.sin(theta), cosT = Math.cos(theta);
+  let zScale = 1.18;
+  if (cosT < 0 && phi > 0.25 * Math.PI && phi < 0.52 * Math.PI) {
+    const tailPow = Math.pow(Math.max(0, -cosT), 2.5) * Math.sin((phi - 0.25 * Math.PI) / (0.27 * Math.PI) * Math.PI);
+    zScale += 0.14 * tailPow;
+  }
+  if (cosT > 0 && phi > 0.52 * Math.PI) {
+    zScale += 0.12 * Math.pow(cosT, 2.0) * ((phi - 0.52 * Math.PI) / (0.26 * Math.PI));
+  }
+  const xScale = 0.90 + Math.max(0, -cosP) * 0.12;
+  const yScale = 1.04;
+  return new THREE.Vector3(r * sinP * sinT * xScale, r * cosP * yScale, r * sinP * cosT * zScale);
+}
+
+function getEyePortMaxTheta(phi) {
+  const cornerRound = Math.abs(phi - 0.455 * Math.PI) / (0.115 * Math.PI);
+  return 0.38 * Math.PI * Math.sqrt(Math.max(0.05, 1.0 - cornerRound * cornerRound * 0.6));
+}
+
+function createEyePortTrimGeo(radiusOffset = 1.006, tubeRadius = 0.0105) {
+  const pts = [];
+  const phiTop = 0.34 * Math.PI, phiBot = 0.57 * Math.PI;
+  // Top left -> top right
+  for (let i = 0; i <= 16; i++) {
+    const t = i / 16;
+    const th = (-1 + 2 * t) * getEyePortMaxTheta(phiTop);
+    pts.push(evalHelmetShellPoint(phiTop, th, radiusOffset));
+  }
+  // Right curve down
+  for (let i = 1; i <= 12; i++) {
+    const ph = phiTop + (i / 12) * (phiBot - phiTop);
+    pts.push(evalHelmetShellPoint(ph, getEyePortMaxTheta(ph), radiusOffset));
+  }
+  // Bottom right -> bottom left
+  for (let i = 1; i <= 16; i++) {
+    const t = i / 16;
+    const th = (1 - 2 * t) * getEyePortMaxTheta(phiBot);
+    pts.push(evalHelmetShellPoint(phiBot, th, radiusOffset));
+  }
+  // Left curve up
+  for (let i = 1; i < 12; i++) {
+    const ph = phiBot - (i / 12) * (phiBot - phiTop);
+    pts.push(evalHelmetShellPoint(ph, -getEyePortMaxTheta(ph), radiusOffset));
+  }
+  const curve = new THREE.CatmullRomCurve3(pts, true);
+  return new THREE.TubeGeometry(curve, 96, tubeRadius, 10, true);
+}
+
+// Unified sculpted shell with clean fine eye-port opening
+function createUnifiedHelmetShellGeo(scaleFactor = 1.0, skipEyePort = true) {
+  const segU = 84, segV = 56;
+  const positions = [];
+  const uvs = [];
+  const indices = [];
+
+  for (let iv = 0; iv <= segV; iv++) {
+    const v = iv / segV;
+    const phi = 0.04 * Math.PI + v * 0.74 * Math.PI;
+    for (let iu = 0; iu <= segU; iu++) {
+      const u = iu / segU;
+      const theta = -Math.PI + u * Math.PI * 2;
+      const pt = evalHelmetShellPoint(phi, theta, scaleFactor);
+      positions.push(pt.x, pt.y, pt.z);
+      uvs.push(u, 1.0 - v);
+    }
+  }
+
+  const row = segU + 1;
+  for (let iv = 0; iv < segV; iv++) {
+    const phiMid = 0.04 * Math.PI + ((iv + 0.5) / segV) * 0.74 * Math.PI;
+    for (let iu = 0; iu < segU; iu++) {
+      const thetaMid = -Math.PI + ((iu + 0.5) / segU) * Math.PI * 2;
+      if (skipEyePort) {
+        const inPhi = phiMid > 0.34 * Math.PI && phiMid < 0.57 * Math.PI;
+        if (inPhi && Math.abs(thetaMid) < getEyePortMaxTheta(phiMid)) continue;
+      }
+      const a = iv * row + iu;
+      const b = a + 1;
+      const c = (iv + 1) * row + iu;
+      const d = c + 1;
+      indices.push(a, c, b, b, c, d);
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function makeHelmetShellTex(accentHex = '#EF5F18') {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 512;
+  const ctx = c.getContext('2d');
+  // Sleek Pearl Satin White base with Indigo & Signal Orange flush graphic racing lines!
+  ctx.fillStyle = '#F1F5F9'; ctx.fillRect(0, 0, 1024, 512);
+  // Subtle lower slate chin/neck graphic band
+  ctx.fillStyle = '#1E293B'; ctx.fillRect(0, 345, 1024, 167);
+  // Crisp racing center stripe (top centerline at u=0.5 / theta=0 -> x=512, and back wrap u=0/1)
+  ctx.fillStyle = '#261A66';
+  ctx.fillRect(490, 0, 44, 512);
+  ctx.fillStyle = accentHex;
+  ctx.fillRect(504, 0, 16, 512);
+  // Rear racing stripe continuation (theta near +-PI -> x near 0 and 1024)
+  ctx.fillStyle = '#261A66';
+  ctx.fillRect(0, 0, 24, 512);
+  ctx.fillRect(1000, 0, 24, 512);
+  ctx.fillStyle = accentHex;
+  ctx.fillRect(0, 0, 10, 512);
+  ctx.fillRect(1014, 0, 10, 512);
+  // Side aerodynamic swooshes
+  ctx.fillStyle = accentHex;
+  ctx.beginPath(); ctx.moveTo(220, 345); ctx.lineTo(390, 285); ctx.lineTo(410, 310); ctx.lineTo(250, 355); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(804, 345); ctx.lineTo(634, 285); ctx.lineTo(614, 310); ctx.lineTo(774, 355); ctx.closePath(); ctx.fill();
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function buildRealisticFullFaceHelmet(accentColor = 0xEF5F18) {
+  const root = new THREE.Group();
+  const hexStr = '#' + accentColor.toString(16).padStart(6, '0');
+  const shellTex = makeHelmetShellTex(hexStr);
+
+  const shellMat = new THREE.MeshPhysicalMaterial({
+    map: shellTex, roughness: 0.14, metalness: 0.18,
+    clearcoat: 1.0, clearcoatRoughness: 0.05, envMapIntensity: 1.45, side: THREE.DoubleSide
+  });
+  const linerMat = new THREE.MeshStandardMaterial({
+    color: 0x10141F, roughness: 0.90, metalness: 0.02, side: THREE.DoubleSide
+  });
+  const stripeMat = new THREE.MeshPhysicalMaterial({
+    color: accentColor, roughness: 0.18, metalness: 0.35, clearcoat: 0.9, clearcoatRoughness: 0.06
+  });
+
+  const outerShell = new THREE.Mesh(createUnifiedHelmetShellGeo(1.0, true), shellMat);
+  outerShell.castShadow = true;
+
+  // Inner dark padded EPS & cheek liner (without cutout in back so inside always looks dark & solid)
+  const innerShell = new THREE.Mesh(createUnifiedHelmetShellGeo(0.91, true), linerMat);
+
+  // Contoured V-shaped breath deflector & dark interior cheek/head cradle
+  const noseShape = new THREE.Shape();
+  noseShape.moveTo(-0.048, -0.012);
+  noseShape.quadraticCurveTo(-0.014, 0.016, 0, 0.020);
+  noseShape.quadraticCurveTo(0.014, 0.016, 0.048, -0.012);
+  noseShape.quadraticCurveTo(0.016, -0.004, 0, 0.002);
+  noseShape.quadraticCurveTo(-0.016, -0.004, -0.048, -0.012);
+  const noseGeo = new THREE.ExtrudeGeometry(noseShape, { depth: 0.028, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 2 });
+  noseGeo.center();
+  const noseGuard = new THREE.Mesh(noseGeo, rubberMat);
+  noseGuard.position.set(0, -0.024, 0.148);
+  noseGuard.rotation.x = 0.32;
+
+  const cheekInnerCradle = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.118, 0.108, 0.165, 24),
+    new THREE.MeshStandardMaterial({ color: 0x0B0E18, roughness: 0.96, metalness: 0.0 })
+  );
+  cheekInnerCradle.position.set(0, -0.02, -0.008);
+  cheekInnerCradle.scale.set(0.92, 1.0, 1.08);
+
+  // Chin vent flush mesh grille & sleek intake louvers on brow
+  const chinVent = new THREE.Mesh(new RoundedBoxGeometry(0.066, 0.026, 0.026, 3, 0.008), darkPlasticMat);
+  chinVent.position.set(0, -0.065, 0.184);
+  const chinVentBar = new THREE.Mesh(new RoundedBoxGeometry(0.052, 0.007, 0.012, 2, 0.003), stripeMat);
+  chinVentBar.position.set(0, -0.065, 0.196);
+
+  [-0.044, 0.044].forEach(vx => {
+    const browVent = new THREE.Mesh(new RoundedBoxGeometry(0.028, 0.015, 0.046, 3, 0.005), darkPlasticMat);
+    browVent.position.set(vx, 0.146, 0.072);
+    browVent.rotation.x = 0.38;
+    root.add(browVent);
+  });
+
+  // Seamless Closed Eye-Port Rubber Gasket Trim (eliminates any staircase quad edge completely!)
+  const eyePortTrim = new THREE.Mesh(createEyePortTrimGeo(1.004, 0.0115), rubberMat);
+  const eyePortInnerTrim = new THREE.Mesh(createEyePortTrimGeo(0.965, 0.0085), darkPlasticMat);
+
+  // Rubber Neck Roll at bottom rim
+  const neckRoll = new THREE.Mesh(new THREE.TorusGeometry(0.136, 0.015, 12, 36), rubberMat);
+  neckRoll.rotation.x = Math.PI / 2;
+  neckRoll.scale.set(0.88, 1.18, 1.0);
+  neckRoll.position.set(0, -0.118, -0.005);
+
+  // Side Visor Ratchet Mechanisms (Machined Aluminum)
+  [-1, 1].forEach(side => {
+    const rPlate = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.028, 0.014, 20), steelMat);
+    rPlate.rotation.z = Math.PI / 2;
+    rPlate.position.set(side * 0.148, 0.022, 0.016);
+    const rCap = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.018, 16), stripeMat);
+    rCap.rotation.z = Math.PI / 2;
+    rCap.position.set(side * 0.151, 0.022, 0.016);
+    root.add(rPlate, rCap);
+  });
+
+  // ===== ARTICULATED CURVED POLYCARBONATE VISOR ASSEMBLY =====
+  const visorPivot = new THREE.Group();
+  visorPivot.position.set(0, 0.022, 0.016);
+  root.add(visorPivot);
+
+  const visorGeo = createVisorArcGeometry(0.166, 0.116, Math.PI * 0.76, 36, 12);
+  visorGeo.scale(0.92, 1.0, 1.18);
+
+  const visorMat = new THREE.MeshPhysicalMaterial({
+    color: 0xCBE7FF, roughness: 0.03, metalness: 0.12,
+    clearcoat: 1.0, clearcoatRoughness: 0.03, envMapIntensity: 1.65,
+    transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide
+  });
+  const visorMesh = new THREE.Mesh(visorGeo, visorMat);
+  visorMesh.position.set(0, -0.006, 0.002);
+  visorMesh.renderOrder = 4;
+
+  const stickerGeo = createVisorArcGeometry(0.159, 0.084, Math.PI * 0.58, 28, 8);
+  stickerGeo.scale(0.92, 1.0, 1.18);
+  const stickerMat = new THREE.MeshBasicMaterial({
+    map: stickerTex, transparent: true, opacity: 0.0, depthWrite: false, side: THREE.DoubleSide
+  });
+  const visorStickerMesh = new THREE.Mesh(stickerGeo, stickerMat);
+  visorStickerMesh.position.set(0, -0.006, -0.004);
+  visorStickerMesh.renderOrder = 2;
+
+  const fogMat = new THREE.MeshBasicMaterial({
+    map: fogCloudTex, color: 0xF8FAFC, transparent: true, opacity: 0.0, depthWrite: false, side: THREE.DoubleSide
+  });
+  const visorFogMesh = new THREE.Mesh(stickerGeo, fogMat);
+  visorFogMesh.position.set(0, -0.006, -0.001);
+  visorFogMesh.renderOrder = 3;
+
+  const smearMat = new THREE.MeshBasicMaterial({
+    map: fogCloudTex, color: 0x93C5FD, transparent: true, opacity: 0.0, depthWrite: false, side: THREE.DoubleSide
+  });
+  const visorSmearMesh = new THREE.Mesh(visorGeo, smearMat);
+  visorSmearMesh.position.set(0, -0.006, 0.005);
+  visorSmearMesh.scale.setScalar(1.008);
+  visorSmearMesh.renderOrder = 5;
+
+  const crazingMat = new THREE.MeshBasicMaterial({
+    map: crazingTex, transparent: true, opacity: 0.0, depthWrite: false, side: THREE.DoubleSide
+  });
+  const visorCrazingMesh = new THREE.Mesh(visorGeo, crazingMat);
+  visorCrazingMesh.position.set(0, -0.006, 0.008);
+  visorCrazingMesh.scale.setScalar(1.014);
+  visorCrazingMesh.renderOrder = 5;
+
+  const beadCount = 68;
+  const beadGeo = new THREE.SphereGeometry(0.0029, 10, 10);
+  const beadMat = new THREE.MeshPhysicalMaterial({
+    color: 0xF8FAFC, roughness: 0.02, metalness: 0.12, clearcoat: 1.0,
+    transparent: true, opacity: 0.56, envMapIntensity: 2.0
+  });
+  const beadsInst = new THREE.InstancedMesh(beadGeo, beadMat, beadCount);
+  beadsInst.renderOrder = 6;
+  const beadData = [];
+  let bSeed = 4219;
+  const bRand = () => { bSeed = (bSeed * 16807) % 2147483647; return (bSeed - 1) / 2147483646; };
+  for (let i = 0; i < beadCount; i++) {
+    beadData.push({
+      ang0: (bRand() - 0.5) * Math.PI * 0.60,
+      y: (bRand() - 0.5) * 0.076 - 0.006,
+      phase: bRand(),
+      scale: 0.65 + bRand() * 0.72
+    });
+  }
+
+  const visorTab = new THREE.Mesh(new RoundedBoxGeometry(0.036, 0.010, 0.014, 2, 0.003), darkPlasticMat);
+  visorTab.position.set(0, -0.062, 0.194);
+
+  visorPivot.add(
+    visorMesh, visorStickerMesh, visorFogMesh,
+    visorSmearMesh, visorCrazingMesh,
+    beadsInst, visorTab
+  );
+
+  root.add(outerShell, innerShell, cheekInnerCradle, noseGuard, chinVent, chinVentBar, eyePortTrim, eyePortInnerTrim, neckRoll);
+
+  const _dm = new THREE.Object3D();
+  function updateHelmetVisor({ openAngle = 0, fog = 0, smear = 0, crazing = 0, sticker = 0, beads = 0, beadFlow = 0, time = 0 } = {}) {
+    visorPivot.rotation.x = -openAngle;
+    fogMat.opacity = fog * 0.94;
+    smearMat.opacity = smear * 0.58;
+    crazingMat.opacity = crazing * 0.92;
+    stickerMat.opacity = sticker;
+    visorMat.roughness = 0.04 + crazing * 0.42 + smear * 0.16;
+
+    beadsInst.visible = beads > 0.04;
+    if (beadsInst.visible) {
+      for (let i = 0; i < beadCount; i++) {
+        const b = beadData[i];
+        const drift = beadFlow > 0.1 ? ((b.phase + time * 1.45 * beadFlow) % 1.0) : 0;
+        const sideSign = b.ang0 >= 0 ? 1 : -1;
+        const ang = b.ang0 + sideSign * drift * 0.55;
+        const r = 0.168;
+        const px = Math.sin(ang) * r * 0.92;
+        const pz = Math.cos(ang) * r * 1.18 + 0.004;
+        _dm.position.set(px, b.y + drift * 0.015, pz);
+        const fade = beadFlow > 0.1 ? Math.sin(drift * Math.PI) : 1.0;
+        _dm.scale.setScalar(b.scale * beads * fade);
+        _dm.updateMatrix();
+        beadsInst.setMatrixAt(i, _dm.matrix);
+      }
+      beadsInst.instanceMatrix.needsUpdate = true;
+    }
+  }
+
+  return { root, visorPivot, updateHelmetVisor };
+}
+
+/* ============ STAGE 0: RAINY NIGHT ROAD + VARIO 150 + FRONT-FACING HELMET + GLARE ============ */
+const nightStage = new THREE.Group();
+scene.add(nightStage);
+
+const nightSky = new THREE.Mesh(
+  new THREE.SphereGeometry(52, 24, 16),
+  new THREE.MeshBasicMaterial({ color: 0x060A18, side: THREE.BackSide, fog: false })
+);
+nightStage.add(nightSky);
+
+const roadMat = new THREE.MeshStandardMaterial({
+  map: wetAsphaltTex.map, bumpMap: wetAsphaltTex.bump, bumpScale: 0.016,
+  roughnessMap: wetAsphaltTex.rough, roughness: 0.30, metalness: 0.22, envMapIntensity: 1.15
+});
+const roadPlane = new THREE.Mesh(new THREE.PlaneGeometry(34, 48), roadMat);
+roadPlane.rotation.x = -Math.PI / 2;
+roadPlane.receiveShadow = true;
+nightStage.add(roadPlane);
+
+const laneGroup = new THREE.Group();
+for (let z = -22; z <= 14; z += 2.8) {
+  const dash = new THREE.Mesh(new THREE.PlaneGeometry(0.14, 1.35), new THREE.MeshBasicMaterial({ color: 0xE2E8F0, transparent: true, opacity: 0.68 }));
+  dash.rotation.x = -Math.PI / 2; dash.position.set(-1.35, 0.008, z);
+  laneGroup.add(dash);
+}
+nightStage.add(laneGroup);
+
+function buildNightLamp(x, z) {
+  const g = new THREE.Group();
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 4.8, 10), darkMetalMat);
+  pole.position.y = 2.4;
+  const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.038, 1.1, 8), darkMetalMat);
+  arm.rotation.z = Math.PI / 2 - 0.16; arm.position.set(x < 0 ? 0.50 : -0.50, 4.72, 0);
+  const bulb = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.08, 0.18), new THREE.MeshBasicMaterial({ color: 0xFEF3C7 }));
+  bulb.position.set(x < 0 ? 0.96 : -0.96, 4.76, 0);
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: warmGlowTex, color: 0xFDE68A, transparent: true, opacity: 0.78, depthWrite: false, blending: THREE.AdditiveBlending }));
+  halo.scale.set(2.1, 2.1, 1); halo.position.copy(bulb.position);
+  g.add(pole, arm, bulb, halo);
+  g.position.set(x, 0, z);
+  return g;
+}
+const nightCitySilhouettes = new THREE.Group();
+const bldgMat = new THREE.MeshStandardMaterial({ color: 0x0C1324, roughness: 0.85, metalness: 0.12 });
+const winMatWarm = new THREE.MeshBasicMaterial({ color: 0xFDE68A, transparent: true, opacity: 0.52 });
+const winMatCool = new THREE.MeshBasicMaterial({ color: 0x93C5FD, transparent: true, opacity: 0.44 });
+[-5.8, -5.4, 5.5, 6.2].forEach((bx, bi) => {
+  for (let bz = -20; bz <= 4; bz += 4.6) {
+    const bh = 2.6 + ((Math.abs(Math.round(bx * 7 + bz)) * 13) % 4) * 1.1;
+    const bw = 2.4 + (bi % 2) * 0.8;
+    const b = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, 3.6), bldgMat);
+    b.position.set(bx, bh * 0.5 - 0.05, bz);
+    nightCitySilhouettes.add(b);
+    const w = new THREE.Mesh(new THREE.PlaneGeometry(0.65, 0.28), (bi + Math.round(bz)) % 2 === 0 ? winMatWarm : winMatCool);
+    w.rotation.y = bx < 0 ? Math.PI / 2 : -Math.PI / 2;
+    w.position.set(bx < 0 ? bx + bw * 0.5 + 0.02 : bx - bw * 0.5 - 0.02, bh * 0.55, bz);
+    nightCitySilhouettes.add(w);
+  }
+});
+[-3.5, 3.5].forEach(rx => {
+  const curb = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 46), darkMetalMat);
+  curb.position.set(rx, 0.08, -4);
+  nightCitySilhouettes.add(curb);
+});
+nightStage.add(nightCitySilhouettes);
+nightStage.add(buildNightLamp(-3.4, -3.5), buildNightLamp(-3.4, -11.5), buildNightLamp(3.4, -7.5));
+
+// Oncoming Car with Headlights + Controlled Starburst Glare (visible car silhouette behind wet visor!)
+const oncomingCar = new THREE.Group();
+oncomingCar.position.set(-1.35, 0, -6.2);
+const carBody = new THREE.Mesh(new RoundedBoxGeometry(1.72, 0.68, 3.2, 4, 0.14), pbr(0x1E293B, 0.25, 0.45));
+carBody.position.y = 0.62;
+const carCab = new THREE.Mesh(new RoundedBoxGeometry(1.42, 0.50, 1.65, 4, 0.12), pbr(0x0F172A, 0.18, 0.30));
+carCab.position.set(0, 1.12, -0.10);
+const hlL = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 14), new THREE.MeshBasicMaterial({ color: 0xFFFBEB }));
+hlL.position.set(-0.56, 0.62, 1.62);
+const hlR = hlL.clone(); hlR.position.x = 0.56;
+const glareSpriteL = new THREE.Sprite(new THREE.SpriteMaterial({
+  map: glareStarTex, color: 0xFEF3C7, transparent: true, opacity: 0.62, depthWrite: false, blending: THREE.AdditiveBlending
+}));
+glareSpriteL.position.set(-0.56, 0.62, 1.68);
+glareSpriteL.scale.set(1.1, 1.1, 1);
+const glareSpriteR = glareSpriteL.clone();
+glareSpriteR.position.x = 0.56;
+oncomingCar.add(carBody, carCab, hlL, hlR, glareSpriteL, glareSpriteR);
+nightStage.add(oncomingCar);
+
+// Real Honda Vario 150 GLB + Seated Blender Rider facing straight down the wet night road (-Z world)!
+const nightBikeGroup = new THREE.Group();
+nightBikeGroup.position.set(0.35, 0, 0.25);
+nightBikeGroup.rotation.y = Math.PI * 0.5; // local +X forward maps straight along world -Z!
+nightStage.add(nightBikeGroup);
+
+const nightBikeModelWrap = new THREE.Group();
+nightBikeGroup.add(nightBikeModelWrap);
+
+const bikeShadow = new THREE.Mesh(
+  new THREE.PlaneGeometry(2.6, 1.3),
+  new THREE.MeshBasicMaterial({ map: shadowBlobTex, transparent: true, opacity: 0.85, depthWrite: false })
+);
+bikeShadow.rotation.x = -Math.PI / 2; bikeShadow.position.y = 0.01;
+nightBikeGroup.add(bikeShadow);
+
+const bikeHeadCone = new THREE.Mesh(
+  new THREE.PlaneGeometry(4.2, 2.0),
+  new THREE.MeshBasicMaterial({ map: cyanGlowTex, color: 0xE0F2FE, transparent: true, opacity: 0.30, depthWrite: false, blending: THREE.AdditiveBlending })
+);
+bikeHeadCone.rotation.x = -Math.PI / 2;
+bikeHeadCone.position.set(2.6, 0.02, 0);
+nightBikeGroup.add(bikeHeadCone);
+
+let frontWheelPivot = null, rearWheelPivot = null;
+function upgradeVarioMaterials(root) {
+  root.traverse((obj) => {
+    if (!obj.isMesh) return;
+    obj.castShadow = true; obj.receiveShadow = true;
+    const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+    const upgraded = mats.map((m) => {
+      if (!m) return m;
+      const name = (m.name || '').toLowerCase();
+      const col = m.color ? m.color.clone() : new THREE.Color(0xcccccc);
+      if (name.includes('1bodiputi') || name.includes('body') || (col.r > 0.72 && col.g > 0.72 && col.b > 0.72)) {
+        if (col.b > 0.25 && col.r > 0.45) {
+          return new THREE.MeshPhysicalMaterial({
+            color: 0xF1F5FC, roughness: 0.14, metalness: 0.22, clearcoat: 0.94, clearcoatRoughness: 0.06, envMapIntensity: 1.4
+          });
+        }
+        if (col.r > 0.45 && col.g < 0.25) return orangeMetalMat;
+      }
+      if (name.includes('chrome') || name.includes('silv') || name.includes('metal') || (m.metalness > 0.65 && col.r > 0.5)) {
+        return new THREE.MeshStandardMaterial({ color: 0xE2E8F0, roughness: 0.14, metalness: 0.94, envMapIntensity: 1.4 });
+      }
+      if (col.r < 0.18 && col.g < 0.18 && col.b < 0.18) {
+        return new THREE.MeshStandardMaterial({ color: 0x1A1E28, roughness: 0.64, metalness: 0.10, envMapIntensity: 0.85 });
+      }
+      if (m.isMeshStandardMaterial || m.isMeshPhysicalMaterial) m.envMapIntensity = 1.18;
+      return m;
+    });
+    obj.material = Array.isArray(obj.material) ? upgraded : upgraded[0];
+  });
+}
+
+const gltfLoader = new GLTFLoader();
+
+function refineBlenderCharacterMaterials(root) {
+  root.traverse((obj) => {
+    if (!obj.isMesh) return;
+    obj.castShadow = true;
+    obj.receiveShadow = true;
+    const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+    mats.forEach((m) => {
+      if (m && (m.isMeshStandardMaterial || m.isMeshPhysicalMaterial)) {
+        m.envMapIntensity = 1.05;
+      }
+    });
+  });
+}
+
+// Hero Full-Face Helmet mounted directly onto Blender rider neck socket inside nightBikeModelWrap!
+const nightHelmet = buildRealisticFullFaceHelmet(0xEF5F18);
+nightHelmet.root.position.set(-0.025, 1.360, 0.0);
+nightHelmet.root.rotation.y = Math.PI * 0.5; // local visor +Z aims along bike +X -> world -Z!
+nightHelmet.root.scale.setScalar(1.06);
+nightBikeModelWrap.add(nightHelmet.root);
+
+// Articulated Blender Leather Riding Glove wiping across front +Z visor in S04!
+const wipeGloveGroup = new THREE.Group();
+wipeGloveGroup.scale.setScalar(1.08);
+wipeGloveGroup.visible = false;
+nightHelmet.root.add(wipeGloveGroup);
+
+// 130 Fine Translucent Falling Rain Micro-Streaks
+const rainCount = 130;
+const rainGeo = new THREE.CylinderGeometry(0.0018, 0.0018, 0.42, 5);
+const rainMat = new THREE.MeshBasicMaterial({ color: 0xBAE6FD, transparent: true, opacity: 0.26, depthWrite: false });
+const rainInst = new THREE.InstancedMesh(rainGeo, rainMat, rainCount);
+nightStage.add(rainInst);
+const rainSeeds = [];
+for (let i = 0; i < rainCount; i++) {
+  rainSeeds.push({
+    x: ((i * 1.37) % 6.0) - 3.0,
+    y0: (i * 0.43) % 4.5,
+    z: ((i * 2.11) % 10.0) - 5.5,
+    sp: 5.2 + (i % 5) * 0.65
+  });
+}
+
+const anchNightVisor = new THREE.Object3D(); anchNightVisor.position.set(0, 0.01, 0.18); nightHelmet.root.add(anchNightVisor);
+const anchNightGlare = new THREE.Object3D(); anchNightGlare.position.set(-1.35, 0.68, -4.5); nightStage.add(anchNightGlare);
+
+/* ============ STAGE 1: STUDIO CAR BOTTLE VS HELMET & MATERIAL COMPARISON (S06-S07) ============ */
+const studioStage = new THREE.Group();
+scene.add(studioStage);
+studioStage.visible = false;
+
+const studioTable = new THREE.Mesh(
+  new THREE.CylinderGeometry(4.2, 4.2, 0.16, 48),
+  new THREE.MeshStandardMaterial({ color: 0x131932, roughness: 0.24, metalness: 0.48, envMapIntensity: 1.15 })
+);
+studioTable.position.y = -0.08; studioTable.receiveShadow = true;
+studioStage.add(studioTable);
+
+const studioHelmet = buildRealisticFullFaceHelmet(0xEF5F18);
+studioHelmet.root.position.set(0.24, 0.22, 0.04);
+studioHelmet.root.rotation.y = -0.45;
+studioHelmet.root.scale.setScalar(1.38);
+studioStage.add(studioHelmet.root);
+
+function buildSprayBottle(labelTex, capColor = 0xDC2626, bodyColor = 0xF8FAFC) {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.078, 0.26, 24), pbr(bodyColor, 0.26, 0.12));
+  body.position.y = 0.13; body.castShadow = true;
+  const label = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.072, 0.077, 0.16, 24, 1, true, -Math.PI * 0.46, Math.PI * 0.92),
+    new THREE.MeshStandardMaterial({ map: labelTex, roughness: 0.30 })
+  );
+  label.position.y = 0.12;
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.058, 0.075, 20), pbr(bodyColor, 0.26, 0.12));
+  neck.position.y = 0.29;
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.026, 18), pbr(capColor, 0.34, 0.15));
+  collar.position.y = 0.338;
+  const head = new THREE.Mesh(new RoundedBoxGeometry(0.044, 0.042, 0.115, 3, 0.012), pbr(capColor, 0.32, 0.15));
+  head.position.set(0, 0.368, 0.032);
+  const nozzle = new THREE.Mesh(new RoundedBoxGeometry(0.022, 0.022, 0.020, 2, 0.004), pbr(0xFFFFFF, 0.3, 0.1));
+  nozzle.position.set(0, 0.368, 0.092);
+  const trigger = new THREE.Mesh(new RoundedBoxGeometry(0.014, 0.055, 0.018, 2, 0.004), pbr(0xE2E8F0, 0.35, 0.1));
+  trigger.position.set(0, 0.325, 0.062); trigger.rotation.x = 0.32;
+  g.add(body, label, neck, collar, head, nozzle, trigger);
+  return g;
+}
+
+// Centered comfortably inside frame (`x = -0.14`) so full bottle & label never clip!
+const carSprayBottle = buildSprayBottle(carBottleLabelTex, 0xDC2626, 0xFEF2F2);
+carSprayBottle.position.set(-0.14, 0.0, 0.20);
+carSprayBottle.rotation.y = 0.55;
+carSprayBottle.scale.setScalar(1.14);
+studioStage.add(carSprayBottle);
+
+const dangerSprayMist = [];
+const dangerMistMat = new THREE.MeshBasicMaterial({ color: 0xFDA4AF, transparent: true, opacity: 0.36, depthWrite: false });
+for (let i = 0; i < 42; i++) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(0.0032 + (i % 3) * 0.0016, 8, 8), dangerMistMat);
+  studioStage.add(m);
+  dangerSprayMist.push({ mesh: m, phase: i / 42, dy: (((i * 7) % 11) - 5) * 0.011, dz: (((i * 5) % 9) - 4) * 0.011 });
+}
+const carDangerRing = new THREE.Mesh(
+  new THREE.TorusGeometry(0.15, 0.014, 12, 36),
+  new THREE.MeshBasicMaterial({ color: 0xE11D48, transparent: true, opacity: 0.88 })
+);
+carDangerRing.position.set(0.18, 0.25, 0.24);
+studioStage.add(carDangerRing);
+
+// Side-by-Side Material Comparison Slabs (S07)
+const compareGroup = new THREE.Group();
+compareGroup.position.set(0, 0.38, 0.10);
+compareGroup.visible = false;
+studioStage.add(compareGroup);
+
+const silicaSlabGroup = new THREE.Group();
+silicaSlabGroup.position.set(-0.30, 0, 0);
+const silicaGlass = new THREE.Mesh(
+  new RoundedBoxGeometry(0.40, 0.54, 0.06, 4, 0.012),
+  new THREE.MeshPhysicalMaterial({ color: 0x99F6E4, roughness: 0.05, metalness: 0.08, clearcoat: 1.0, transparent: true, opacity: 0.68, depthWrite: false })
+);
+const silicaPedestal = new THREE.Mesh(new RoundedBoxGeometry(0.44, 0.07, 0.22, 4, 0.016), darkMetalMat);
+silicaPedestal.position.y = -0.30;
+silicaSlabGroup.add(silicaGlass, silicaPedestal);
+
+const polySlabGroup = new THREE.Group();
+polySlabGroup.position.set(0.30, 0, 0);
+const polyCurveGeo = createVisorArcGeometry(0.28, 0.52, Math.PI * 0.52, 28, 10);
+const polyGlass = new THREE.Mesh(
+  polyCurveGeo,
+  new THREE.MeshPhysicalMaterial({ color: 0x93C5FD, roughness: 0.06, metalness: 0.12, clearcoat: 1.0, transparent: true, opacity: 0.58, depthWrite: false, side: THREE.DoubleSide })
+);
+polyGlass.position.z = -0.22;
+const polyHardCoat = new THREE.Mesh(
+  polyCurveGeo,
+  new THREE.MeshBasicMaterial({ color: 0xEF5F18, transparent: true, opacity: 0.24, wireframe: true })
+);
+polyHardCoat.position.z = -0.214;
+const polyPedestal = new THREE.Mesh(new RoundedBoxGeometry(0.44, 0.07, 0.22, 4, 0.016), orangeMetalMat);
+polyPedestal.position.y = -0.30;
+polySlabGroup.add(polyGlass, polyHardCoat, polyPedestal);
+compareGroup.add(silicaSlabGroup, polySlabGroup);
+
+const anchCarBottle = new THREE.Object3D(); anchCarBottle.position.set(-0.14, 0.42, 0.20); studioStage.add(anchCarBottle);
+const anchStudioVisor = new THREE.Object3D(); anchStudioVisor.position.set(0.18, 0.26, 0.24); studioStage.add(anchStudioVisor);
+const anchSilica = new THREE.Object3D(); anchSilica.position.set(-0.30, 0.56, 0.05); studioStage.add(anchSilica);
+const anchPoly = new THREE.Object3D(); anchPoly.position.set(0.30, 0.56, 0.05); studioStage.add(anchPoly);
+
+/* ============ STAGE 2: EXTREME 3D MACRO OUTER-VISOR CUTAWAY (S08-S11) ============ */
+const outerMacroStage = new THREE.Group();
+scene.add(outerMacroStage);
+outerMacroStage.visible = false;
+
+const macroFloor = new THREE.Mesh(
+  new THREE.PlaneGeometry(20, 20),
+  new THREE.MeshStandardMaterial({ color: 0x0A1022, roughness: 0.34, metalness: 0.32 })
+);
+macroFloor.rotation.x = -Math.PI / 2; macroFloor.position.y = -0.05;
+outerMacroStage.add(macroFloor);
+
+const macroVisorRig = new THREE.Group();
+macroVisorRig.position.set(0, 0.42, 0);
+outerMacroStage.add(macroVisorRig);
+
+// Visible 3D Optical Polycarbonate Cross-Section Block framed inside machined aluminum test clamps!
+const macroSlab = new THREE.Mesh(
+  new RoundedBoxGeometry(1.18, 0.50, 0.12, 5, 0.018),
+  new THREE.MeshPhysicalMaterial({
+    color: 0xBAE6FD, roughness: 0.06, metalness: 0.12, clearcoat: 1.0,
+    transparent: true, opacity: 0.38, depthWrite: false
+  })
+);
+macroSlab.renderOrder = 2;
+
+const hardCoatMat = new THREE.MeshPhysicalMaterial({
+  color: 0x38BDF8, roughness: 0.06, metalness: 0.18, clearcoat: 1.0,
+  transparent: true, opacity: 0.44, depthWrite: false
+});
+const hardCoatLayer = new THREE.Mesh(new RoundedBoxGeometry(1.16, 0.48, 0.018, 3, 0.006), hardCoatMat);
+hardCoatLayer.position.z = 0.068;
+hardCoatLayer.renderOrder = 3;
+
+[-0.64, 0.64].forEach(cx => {
+  const clamp = new THREE.Mesh(new RoundedBoxGeometry(0.11, 0.58, 0.22, 4, 0.02), steelMat);
+  clamp.position.set(cx, 0, 0);
+  const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.25, 14), orangeMetalMat);
+  bolt.rotation.x = Math.PI / 2; bolt.position.set(cx, 0, 0);
+  macroVisorRig.add(clamp, bolt);
+});
+// Base rig stand
+const rigBase = new THREE.Mesh(new RoundedBoxGeometry(1.52, 0.07, 0.38, 4, 0.02), darkMetalMat);
+rigBase.position.set(0, -0.34, 0);
+macroVisorRig.add(macroSlab, hardCoatLayer, rigBase);
+
+const waterSheetMat = new THREE.MeshPhysicalMaterial({
+  color: 0x7DD3FC, roughness: 0.04, metalness: 0.12, clearcoat: 1.0,
+  transparent: true, opacity: 0.65, depthWrite: false
+});
+const waterSheet = new THREE.Mesh(new RoundedBoxGeometry(1.04, 0.38, 0.028, 6, 0.012), waterSheetMat);
+waterSheet.position.z = 0.088; waterSheet.renderOrder = 4;
+macroVisorRig.add(waterSheet);
+
+const rayGroup = new THREE.Group();
+macroVisorRig.add(rayGroup);
+const rayMatIn = new THREE.MeshBasicMaterial({ color: 0xFDE047, transparent: true, opacity: 0.94 });
+const rayMatScatter = new THREE.MeshBasicMaterial({ color: 0xEF5F18, transparent: true, opacity: 0.94 });
+const scatterBeams = [];
+[-0.22, 0.0, 0.22].forEach((rx, idx) => {
+  const inRay = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.78, 10), rayMatIn);
+  inRay.rotation.x = Math.PI / 2; inRay.position.set(rx, (idx - 1) * 0.07, 0.48);
+  rayGroup.add(inRay);
+  for (let s = 0; s < 3; s++) {
+    const outRay = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.016, 0.84, 10), rayMatScatter);
+    outRay.rotation.x = Math.PI / 2;
+    outRay.rotation.z = (s - 1) * 0.36 + (idx - 1) * 0.14;
+    outRay.rotation.y = (s - 1) * 0.28;
+    outRay.position.set(rx + (s - 1) * 0.12, (idx - 1) * 0.11, -0.44);
+    rayGroup.add(outRay);
+    scatterBeams.push(outRay);
+  }
+});
+
+// S09: Blender 5-Finger Leather Glove + Bold Sand Grains & Scratch Micro-Grooves
+const macroScratchGroup = new THREE.Group();
+macroVisorRig.add(macroScratchGroup);
+const macroGloveEdge = new THREE.Group();
+macroGloveEdge.position.set(-0.42, 0.02, 0.14);
+macroGloveEdge.scale.setScalar(2.0);
+macroGloveEdge.rotation.set(0.0, -0.25, -Math.PI / 2 + 0.14);
+macroScratchGroup.add(macroGloveEdge);
+
+// Load Motor Hero + Blender Seated Rider + Blender Leather Glove concurrently!
+const loadMotorPromise = new Promise((resolve) => {
+  gltfLoader.load('./blender_pipeline/assets/motor_hero.glb', (gltf) => {
+    const model = gltf.scene;
+    upgradeVarioMaterials(model);
+    const box = new THREE.Box3().setFromObject(model);
+    const center = box.getCenter(new THREE.Vector3());
+    model.position.x -= center.x;
+    model.position.z -= center.z;
+    model.position.y -= box.min.y;
+    nightBikeModelWrap.add(model);
+    model.traverse((obj) => {
+      if (obj.name === 'JPD_FrontWheel_Pivot') frontWheelPivot = obj;
+      if (obj.name === 'JPD_RearWheel_Pivot') rearWheelPivot = obj;
+    });
+    resolve(true);
+  }, undefined, () => resolve(false));
+});
+
+const loadRiderPromise = new Promise((resolve) => {
+  gltfLoader.load('./blender_pipeline/assets/rider_hero.glb', (gltf) => {
+    const rider = gltf.scene;
+    refineBlenderCharacterMaterials(rider);
+    nightBikeModelWrap.add(rider);
+    resolve(true);
+  }, undefined, () => resolve(false));
+});
+
+const loadGlovePromise = new Promise((resolve) => {
+  gltfLoader.load('./blender_pipeline/assets/glove_hero.glb', (gltf) => {
+    const wipeGlove = gltf.scene;
+    refineBlenderCharacterMaterials(wipeGlove);
+    wipeGloveGroup.add(wipeGlove);
+    const macroGlove = wipeGlove.clone(true);
+    macroGloveEdge.add(macroGlove);
+    resolve(true);
+  }, undefined, () => resolve(false));
+});
+
+const glbReady = Promise.all([loadMotorPromise, loadRiderPromise, loadGlovePromise]);
+
+const sandGrains = [];
+const scratchLines = [];
+let sSeed = 9187;
+const sRand = () => { sSeed = (sSeed * 16807) % 2147483647; return (sSeed - 1) / 2147483646; };
+for (let i = 0; i < 16; i++) {
+  const y = -0.16 + sRand() * 0.32;
+  const xOff = (sRand() - 0.5) * 0.11;
+  const g = new THREE.Mesh(new THREE.DodecahedronGeometry(0.011 + sRand() * 0.008, 0), pbr(0xD6B88A, 0.88, 0.05));
+  g.position.set(-0.34, y, 0.090);
+  g.scale.set(1.1, 0.8 + sRand() * 0.4, 0.8 + sRand() * 0.4);
+  macroScratchGroup.add(g);
+  sandGrains.push({ mesh: g, y, xOff, tilt: (sRand() - 0.5) * 0.14 });
+
+  const lnLen = 0.54 + sRand() * 0.34;
+  const ln = new THREE.Mesh(
+    new THREE.BoxGeometry(lnLen, 0.0028 + sRand() * 0.0026, 0.004),
+    new THREE.MeshBasicMaterial({ color: 0xF8FAFC, transparent: true, opacity: 0.72 + sRand() * 0.24 })
+  );
+  ln.position.set(-0.38, y, 0.074);
+  ln.rotation.z = (sRand() - 0.5) * 0.09;
+  ln.scale.x = 0.001;
+  macroScratchGroup.add(ln);
+  scratchLines.push({ mesh: ln, maxLen: lnLen });
+}
+
+// S10: Organically Scattered Chemical Droplets + Irregular Eroded Hard-Coat Blister Craters
+const macroChemGroup = new THREE.Group();
+macroVisorRig.add(macroChemGroup);
+const chemDrops = [];
+const blisterPatches = [];
+let chSeed = 6203;
+const chRand = () => { chSeed = (chSeed * 16807) % 2147483647; return (chSeed - 1) / 2147483646; };
+for (let i = 0; i < 18; i++) {
+  const x = -0.44 + chRand() * 0.88;
+  const y = -0.16 + chRand() * 0.32;
+  const rDrop = 0.011 + chRand() * 0.013;
+  const drop = new THREE.Mesh(new THREE.SphereGeometry(rDrop, 12, 12), new THREE.MeshPhysicalMaterial({
+    color: 0xFB7185, roughness: 0.06, clearcoat: 1.0, transparent: true, opacity: 0.82
+  }));
+  drop.position.set(x, y, 0.24);
+  macroChemGroup.add(drop);
+  chemDrops.push({ mesh: drop, x, y, phase: chRand() });
+
+  const rPatch = 0.036 + chRand() * 0.048;
+  const patch = new THREE.Mesh(
+    new THREE.RingGeometry(rPatch * 0.32, rPatch, 14),
+    new THREE.MeshStandardMaterial({ color: 0xFDA4AF, roughness: 0.94, transparent: true, opacity: 0.74, side: THREE.DoubleSide })
+  );
+  const core = new THREE.Mesh(
+    new THREE.CircleGeometry(rPatch * 0.55, 12),
+    new THREE.MeshStandardMaterial({ color: 0x881337, roughness: 0.96, transparent: true, opacity: 0.68, side: THREE.DoubleSide })
+  );
+  core.position.z = -0.001;
+  const cluster = new THREE.Group();
+  cluster.add(patch, core);
+  cluster.position.set(x, y, 0.077 + i * 0.0002);
+  cluster.rotation.z = chRand() * Math.PI;
+  cluster.scale.set(0.01, 0.01, 0.01);
+  macroChemGroup.add(cluster);
+  blisterPatches.push({ mesh: cluster, ratioX: 0.85 + chRand() * 0.45, ratioY: 0.75 + chRand() * 0.45 });
+}
+
+// S11: Procedural 3D Spiderweb Crazing Branches + Haze
+const crazingGroup = new THREE.Group();
+macroVisorRig.add(crazingGroup);
+const crazingHazePlane = new THREE.Mesh(
+  new THREE.PlaneGeometry(1.12, 0.46),
+  new THREE.MeshBasicMaterial({ map: crazingTex, transparent: true, opacity: 0.0, depthWrite: false, side: THREE.DoubleSide })
+);
+crazingHazePlane.position.z = 0.082; crazingHazePlane.renderOrder = 5;
+crazingGroup.add(crazingHazePlane);
+
+const crackMat = new THREE.MeshBasicMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.94 });
+const crackBranches = [];
+let cSeed = 3131;
+const cRand = () => { cSeed = (cSeed * 16807) % 2147483647; return (cSeed - 1) / 2147483646; };
+for (let i = 0; i < 24; i++) {
+  let x = (cRand() - 0.5) * 0.84, y = (cRand() - 0.5) * 0.30;
+  let ang = cRand() * Math.PI * 2;
+  const pts = [new THREE.Vector3(x, y, 0.062)];
+  for (let s = 0; s < 4; s++) {
+    ang += (cRand() - 0.5) * 1.1;
+    x += Math.cos(ang) * 0.095;
+    y += Math.sin(ang) * 0.072;
+    pts.push(new THREE.Vector3(x, y, 0.062 + (s % 2) * 0.008));
+  }
+  const br = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 12, 0.0055, 6, false), crackMat);
+  crazingGroup.add(br);
+  crackBranches.push(br);
+}
+
+const anchMacroSlab = new THREE.Object3D(); anchMacroSlab.position.set(0.0, 0.56, 0.08); outerMacroStage.add(anchMacroSlab);
+const anchMacroGrains = new THREE.Object3D(); anchMacroGrains.position.set(-0.04, 0.44, 0.12); outerMacroStage.add(anchMacroGrains);
+
+/* ============ STAGE 3: INNER CONDENSATION THERMAL CUTAWAY (S12-S13) ============ */
+const innerMacroStage = new THREE.Group();
+scene.add(innerMacroStage);
+innerMacroStage.visible = false;
+
+const innerSlabRig = new THREE.Group();
+innerSlabRig.position.set(0, 0.48, 0);
+innerMacroStage.add(innerSlabRig);
+
+const innerCurvedVisor = new THREE.Mesh(
+  createVisorArcGeometry(0.60, 0.54, Math.PI * 0.54, 36, 12),
+  new THREE.MeshPhysicalMaterial({
+    color: 0xBAE6FD, roughness: 0.06, metalness: 0.12, clearcoat: 1.0,
+    transparent: true, opacity: 0.36, depthWrite: false, side: THREE.DoubleSide
+  })
+);
+innerCurvedVisor.position.z = -0.28;
+innerCurvedVisor.renderOrder = 2;
+// Frame rails on inner cutaway so curved visor reads cleanly as a 3D cross-section!
+[-0.45, 0.45].forEach(rx => {
+  const post = new THREE.Mesh(new RoundedBoxGeometry(0.07, 0.60, 0.12, 3, 0.015), steelMat);
+  post.position.set(rx, 0, 0.09);
+  innerSlabRig.add(post);
+});
+innerSlabRig.add(innerCurvedVisor);
+
+const coldParticles = [];
+const coldMat = new THREE.MeshBasicMaterial({ color: 0x38BDF8, transparent: true, opacity: 0.80 });
+for (let i = 0; i < 36; i++) {
+  const cp = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.15, 6), coldMat);
+  innerSlabRig.add(cp);
+  coldParticles.push({ mesh: cp, x: ((i % 9) - 4) * 0.12, z: 0.42 + (i % 4) * 0.08, phase: i / 36 });
+}
+
+const breathOrbs = [];
+const breathMat = new THREE.MeshBasicMaterial({ color: 0xFB923C, transparent: true, opacity: 0.74, depthWrite: false });
+for (let i = 0; i < 36; i++) {
+  const bo = new THREE.Mesh(new THREE.SphereGeometry(0.020 + (i % 3) * 0.008, 10, 10), breathMat);
+  innerSlabRig.add(bo);
+  breathOrbs.push({ mesh: bo, x: ((i % 7) - 3) * 0.11, y0: -0.25 + (i % 3) * 0.05, phase: i / 36 });
+}
+
+const condCount = 180;
+const condGeo = new THREE.SphereGeometry(0.010, 8, 8);
+const condMat = new THREE.MeshPhysicalMaterial({
+  color: 0xF8FAFC, roughness: 0.12, transparent: true, opacity: 0.90, depthWrite: false
+});
+const condInst = new THREE.InstancedMesh(condGeo, condMat, condCount);
+condInst.renderOrder = 4;
+innerSlabRig.add(condInst);
+const condSeeds = [];
+for (let i = 0; i < condCount; i++) {
+  condSeeds.push({
+    ang: (((i * 0.618) % 1.0) - 0.5) * Math.PI * 0.48,
+    y: (((i * 0.381) % 1.0) - 0.5) * 0.46,
+    s: 0.55 + (i % 5) * 0.25,
+    thr: (i / condCount) * 0.72
+  });
+}
+
+const innerFogSheet = new THREE.Mesh(
+  createVisorArcGeometry(0.594, 0.50, Math.PI * 0.50, 32, 8),
+  new THREE.MeshBasicMaterial({ map: fogCloudTex, color: 0xFFFFFF, transparent: true, opacity: 0.0, depthWrite: false, side: THREE.DoubleSide })
+);
+innerFogSheet.position.z = -0.28; innerFogSheet.renderOrder = 5;
+innerSlabRig.add(innerFogSheet);
+
+const bgTrafficGlowL = new THREE.Sprite(new THREE.SpriteMaterial({ map: warmGlowTex, color: 0xFDE047, transparent: true, opacity: 0.9 }));
+bgTrafficGlowL.scale.set(0.55, 0.55, 1); bgTrafficGlowL.position.set(-0.32, 0.55, -1.6);
+const bgTrafficGlowR = new THREE.Sprite(new THREE.SpriteMaterial({ map: orangeGlowTex, color: 0xEF4444, transparent: true, opacity: 0.88 }));
+bgTrafficGlowR.scale.set(0.45, 0.45, 1); bgTrafficGlowR.position.set(0.32, 0.62, -1.8);
+innerMacroStage.add(bgTrafficGlowL, bgTrafficGlowR);
+
+const anchColdSide = new THREE.Object3D(); anchColdSide.position.set(-0.24, 0.58, 0.46); innerMacroStage.add(anchColdSide);
+const anchWarmSide = new THREE.Object3D(); anchWarmSide.position.set(0.22, 0.36, -0.14); innerMacroStage.add(anchWarmSide);
+const anchInnerFog = new THREE.Object3D(); anchInnerFog.position.set(0.0, 0.50, 0.28); innerMacroStage.add(anchInnerFog);
+
+/* ============ STAGE 4: WORKSHOP CARE & SOFT-AFFILIATE TOOLS (S14-S20, S24) ============ */
+const workshopStage = new THREE.Group();
+scene.add(workshopStage);
+workshopStage.visible = false;
+
+const benchSurface = new THREE.Mesh(
+  new THREE.CylinderGeometry(4.5, 4.5, 0.16, 48),
+  new THREE.MeshStandardMaterial({ color: 0x161E38, roughness: 0.28, metalness: 0.40, envMapIntensity: 1.1 })
+);
+benchSurface.position.y = -0.08; benchSurface.receiveShadow = true;
+workshopStage.add(benchSurface);
+
+const wsPedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.05, 32), darkMetalMat);
+wsPedestal.position.y = 0.025;
+workshopStage.add(wsPedestal);
+
+const wsHelmet = buildRealisticFullFaceHelmet(0xEF5F18);
+wsHelmet.root.position.set(0, 0.24, 0);
+wsHelmet.root.scale.setScalar(1.42);
+workshopStage.add(wsHelmet.root);
+
+// S14 & S21: Dual Highlight Arcs
+const outerArc = new THREE.Mesh(
+  new THREE.TorusGeometry(0.28, 0.011, 10, 32, Math.PI * 0.72),
+  new THREE.MeshBasicMaterial({ color: 0xEF5F18, transparent: true, opacity: 0.92 })
+);
+outerArc.rotation.x = Math.PI / 2; outerArc.rotation.z = Math.PI * 0.14;
+outerArc.position.set(0, 0.27, 0.08);
+const innerArc = new THREE.Mesh(
+  new THREE.TorusGeometry(0.22, 0.010, 10, 32, Math.PI * 0.65),
+  new THREE.MeshBasicMaterial({ color: 0x38BDF8, transparent: true, opacity: 0.92 })
+);
+innerArc.rotation.x = Math.PI / 2; innerArc.rotation.z = Math.PI * 0.18;
+innerArc.position.set(0, 0.27, 0.04);
+workshopStage.add(outerArc, innerArc);
+
+// S15: Chrome Tap Faucet angled cleanly from TOP-LEFT (avoids blocking Step Pill!)
+const rinseRig = new THREE.Group();
+workshopStage.add(rinseRig);
+rinseRig.visible = false;
+const tapPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.42, 16), chromeMat);
+tapPipe.position.set(-0.24, 0.56, 0.34); tapPipe.rotation.z = -0.68; tapPipe.rotation.x = 0.15;
+const tapHead = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.028, 0.045, 18), chromeMat);
+tapHead.position.set(-0.08, 0.45, 0.30);
+const waterStreamMesh = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.018, 0.032, 0.30, 16),
+  new THREE.MeshPhysicalMaterial({ color: 0xBAE6FD, roughness: 0.05, clearcoat: 1.0, transparent: true, opacity: 0.68, depthWrite: false })
+);
+waterStreamMesh.position.set(-0.04, 0.31, 0.29); waterStreamMesh.rotation.z = 0.22;
+rinseRig.add(tapPipe, tapHead, waterStreamMesh);
+const rinseDrops = [];
+let rSeed = 3191;
+const rRand = () => { rSeed = (rSeed * 16807) % 2147483647; return (rSeed - 1) / 2147483646; };
+const rinseDropMat = new THREE.MeshPhysicalMaterial({ color: 0xE0F2FE, roughness: 0.04, clearcoat: 1.0, transparent: true, opacity: 0.65 });
+for (let i = 0; i < 32; i++) {
+  const rd = new THREE.Mesh(new THREE.SphereGeometry(0.0045 + rRand() * 0.0025, 8, 8), rinseDropMat);
+  rinseRig.add(rd);
+  rinseDrops.push({ mesh: rd, x: (rRand() - 0.5) * 0.24, zOff: (rRand() - 0.5) * 0.04, phase: rRand() });
+}
+
+// S16: Soft Plush Folded Microfiber Towel
+const microTowelGroup = new THREE.Group();
+const towelMat = new THREE.MeshStandardMaterial({ map: microfiberTex, bumpMap: microfiberTex, bumpScale: 0.018, roughness: 0.92, metalness: 0.02 });
+const towelLayer1 = new THREE.Mesh(new RoundedBoxGeometry(0.22, 0.040, 0.20, 6, 0.018), towelMat);
+const towelLayer2 = new THREE.Mesh(new RoundedBoxGeometry(0.21, 0.036, 0.19, 6, 0.016), towelMat);
+towelLayer2.position.set(0.008, 0.036, 0.005); towelLayer2.rotation.y = 0.08;
+microTowelGroup.add(towelLayer1, towelLayer2);
+microTowelGroup.position.set(0.04, 0.25, 0.32);
+microTowelGroup.rotation.set(0.45, -0.25, 0.15);
+microTowelGroup.visible = false;
+workshopStage.add(microTowelGroup);
+
+// S17: Visor-Safe Anti-Air Spray Bottle separated cleanly from helmet (`x = -0.16`, helmet shifts right)
+const visorSprayBottle = buildSprayBottle(visorBottleLabelTex, 0x0FA968, 0xF8FAFC);
+visorSprayBottle.position.set(-0.16, 0.0, 0.18);
+visorSprayBottle.rotation.y = 0.54;
+visorSprayBottle.scale.setScalar(1.12);
+visorSprayBottle.visible = false;
+workshopStage.add(visorSprayBottle);
+
+const safeMistDrops = [];
+const safeMistMat = new THREE.MeshBasicMaterial({ color: 0x6EE7B7, transparent: true, opacity: 0.36, depthWrite: false });
+for (let i = 0; i < 40; i++) {
+  const sm = new THREE.Mesh(new THREE.SphereGeometry(0.0028 + (i % 3) * 0.0014, 8, 8), safeMistMat);
+  workshopStage.add(sm);
+  safeMistDrops.push({ mesh: sm, phase: i / 40, dy: (((i * 7) % 11) - 5) * 0.011, dz: (((i * 5) % 9) - 4) * 0.011 });
+}
+
+// S18: Sleek Aerodynamic Micro-Ribbons Sweeping Cleanly Over Visor
+const windLines = [];
+const windMat = new THREE.MeshBasicMaterial({ color: 0xBAE6FD, transparent: true, opacity: 0.40, depthWrite: false });
+for (let i = 0; i < 14; i++) {
+  const y = 0.17 + (i % 5) * 0.044;
+  const side = i < 7 ? -1 : 1;
+  const xStart = side * (0.04 + (i % 3) * 0.045);
+  const pts = [
+    new THREE.Vector3(xStart, y, 0.34),
+    new THREE.Vector3(xStart + side * 0.11, y + 0.008, 0.20),
+    new THREE.Vector3(xStart + side * 0.19, y + 0.016, 0.02),
+    new THREE.Vector3(xStart + side * 0.22, y + 0.022, -0.22)
+  ];
+  const wl = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 22, 0.0019, 6, false), windMat);
+  wl.visible = false;
+  workshopStage.add(wl);
+  windLines.push(wl);
+}
+
+// S19-S20: Standalone Curved Optical Visor Insert sliding cleanly onto inner lifted visor
+const floatSticker = new THREE.Mesh(
+  createVisorArcGeometry(0.225, 0.112, Math.PI * 0.56, 28, 8),
+  new THREE.MeshBasicMaterial({ map: stickerTex, transparent: true, opacity: 0.94, depthWrite: false, side: THREE.DoubleSide })
+);
+floatSticker.visible = false;
+workshopStage.add(floatSticker);
+
+const cleanVaporOrbs = [];
+let vSeed = 7841;
+const vRand = () => { vSeed = (vSeed * 16807) % 2147483647; return (vSeed - 1) / 2147483646; };
+for (let i = 0; i < 24; i++) {
+  const vo = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: warmGlowTex, color: 0xFED7AA, transparent: true, opacity: 0.36, depthWrite: false, blending: THREE.AdditiveBlending
+  }));
+  vo.visible = false;
+  workshopStage.add(vo);
+  cleanVaporOrbs.push({ mesh: vo, phase: vRand(), x: (vRand() - 0.5) * 0.19, baseScale: 0.09 + vRand() * 0.06 });
+}
+
+const anchWsOuter = new THREE.Object3D(); anchWsOuter.position.set(0.04, 0.26, 0.30); workshopStage.add(anchWsOuter);
+const anchWsInner = new THREE.Object3D(); anchWsInner.position.set(0.0, 0.25, 0.18); workshopStage.add(anchWsInner);
+const anchWsBottle = new THREE.Object3D(); anchWsBottle.position.set(-0.16, 0.42, 0.20); workshopStage.add(anchWsBottle);
+
+/* ============ STAGE 5: S22 3D SPLIT SHOWDOWN ("TUTUP RAPAT" VS "BUKA DIKIT") ============ */
+const splitStage = new THREE.Group();
+scene.add(splitStage);
+splitStage.visible = false;
+
+const splitDivider = new THREE.Mesh(
+  new THREE.BoxGeometry(0.028, 3.6, 0.10),
+  new THREE.MeshStandardMaterial({ color: 0xFFFFFF, emissive: 0xEF5F18, emissiveIntensity: 0.9, roughness: 0.2 })
+);
+splitDivider.rotation.z = -0.05; splitDivider.position.set(0, 0.48, 0);
+splitStage.add(splitDivider);
+
+const splitHelmetL = buildRealisticFullFaceHelmet(0xEF5F18);
+splitHelmetL.root.position.set(-0.24, 0.46, 0.12);
+splitHelmetL.root.scale.setScalar(1.10);
+splitStage.add(splitHelmetL.root);
+
+const splitHelmetR = buildRealisticFullFaceHelmet(0x38BDF8);
+splitHelmetR.root.position.set(0.24, 0.46, 0.12);
+splitHelmetR.root.scale.setScalar(1.10);
+splitStage.add(splitHelmetR.root);
+
+const splitRainDrops = [];
+for (let i = 0; i < 24; i++) {
+  const sr = new THREE.Mesh(new THREE.CylinderGeometry(0.0032, 0.0032, 0.11, 5), rainMat);
+  splitStage.add(sr);
+  splitRainDrops.push({ mesh: sr, x: 0.14 + (i % 6) * 0.046, phase: i / 24 });
+}
+
+/* ============================================================================
+   MASTER 24-SCENE TIMELINE (74.07s | 1:1 SYNCED TO vo_ep21.mp3 + vo_outro_cta.mp3)
+   ============================================================================ */
+const DURATION = 74.07;
+const OUTRO_START = 69.88;
+
+const S = {
+  az: -22, el: 10, dist: 3.0,
+  tx: 0.0, ty: 0.85, tz: 0.0,
+  fov: 28, roll: 0, sway: 0.05,
+  blur: 0.0, focus: 3.0, focusRange: 1.6, bgOnly: 1.0,
+
+  stageMode: 0,
+  mood: 0,
+
+  // Stage 0 (Night Road + Vario 150 + Front Helmet)
+  bikeSpeed: 4.5,
+  nightHelmetOpen: 0.0,
+  nightHelmetFog: 0.0,
+  nightHelmetSmear: 0.0,
+  nightHelmetBeads: 0.0,
+  nightHelmetBeadFlow: 0.0,
+  glareLevel: 0.35,
+  wipeGloveVis: 0.0,
+  wipeGloveProg: 0.0,
+  rainIntensity: 1.0,
+
+  // Stage 1 (Studio Spray & Compare)
+  carSprayActive: 0.0,
+  compareMode: 0.0,
+  studioHelmetCrazing: 0.0,
+
+  // Stage 2 (Outer Macro Cutaway)
+  macroMode: 0,
+  rayGlareProg: 0.0,
+  scratchProg: 0.0,
+  chemProg: 0.0,
+  crazingProg: 0.0,
+
+  // Stage 3 (Inner Fog Cutaway)
+  condFogProg: 0.0,
+
+  // Stage 4 (Workshop Care)
+  wsShowArcs: 0.0,
+  wsRinseActive: 0.0,
+  wsTowelVis: 0.0,
+  wsTowelProg: 0.0,
+  wsSprayActive: 0.0,
+  wsWindActive: 0.0,
+  wsStickerVis: 0.0,
+  wsStickerProg: 0.0,
+  wsCleanVapor: 0.0,
+  wsHelmetOpen: 0.0,
+  wsBeads: 0.0,
+  wsBeadFlow: 0.0,
+  wsStickerApplied: 0.0,
+  wsRotY: 0.0,
+
+  // HUD
+  showHook: 0.0,
+  showTracker: 0.0,
+  trackerBadge: '',
+  trackerTitle: '',
+  trackerSafe: 0.0,
+  trackerDanger: 0.0,
+  progSeg: 0,
+  showSplitHud: 0.0,
+  tag1Text: '', tag1Vis: 0.0, tag1Kind: '', tag1Anchor: 'nightVisor', tag1OffX: -140, tag1OffY: -180,
+  tag2Text: '', tag2Vis: 0.0, tag2Kind: 'cyan', tag2Anchor: 'nightGlare', tag2OffX: 140, tag2OffY: -160,
+
+  // Mandatory 4.19s Outro
+  outroActive: 0.0, outroWipeO: 0.0, outroWipeI: 0.0, outroWipeW: 0.0,
+  outroCircleScale: 0.0, outroBarProg: 0.0, outroCursorProg: 0.0, outroClickProg: 0.0
+};
+
+const tl = gsap.timeline({ paused: true });
+
+// ---- S01 (00.00 - 01.55s): "Hujan malam di jalan," | Front-3/4 tracking shot showing full Vario 150 + Blender Rider below Hook Card! ----
+tl.set(S, {
+  stageMode: 0, mood: 0, bikeSpeed: 4.5, rainIntensity: 1.0,
+  nightHelmetOpen: 0.0, nightHelmetFog: 0.08, nightHelmetSmear: 0.0, nightHelmetBeads: 0.45, glareLevel: 0.30,
+  wipeGloveVis: 0.0, showHook: 0.0, showTracker: 0.0, showSplitHud: 0.0,
+  tag1Vis: 0.0, tag2Vis: 0.0,
+  az: 220, el: 11, dist: 4.55, tx: 0.35, ty: 1.00, tz: 0.18, fov: 30
+}, 0);
+tl.to(S, { showHook: 1.0, duration: 0.24, ease: 'back.out(1.4)' }, 0.10);
+tl.to(S, { az: 206, el: 9, dist: 3.85, tx: 0.35, ty: 1.04, tz: 0.20, duration: 1.50, ease: 'power2.out' }, 0.0);
+
+// ---- S02 (01.55 - 03.45s): "kaca helm ditutup berkabut," | Front-3/4 close-up below Hook Card on visor fogging up! ----
+tl.set(S, {
+  tag1Text: 'KACA BERKABUT', tag1Kind: 'danger', tag1Anchor: 'nightVisor', tag1OffX: 155, tag1OffY: -145, tag1Vis: 0.0
+}, 1.55);
+tl.to(S, {
+  az: 192, el: 6, dist: 1.24, tx: 0.35, ty: 1.43, tz: 0.275, fov: 26,
+  nightHelmetFog: 0.96, tag1Vis: 1.0,
+  duration: 1.80, ease: 'power2.inOut'
+}, 1.55);
+
+// ---- S03 (03.45 - 05.20s): "dibuka mata perih." | Visor lifts up cleanly, rain hits eye opening! ----
+tl.to(S, { showHook: 0.0, duration: 0.18 }, 3.38);
+tl.set(S, { tag1Text: 'MATA PERIH KENA HUJAN', tag1Kind: 'danger', tag1OffX: -140, tag1OffY: -185 }, 3.55);
+tl.to(S, {
+  nightHelmetOpen: 0.42, az: 162, el: 5, dist: 1.12, tx: 0.35, ty: 1.36, tz: 0.275,
+  duration: 1.65, ease: 'power2.out'
+}, 3.45);
+
+// ---- S04 (05.20 - 06.80s): "Pas dilap sarung tangan," | Blender leather riding glove sweeps right across front visor! ----
+tl.set(S, {
+  nightHelmetOpen: 0.0, nightHelmetFog: 0.18, nightHelmetBeads: 0.0,
+  wipeGloveVis: 1.0, wipeGloveProg: 0.0,
+  tag1Text: 'DILAP SARUNG TANGAN', tag1Kind: '', tag1OffX: 140, tag1OffY: -195
+}, 5.20);
+tl.to(S, {
+  wipeGloveProg: 1.0, nightHelmetSmear: 0.92,
+  az: 198, el: 7, dist: 1.28, tx: 0.35, ty: 1.36, tz: 0.275,
+  duration: 1.55, ease: 'power2.inOut'
+}, 5.22);
+
+// ---- S05 (06.80 - 09.15s): "cahaya lampu malah pecah bikin silau." | Cinematic OTS hard-cut past smeared helmet toward glaring car! ----
+tl.set(S, {
+  wipeGloveVis: 0.0, nightHelmetSmear: 1.0, glareLevel: 0.55,
+  az: 5, el: 5, dist: 3.45, tx: -0.22, ty: 1.18, tz: -1.85, fov: 32,
+  tag1Text: 'CAHAYA PECAH SILAU!', tag1Kind: 'danger', tag1Anchor: 'nightGlare', tag1OffX: 120, tag1OffY: -190
+}, 6.80);
+tl.to(S, {
+  glareLevel: 0.92, az: 3, el: 5, dist: 3.25, tx: -0.34, ty: 1.16, tz: -1.95,
+  duration: 2.25, ease: 'power2.out'
+}, 6.82);
+
+// ---- S06 (09.15 - 12.60s): "Banyak juga yang nyemprot cairan anti air kaca mobil ke helm." ----
+tl.set(S, {
+  stageMode: 1, mood: 1, compareMode: 0.0, carSprayActive: 1.0, studioHelmetCrazing: 0.0,
+  az: 12, el: 13, dist: 2.38, tx: 0.03, ty: 0.28, tz: 0.12, fov: 27,
+  tag1Text: 'CAIRAN KACA MOBIL', tag1Kind: 'danger', tag1Anchor: 'carBottle', tag1OffX: -15, tag1OffY: -215, tag1Vis: 1.0,
+  tag2Text: 'BUAT HELM? BERBAHAYA', tag2Kind: 'danger', tag2Anchor: 'studioVisor', tag2OffX: 90, tag2OffY: -225, tag2Vis: 1.0
+}, 9.15);
+tl.to(S, {
+  az: -10, el: 12, dist: 2.12, tx: 0.02, ty: 0.28, tz: 0.12, studioHelmetCrazing: 0.45,
+  duration: 3.35, ease: 'power1.inOut'
+}, 9.18);
+
+// ---- S07 (12.60 - 16.85s): "Padahal bahannya plastik polikarbonat, sifatnya beda dari kaca mobil." ----
+tl.set(S, {
+  compareMode: 1.0, carSprayActive: 0.0,
+  az: -10, el: 12, dist: 2.20, tx: 0.0, ty: 0.36, tz: 0.05, fov: 28,
+  tag1Text: 'KACA SILIKA', tag1Kind: 'cyan', tag1Anchor: 'silica', tag1OffX: -45, tag1OffY: -175, tag1Vis: 1.0,
+  tag2Text: 'PLASTIK POLIKARBONAT', tag2Kind: '', tag2Anchor: 'poly', tag2OffX: 45, tag2OffY: -175, tag2Vis: 1.0
+}, 12.60);
+tl.to(S, { az: 16, el: 10, dist: 1.90, duration: 4.15, ease: 'sine.inOut' }, 12.62);
+
+// ---- S08 (16.85 - 21.10s): "Di sisi luar kaca, air yang melebar memecah sorotan lampu dari depan." ----
+tl.set(S, {
+  stageMode: 2, mood: 2, macroMode: 0, rayGlareProg: 0.0, tag2Vis: 0.0,
+  az: 42, el: 18, dist: 2.75, tx: 0.0, ty: 0.42, tz: 0.0, fov: 28,
+  tag1Text: 'AIR MELEBAR -> SINAR PECAH', tag1Kind: 'danger', tag1Anchor: 'macroSlab', tag1OffX: 0, tag1OffY: -225, tag1Vis: 1.0
+}, 16.85);
+tl.to(S, {
+  az: -32, el: 14, dist: 2.48, rayGlareProg: 1.0,
+  duration: 4.15, ease: 'power1.inOut'
+}, 16.88);
+
+// ---- S09 (21.10 - 24.45s): "Ngelap pakai sarung tangan bikin pasir menggores kaca helm." ----
+tl.set(S, {
+  macroMode: 1, scratchProg: 0.0,
+  az: 34, el: 16, dist: 2.52, tx: 0.0, ty: 0.42, tz: 0.04, fov: 27,
+  tag1Text: 'PASIR MENGGORES VISOR', tag1Kind: 'danger', tag1Anchor: 'macroGrains', tag1OffX: -20, tag1OffY: -225, tag1Vis: 1.0
+}, 21.10);
+tl.to(S, {
+  scratchProg: 1.0, az: -16, el: 13, dist: 2.34,
+  duration: 3.25, ease: 'power2.inOut'
+}, 21.12);
+
+// ---- S10 (24.45 - 29.15s): "Alkohol atau amonia dari cairan kaca mobil juga merusak lapisan pelindung kacanya." ----
+tl.set(S, {
+  macroMode: 2, chemProg: 0.0,
+  az: -34, el: 17, dist: 2.48, tx: 0.0, ty: 0.42, tz: 0.04, fov: 27,
+  tag1Text: 'ALKOHOL & AMONIA: EROSI', tag1Kind: 'danger', tag1Anchor: 'macroSlab', tag1OffX: 0, tag1OffY: -225, tag1Vis: 1.0
+}, 24.45);
+tl.to(S, {
+  chemProg: 1.0, az: 22, el: 13, dist: 2.26,
+  duration: 4.60, ease: 'power1.inOut'
+}, 24.48);
+
+// ---- S11 (29.15 - 32.65s): "Plastik polikarbonat bisa retak halus dan buram permanen." ----
+tl.set(S, {
+  macroMode: 3, crazingProg: 0.0,
+  az: 24, el: 14, dist: 2.45, tx: 0.0, ty: 0.42, tz: 0.02, fov: 26,
+  tag1Text: 'RETAK HALUS PERMANEN', tag1Kind: 'danger', tag1Anchor: 'macroSlab', tag1OffX: 0, tag1OffY: -225, tag1Vis: 1.0
+}, 29.15);
+tl.to(S, {
+  crazingProg: 1.0, az: -18, el: 10, dist: 2.15,
+  duration: 3.40, ease: 'power2.out'
+}, 29.18);
+
+// ---- S12 (32.65 - 36.80s): "Di sisi dalam, nafas hangat 37 derajat menabrak kaca dingin." ----
+tl.set(S, {
+  stageMode: 3, mood: 2, condFogProg: 0.08,
+  az: 56, el: 14, dist: 2.65, tx: 0.0, ty: 0.48, tz: 0.04, fov: 28,
+  tag1Text: 'UDARA LUAR DINGIN', tag1Kind: 'cyan', tag1Anchor: 'coldSide', tag1OffX: -95, tag1OffY: -200, tag1Vis: 1.0,
+  tag2Text: 'NAFAS HANGAT 37°C', tag2Kind: '', tag2Anchor: 'warmSide', tag2OffX: 110, tag2OffY: 165, tag2Vis: 1.0
+}, 32.65);
+tl.to(S, {
+  az: 26, el: 11, dist: 2.35, condFogProg: 0.38,
+  duration: 4.05, ease: 'power2.inOut'
+}, 32.68);
+
+// ---- S13 (36.80 - 40.70s): "Uap air langsung mengembun jadi kabut putih yang menghalangi pandangan." ----
+tl.set(S, {
+  tag2Vis: 0.0,
+  tag1Text: 'EMBUN JADI KABUT PUTIH', tag1Kind: 'danger', tag1Anchor: 'innerFog', tag1OffX: 0, tag1OffY: -235
+}, 36.80);
+tl.to(S, {
+  condFogProg: 1.0, az: -14, el: 10, dist: 2.18, tx: 0.0, ty: 0.48, tz: 0.0,
+  duration: 3.80, ease: 'power2.out'
+}, 36.82);
+
+// ---- S14 (40.70 - 43.50s): "Cara rawatnya cukup sesuaikan sisi kacanya." ----
+tl.set(S, {
+  stageMode: 4, mood: 3, wsShowArcs: 1.0, wsRinseActive: 0.0, wsTowelVis: 0.0,
+  wsSprayActive: 0.0, wsWindActive: 0.0, wsStickerVis: 0.0, wsCleanVapor: 0.0,
+  wsHelmetOpen: 0.0, wsBeads: 0.0, wsBeadFlow: 0.0, wsStickerApplied: 0.0, wsRotY: -0.25,
+  az: -34, el: 16, dist: 1.85, tx: 0.0, ty: 0.28, tz: 0.06, fov: 27,
+  tag1Text: 'SISI LUAR VISOR', tag1Kind: '', tag1Anchor: 'wsOuter', tag1OffX: -195, tag1OffY: -210, tag1Vis: 1.0,
+  tag2Text: 'SISI DALAM VISOR', tag2Kind: 'cyan', tag2Anchor: 'wsInner', tag2OffX: 195, tag2OffY: 205, tag2Vis: 1.0
+}, 40.70);
+tl.to(S, {
+  az: 28, el: 14, dist: 1.72, wsRotY: 0.25,
+  duration: 2.75, ease: 'power1.inOut'
+}, 40.72);
+
+// ---- S15 (43.50 - 45.80s): "Kalau berpasir, bilas air mengalir," ----
+tl.set(S, {
+  wsShowArcs: 0.0, wsRinseActive: 1.0, wsRotY: 0.0, tag2Vis: 0.0,
+  showTracker: 1.0, trackerBadge: '1', trackerTitle: 'Bilas Air & Microfiber', trackerSafe: 1.0, progSeg: 1,
+  az: 22, el: 13, dist: 1.72, tx: -0.02, ty: 0.30, tz: 0.14, fov: 26,
+  tag1Text: 'BILAS PASIR DULU', tag1Kind: 'cyan', tag1Anchor: 'wsOuter', tag1OffX: 190, tag1OffY: -125, tag1Vis: 1.0
+}, 43.50);
+tl.to(S, {
+  az: -10, el: 11, dist: 1.56, tx: 0.0, ty: 0.28, tz: 0.14,
+  duration: 2.22, ease: 'power2.out'
+}, 43.52);
+
+// ---- S16 (45.80 - 48.00s): "lalu tepuk kering pakai lap microfiber." ----
+tl.set(S, {
+  wsRinseActive: 0.0, wsTowelVis: 1.0, wsTowelProg: 0.0,
+  tag1Text: 'TEPUK LAP MICROFIBER', tag1Kind: 'safe', tag1OffX: 155, tag1OffY: -165
+}, 45.80);
+tl.to(S, {
+  wsTowelProg: 1.0, az: 18, el: 12, dist: 1.48, tx: 0.02, ty: 0.26, tz: 0.16,
+  duration: 2.12, ease: 'power2.inOut'
+}, 45.82);
+
+// ---- S17 (48.00 - 51.40s): "Sisi luar semprot cairan anti air khusus kaca helm plastik." ----
+tl.set(S, {
+  wsTowelVis: 0.0, wsSprayActive: 1.0, wsRotY: -0.22,
+  trackerBadge: '2', trackerTitle: 'Sisi Luar: Anti Air Plastik', progSeg: 2,
+  az: 10, el: 13, dist: 2.42, tx: 0.02, ty: 0.26, tz: 0.12, fov: 27,
+  tag1Text: 'KHUSUS VISOR PLASTIK', tag1Kind: 'safe', tag1Anchor: 'wsBottle', tag1OffX: 145, tag1OffY: -195, tag1Vis: 1.0
+}, 48.00);
+tl.to(S, {
+  az: -8, el: 11, dist: 2.16, wsBeads: 0.85,
+  duration: 3.30, ease: 'power2.inOut'
+}, 48.02);
+
+// ---- S18 (51.40 - 54.55s): "Air hujan jadi butiran lalu langsung tersapu angin." ----
+tl.set(S, {
+  wsSprayActive: 0.0, wsWindActive: 1.0, wsBeads: 1.0, wsBeadFlow: 1.0, wsRotY: -0.18,
+  az: 32, el: 10, dist: 1.32, tx: 0.0, ty: 0.26, tz: 0.16, fov: 25,
+  tag1Text: 'BUTIRAN TERSAPU ANGIN ✓', tag1Kind: 'safe', tag1Anchor: 'wsOuter', tag1OffX: 130, tag1OffY: -170
+}, 51.40);
+tl.to(S, {
+  az: -22, el: 11, dist: 1.24, tx: 0.0, ty: 0.26, tz: 0.14,
+  duration: 3.05, ease: 'power1.inOut'
+}, 51.42);
+
+// ---- S19 (54.55 - 56.85s): "Sisi dalam pasang stiker anti embun" | Front-3/4 angle with Visor lifted +33 deg showing inner optical insert gliding in! ----
+tl.set(S, {
+  wsWindActive: 0.0, wsBeads: 0.0, wsBeadFlow: 0.0, wsStickerVis: 1.0, wsStickerProg: 0.0, wsStickerApplied: 0.0, wsHelmetOpen: 0.58, wsRotY: 0.0,
+  trackerBadge: '3', trackerTitle: 'Sisi Dalam: Stiker Anti Embun', progSeg: 3,
+  az: -26, el: 2, dist: 1.30, tx: 0.0, ty: 0.34, tz: 0.14, fov: 26,
+  tag1Text: 'PASANG DI SISI DALAM', tag1Kind: 'safe', tag1Anchor: 'wsInner', tag1OffX: 165, tag1OffY: -175
+}, 54.55);
+tl.to(S, {
+  wsStickerProg: 1.0, wsStickerApplied: 0.0, az: 14, el: 1, dist: 1.20,
+  duration: 2.00, ease: 'power2.out'
+}, 54.58);
+tl.set(S, { wsStickerApplied: 1.0 }, 56.58);
+
+// ---- S20 (56.85 - 59.15s): "supaya uap nafas merata dan tetap bening." | Visor closes smoothly over rising 37C vapor staying crystal clear! ----
+tl.set(S, {
+  wsStickerVis: 0.0, wsStickerApplied: 1.0, wsCleanVapor: 1.0, wsHelmetOpen: 0.28,
+  tag1Text: 'UAP MERATA TETAP BENING ✓', tag1Kind: 'safe', tag1Anchor: 'wsInner', tag1OffX: -120, tag1OffY: -180
+}, 56.85);
+tl.to(S, {
+  wsHelmetOpen: 0.0, az: -18, el: 6, dist: 1.22, tx: 0.0, ty: 0.26, tz: 0.14,
+  duration: 2.20, ease: 'sine.inOut'
+}, 56.88);
+
+// ---- S21 (59.15 - 63.20s): "Jadi, sisi luar butuh anti air, sisi dalam butuh anti embun." ----
+tl.set(S, {
+  showTracker: 0.0, wsCleanVapor: 0.0, wsShowArcs: 1.0, wsBeads: 0.9, wsBeadFlow: 0.4, wsStickerApplied: 1.0, wsHelmetOpen: 0.0, wsRotY: 0.0,
+  az: -38, el: 14, dist: 1.72, tx: 0.0, ty: 0.26, tz: 0.08, fov: 27,
+  tag1Text: 'LUAR: ANTI AIR ✓', tag1Kind: '', tag1Anchor: 'wsOuter', tag1OffX: -190, tag1OffY: -205, tag1Vis: 1.0,
+  tag2Text: 'DALAM: ANTI EMBUN ✓', tag2Kind: 'safe', tag2Anchor: 'wsInner', tag2OffX: 190, tag2OffY: 200, tag2Vis: 1.0
+}, 59.15);
+tl.to(S, {
+  az: 34, el: 12, dist: 1.60, wsRotY: 0.28,
+  duration: 3.95, ease: 'power1.inOut'
+}, 59.18);
+
+// ---- S22 (63.20 - 67.55s): "Hujan malam, kamu pilih tutup kaca rapat atau buka sedikit? Tulis di komen." ----
+tl.set(S, {
+  stageMode: 5, mood: 4, tag1Vis: 0.0, tag2Vis: 0.0, showSplitHud: 0.0,
+  az: -6, el: 9, dist: 2.58, tx: 0.0, ty: 0.46, tz: 0.10, fov: 28
+}, 63.20);
+tl.to(S, { showSplitHud: 1.0, duration: 0.25, ease: 'back.out(1.4)' }, 63.28);
+tl.to(S, { az: 6, el: 10, dist: 2.40, duration: 4.10, ease: 'sine.inOut' }, 63.28);
+tl.to(S, { showSplitHud: 0.0, duration: 0.20 }, 67.35);
+
+// ---- S23 (67.55 - 69.88s): "Jadi... jangan panik dulu." ----
+tl.set(S, {
+  stageMode: 0, mood: 0, bikeSpeed: 3.2, rainIntensity: 0.75,
+  nightHelmetOpen: 0.0, nightHelmetFog: 0.0, nightHelmetSmear: 0.0, nightHelmetBeads: 0.9, nightHelmetBeadFlow: 1.0, glareLevel: 0.22,
+  wipeGloveVis: 0.0, tag1Vis: 0.0, tag2Vis: 0.0,
+  az: -144, el: 10, dist: 4.15, tx: 0.35, ty: 0.96, tz: 0.18, fov: 30
+}, 67.55);
+tl.to(S, { az: -202, el: 9, dist: 3.45, duration: 2.30, ease: 'power1.inOut' }, 67.55);
+
+// ---- S24 (69.88 - 74.07s): MANDATORY 4.19s SILKY TRIPLE-WIPE OUTRO CTA (Dead-center inside y=740px badge!) ----
+tl.to(S, { outroWipeO: 1.08, duration: 0.55, ease: 'power3.inOut' }, OUTRO_START + 0.12);
+tl.to(S, { outroWipeI: 1.08, duration: 0.55, ease: 'power3.inOut' }, OUTRO_START + 0.26);
+tl.to(S, { outroWipeW: 1.08, duration: 0.55, ease: 'power3.inOut' }, OUTRO_START + 0.40);
+tl.set(S, {
+  stageMode: 4, mood: 3, outroActive: 1.0, wsShowArcs: 0.0, wsBeads: 0.85, wsBeadFlow: 0.8, wsStickerApplied: 1.0, wsHelmetOpen: 0.0, wsRotY: 0.0,
+  az: -28, el: 12, dist: 4.15, tx: 0.0, ty: 0.00, tz: 0.02, fov: 28
+}, OUTRO_START + 0.55);
+tl.to(S, { outroCircleScale: 1.0, duration: 0.46, ease: 'back.out(1.45)' }, OUTRO_START + 0.58);
+tl.to(S, { outroBarProg: 1.0, duration: 0.44, ease: 'back.out(1.3)' }, OUTRO_START + 0.85);
+tl.to(S, { outroCursorProg: 1.0, duration: 0.58, ease: 'power2.inOut' }, OUTRO_START + 1.80);
+tl.to(S, { outroClickProg: 1.0, duration: 0.52, ease: 'power2.out' }, OUTRO_START + 2.42);
+tl.to(S, { az: 24, duration: 3.60, ease: 'none' }, OUTRO_START + 0.55);
+
+/* ============================================================================
+   1:1 VERBATIM KARAOKE SUBTITLES (1-4 WORDS MAX PER CARD | SYNCED TO vo_ep21.mp3)
+   ============================================================================ */
+const SUBS = [
+  { s: 0.08, e: 1.46, txt: 'Hujan malam di jalan,' },
+  { s: 1.46, e: 2.40, txt: 'kaca helm ditutup' },
+  { s: 2.40, e: 3.30, txt: 'berkabut,' },
+  { s: 3.30, e: 4.95, txt: 'dibuka mata perih.' },
+  { s: 5.20, e: 6.65, txt: 'Pas dilap sarung tangan,' },
+  { s: 6.65, e: 7.82, txt: 'cahaya lampu' },
+  { s: 7.82, e: 9.05, txt: 'malah pecah bikin silau.' },
+
+  { s: 9.20, e: 10.65, txt: 'Banyak juga yang nyemprot' },
+  { s: 10.65, e: 11.65, txt: 'cairan anti air' },
+  { s: 11.65, e: 12.50, txt: 'kaca mobil ke helm.' },
+  { s: 12.50, e: 13.75, txt: 'Padahal bahannya' },
+  { s: 13.75, e: 14.80, txt: 'plastik polikarbonat,' },
+  { s: 14.80, e: 15.65, txt: 'sifatnya beda' },
+  { s: 15.65, e: 16.70, txt: 'dari kaca mobil.' },
+
+  { s: 16.85, e: 18.05, txt: 'Di sisi luar kaca,' },
+  { s: 18.05, e: 19.35, txt: 'air yang melebar' },
+  { s: 19.35, e: 20.15, txt: 'memecah sorotan lampu' },
+  { s: 20.15, e: 21.05, txt: 'dari depan.' },
+  { s: 21.15, e: 22.70, txt: 'Ngelap pakai sarung tangan' },
+  { s: 22.70, e: 23.60, txt: 'bikin pasir menggores' },
+  { s: 23.60, e: 24.40, txt: 'kaca helm.' },
+  { s: 24.50, e: 26.05, txt: 'Alkohol atau amonia' },
+  { s: 26.05, e: 27.20, txt: 'dari cairan kaca mobil' },
+  { s: 27.20, e: 28.10, txt: 'juga merusak lapisan' },
+  { s: 28.10, e: 29.05, txt: 'pelindung kacanya.' },
+  { s: 29.18, e: 30.75, txt: 'Plastik polikarbonat bisa' },
+  { s: 30.75, e: 31.55, txt: 'retak halus dan' },
+  { s: 31.55, e: 32.55, txt: 'buram permanen.' },
+
+  { s: 32.70, e: 33.85, txt: 'Di sisi dalam,' },
+  { s: 33.85, e: 35.45, txt: 'nafas hangat 37 derajat' },
+  { s: 35.45, e: 36.75, txt: 'menabrak kaca dingin.' },
+  { s: 36.85, e: 38.45, txt: 'Uap air langsung mengembun' },
+  { s: 38.45, e: 39.45, txt: 'jadi kabut putih' },
+  { s: 39.45, e: 40.60, txt: 'yang menghalangi pandangan.' },
+
+  { s: 40.78, e: 41.70, txt: 'Cara rawatnya' },
+  { s: 41.70, e: 42.45, txt: 'cukup sesuaikan' },
+  { s: 42.45, e: 43.40, txt: 'sisi kacanya.' },
+  { s: 43.55, e: 44.30, txt: 'Kalau berpasir,' },
+  { s: 44.30, e: 45.75, txt: 'bilas air mengalir,' },
+  { s: 45.75, e: 46.75, txt: 'lalu tepuk kering' },
+  { s: 46.75, e: 47.85, txt: 'pakai lap microfiber.' },
+
+  { s: 48.00, e: 49.00, txt: 'Sisi luar semprot' },
+  { s: 49.00, e: 49.95, txt: 'cairan anti air' },
+  { s: 49.95, e: 51.25, txt: 'khusus kaca helm plastik.' },
+  { s: 51.40, e: 52.85, txt: 'Air hujan jadi butiran' },
+  { s: 52.85, e: 54.40, txt: 'lalu langsung tersapu angin.' },
+
+  { s: 54.55, e: 55.65, txt: 'Sisi dalam pasang' },
+  { s: 55.65, e: 56.70, txt: 'stiker anti embun' },
+  { s: 56.70, e: 57.95, txt: 'supaya uap nafas merata' },
+  { s: 57.95, e: 59.05, txt: 'dan tetap bening.' },
+
+  { s: 59.18, e: 60.10, txt: 'Jadi, sisi luar' },
+  { s: 60.10, e: 61.30, txt: 'butuh anti air,' },
+  { s: 61.30, e: 62.20, txt: 'sisi dalam butuh' },
+  { s: 62.20, e: 63.15, txt: 'anti embun.' },
+  { s: 63.25, e: 64.65, txt: 'Hujan malam, kamu pilih' },
+  { s: 64.65, e: 65.50, txt: 'tutup kaca rapat' },
+  { s: 65.50, e: 66.40, txt: 'atau buka sedikit?' },
+  { s: 66.55, e: 67.45, txt: 'Tulis di komen.' },
+  { s: 67.55, e: 69.75, txt: 'Jadi... jangan panik dulu.' }
+];
+
+const stageEl = $('#stage');
+const leaderSvg = $('#leader-svg');
+const hookCardEl = $('#hook-card');
+const trackerEl = $('#step-tracker');
+const pillBoxEl = $('#step-pill-box');
+const trBadgeEl = $('#tr-badge');
+const trTitleEl = $('#tr-title');
+const progWrapEl = $('#prog-wrap');
+const splitHudEl = $('#split-hud');
+const tag1El = $('#tag1');
+const tag2El = $('#tag2');
+const subCardEl = $('#sub-card');
+const timeReadoutEl = $('#time-readout');
+
+const ANCHOR_MAP = {
+  nightVisor: anchNightVisor,
+  nightGlare: anchNightGlare,
+  carBottle: anchCarBottle,
+  studioVisor: anchStudioVisor,
+  silica: anchSilica,
+  poly: anchPoly,
+  macroSlab: anchMacroSlab,
+  macroGrains: anchMacroGrains,
+  coldSide: anchColdSide,
+  warmSide: anchWarmSide,
+  innerFog: anchInnerFog,
+  wsOuter: anchWsOuter,
+  wsInner: anchWsInner,
+  wsBottle: anchWsBottle
+};
+
+const KIND_HEX = {
+  '': '#EF5F18',
+  'safe': '#0FA968',
+  'danger': '#E11D48',
+  'indigo': '#261A66',
+  'cyan': '#0284C7'
+};
+
+const _projV = new THREE.Vector3();
+function projectTagWithLeader(el, anchorKey, text, vis, kind, offX, offY, trackerOn) {
+  if (vis < 0.04 || !text || S.outroActive > 0.5) {
+    el.style.opacity = '0';
+    return '';
+  }
+  const obj = ANCHOR_MAP[anchorKey];
+  if (!obj) { el.style.opacity = '0'; return ''; }
+  obj.getWorldPosition(_projV);
+  _projV.project(camera);
+  let ax = (_projV.x * 0.5 + 0.5) * W;
+  let ay = (-_projV.y * 0.5 + 0.5) * H;
+  ax = Math.max(90, Math.min(910, ax));
+  ay = Math.max(290, Math.min(1370, ay));
+
+  const minY = trackerOn ? 415 : 350;
+  let tx = Math.max(230, Math.min(790, ax + offX));
+  let ty = Math.max(minY, Math.min(1290, ay + offY));
+
+  el.textContent = text;
+  el.className = 'world-tag' + (kind ? ' ' + kind : '');
+  el.style.opacity = vis.toFixed(3);
+  el.style.transform = `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) translate(-50%,-50%) scale(${(0.88 + 0.12 * vis).toFixed(3)})`;
+
+  const col = KIND_HEX[kind || ''] || '#EF5F18';
+  const elbowX = ax + (tx - ax) * 0.42;
+  return `
+    <g opacity="${vis.toFixed(2)}">
+      <polyline points="${ax.toFixed(1)},${ay.toFixed(1)} ${elbowX.toFixed(1)},${ty.toFixed(1)} ${tx.toFixed(1)},${ty.toFixed(1)}"
+        fill="none" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.88"/>
+      <polyline points="${ax.toFixed(1)},${ay.toFixed(1)} ${elbowX.toFixed(1)},${ty.toFixed(1)} ${tx.toFixed(1)},${ty.toFixed(1)}"
+        fill="none" stroke="${col}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="10.5" fill="#FFFFFF" stroke="${col}" stroke-width="4.5"/>
+    </g>
+  `;
+}
+
+let lastSubKey = '';
+function updateHUD(t) {
+  timeReadoutEl.textContent = `${t.toFixed(1).padStart(4, '0')}s / ${DURATION.toFixed(1)}s`;
+
+  hookCardEl.style.opacity = S.showHook.toFixed(3);
+  hookCardEl.style.transform = `translateY(${((1 - S.showHook) * -28).toFixed(1)}px) scale(${(0.92 + 0.08 * S.showHook).toFixed(3)})`;
+
+  splitHudEl.style.opacity = S.showSplitHud.toFixed(3);
+  splitHudEl.style.transform = `scale(${(0.88 + 0.12 * S.showSplitHud).toFixed(3)})`;
+
+  const trackerOn = S.showTracker > 0.05;
+  trackerEl.style.opacity = S.showTracker.toFixed(3);
+  trackerEl.style.transform = `translateX(-50%) translateY(${((1 - S.showTracker) * -20).toFixed(1)}px)`;
+  if (trackerOn) {
+    trBadgeEl.textContent = S.trackerBadge;
+    trBadgeEl.style.display = S.trackerBadge ? 'flex' : 'none';
+    trBadgeEl.className = 'step-num' + (S.trackerSafe > 0.5 ? ' safe' : (S.trackerDanger > 0.5 ? ' danger' : ''));
+    pillBoxEl.className = 'step-pill' + (!S.trackerBadge ? ' text-only' : '') + (S.trackerSafe > 0.5 ? ' safe-pill' : (S.trackerDanger > 0.5 ? ' danger-pill' : ''));
+    trTitleEl.textContent = S.trackerTitle;
+    const seg = Math.round(S.progSeg);
+    progWrapEl.style.display = seg > 0 ? 'flex' : 'none';
+    for (let i = 1; i <= 3; i++) {
+      $('#seg' + i).className = i <= seg ? (S.trackerSafe > 0.5 ? 'safe-on' : 'on') : '';
+    }
+  }
+
+  let svgMarkup = '';
+  svgMarkup += projectTagWithLeader(tag1El, S.tag1Anchor, S.tag1Text, S.tag1Vis, S.tag1Kind, S.tag1OffX, S.tag1OffY, trackerOn);
+  svgMarkup += projectTagWithLeader(tag2El, S.tag2Anchor, S.tag2Text, S.tag2Vis, S.tag2Kind, S.tag2OffX, S.tag2OffY, trackerOn);
+  leaderSvg.innerHTML = svgMarkup;
+
+  let active = null;
+  for (let i = 0; i < SUBS.length; i++) {
+    if (t >= SUBS[i].s && t < SUBS[i].e) { active = SUBS[i]; break; }
+  }
+  if (!active || S.outroActive > 0.5) {
+    subCardEl.style.opacity = '0';
+    lastSubKey = '';
+    return;
+  }
+  subCardEl.style.opacity = '1';
+  const words = active.txt.split(' ');
+  const prog = Math.max(0, Math.min(0.999, (t - active.s) / Math.max(0.05, active.e - active.s)));
+  const activeIdx = Math.min(words.length - 1, Math.floor(prog * words.length));
+  const key = `${active.s}|${activeIdx}`;
+  if (key !== lastSubKey) {
+    lastSubKey = key;
+    subCardEl.innerHTML = words.map((w, idx) => {
+      const cls = idx < activeIdx ? 'past' : (idx === activeIdx ? 'active' : 'future');
+      return `<span class="w ${cls}">${w}</span>`;
+    }).join(' ');
+  }
+}
+
+/* ============================================================================
+   DETERMINISTIC RENDER LOOP (ALL 6 PBR STAGES + OUTRO + STRICT BLUR=0)
+   ============================================================================ */
+const _rdM = new THREE.Object3D();
+
+function render(t) {
+  const m = Math.round(S.stageMode);
+  nightStage.visible = (m === 0);
+  studioStage.visible = (m === 1);
+  outerMacroStage.visible = (m === 2);
+  innerMacroStage.visible = (m === 3);
+  workshopStage.visible = (m === 4);
+  splitStage.visible = (m === 5);
+
+  const moodIdx = Math.round(S.mood);
+  stageEl.classList.toggle('mood-studio', moodIdx === 1);
+  stageEl.classList.toggle('mood-macro', moodIdx === 2);
+  stageEl.classList.toggle('mood-workshop', moodIdx === 3);
+  stageEl.classList.toggle('mood-split', moodIdx === 4);
+  stageEl.classList.toggle('outro-active', S.outroActive > 0.5);
+
+  if (m === 0) {
+    scene.fog.color.setHex(0x0A1124);
+    scene.fog.density = 0.024;
+  } else if (m === 2 || m === 3) {
+    scene.fog.color.setHex(0x0B1328);
+    scene.fog.density = 0.015;
+  } else {
+    scene.fog.color.setHex(0x0F1533);
+    scene.fog.density = 0.012;
+  }
+
+  // ---- STAGE 0: RAINY NIGHT ROAD + VARIO 150 + FRONT HELMET + GLARE ----
+  if (m === 0) {
+    if (frontWheelPivot) frontWheelPivot.rotation.z = -t * S.bikeSpeed * 2.4;
+    if (rearWheelPivot) rearWheelPivot.rotation.z = -t * S.bikeSpeed * 2.4;
+    laneGroup.position.z = (t * 6.5) % 2.8;
+
+    const glare = S.glareLevel;
+    glareSpriteL.scale.setScalar(0.95 + glare * 2.3);
+    glareSpriteR.scale.setScalar(0.95 + glare * 2.3);
+    glareSpriteL.material.opacity = 0.42 + glare * 0.48;
+    glareSpriteR.material.opacity = 0.42 + glare * 0.48;
+
+    nightHelmet.updateHelmetVisor({
+      openAngle: S.nightHelmetOpen,
+      fog: S.nightHelmetFog,
+      smear: S.nightHelmetSmear,
+      beads: S.nightHelmetBeads,
+      beadFlow: S.nightHelmetBeadFlow,
+      time: t
+    });
+
+    wipeGloveGroup.visible = S.wipeGloveVis > 0.5;
+    if (wipeGloveGroup.visible) {
+      const p = S.wipeGloveProg;
+      const ang = -0.58 + p * 1.16;
+      wipeGloveGroup.position.set(Math.sin(ang) * 0.21, Math.sin(p * Math.PI) * 0.02, Math.cos(ang) * 0.22);
+      wipeGloveGroup.rotation.set(-0.12, ang, -0.45 + p * 0.40);
+    }
+
+    rainInst.visible = S.rainIntensity > 0.05;
+    for (let i = 0; i < rainCount; i++) {
+      const r = rainSeeds[i];
+      const ry = ((r.y0 - t * r.sp) % 4.5 + 4.5) % 4.5;
+      _rdM.position.set(r.x, ry, r.z);
+      _rdM.rotation.set(0.12, 0, 0.10);
+      _rdM.scale.setScalar(S.rainIntensity);
+      _rdM.updateMatrix();
+      rainInst.setMatrixAt(i, _rdM.matrix);
+    }
+    rainInst.instanceMatrix.needsUpdate = true;
+  }
+
+  // ---- STAGE 1: STUDIO CAR BOTTLE VS HELMET & MATERIAL COMPARISON ----
+  if (m === 1) {
+    const cmp = S.compareMode > 0.5;
+    carSprayBottle.visible = !cmp;
+    studioHelmet.root.visible = !cmp;
+    carDangerRing.visible = !cmp;
+    compareGroup.visible = cmp;
+
+    studioHelmet.updateHelmetVisor({ crazing: S.studioHelmetCrazing, time: t });
+    carDangerRing.scale.setScalar(0.92 + 0.10 * Math.sin(t * 7.5));
+
+    const spOn = !cmp && S.carSprayActive > 0.5;
+    dangerSprayMist.forEach(p => {
+      p.mesh.visible = spOn;
+      if (!spOn) return;
+      const u = (t * 2.8 + p.phase) % 1.0;
+      p.mesh.position.set(-0.05 + u * 0.24, 0.42 - u * 0.14 + p.dy * u * 3.5, 0.24 - u * 0.04 + p.dz * u * 3.5);
+      p.mesh.scale.setScalar(0.45 + u * 1.05);
+    });
+  }
+
+  // ---- STAGE 2: EXTREME 3D MACRO OUTER-VISOR CUTAWAY ----
+  if (m === 2) {
+    const mm = Math.round(S.macroMode);
+    waterSheet.visible = (mm === 0);
+    rayGroup.visible = (mm === 0);
+    macroScratchGroup.visible = (mm === 1);
+    macroChemGroup.visible = (mm === 2);
+    crazingGroup.visible = (mm === 3);
+
+    if (mm === 0) {
+      hardCoatMat.color.setHex(0x38BDF8);
+      hardCoatMat.roughness = 0.06;
+      scatterBeams.forEach((sb, idx) => {
+        const pulse = 0.88 + 0.18 * Math.sin(t * 9.0 + idx);
+        sb.scale.set(pulse, 0.4 + S.rayGlareProg * 0.8, pulse);
+      });
+    } else if (mm === 1) {
+      const p = S.scratchProg;
+      macroGloveEdge.position.x = -0.44 + p * 0.88;
+      sandGrains.forEach((sg, idx) => {
+        sg.mesh.position.x = -0.40 + p * 0.86 + sg.xOff;
+        sg.mesh.position.y = sg.y + Math.sin(p * Math.PI) * sg.tilt * 0.15;
+        sg.mesh.rotation.set(t * 6 + idx, t * 4, idx * 0.7);
+      });
+      scratchLines.forEach((entry) => {
+        const lenRatio = Math.max(0.01, Math.min(1.0, p));
+        entry.mesh.scale.x = lenRatio;
+        entry.mesh.position.x = -0.40 + lenRatio * entry.maxLen * 0.46;
+      });
+    } else if (mm === 2) {
+      const cp = S.chemProg;
+      hardCoatMat.color.setHex(cp > 0.4 ? 0xFB7185 : 0x38BDF8);
+      hardCoatMat.roughness = 0.08 + cp * 0.72;
+      chemDrops.forEach(d => {
+        const u = (t * 1.4 + d.phase) % 1.0;
+        d.mesh.position.set(d.x, d.y, 0.28 - u * 0.21);
+        d.mesh.scale.setScalar(1.0 - u * 0.35);
+      });
+      blisterPatches.forEach((entry, idx) => {
+        const s = Math.max(0.01, Math.min(1.0, (cp - idx * 0.030) * 1.55));
+        entry.mesh.scale.set(s * entry.ratioX, s * entry.ratioY, 1.0);
+      });
+    } else if (mm === 3) {
+      const cz = S.crazingProg;
+      crazingHazePlane.material.opacity = cz * 0.88;
+      crackBranches.forEach((br, idx) => {
+        const s = Math.max(0.001, Math.min(1.0, (cz - idx * 0.02) * 1.8));
+        br.scale.setScalar(s);
+      });
+    }
+  }
+
+  // ---- STAGE 3: INNER CONDENSATION THERMAL CUTAWAY ----
+  if (m === 3) {
+    const fp = S.condFogProg;
+    coldParticles.forEach(cp => {
+      const u = (t * 2.6 + cp.phase) % 1.0;
+      cp.mesh.position.set(cp.x, 0.34 - u * 0.68, cp.z);
+    });
+    breathOrbs.forEach(bo => {
+      const u = (t * 1.35 + bo.phase) % 1.0;
+      bo.mesh.position.set(bo.x, bo.y0 + u * 0.45, -0.32 + u * 0.56);
+      bo.mesh.scale.setScalar(0.6 + Math.sin(u * Math.PI) * 0.8);
+    });
+    for (let i = 0; i < condCount; i++) {
+      const cs = condSeeds[i];
+      const grow = Math.max(0.001, Math.min(1.0, (fp - cs.thr) * 2.5));
+      const r = 0.588;
+      _rdM.position.set(Math.sin(cs.ang) * r, cs.y, Math.cos(cs.ang) * r - 0.28);
+      _rdM.rotation.set(0, 0, 0);
+      _rdM.scale.setScalar(cs.s * grow);
+      _rdM.updateMatrix();
+      condInst.setMatrixAt(i, _rdM.matrix);
+    }
+    condInst.instanceMatrix.needsUpdate = true;
+    innerFogSheet.material.opacity = fp * 0.86;
+    bgTrafficGlowL.material.opacity = 0.95 * (1.0 - fp * 0.72);
+    bgTrafficGlowR.material.opacity = 0.90 * (1.0 - fp * 0.72);
+  }
+
+  // ---- STAGE 4: WORKSHOP CARE & SOFT-AFFILIATE TOOLS ----
+  if (m === 4) {
+    const sprayShift = S.wsSprayActive > 0.5 ? 0.20 : 0.0;
+    wsHelmet.root.position.x = sprayShift;
+    wsPedestal.position.x = sprayShift;
+    wsHelmet.root.rotation.y = S.wsRotY;
+    outerArc.visible = S.wsShowArcs > 0.5;
+    innerArc.visible = S.wsShowArcs > 0.5;
+    rinseRig.visible = S.wsRinseActive > 0.5;
+    microTowelGroup.visible = S.wsTowelVis > 0.5;
+    visorSprayBottle.visible = S.wsSprayActive > 0.5;
+
+    wsHelmet.updateHelmetVisor({
+      openAngle: S.wsHelmetOpen,
+      beads: S.wsBeads,
+      beadFlow: S.wsBeadFlow,
+      sticker: S.wsStickerApplied,
+      time: t
+    });
+
+    if (rinseRig.visible) {
+      waterStreamMesh.scale.x = 0.92 + 0.12 * Math.sin(t * 28.0);
+      rinseDrops.forEach(rd => {
+        const u = (t * 2.4 + rd.phase) % 1.0;
+        rd.mesh.position.set(rd.x, 0.38 - u * 0.30, 0.25 + rd.zOff + Math.sin(u * Math.PI) * 0.05);
+      });
+    }
+    if (microTowelGroup.visible) {
+      const tp = S.wsTowelProg;
+      microTowelGroup.position.set(-0.08 + tp * 0.16, 0.26 + Math.sin(tp * Math.PI * 3) * 0.028, 0.30 + Math.abs(Math.cos(tp * Math.PI * 2)) * 0.03);
+    }
+    safeMistDrops.forEach(sm => {
+      sm.mesh.visible = visorSprayBottle.visible;
+      if (!sm.mesh.visible) return;
+      const u = (t * 3.0 + sm.phase) % 1.0;
+      sm.mesh.position.set(-0.07 + u * 0.22, 0.42 - u * 0.14 + sm.dy * u * 3.0, 0.24 - u * 0.04 + sm.dz * u * 3.0);
+      sm.mesh.scale.setScalar(0.45 + u * 0.85);
+    });
+    windLines.forEach((wl, idx) => {
+      wl.visible = S.wsWindActive > 0.5;
+      if (wl.visible) wl.position.z = ((t * 1.4 + idx * 0.12) % 0.24) - 0.12;
+    });
+    floatSticker.visible = S.wsStickerVis > 0.5;
+    if (floatSticker.visible) {
+      const sp = S.wsStickerProg;
+      floatSticker.position.set(0, 0.24 + sp * 0.02, 0.42 - sp * 0.20);
+      floatSticker.rotation.x = -0.46 + sp * 0.12;
+      floatSticker.material.opacity = 0.92 * (1.0 - Math.max(0, sp - 0.85) * 6.5);
+    }
+    cleanVaporOrbs.forEach(vo => {
+      vo.mesh.visible = S.wsCleanVapor > 0.5;
+      if (!vo.mesh.visible) return;
+      const u = (t * 1.4 + vo.phase) % 1.0;
+      vo.mesh.position.set(vo.x, 0.16 + u * 0.16, 0.10 + u * 0.16);
+      const s = vo.baseScale + u * 0.11;
+      vo.mesh.scale.set(s, s, 1);
+      vo.mesh.material.opacity = Math.sin(u * Math.PI) * 0.38;
+    });
+  }
+
+  // ---- STAGE 5: S22 3D SPLIT SHOWDOWN ----
+  if (m === 5) {
+    splitHelmetL.root.rotation.y = -0.22 + Math.sin(t * 1.6) * 0.18;
+    splitHelmetL.updateHelmetVisor({ openAngle: 0.0, fog: 0.95, time: t });
+
+    splitHelmetR.root.rotation.y = 0.22 - Math.sin(t * 1.6) * 0.18;
+    splitHelmetR.updateHelmetVisor({ openAngle: 0.44, fog: 0.08, smear: 0.55, beads: 0.78, time: t });
+
+    splitRainDrops.forEach(sr => {
+      const u = (t * 2.5 + sr.phase) % 1.0;
+      sr.mesh.position.set(sr.x, 0.78 - u * 0.65, 0.38);
+    });
+  }
+
+  // ---- OUTRO DOM UPDATES ----
+  $('#wipe-orange').style.transform = `translate(-50%,-50%) scale(${S.outroWipeO.toFixed(4)})`;
+  $('#wipe-indigo').style.transform = `translate(-50%,-50%) scale(${S.outroWipeI.toFixed(4)})`;
+  $('#wipe-white').style.transform  = `translate(-50%,-50%) scale(${S.outroWipeW.toFixed(4)})`;
+  $('#outro-circle-badge').style.transform = `translate(-50%,-50%) scale(${S.outroCircleScale.toFixed(4)})`;
+  const barEl = $('#outro-bar'), btnEl = $('#outro-follow-btn');
+  const curEl = $('#outro-cursor'), ripEl = $('#outro-ripple');
+  const bp = S.outroBarProg, cp = S.outroCursorProg, kp = S.outroClickProg;
+  barEl.style.opacity = Math.min(1, bp * 1.4).toFixed(3);
+  barEl.style.transform = `translateY(${((1 - bp) * 36).toFixed(1)}px) scale(${(0.92 + 0.08 * bp).toFixed(3)})`;
+  curEl.style.opacity = Math.min(1, cp * 1.6).toFixed(3);
+  curEl.style.transform = `translate(${((1 - cp) * 95).toFixed(1)}px, ${((1 - cp) * 95).toFixed(1)}px) scale(${(kp > 0 && kp < 0.45) ? 0.86 : 1.0})`;
+  const isFollowed = kp >= 0.35;
+  btnEl.classList.toggle('followed', isFollowed);
+  $('#outro-btn-label').textContent = isFollowed ? '✓ Mengikuti' : '+ Ikuti';
+  btnEl.style.transform = `scale(${(kp > 0 ? (1 + Math.sin(Math.min(1, kp) * Math.PI) * 0.09) : 1).toFixed(3)})`;
+  ripEl.style.opacity = kp > 0.2 ? Math.max(0, 1 - (kp - 0.2) * 1.3).toFixed(3) : '0';
+  ripEl.style.transform = `scale(${(0.85 + kp * 0.55).toFixed(3)})`;
+
+  Object.assign(rig.cam, {
+    az: S.az, el: S.el, dist: S.dist,
+    tx: S.tx, ty: S.ty, tz: S.tz,
+    fov: S.fov, roll: S.roll, sway: S.sway,
+    focus: S.focus, focusRange: S.focusRange, bgOnly: S.bgOnly > 0.5, blur: 0.0
+  });
+
+  rig.render(t);
+  updateHUD(t);
+}
+
+/* ============ FIT, PLAYBACK & DETERMINISTIC CAPTURE HOOKS ============ */
+const fit = () => {
+  const s = Math.min(innerWidth / W, innerHeight / H);
+  stageEl.style.transform = `translate(-50%,-50%) scale(${s})`;
+};
+addEventListener('resize', fit);
+fit();
+
+const audioEl = $('#vo-audio');
+let isPlaying = false;
+const isDeterministicCapture = Q.has('clean') || Q.has('capture');
+
+if (!isDeterministicCapture) {
+  (function frame() {
+    if (!window.THUMB_LOCK) {
+      if (isPlaying && !audioEl.paused) tl.time(audioEl.currentTime, false);
+      render(tl.time());
+    }
+    requestAnimationFrame(frame);
+  })();
+}
+
+$('#btn-play').onclick = () => {
+  if (audioEl.paused) {
+    isPlaying = true; audioEl.play(); tl.play(audioEl.currentTime);
+    $('#btn-play').textContent = '⏸ Pause';
+  } else {
+    isPlaying = false; audioEl.pause(); tl.pause();
+    $('#btn-play').textContent = '▶ Play Master';
+  }
+};
+
+document.querySelectorAll('#switcher button[data-t]').forEach(btn => {
+  btn.onclick = () => {
+    const t = parseFloat(btn.dataset.t);
+    isPlaying = false; audioEl.pause(); audioEl.currentTime = t;
+    tl.pause(t); render(t);
+    $('#btn-play').textContent = '▶ Play Master';
+  };
+});
+
+const seek = (t) => {
+  document.body.classList.add('clean-snap');
+  isPlaying = false;
+  tl.pause();
+  tl.time(t, false);
+  if (gsap.ticker.tick) gsap.ticker.tick();
+  render(t);
+  const gl = renderer.getContext();
+  if (gl && gl.finish) gl.finish();
+  return new Promise((resolve) => {
+    requestAnimationFrame(() => resolve(true));
+  });
+};
+
+window.OPENER = {
+  THREE, tl, DURATION, W, H, seek, S, rig, render,
+  nightStage, studioStage, outerMacroStage, innerMacroStage, workshopStage, splitStage,
+  renderer, scene, camera, ready: false
+};
+
+const avatarImg = $('#outro-avatar-img');
+const avatarReady = avatarImg && avatarImg.decode ? avatarImg.decode().catch(() => {}) : Promise.resolve();
+Promise.all([document.fonts.ready, avatarReady, glbReady]).then(() => {
+  window.OPENER.ready = true;
+  if (!Q.has('clean')) render(0);
+});
+</script>
+</body>
+</html>

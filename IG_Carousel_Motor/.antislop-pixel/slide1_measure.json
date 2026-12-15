@@ -1,0 +1,56 @@
+{
+ "image": {
+  "w": 242,
+  "h": 242,
+  "dsf_machine": 1.75
+ },
+ "blocks": [],
+ "text": [
+  {
+   "x": 119,
+   "y": 53,
+   "w": 88,
+   "h": 22,
+   "fg": "#1993c3",
+   "bg": "#f4fcfc",
+   "text": "QUANDO"
+  },
+  {
+   "x": 119,
+   "y": 72,
+   "w": 87,
+   "h": 16,
+   "fg": "#1e98c3",
+   "bg": "#e4fcfc",
+   "text": "TROCAR AS"
+  },
+  {
+   "x": 119,
+   "y": 88,
+   "w": 72,
+   "h": 16,
+   "fg": "#25a7cb",
+   "bg": "#ecfcfc",
+   "text": "VELAS DE"
+  },
+  {
+   "x": 124,
+   "y": 102,
+   "w": 72,
+   "h": 22,
+   "fg": "#0f3c5a",
+   "bg": "#e4fcfc",
+   "text": "GNIG\u00c4O?"
+  },
+  {
+   "x": 127,
+   "y": 223,
+   "w": 25,
+   "h": 13,
+   "fg": "#3487a6",
+   "bg": "#fcfcfc",
+   "text": "logo"
+  }
+ ],
+ "ocr_backend": "winrt"
+}

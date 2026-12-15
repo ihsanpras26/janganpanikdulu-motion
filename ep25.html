@@ -1,0 +1,1755 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+<title>Jangan Panik Dulu - EP25: HP Kecemplung Air Jangan Masukin ke Beras</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+<script src="./vendor/gsap.min.js"></script>
+<script type="importmap">
+{"imports":{"three":"./vendor/three.module.js"}}
+</script>
+<style>
+/* ===== BRAND IDENTITY LOCKED TO EP24: Solid White x Deep Indigo (#261A66) x Signal Orange (#EF5F18) ===== */
+:root{
+  --brand-orange:#EF5F18;
+  --brand-blue:#261A66;
+  --brand-white:#FFFFFF;
+  --safe:#0FA968;
+  --danger:#E11D48;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{
+  width:100%;height:100%;background:#070A16;overflow:hidden;
+  font-family:"Plus Jakarta Sans","Inter",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+#stage{
+  position:fixed;left:50%;top:50%;width:1080px;height:1920px;
+  transform:translate(-50%,-50%) scale(1);overflow:hidden;
+  background:#DCE7F5;
+}
+#gl{position:absolute;inset:0;width:1080px;height:1920px;display:block;z-index:2}
+#hud{position:absolute;inset:0;pointer-events:none;z-index:10}
+
+.scrim-top{
+  position:absolute;left:0;right:0;top:0;height:360px;
+  background:linear-gradient(180deg,rgba(8,10,22,.46) 0%,rgba(8,10,22,.14) 60%,rgba(8,10,22,0) 100%);
+}
+.scrim-bottom{
+  position:absolute;left:0;right:0;bottom:0;height:560px;
+  background:linear-gradient(0deg,rgba(8,10,22,.62) 0%,rgba(8,10,22,.24) 55%,rgba(8,10,22,0) 100%);
+}
+
+/* ZONA 1: Clean Frosted Account Pill */
+.account-card{
+  position:absolute;left:44px;top:46px;
+  display:inline-flex;align-items:center;gap:12px;
+  padding:11px 22px 11px 16px;border-radius:999px;
+  background:rgba(255,255,255,.94);
+  border:2.5px solid #261A66;
+  box-shadow:0 8px 22px rgba(10,8,30,.22);
+}
+.account-dot{width:14px;height:14px;border-radius:50%;background:#EF5F18;flex-shrink:0}
+.account-handle{font-size:23px;font-weight:800;letter-spacing:-.02em;color:#261A66}
+
+/* HOOK CARD (Exact EP24 styling, safely below 220px top bar) */
+#hook-card{
+  position:absolute;left:44px;right:44px;top:236px;
+  display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;
+  opacity:0;transform:translateY(-24px) scale(.94);
+}
+.hook-title{
+  font-size:60px;font-weight:800;line-height:1.08;letter-spacing:-.035em;color:#FFFFFF;
+  paint-order:stroke fill;-webkit-text-stroke:14px #261A66;
+  filter:drop-shadow(0 8px 22px rgba(10,8,30,.42));
+}
+.hook-pill{
+  display:inline-flex;align-items:center;gap:12px;
+  padding:12px 30px;border-radius:999px;
+  background:#261A66;color:#FFFFFF;border:3px solid #FFFFFF;
+  font-size:32px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;
+  box-shadow:0 9px 0 #EF5F18,0 18px 34px rgba(10,8,30,.38);
+  transform:rotate(-1deg);
+}
+
+/* ZONA 2 TOP STEP TRACKER (EXACT EP24 DESIGN) */
+#step-tracker{
+  position:absolute;left:50%;top:238px;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  opacity:0;
+}
+.step-pill{
+  display:inline-flex;align-items:center;gap:14px;
+  padding:11px 28px 11px 14px;border-radius:999px;
+  background:#FFFFFF;border:3px solid #261A66;
+  box-shadow:0 10px 26px rgba(10,8,30,.24),0 5px 0 #261A66;
+}
+.step-pill.text-only{padding:11px 28px}
+.step-pill.safe-pill{border-color:#0FA968;box-shadow:0 10px 26px rgba(15,169,104,.25),0 5px 0 #0FA968}
+.step-pill.danger-pill{border-color:#E11D48;box-shadow:0 10px 26px rgba(225,29,72,.25),0 5px 0 #E11D48}
+.step-num{
+  height:42px;min-width:42px;padding:0 12px;border-radius:999px;background:#EF5F18;color:#FFFFFF;
+  font-family:"Space Grotesk",sans-serif;font-size:21px;font-weight:700;letter-spacing:.01em;
+  display:flex;align-items:center;justify-content:center;
+}
+.step-num.safe{background:#0FA968}
+.step-num.danger{background:#E11D48}
+.step-title{
+  font-size:28px;font-weight:800;letter-spacing:-.015em;color:#261A66;white-space:nowrap;
+}
+.progress{display:flex;gap:8px}
+.progress i{display:block;width:30px;height:6px;border-radius:99px;background:rgba(255,255,255,.45)}
+.progress i.on{width:54px;background:#EF5F18}
+.progress i.safe-on{width:54px;background:#0FA968}
+
+/* FLOATING 3D WORLD TAGS (ZERO LEADER LINES - EXACT EP24) */
+.world-tag{
+  position:absolute;left:0;top:0;
+  padding:10px 22px;border-radius:999px;
+  font-size:24px;font-weight:800;letter-spacing:.02em;text-transform:uppercase;
+  color:#FFFFFF;background:#EF5F18;
+  border:3px solid #FFFFFF;
+  box-shadow:0 10px 24px rgba(10,8,30,.36),0 4px 0 #261A66;
+  white-space:nowrap;opacity:0;
+  transform:translate(-50%,-50%) scale(.86);
+}
+.world-tag.safe{background:#0FA968;box-shadow:0 10px 24px rgba(15,169,104,.35),0 4px 0 #261A66}
+.world-tag.indigo{background:#261A66;box-shadow:0 10px 24px rgba(38,26,102,.42),0 4px 0 #EF5F18}
+.world-tag.danger{background:#E11D48;box-shadow:0 10px 24px rgba(225,29,72,.38),0 4px 0 #261A66}
+
+/* VERTICAL SPLIT COMPARE & POLL HUD (MANDATORY TOP-BOTTOM / ATAS-BAWAH) */
+#split-hud{
+  position:absolute;left:44px;right:44px;top:0;bottom:0;
+  pointer-events:none;opacity:0;transform:scale(.96);
+}
+.split-badge{
+  position:absolute;left:50%;transform:translateX(-50%);
+  width:780px;padding:13px 26px;border-radius:22px;text-align:center;
+  border:3.5px solid #FFFFFF;box-shadow:0 12px 28px rgba(10,8,30,.34),0 6px 0 #261A66;
+}
+.split-badge.top-slot{top:164px}
+.split-badge.bot-slot{top:814px}
+.split-badge.danger-side{background:#E11D48;color:#FFFFFF}
+.split-badge.safe-side{background:#0FA968;color:#FFFFFF}
+.split-badge.poll-top{top:168px;background:#EF5F18;color:#FFFFFF}
+.split-badge.poll-bot{top:1214px;background:#261A66;color:#FFFFFF;box-shadow:0 12px 28px rgba(10,8,30,.38),0 6px 0 #EF5F18}
+.split-badge b{display:block;font-size:30px;font-weight:800;letter-spacing:-.01em}
+.split-badge span{display:block;font-size:21px;font-weight:700;opacity:.95;margin-top:2px}
+.split-divider{
+  position:absolute;left:40px;right:40px;top:762px;height:4px;border-radius:99px;
+  background:rgba(38,26,102,.22);display:flex;align-items:center;justify-content:center;
+}
+#split-hud.mode-poll .split-divider{
+  top:1184px;background:transparent;
+}
+.split-vs{
+  width:68px;height:68px;border-radius:50%;background:#FFFFFF;color:#261A66;
+  border:4px solid #EF5F18;font-family:"Space Grotesk",sans-serif;font-size:26px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  box-shadow:0 8px 20px rgba(0,0,0,.32);
+}
+
+/* ZONA 4 SUBTITLE CHIPS (EXACT EP24) */
+#sub-wrap{
+  position:absolute;left:46px;right:46px;bottom:438px;
+  display:flex;justify-content:center;align-items:center;
+}
+.sub-card{
+  max-width:940px;padding:15px 30px 17px;border-radius:22px;
+  font-size:46px;font-weight:800;letter-spacing:-.02em;line-height:1.22;
+  text-align:center;display:inline-block;
+  font-variant-numeric:tabular-nums;
+  background:#FFFFFF;border:3px solid #261A66;
+  box-shadow:0 14px 32px rgba(8,6,28,.34),0 6px 0 #261A66;
+  opacity:0;
+}
+.sub-card .w{display:inline-block}
+.sub-card .w.past{color:#261A66}
+.sub-card .w.active{color:#EF5F18;transform:translateY(-2px)}
+.sub-card .w.future{color:rgba(38,26,102,.52)}
+
+/* ZONA 5: CLEAN TRIPLE-WIPE OUTRO + UNIFIED PROFILE FOLLOW BAR (NO MAS RAKA) */
+#outro-wipe{
+  position:absolute;inset:0;pointer-events:none;z-index:16;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+.wipe-ring{
+  position:absolute;left:50%;top:50%;width:2400px;height:2400px;
+  border-radius:50%;transform:translate(-50%,-50%) scale(0);
+  will-change:transform;
+}
+#wipe-orange{background:#EF5F18;}
+#wipe-indigo{background:#261A66;}
+#wipe-white{background:#FFFFFF;}
+#outro-circle-badge{
+  position:absolute;left:50%;top:740px;width:460px;height:460px;
+  border-radius:50%;background:#E6EEFA;border:12px solid #EF5F18;
+  box-shadow:0 22px 48px rgba(38,26,102,.20), 0 0 0 6px #FFFFFF;
+  transform:translate(-50%,-50%) scale(0);
+  will-change:transform,opacity;
+}
+#stage.outro-active #gl{
+  z-index:17;
+  clip-path:circle(218px at 540px 740px);
+}
+#stage.outro-active #hud{opacity:0;}
+
+#outro-ui{
+  position:absolute;left:0;right:0;top:1090px;z-index:19;
+  display:flex;flex-direction:column;align-items:center;pointer-events:none;
+}
+#outro-bar{
+  width:880px;height:156px;border-radius:999px;
+  background:#FFFFFF;border:4px solid #261A66;
+  box-shadow:0 20px 46px rgba(38,26,102,.15), 0 8px 0 #261A66;
+  padding:0 26px 0 24px;
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+  opacity:0;transform:translateY(36px) scale(.92);
+  will-change:transform,opacity;
+}
+.outro-avatar-wrap{
+  width:118px;height:118px;border-radius:50%;flex-shrink:0;
+  border:4px solid #EF5F18;padding:3px;background:#FFFFFF;
+  box-shadow:0 6px 16px rgba(239,95,24,.22);
+}
+.outro-avatar{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.outro-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.outro-handle-txt{font-size:35px;font-weight:800;letter-spacing:-.025em;color:#261A66;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.outro-sub-txt{font-size:23px;font-weight:700;letter-spacing:-.01em;color:rgba(38,26,102,.68)}
+#outro-follow-btn{
+  position:relative;flex-shrink:0;height:86px;padding:0 38px;border-radius:999px;
+  background:#EF5F18;color:#FFFFFF;border:3.5px solid #261A66;
+  font-size:30px;font-weight:800;letter-spacing:-.015em;
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  box-shadow:0 6px 0 #261A66;
+  will-change:transform,background-color;
+}
+#outro-follow-btn.followed{background:#261A66;color:#FFFFFF;box-shadow:0 4px 0 #EF5F18}
+#outro-ripple{position:absolute;inset:-8px;border-radius:999px;border:4px solid #EF5F18;opacity:0;transform:scale(.85);pointer-events:none}
+#outro-cursor{
+  position:absolute;right:116px;top:110px;width:58px;height:58px;
+  opacity:0;transform:translate(95px,95px) scale(1);
+  filter:drop-shadow(0 8px 14px rgba(20,14,54,.30));
+  will-change:transform,opacity;
+}
+
+/* Preview Scrubber Bar (hidden with ?clean=1) */
+#switcher{
+  position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:80;
+  display:flex;gap:5px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:1050px;
+  background:rgba(14,17,34,.94);padding:8px 12px;border-radius:14px;color:#fff;font-size:11px;
+}
+#switcher button{
+  background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:8px;
+  padding:5px 9px;font-weight:700;font-size:11px;cursor:pointer;
+}
+#switcher button:hover,#switcher button.play-btn{background:#EF5F18}
+body.clean-snap #switcher{display:none !important}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl" width="1080" height="1920"></canvas>
+
+  <div id="hud">
+    <div class="scrim-top"></div>
+    <div class="scrim-bottom"></div>
+
+    <div class="account-card">
+      <div class="account-dot"></div>
+      <div class="account-handle">@janganpanikdulu</div>
+    </div>
+
+    <div id="hook-card">
+      <div class="hook-title">HP KECEMPLUNG AIR?</div>
+      <div class="hook-pill">STOP MASUKIN BERAS!</div>
+    </div>
+
+    <div id="step-tracker">
+      <div class="step-pill" id="step-pill-box">
+        <div class="step-num" id="step-num">1/3</div>
+        <div class="step-title" id="step-label">MATIKAN & LEPAS CASING</div>
+      </div>
+      <div class="progress" id="prog-wrap">
+        <i id="seg1"></i><i id="seg2"></i><i id="seg3"></i>
+      </div>
+    </div>
+
+    <div id="split-hud">
+      <div class="split-badge top-slot danger-side" id="split-left"><b>&#10005; KUBUR BERAS & CAS</b><span>Kerak pati & listrik korslet</span></div>
+      <div class="split-divider" id="split-divider"><div class="split-vs">VS</div></div>
+      <div class="split-badge bot-slot safe-side" id="split-right"><b>&#10003; MATIKAN & ANGIN BIASA</b><span>Kering aman sampai 24 jam</span></div>
+    </div>
+
+    <div class="world-tag" id="tag1"></div>
+    <div class="world-tag" id="tag2"></div>
+
+    <div id="sub-wrap">
+      <div class="sub-card" id="sub-card"></div>
+    </div>
+  </div>
+
+  <div id="outro-wipe">
+    <div class="wipe-ring" id="wipe-orange"></div>
+    <div class="wipe-ring" id="wipe-indigo"></div>
+    <div class="wipe-ring" id="wipe-white"></div>
+    <div id="outro-circle-badge"></div>
+  </div>
+
+  <div id="outro-ui">
+    <div id="outro-bar">
+      <div class="outro-avatar-wrap">
+        <img class="outro-avatar" src="./pp_janganpanikdulu_final.png" alt="@janganpanikdulu">
+      </div>
+      <div class="outro-meta">
+        <div class="outro-handle-txt">@janganpanikdulu</div>
+        <div class="outro-sub-txt">Fakta cepat · Anti panik sehari-hari</div>
+      </div>
+      <div id="outro-follow-btn">
+        <span id="outro-follow-txt">+ Ikuti</span>
+        <div id="outro-ripple"></div>
+      </div>
+    </div>
+    <svg id="outro-cursor" viewBox="0 0 64 64" fill="none">
+      <path d="M16 10L48 31L31 35L23 51L16 10Z" fill="#FFFFFF" stroke="#261A66" stroke-width="5" stroke-linejoin="round"/>
+    </svg>
+  </div>
+</div>
+
+<div id="switcher">
+  <button class="play-btn" id="btn-play">▶ Play + Audio</button>
+  <button id="btn-pause">⏸</button>
+  <span id="time-readout" style="font-variant-numeric:tabular-nums;padding:0 6px">00.0s / 96.6s</span>
+  <button data-t="0.70">S01 Splash</button>
+  <button data-t="2.80">S02 Beras</button>
+  <button data-t="6.70">S04 Apple</button>
+  <button data-t="10.20">S05 X-Ray</button>
+  <button data-t="17.20">S07 Air</button>
+  <button data-t="20.60">S08 USB-C</button>
+  <button data-t="24.80">S09 Kerak</button>
+  <button data-t="28.00">S10 Korslet</button>
+  <button data-t="31.80">S11 Karat</button>
+  <button data-t="35.60">S12 Dryer</button>
+  <button data-t="39.20">S13 Seal</button>
+  <button data-t="51.00">S16 Step1</button>
+  <button data-t="58.35">S18 Ketuk</button>
+  <button data-t="70.10">S21 Kipas</button>
+  <button data-t="81.20">S23 Compare</button>
+  <button data-t="87.20">S24 Poll</button>
+  <button data-t="94.80">S26 Outro</button>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
+import { GLTFLoader } from './vendor/GLTFLoader.js';
+import { RoomEnvironment } from './vendor/RoomEnvironment.js';
+import { createOrbitalRig } from './vendor/cinematic-rig.js';
+import {
+  makeRng, makeWoodMaterials, makeTileTexture, makeSkyDomeTex, makeShadowBlobTex,
+  createPhoneScreen, buildMacroUSBC, buildMacroMotherboard,
+  buildWaterSplashCrown, buildAirflowStream
+} from './scripts/ep25_parts.js';
+
+const $ = (s) => document.querySelector(s);
+const W = 1080, H = 1920;
+const OUTRO_START = 92.369;
+const DURATION = 96.56;
+const Q = new URLSearchParams(location.search);
+if (Q.has('clean')) document.body.classList.add('clean-snap');
+
+// =========================================================================
+// 1. RENDERER, SCENE, RIG & PBR LIGHTING (STRICT blur: 0.0!)
+// =========================================================================
+const canvasEl = document.getElementById('gl');
+const stageEl = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ canvas: canvasEl, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+renderer.setSize(W, H, false);
+renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.06;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xDCE7F5);
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
+scene.environment = envRT.texture;
+scene.environmentIntensity = 0.78;
+
+const camera = new THREE.PerspectiveCamera(34, W / H, 0.05, 90);
+
+const sunLight = new THREE.DirectionalLight(0xFFFDF8, 2.35);
+sunLight.position.set(2.4, 5.6, 3.2);
+sunLight.castShadow = true;
+sunLight.shadow.mapSize.set(2048, 2048);
+sunLight.shadow.camera.near = 0.5;
+sunLight.shadow.camera.far = 16;
+sunLight.shadow.camera.left = -2.8;
+sunLight.shadow.camera.right = 2.8;
+sunLight.shadow.camera.top = 2.8;
+sunLight.shadow.camera.bottom = -2.8;
+sunLight.shadow.bias = -0.0004;
+sunLight.shadow.normalBias = 0.014;
+scene.add(sunLight);
+
+const hemiLight = new THREE.HemisphereLight(0xF8FAFC, 0xCBD5E1, 0.95);
+scene.add(hemiLight);
+
+const rimLight = new THREE.DirectionalLight(0x93C5FD, 1.05);
+rimLight.position.set(-3.0, 2.8, -3.2);
+scene.add(rimLight);
+
+const studioKey = new THREE.PointLight(0xFFFFFF, 0.0, 7.0, 1.4);
+studioKey.position.set(0.8, 1.8, 1.8);
+scene.add(studioKey);
+
+const rig = createOrbitalRig(renderer, scene, camera, {
+  W, H, keyLight: sunLight, coupleKeyLight: false, maxBlur: 0.0
+});
+
+// =========================================================================
+// 2. PROCEDURAL ENVIRONMENTS & 8 MODULAR STAGES (stageMode 0..7)
+// =========================================================================
+const shadowBlobTex = makeShadowBlobTex();
+const daySkyTex = makeSkyDomeTex('#C9DCF5', '#F1F5FB');
+const phoneScreen = createPhoneScreen();
+const woodMat = makeWoodMaterials({ color: 0xC69C6D, seed: 2517, repeatX: 3, repeatY: 2 });
+const brightWoodMat = makeWoodMaterials({ color: 0xDFBF9B, seed: 2599, repeatX: 3, repeatY: 2 });
+const tileMat = new THREE.MeshPhysicalMaterial({ map: makeTileTexture(), roughness: 0.22, clearcoat: 0.65 });
+
+const skyBackdrop = new THREE.Mesh(
+  new THREE.SphereGeometry(32, 24, 16),
+  new THREE.MeshBasicMaterial({ map: daySkyTex, side: THREE.BackSide })
+);
+scene.add(skyBackdrop);
+
+// --- Stage 0: Ceramics Sink & Water Splash (S01) ---
+const sinkStage = new THREE.Group();
+scene.add(sinkStage);
+const sinkCounter = new THREE.Mesh(new THREE.BoxGeometry(10, 0.4, 8), tileMat);
+sinkCounter.position.set(0, -0.20, 0);
+sinkCounter.receiveShadow = true;
+sinkStage.add(sinkCounter);
+const sinkWall = new THREE.Mesh(new THREE.BoxGeometry(10, 6, 0.3), tileMat);
+sinkWall.position.set(0, 2.8, -2.2);
+sinkStage.add(sinkWall);
+// Ceramic Sink Basin Rim + Chrome Faucet Silhouette in background
+const basinMat = new THREE.MeshPhysicalMaterial({ color: 0xF8FAFC, roughness: 0.14, clearcoat: 0.9 });
+const basinRim = new THREE.Mesh(new THREE.TorusGeometry(1.38, 0.14, 16, 48), basinMat);
+basinRim.rotation.x = Math.PI / 2;
+basinRim.scale.set(1.2, 0.9, 1.0);
+basinRim.position.set(0, 0.06, 0);
+sinkStage.add(basinRim);
+const chromeMat = new THREE.MeshPhysicalMaterial({ color: 0xCBD5E1, metalness: 0.94, roughness: 0.18 });
+const faucetBase = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.45, 20), chromeMat);
+faucetBase.position.set(0, 0.22, -1.35);
+const faucetNeck = new THREE.Mesh(
+  new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, 0.42, -1.35),
+    new THREE.Vector3(0, 1.15, -1.30),
+    new THREE.Vector3(0, 1.32, -0.92),
+    new THREE.Vector3(0, 1.06, -0.68),
+  ]), 24, 0.06, 12, false),
+  chromeMat
+);
+sinkStage.add(faucetBase, faucetNeck);
+const waterCrown = buildWaterSplashCrown();
+waterCrown.group.position.set(0, 0.02, 0);
+sinkStage.add(waterCrown.group);
+
+// --- Stage 1: Kitchen Wood Counter & Rice Bowl (S02-S04) ---
+const riceStage = new THREE.Group();
+scene.add(riceStage);
+const riceDesk = new THREE.Mesh(new THREE.BoxGeometry(10, 0.4, 7), woodMat);
+riceDesk.position.set(0, -0.20, 0);
+riceDesk.receiveShadow = true;
+riceStage.add(riceDesk);
+const kitchenBackWall = new THREE.Mesh(new THREE.BoxGeometry(12, 6, 0.3), new THREE.MeshStandardMaterial({ color: 0xF1F5F9, roughness: 0.85 }));
+kitchenBackWall.position.set(0, 2.8, -2.5);
+riceStage.add(kitchenBackWall);
+
+// Warning ring around rice bowl (S03)
+const dangerRingMat = new THREE.MeshBasicMaterial({ color: 0xE11D48, transparent: true, opacity: 0.0, side: THREE.DoubleSide });
+const bowlWarnRing = new THREE.Mesh(new THREE.RingGeometry(0.98, 1.10, 48), dangerRingMat);
+bowlWarnRing.rotation.x = -Math.PI / 2;
+bowlWarnRing.position.set(0, 0.02, 0);
+riceStage.add(bowlWarnRing);
+
+// --- Stage 2: Deep Indigo X-Ray Teardown Studio (S05-S07) ---
+const xrayStage = new THREE.Group();
+scene.add(xrayStage);
+const xrayFloor = new THREE.Mesh(new THREE.CircleGeometry(6, 48), new THREE.MeshStandardMaterial({ color: 0x1E1656, roughness: 0.88 }));
+xrayFloor.rotation.x = -Math.PI / 2;
+xrayFloor.position.y = -0.92;
+xrayStage.add(xrayFloor);
+
+// Cyan shield grid ring (disabled wireframe clutter) & Internal Trapped Water Droplets (S07)
+const riceBlockShieldMat = new THREE.MeshBasicMaterial({ color: 0x0EA5E9, transparent: true, opacity: 0.0, side: THREE.DoubleSide, wireframe: true });
+const riceBlockShield = new THREE.Mesh(new RoundedBoxGeometry(0.86, 1.66, 0.24, 3, 0.10), riceBlockShieldMat);
+riceBlockShield.visible = false;
+xrayStage.add(riceBlockShield);
+
+const xrayDropletsGroup = new THREE.Group();
+const xrayDropMat = new THREE.MeshPhysicalMaterial({ color: 0x38BDF8, roughness: 0.04, clearcoat: 1.0, emissive: 0x0EA5E9, emissiveIntensity: 0.42, transparent: true, opacity: 0.90 });
+const xrayDrops = [];
+{
+  const r = makeRng(2507);
+  for (let i = 0; i < 36; i++) {
+    const rad = 0.018 + r() * 0.026;
+    const dm = new THREE.Mesh(new THREE.SphereGeometry(rad, 12, 10), xrayDropMat);
+    dm.scale.set(1.15, 1.25, 0.55);
+    dm.position.set((r() - 0.5) * 0.52, 0.30 + r() * 0.95, 0.02 + (r() - 0.5) * 0.03);
+    xrayDropletsGroup.add(dm);
+    xrayDrops.push({ mesh: dm, baseY: dm.position.y, phase: r() * 6.28 });
+  }
+}
+xrayStage.add(xrayDropletsGroup);
+
+// --- Stage 3: Extreme Macro USB-C & Starch Crust Studio (S08-S09) ---
+const usbcStage = new THREE.Group();
+scene.add(usbcStage);
+const macroUSBC = buildMacroUSBC();
+usbcStage.add(macroUSBC.group);
+
+// --- Stage 4: Macro Motherboard PCB Short Circuit & Corrosion (S10-S11) ---
+const pcbStage = new THREE.Group();
+scene.add(pcbStage);
+const macroPCB = buildMacroMotherboard();
+pcbStage.add(macroPCB.group);
+
+// --- Stage 5: Thermal Hairdryer & Seal Melting Studio (S12-S14) ---
+const dryerStage = new THREE.Group();
+scene.add(dryerStage);
+const dryerFloor = new THREE.Mesh(new THREE.BoxGeometry(10, 0.3, 7), new THREE.MeshStandardMaterial({ color: 0x262038, roughness: 0.78 }));
+dryerFloor.position.set(0, -0.15, 0);
+dryerFloor.receiveShadow = true;
+dryerStage.add(dryerFloor);
+const hotAirStream = buildAirflowStream({ colorHex: 0xFF6B35, count: 8, length: 1.65, spread: 0.45 });
+dryerStage.add(hotAirStream.group);
+const hotWaterDropletsGroup = new THREE.Group();
+const hotDrops = [];
+{
+  const r = makeRng(2514);
+  for (let i = 0; i < 16; i++) {
+    const dm = new THREE.Mesh(new THREE.SphereGeometry(0.024 + r() * 0.018, 12, 10), xrayDropMat);
+    const x0 = -0.18 + (r() - 0.5) * 0.16;
+    const y0 = 0.08 + r() * 0.25;
+    hotDrops.push({ mesh: dm, x0, y0, x1: (r() - 0.5) * 0.42, y1: 0.48 + r() * 0.75, z: 0.02 + (r() - 0.5) * 0.03 });
+    hotWaterDropletsGroup.add(dm);
+  }
+}
+dryerStage.add(hotWaterDropletsGroup);
+
+// --- Stage 6: Sunlit Clean Desk Safe Protocol Studio (S15-S22, S24-S26) ---
+const safeStage = new THREE.Group();
+scene.add(safeStage);
+const safeDesk = new THREE.Mesh(new THREE.BoxGeometry(11, 0.4, 8), brightWoodMat);
+safeDesk.position.set(0, -0.20, 0);
+safeDesk.receiveShadow = true;
+safeStage.add(safeDesk);
+const safeWall = new THREE.Mesh(new THREE.BoxGeometry(12, 6, 0.3), new THREE.MeshStandardMaterial({ color: 0xEEF4FB, roughness: 0.90 }));
+safeWall.position.set(0, 2.8, -2.8);
+safeStage.add(safeWall);
+
+const phoneShadowBlob = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.65), new THREE.MeshBasicMaterial({ map: shadowBlobTex, transparent: true, depthWrite: false, opacity: 0.55 }));
+phoneShadowBlob.rotation.x = -Math.PI / 2;
+phoneShadowBlob.position.set(0, 0.005, 0);
+safeStage.add(phoneShadowBlob);
+
+// Cool Cyan Fan Airflow Stream + 24H Progress Halo Ring (S21-S22)
+const coolAirStream = buildAirflowStream({ colorHex: 0x0EA5E9, count: 8, length: 1.85, spread: 0.68 });
+safeStage.add(coolAirStream.group);
+
+const timerHaloMat = new THREE.MeshBasicMaterial({ color: 0x0FA968, transparent: true, opacity: 0.85, side: THREE.DoubleSide });
+const timerHalo = new THREE.Mesh(new THREE.RingGeometry(0.54, 0.62, 48), timerHaloMat);
+timerHalo.position.set(0, 0.88, -0.18);
+safeStage.add(timerHalo);
+
+// 3D Prohibition Cross & Stop Ring (S17 cable block & S20 cotton bud block)
+const forbidGroup = new THREE.Group();
+const forbidMat = new THREE.MeshBasicMaterial({ color: 0xE11D48, toneMapped: false });
+const fRing = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.028, 12, 36), forbidMat);
+const fBar1 = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.052, 0.032), forbidMat);
+fBar1.rotation.z = Math.PI / 4;
+const fBar2 = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.052, 0.032), forbidMat);
+fBar2.rotation.z = -Math.PI / 4;
+forbidGroup.add(fRing, fBar1, fBar2);
+safeStage.add(forbidGroup);
+
+// 3D Green Downward Gravity Arrows (S19)
+const gravArrowsGroup = new THREE.Group();
+const gravMat = new THREE.MeshStandardMaterial({ color: 0x0FA968, emissive: 0x0FA968, emissiveIntensity: 0.45, roughness: 0.25 });
+for (const ax of [-0.24, 0.24]) {
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.30, 12), gravMat);
+  const head = new THREE.Mesh(new THREE.ConeGeometry(0.068, 0.14, 14), gravMat);
+  head.rotation.x = Math.PI;
+  head.position.y = -0.20;
+  const gArr = new THREE.Group();
+  gArr.add(shaft, head);
+  gArr.position.set(ax, 0.45, 0.08);
+  gravArrowsGroup.add(gArr);
+}
+safeStage.add(gravArrowsGroup);
+
+// Water Drops Draining onto Palm (S18-S19) + Evaporating Drops (S22)
+const drainDropsGroup = new THREE.Group();
+const drainDrops = [];
+for (let i = 0; i < 6; i++) {
+  const dm = new THREE.Mesh(new THREE.SphereGeometry(0.028, 12, 10), xrayDropMat);
+  dm.scale.set(0.85, 1.35, 0.85);
+  drainDropsGroup.add(dm);
+  drainDrops.push({ mesh: dm, phase: i / 6, ox: ((i % 3) - 1) * 0.045 });
+}
+safeStage.add(drainDropsGroup);
+
+const evapDropsGroup = new THREE.Group();
+const evapDrops = [];
+{
+  const r = makeRng(2522);
+  for (let i = 0; i < 16; i++) {
+    const dm = new THREE.Mesh(new THREE.SphereGeometry(0.024 + r() * 0.015, 10, 8), xrayDropMat);
+    dm.position.set((r() - 0.5) * 0.54, 0.24 + r() * 1.15, 0.055);
+    evapDropsGroup.add(dm);
+    evapDrops.push(dm);
+  }
+}
+safeStage.add(evapDropsGroup);
+
+// Folded white tissue strip alongside Cotton Bud for S20
+const tissueStrip = new THREE.Mesh(
+  new RoundedBoxGeometry(0.14, 0.42, 0.025, 2, 0.008),
+  new THREE.MeshPhysicalMaterial({ color: 0xF8FAFC, roughness: 0.90 })
+);
+tissueStrip.rotation.z = -0.22;
+safeStage.add(tissueStrip);
+
+// --- Stage 7: Clean White TOP-BOTTOM Comparison Stage (S23) ---
+const compareStage = new THREE.Group();
+scene.add(compareStage);
+const cmpTopGroup = new THREE.Group();
+const cmpBotGroup = new THREE.Group();
+cmpTopGroup.position.set(0, 1.02, 0);
+cmpTopGroup.scale.setScalar(0.84);
+cmpBotGroup.position.set(0, 0.02, 0);
+cmpBotGroup.scale.setScalar(0.84);
+compareStage.add(cmpTopGroup, cmpBotGroup);
+
+// =========================================================================
+// 3. LOAD BLENDER 4.2.16 LTS HERO GLB ASSETS
+// =========================================================================
+const gltfLoader = new GLTFLoader();
+const loadGlb = (path) => new Promise((res, rej) => gltfLoader.load(path, res, undefined, rej));
+
+// Dynamic Hero Phone Container & Sub-Parts
+const phoneHeroRoot = new THREE.Group();
+scene.add(phoneHeroRoot);
+const phoneSub = {
+  frame: null, backGlass: null, frontGlass: null, screenSurf: null,
+  rubberSeal: null, pcb: null, battery: null, usbc: null, simTray: null, phoneCase: null
+};
+const phoneOrigPos = {};
+const phoneGhostTargets = [];
+
+// Rice Bowl + Instanced Grains
+let riceBowlRoot = null;
+let riceInstanced = null;
+let xrayRiceInstanced = null;
+const RICE_COUNT = 1150;
+const riceGrainTransforms = [];
+
+// Hair Dryer, Desk Fan, Accessories
+let hairDryerRoot = null;
+let deskFanRoot = null;
+let fanBladesObj = null;
+let usbPlugObj = null;
+let cottonBudObj = null;
+let palmHandObj = null;
+
+// Screen material swapped onto Blender Phone_ScreenSurface
+const liveScreenMat = new THREE.MeshPhysicalMaterial({
+  map: phoneScreen.tex,
+  emissiveMap: phoneScreen.tex,
+  emissive: new THREE.Color(0xFFFFFF),
+  emissiveIntensity: 0.72,
+  roughness: 0.14,
+  metalness: 0.02,
+  clearcoat: 0.85,
+  transparent: true,
+  opacity: 1.0
+});
+
+let rubberSealMat = null;
+
+const pPhone = loadGlb('./blender_pipeline/assets/ep25_phone_teardown.glb').then((gltf) => {
+  const model = gltf.scene;
+  model.traverse((o) => {
+    if (!o.isMesh) return;
+    o.castShadow = true;
+    o.receiveShadow = true;
+    const n = o.name;
+    if (n.includes('Phone_Frame')) phoneSub.frame = o;
+    else if (n.includes('Phone_BackGlass')) phoneSub.backGlass = o;
+    else if (n.includes('Phone_FrontGlass')) phoneSub.frontGlass = o;
+    else if (n.includes('Phone_ScreenSurface')) {
+      phoneSub.screenSurf = o;
+      o.material = liveScreenMat;
+    } else if (n.includes('Phone_RubberSeal')) {
+      phoneSub.rubberSeal = o;
+      o.material = o.material.clone();
+      rubberSealMat = o.material;
+    } else if (n.includes('Phone_InternalPCB')) phoneSub.pcb = o;
+    else if (n.includes('Phone_InternalBattery')) phoneSub.battery = o;
+    else if (n.includes('Phone_USBC_Shell')) phoneSub.usbc = o;
+    else if (n.includes('Phone_SimTray')) phoneSub.simTray = o;
+    else if (n.includes('Phone_Case')) phoneSub.phoneCase = o;
+  });
+
+  Object.entries(phoneSub).forEach(([k, obj]) => {
+    if (obj) {
+      phoneOrigPos[k] = obj.position.clone();
+      if (['frame', 'backGlass', 'frontGlass'].includes(k)) {
+        obj.material = Array.isArray(obj.material) ? obj.material.map(m => m.clone()) : obj.material.clone();
+        phoneGhostTargets.push(obj);
+      }
+    }
+  });
+
+  phoneHeroRoot.add(model);
+});
+
+const pBowl = loadGlb('./blender_pipeline/assets/ep25_rice_bowl.glb').then((gltf) => {
+  riceBowlRoot = gltf.scene;
+  let grainGeo = null, grainMat = null;
+  riceBowlRoot.traverse((o) => {
+    if (!o.isMesh) return;
+    o.castShadow = true;
+    o.receiveShadow = true;
+    if (o.name.includes('Rice_Grain_Single')) {
+      grainGeo = o.geometry;
+      grainMat = o.material;
+      o.visible = false;
+    }
+  });
+  if (grainGeo && grainMat) {
+    riceInstanced = new THREE.InstancedMesh(grainGeo, grainMat, RICE_COUNT);
+    riceInstanced.castShadow = true;
+    riceInstanced.receiveShadow = true;
+    const r = makeRng(2502);
+    const dummy = new THREE.Object3D();
+    for (let i = 0; i < RICE_COUNT; i++) {
+      const ang = r() * Math.PI * 2;
+      const rad = Math.sqrt(r()) * 0.72;
+      const x = Math.cos(ang) * rad;
+      const z = Math.sin(ang) * rad;
+      const baseH = 0.64 - (rad / 0.72) * 0.12 + (r() - 0.5) * 0.05;
+      // Last 160 grains cling outside glass or rain into bowl during S02
+      const isSurfaceCling = i >= RICE_COUNT - 160;
+      const rx = r() * Math.PI, ry = r() * Math.PI, rz = r() * Math.PI;
+      const sc = 0.92 + r() * 0.35;
+      riceGrainTransforms.push({ x, y: baseH, z, rx, ry, rz, sc, isSurfaceCling, side: i % 2 === 0 ? 1 : -1, randU: r(), randV: r() });
+      dummy.position.set(x, baseH, z);
+      dummy.rotation.set(rx, ry, rz);
+      dummy.scale.setScalar(sc);
+      dummy.updateMatrix();
+      riceInstanced.setMatrixAt(i, dummy.matrix);
+    }
+    riceInstanced.instanceMatrix.needsUpdate = true;
+    riceBowlRoot.add(riceInstanced);
+
+    // Separate surface-cling grains inside xrayStage so S06 never enables riceStage floor/ring
+    const surfaceGrains = riceGrainTransforms.filter(g => g.isSurfaceCling);
+    xrayRiceInstanced = new THREE.InstancedMesh(grainGeo, grainMat, surfaceGrains.length);
+    for (let i = 0; i < surfaceGrains.length; i++) {
+      const g = surfaceGrains[i];
+      const px = (g.randU - 0.5) * 0.72;
+      const py = 0.14 + g.randV * 1.28;
+      const pz = g.side * 0.082;
+      dummy.position.set(px, py, pz);
+      dummy.rotation.set(g.rx, g.ry, g.rz);
+      dummy.scale.setScalar(g.sc * 1.15);
+      dummy.updateMatrix();
+      xrayRiceInstanced.setMatrixAt(i, dummy.matrix);
+    }
+    xrayRiceInstanced.instanceMatrix.needsUpdate = true;
+    xrayRiceInstanced.visible = false;
+    xrayStage.add(xrayRiceInstanced);
+  }
+  riceStage.add(riceBowlRoot);
+});
+
+const pDryer = loadGlb('./blender_pipeline/assets/ep25_hairdryer.glb').then((gltf) => {
+  hairDryerRoot = gltf.scene;
+  hairDryerRoot.traverse((o) => {
+    if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; }
+  });
+  dryerStage.add(hairDryerRoot);
+});
+
+const pFan = loadGlb('./blender_pipeline/assets/ep25_desk_fan.glb').then((gltf) => {
+  deskFanRoot = gltf.scene;
+  deskFanRoot.traverse((o) => {
+    if (o.isMesh) {
+      o.castShadow = true;
+      o.receiveShadow = true;
+      if (o.name.includes('Fan_Blades')) fanBladesObj = o;
+    }
+  });
+  safeStage.add(deskFanRoot);
+});
+
+const pAcc = loadGlb('./blender_pipeline/assets/ep25_accessories.glb').then((gltf) => {
+  const root = gltf.scene;
+  root.traverse((o) => {
+    if (o.isMesh) {
+      o.castShadow = true;
+      o.receiveShadow = true;
+    }
+  });
+  usbPlugObj = root.getObjectByName('USB_Cable_Plug');
+  cottonBudObj = root.getObjectByName('Cotton_Bud');
+  palmHandObj = root.getObjectByName('Palm_Hand');
+  if (usbPlugObj) safeStage.add(usbPlugObj);
+  if (cottonBudObj) safeStage.add(cottonBudObj);
+  if (palmHandObj) safeStage.add(palmHandObj);
+});
+
+// Build TOP-BOTTOM Compare Miniatures once GLBs load
+function buildCompareMiniatures() {
+  if (!riceBowlRoot || !phoneHeroRoot || !deskFanRoot || !usbPlugObj) return;
+  // TOP (Wrong): Rice Bowl + Submerged Phone + Plugged USB Cable + Danger Glow Ring
+  const topBowl = riceBowlRoot.clone();
+  topBowl.scale.setScalar(0.42);
+  topBowl.position.set(0.0, -0.32, 0.0);
+  const topPhone = phoneHeroRoot.clone();
+  topPhone.scale.setScalar(0.40);
+  topPhone.position.set(0.0, 0.14, 0.02);
+  topPhone.rotation.set(-0.18, 0.16, -0.06);
+  topPhone.traverse((o) => {
+    if (o.name.includes('Phone_ScreenSurface')) {
+      o.material = new THREE.MeshPhysicalMaterial({ color: 0xEF4444, emissive: 0x991B1B, emissiveIntensity: 0.45, roughness: 0.18 });
+    }
+  });
+  const topPlug = usbPlugObj.clone();
+  topPlug.scale.setScalar(0.38);
+  topPlug.position.set(0.24, -0.22, 0.24);
+  topPlug.rotation.set(0.30, 0.0, 0.22);
+  const topWarn = new THREE.Mesh(new THREE.RingGeometry(0.46, 0.53, 40), new THREE.MeshBasicMaterial({ color: 0xE11D48, side: THREE.DoubleSide }));
+  topWarn.rotation.x = -Math.PI / 2;
+  topWarn.position.set(0, -0.32, 0);
+  cmpTopGroup.add(topBowl, topPhone, topPlug, topWarn);
+
+  // BOTTOM (Right): Clean Upright Phone (Case off, Screen off dark) + Spinning Desk Fan + Cyan Breeze
+  const botPhone = phoneHeroRoot.clone();
+  botPhone.scale.setScalar(0.48);
+  botPhone.position.set(0.36, -0.04, 0.06);
+  botPhone.rotation.set(-0.06, -0.22, 0.0);
+  botPhone.traverse((o) => {
+    if (o.name.includes('Phone_Case')) o.visible = false;
+    if (o.name.includes('Phone_ScreenSurface')) {
+      o.material = new THREE.MeshPhysicalMaterial({ color: 0x0F172A, roughness: 0.12, clearcoat: 0.9 });
+    }
+  });
+  const botFan = deskFanRoot.clone();
+  botFan.scale.setScalar(0.36);
+  botFan.position.set(-0.46, -0.38, 0.0);
+  botFan.rotation.set(0, Math.PI * 0.42, 0);
+  const botSafeRing = new THREE.Mesh(new THREE.RingGeometry(0.44, 0.51, 40), new THREE.MeshBasicMaterial({ color: 0x0FA968, side: THREE.DoubleSide }));
+  botSafeRing.rotation.x = -Math.PI / 2;
+  botSafeRing.position.set(0.36, -0.38, 0.06);
+  const botAir = buildAirflowStream({ colorHex: 0x0EA5E9, count: 5, length: 0.72, spread: 0.30 });
+  botAir.group.position.set(-0.28, 0.12, 0.06);
+  cmpBotGroup.userData.botFan = botFan;
+  cmpBotGroup.userData.botAir = botAir;
+  cmpBotGroup.add(botPhone, botFan, botSafeRing, botAir.group);
+}
+
+// =========================================================================
+// 4. WORLD TAG ANCHORS (0 Leader Lines, Clamped Safe Area)
+// =========================================================================
+const anchPhoneTop = new THREE.Object3D(); anchPhoneTop.position.set(0, 1.38, 0.08); scene.add(anchPhoneTop);
+const anchBowlRim = new THREE.Object3D(); anchBowlRim.position.set(0.42, 0.72, 0.25); scene.add(anchBowlRim);
+const anchScreenMid = new THREE.Object3D(); anchScreenMid.position.set(0, 0.85, 0.15); scene.add(anchScreenMid);
+const anchPcbInside = new THREE.Object3D(); anchPcbInside.position.set(-0.18, 0.72, 0.05); scene.add(anchPcbInside);
+const anchUsbPort = new THREE.Object3D(); anchUsbPort.position.set(0, 0.22, 0.22); scene.add(anchUsbPort);
+const anchShortArc = new THREE.Object3D(); anchShortArc.position.set(-0.35, 0.28, 0.58); scene.add(anchShortArc);
+const anchSealEdge = new THREE.Object3D(); anchSealEdge.position.set(0.36, 0.75, 0.12); scene.add(anchSealEdge);
+const anchPalmTap = new THREE.Object3D(); anchPalmTap.position.set(0, 0.38, 0.15); scene.add(anchPalmTap);
+const anchFanAir = new THREE.Object3D(); anchFanAir.position.set(-0.15, 0.86, 0.12); scene.add(anchFanAir);
+
+const ANCHOR_MAP = {
+  phonetop: anchPhoneTop,
+  bowl: anchBowlRim,
+  screen: anchScreenMid,
+  pcb: anchPcbInside,
+  usb: anchUsbPort,
+  short: anchShortArc,
+  seal: anchSealEdge,
+  palm: anchPalmTap,
+  fan: anchFanAir
+};
+
+// =========================================================================
+// 5. MASTER STATE `S` & VERBATIM KARAOKE SUBTITLES (40 VO SEGMENTS)
+// =========================================================================
+const S = {
+  // Camera (DEGREES for az/el; blur MUST stay 0.0!)
+  az: 18, el: 22, dist: 3.10, tx: 0.0, ty: 0.65, tz: 0.0, fov: 34, blur: 0.0,
+
+  // Stage mode: 0=Sink, 1=RiceBowl, 2=XRay, 3=MacroUSBC, 4=MacroPCB, 5=Hairdryer, 6=SafeDesk, 7=Compare
+  stageMode: 0,
+  screenMode: 'wet',
+  screenProg: 0.0,
+
+  // Phone Transform & Teardown Explode
+  phoneX: 0.0, phoneY: 0.96, phoneZ: 0.0,
+  phoneRx: 0.0, phoneRy: 0.0, phoneRz: 0.0,
+  phoneVis: 1.0,
+  explodeFront: 0.0,
+  ghostShell: 0.0,
+  caseSlide: 0.0,
+  simEject: 0.0,
+  sealMelt: 0.0,
+
+  // Scene-specific simulation drivers
+  splashProg: 0.0,
+  riceSurfaceOnly: 0.0,
+  riceWarnAlpha: 0.0,
+  riceBlockVis: 0.0,
+  xrayDropsAlpha: 0.0,
+  dustProg: 0.0,
+  crustProg: 0.0,
+  shortProg: 0.0,
+  corrProg: 0.0,
+  dryerAirAlpha: 0.0,
+  hotWaterPush: 0.0,
+  usbPlugProg: 0.0,
+  forbidVis: 0.0,
+  forbidX: 0.0, forbidY: 0.35, forbidZ: 0.14,
+  palmVis: 0.0,
+  palmTapY: 0.0,
+  gravAlpha: 0.0,
+  drainProg: 0.0,
+  budVis: 0.0,
+  fanVis: 0.0,
+  fanAirAlpha: 0.0,
+  evapProg: 0.0,
+  haloAlpha: 0.0,
+
+  // HUD Overlays
+  showHook: 0.0,
+  showTracker: 0.0,
+  trackerBadge: '',
+  trackerTitle: '',
+  trackerSafe: 0.0,
+  trackerDanger: 0.0,
+  progSeg: 0.0,
+  showSplitHud: 0.0,
+  splitIsPoll: 0.0,
+
+  tag1Vis: 0.0, tag1Text: '', tag1Anchor: 'phonetop', tag1Kind: '',
+  tag2Vis: 0.0, tag2Text: '', tag2Anchor: 'bowl', tag2Kind: '',
+
+  // Outro Triple-Wipe
+  outroActive: 0.0,
+  outroWipeO: 0.0,
+  outroWipeI: 0.0,
+  outroWipeW: 0.0,
+  outroCircleScale: 0.0,
+  outroBarProg: 0.0,
+  outroCursorProg: 0.0,
+  outroClickProg: 0.0,
+  outroFollowDone: 0.0
+};
+
+// Verbatim Karaoke Subtitles mapped to measured 40 audio speech chunks (0.09s - 92.24s)
+const SUBS = [
+  { s: 0.05,  e: 1.40,  txt: 'HP kecemplung air,' },
+  { s: 1.62,  e: 2.68,  txt: 'terus langsung kamu' },
+  { s: 2.68,  e: 3.74,  txt: 'kubur di dalam beras?' },
+  { s: 4.08,  e: 5.10,  txt: 'Tahan dulu.' },
+  { s: 5.42,  e: 6.45,  txt: 'Apple sendiri' },
+  { s: 6.45,  e: 7.98,  txt: 'udah resmi melarang cara ini.' },
+
+  { s: 8.42,  e: 9.85,  txt: 'Mengubur HP di beras' },
+  { s: 9.85,  e: 10.95, txt: 'justru bisa bikin' },
+  { s: 10.95, e: 12.10, txt: 'mesinnya rusak parah.' },
+
+  { s: 12.56, e: 13.55, txt: 'Beras cuma bisa' },
+  { s: 13.55, e: 14.32, txt: 'nyerap air di' },
+  { s: 14.32, e: 15.16, txt: 'luar bodi HP.' },
+
+  { s: 15.52, e: 16.65, txt: 'Air yang udah masuk' },
+  { s: 16.65, e: 17.52, txt: 'ke dalam mesin' },
+  { s: 17.52, e: 18.42, txt: 'tetap menggenang di sana.' },
+
+  { s: 18.95, e: 20.15, txt: 'Debu putih dan' },
+  { s: 20.15, e: 21.18, txt: 'remahan beras juga' },
+  { s: 21.18, e: 22.25, txt: 'gampang masuk ke lubang cas.' },
+
+  { s: 22.54, e: 23.72, txt: 'Begitu kena sisa air,' },
+  { s: 23.84, e: 24.85, txt: 'debu itu menggumpal' },
+  { s: 24.85, e: 25.98, txt: 'jadi kerak lengket.' },
+
+  { s: 26.45, e: 27.45, txt: 'Sisa air di' },
+  { s: 27.45, e: 28.40, txt: 'dalam mesin bisa' },
+  { s: 28.40, e: 29.46, txt: 'bikin listrik jadi korslet.' },
+
+  { s: 29.88, e: 31.35, txt: 'Lama-lama, komponen logam' },
+  { s: 31.35, e: 32.55, txt: 'di dalamnya cepat karatan' },
+  { s: 32.55, e: 33.78, txt: 'dan mati total.' },
+
+  { s: 34.28, e: 35.42, txt: 'Jangan juga dikeringin' },
+  { s: 35.42, e: 36.18, txt: 'pakai hair dryer' },
+  { s: 36.18, e: 36.96, txt: 'biar cepat kering.' },
+
+  { s: 37.30, e: 38.52, txt: 'Udaranya yang panas' },
+  { s: 38.52, e: 39.58, txt: 'bisa melelehkan lem' },
+  { s: 39.58, e: 40.68, txt: 'anti air di dalam HP.' },
+
+  { s: 41.06, e: 42.10, txt: 'Anginnya yang kencang' },
+  { s: 42.26, e: 43.55, txt: 'malah mendorong tetesan air' },
+  { s: 43.55, e: 44.82, txt: 'makin masuk ke mesin.' },
+
+  { s: 45.38, e: 46.25, txt: 'Kalau HP terlanjur' },
+  { s: 46.25, e: 47.12, txt: 'kecemplung air,' },
+  { s: 47.30, e: 48.62, txt: 'ikuti urutan aman ini.' },
+
+  { s: 49.02, e: 50.30, txt: 'Segera matikan HP,' },
+  { s: 50.52, e: 51.40, txt: 'lalu lepas casing' },
+  { s: 51.40, e: 52.26, txt: 'dan kartu SIM.' },
+
+  { s: 52.60, e: 54.25, txt: 'Jangan dinyalakan atau' },
+  { s: 54.25, e: 55.12, txt: 'dicolok cas dulu' },
+  { s: 55.12, e: 56.04, txt: 'supaya listrik nggak mengalir.' },
+
+  { s: 56.54, e: 57.98, txt: 'Hadapkan lubang cas ke bawah,' },
+  { s: 58.18, e: 59.05, txt: 'lalu ketuk pelan' },
+  { s: 59.05, e: 59.98, txt: 'ke telapak tangan.' },
+
+  { s: 60.32, e: 61.48, txt: 'Cara ini membantu' },
+  { s: 61.48, e: 62.22, txt: 'sisa air turun' },
+  { s: 62.22, e: 62.98, txt: 'keluar sendiri.' },
+
+  { s: 63.38, e: 64.78, txt: 'Jangan dikocok keras' },
+  { s: 64.78, e: 66.24, txt: 'atau dicolok pakai tisu' },
+  { s: 66.70, e: 67.48, txt: 'dan cotton bud.' },
+
+  { s: 67.68, e: 68.75, txt: 'Setelah itu, taruh HP' },
+  { s: 68.75, e: 69.80, txt: 'di tempat kering yang kena angin.' },
+
+  { s: 70.20, e: 71.25, txt: 'Kamu bisa letakkan' },
+  { s: 71.25, e: 72.32, txt: 'di depan kipas angin biasa.' },
+
+  { s: 72.68, e: 74.08, txt: 'Biarkan kering pelan-pelan,' },
+  { s: 74.24, e: 75.40, txt: 'bisa butuh waktu' },
+  { s: 75.40, e: 76.60, txt: 'sampai 24 jam.' },
+
+  { s: 77.00, e: 77.60, txt: 'Jadi,' },
+  { s: 77.82, e: 78.95, txt: 'air yang masuk sering' },
+  { s: 78.95, e: 80.16, txt: 'masih bisa diselamatkan.' },
+
+  { s: 80.48, e: 81.88, txt: 'Yang bikin HP mati total' },
+  { s: 82.02, e: 83.12, txt: 'justru aliran listrik' },
+  { s: 83.12, e: 84.30, txt: 'dan kerak berasnya.' },
+
+  { s: 84.78, e: 86.02, txt: 'Pas HP kecemplung air,' },
+  { s: 86.24, e: 87.50, txt: 'kamu tim kubur di beras,' },
+  { s: 87.60, e: 88.96, txt: 'atau tim langsung nyalain layar?' },
+  { s: 89.24, e: 89.98, txt: 'Tulis di komen.' },
+
+  { s: 90.26, e: 90.92, txt: 'Jadi...' },
+  { s: 91.06, e: 92.30, txt: 'jangan panik dulu.' }
+];
+
+// =========================================================================
+// 6. GSAP 26-SCENE CONTINUOUS CHOREOGRAPHY (96.56s = 2897 frames)
+// =========================================================================
+const tl = gsap.timeline({ paused: true });
+
+// S01 (0.00 - 1.60s): Ceramics Sink Water Plunge + Hook Card
+tl.set(S, {
+  stageMode: 0, screenMode: 'wet', showHook: 1,
+  phoneX: 0, phoneY: 1.55, phoneZ: 0.0, phoneRx: -0.18, phoneRy: 0.22, phoneRz: 0.08,
+  az: -18, el: 22, dist: 4.15, tx: 0.0, ty: 0.72, tz: 0.0, fov: 34, splashProg: 0.0
+}, 0.00);
+tl.to(S, { phoneY: 0.36, phoneRx: 0.08, phoneRz: -0.12, splashProg: 1.0, az: 8, el: 18, dist: 3.85, ty: 0.68, duration: 1.45, ease: 'power2.out' }, 0.05);
+
+// S02 (1.60 - 4.05s): Kitchen Rice Bowl Burial
+tl.set(S, {
+  stageMode: 1, screenMode: 'wet',
+  phoneX: 0, phoneY: 1.38, phoneZ: 0.06, phoneRx: -0.20, phoneRy: 0.14, phoneRz: -0.08,
+  az: 24, el: 30, dist: 4.15, tx: 0.0, ty: 0.74, tz: 0.0, fov: 34,
+  tag1Vis: 1, tag1Anchor: 'bowl', tag1Text: 'KUBUR DI BERAS', tag1Kind: 'danger'
+}, 1.60);
+tl.to(S, { phoneY: 1.04, phoneRx: -0.24, az: -12, el: 26, dist: 3.85, ty: 0.72, duration: 2.25, ease: 'power2.inOut' }, 1.65);
+
+// S03 (4.05 - 5.40s): Tahan Dulu Freeze & Warning Ring
+tl.set(S, {
+  riceWarnAlpha: 1.0, tag1Vis: 0, tag1Anchor: 'phonetop', tag1Text: 'TAHAN DULU!', tag1Kind: 'danger'
+}, 4.05);
+tl.to(S, { az: -26, el: 20, dist: 3.70, ty: 0.78, duration: 1.25, ease: 'power2.out' }, 4.10);
+
+// S04 (5.40 - 8.40s): Apple Official Prohibition Alert on Live Phone Screen
+tl.set(S, {
+  screenMode: 'apple_warn', riceWarnAlpha: 0.65,
+  showHook: 0, showTracker: 1, trackerBadge: '', trackerTitle: 'DILARANG RESMI APPLE', trackerDanger: 1, trackerSafe: 0, progSeg: 0,
+  tag1Vis: 0
+}, 5.40);
+tl.to(S, {
+  phoneY: 1.12, phoneRx: -0.04, phoneRy: 0.04, phoneRz: 0.0,
+  az: 6, el: 10, dist: 3.60, ty: 0.96, duration: 2.70, ease: 'power2.inOut'
+}, 5.45);
+
+// S05 (8.40 - 12.50s): Deep Indigo X-Ray Teardown Reveal
+tl.set(S, {
+  stageMode: 2, screenMode: 'xray_dim', riceWarnAlpha: 0,
+  trackerTitle: 'MESIN DI DALAM HP', trackerDanger: 1,
+  phoneX: 0, phoneY: 0.78, phoneZ: 0, phoneRx: 0.04, phoneRy: -0.42, phoneRz: 0.0,
+  explodeFront: 0.0, ghostShell: 0.0, riceBlockVis: 0, xrayDropsAlpha: 0,
+  az: -32, el: 16, dist: 3.95, tx: 0, ty: 0.78, tz: 0, fov: 32,
+  tag1Anchor: 'pcb', tag1Text: 'MESIN RUSAK PARAH', tag1Kind: 'danger'
+}, 8.40);
+tl.to(S, { explodeFront: 1.0, ghostShell: 1.0, phoneRy: -0.25, az: 22, el: 12, dist: 3.70, duration: 3.80, ease: 'power2.inOut' }, 8.50);
+
+// S06 (12.50 - 15.50s): Rice Only Absorbs Surface Moisture
+tl.set(S, {
+  trackerTitle: 'BERAS CUMA DI LUAR', trackerDanger: 0,
+  riceSurfaceOnly: 1.0, riceBlockVis: 1.0,
+  tag1Anchor: 'phonetop', tag1Text: 'BUTIR BERAS DI LUAR', tag1Kind: 'indigo'
+}, 12.50);
+tl.to(S, { az: -36, el: 18, dist: 3.75, phoneRy: 0.35, duration: 2.80, ease: 'power1.inOut' }, 12.55);
+
+// S07 (15.50 - 18.90s): Water Remains Trapped Inside PCB Cavity
+tl.set(S, {
+  riceSurfaceOnly: 0.0, riceBlockVis: 0.0, xrayDropsAlpha: 1.0,
+  trackerTitle: 'AIR MENGGENANG DI DALAM', trackerDanger: 1,
+  tag1Anchor: 'pcb', tag1Text: 'AIR TERJEBAK DI MESIN', tag1Kind: 'danger'
+}, 15.50);
+tl.to(S, { az: 10, el: 6, dist: 3.05, ty: 0.78, phoneRy: 0.05, duration: 3.15, ease: 'power2.inOut' }, 15.55);
+
+// S08 (18.90 - 22.50s): Extreme Macro USB-C Receptacle + Starch Dust & Rice Crumbs
+tl.set(S, {
+  stageMode: 3, phoneVis: 0, xrayDropsAlpha: 0,
+  trackerTitle: 'MAKRO LUBANG CHARGER', trackerDanger: 1,
+  dustProg: 0.0, crustProg: 0.0,
+  az: 24, el: 28, dist: 3.15, tx: 0.0, ty: 0.05, tz: 0.15, fov: 32,
+  tag1Anchor: 'usb', tag1Text: 'DEBU & REMAHAN MASUK', tag1Kind: 'danger'
+}, 18.90);
+tl.to(S, { dustProg: 1.0, az: -18, el: 34, dist: 2.45, duration: 3.30, ease: 'power2.inOut' }, 18.95);
+
+// S09 (22.50 - 26.40s): Sticky Hardened Starch Crust Clogs Gold Pins
+tl.set(S, {
+  trackerTitle: 'MENGGUMPAL JADI KERAK',
+  tag1Anchor: 'usb', tag1Text: 'KERAK LENGKET DI PIN', tag1Kind: 'danger'
+}, 22.50);
+tl.to(S, { crustProg: 1.0, az: 12, el: 40, dist: 2.10, ty: 0.02, duration: 3.60, ease: 'power2.out' }, 22.55);
+
+// S10 (26.40 - 29.85s): Macro Motherboard PCB Short Circuit Sparks
+tl.set(S, {
+  stageMode: 4, phoneVis: 0,
+  trackerTitle: 'LISTRIK JADI KORSLET',
+  shortProg: 0.0, corrProg: 0.0,
+  az: -28, el: 38, dist: 4.35, tx: -0.25, ty: 0.15, tz: 0.25, fov: 32,
+  tag1Anchor: 'short', tag1Text: 'PERCIKAN KORSLETING', tag1Kind: 'danger'
+}, 26.40);
+tl.to(S, { shortProg: 1.0, az: 16, el: 34, dist: 3.40, duration: 3.20, ease: 'power2.inOut' }, 26.45);
+
+// S11 (29.85 - 34.25s): Metal Corrosion & Dead Board
+tl.set(S, {
+  trackerTitle: 'KARATAN & MATI TOTAL',
+  tag1Anchor: 'short', tag1Text: 'KOMPONEN KARATAN', tag1Kind: 'danger'
+}, 29.85);
+tl.to(S, { shortProg: 0.0, duration: 0.75, ease: 'power2.out' }, 29.90);
+tl.to(S, { corrProg: 1.0, az: -12, el: 46, dist: 2.95, tx: -0.35, ty: 0.12, tz: 0.45, duration: 4.10, ease: 'power2.out' }, 29.90);
+
+// S12 (34.25 - 37.30s): Hair Dryer Thermal Trap
+tl.set(S, {
+  stageMode: 5, phoneVis: 1, screenMode: 'xray_dim',
+  explodeFront: 0.12, ghostShell: 0.35, caseSlide: 0, simEject: 0, sealMelt: 0,
+  phoneX: 0.48, phoneY: 0.86, phoneZ: 0.0, phoneRx: 0.0, phoneRy: -0.32, phoneRz: 0.0,
+  dryerAirAlpha: 1.0, hotWaterPush: 0.0,
+  trackerTitle: 'STOP PAKAI HAIR DRYER',
+  az: 18, el: 18, dist: 5.05, tx: -0.20, ty: 0.78, tz: 0.0, fov: 34,
+  tag1Anchor: 'phonetop', tag1Text: 'UDARA PANAS MERUSAK', tag1Kind: 'danger'
+}, 34.25);
+tl.to(S, { az: -16, el: 14, dist: 4.85, duration: 2.85, ease: 'power1.inOut' }, 34.30);
+
+// S13 (37.30 - 41.05s): Hot Air Melts Waterproof Adhesive Seal
+tl.set(S, {
+  trackerTitle: 'LEM ANTI AIR MELELEH',
+  explodeFront: 0.38, ghostShell: 0.60,
+  tag1Anchor: 'seal', tag1Text: 'SEGEL LEM MELELEH', tag1Kind: 'danger'
+}, 37.30);
+tl.to(S, { sealMelt: 1.0, az: 38, el: 10, dist: 3.25, tx: 0.25, ty: 0.78, duration: 3.45, ease: 'power2.inOut' }, 37.35);
+
+// S14 (41.05 - 45.35s): Strong Airflow Forces Water Deeper Inside PCB
+tl.set(S, {
+  trackerTitle: 'AIR TERDORONG KE MESIN',
+  explodeFront: 0.52, ghostShell: 0.88,
+  tag1Anchor: 'pcb', tag1Text: 'AIR MAKIN MASUK', tag1Kind: 'danger'
+}, 41.05);
+tl.to(S, { hotWaterPush: 1.0, az: -22, el: 14, dist: 3.25, tx: 0.25, ty: 0.78, duration: 4.00, ease: 'power2.out' }, 41.10);
+
+// S15 (45.35 - 48.95s): Safe Protocol Clean Studio Transition
+tl.set(S, {
+  stageMode: 6, phoneVis: 1, screenMode: 'power_off', screenProg: 0.0,
+  explodeFront: 0.0, ghostShell: 0.0, sealMelt: 0.0, caseSlide: 0.0, simEject: 0.0,
+  dryerAirAlpha: 0.0, hotWaterPush: 0.0,
+  usbPlugProg: 0, forbidVis: 0, palmVis: 0, gravAlpha: 0, drainProg: 0, budVis: 0, fanVis: 0, fanAirAlpha: 0, evapProg: 0, haloAlpha: 0,
+  phoneX: 0.0, phoneY: 0.86, phoneZ: 0.0, phoneRx: -0.08, phoneRy: 0.16, phoneRz: 0.0,
+  trackerBadge: '', trackerTitle: 'URUTAN AMAN PENANGANAN', trackerDanger: 0, trackerSafe: 1, progSeg: 0,
+  tag1Vis: 0,
+  az: -28, el: 18, dist: 4.05, tx: 0.0, ty: 0.84, tz: 0.0, fov: 34
+}, 45.35);
+tl.to(S, { az: 16, el: 15, dist: 3.85, phoneRy: -0.18, duration: 3.30, ease: 'power2.inOut' }, 45.40);
+
+// S16 (48.95 - 52.60s): Step 1/3 Power Off + Remove Case + Eject SIM Tray
+tl.set(S, {
+  trackerBadge: '1/3', trackerTitle: 'MATIKAN, LEPAS CASING & SIM', trackerSafe: 1, progSeg: 1,
+  tag1Vis: 1, tag1Anchor: 'phonetop', tag1Text: 'MATIKAN & LEPAS SIM', tag1Kind: 'safe'
+}, 48.95);
+tl.to(S, { screenProg: 1.0, duration: 1.15, ease: 'power2.inOut' }, 49.00);
+tl.to(S, { caseSlide: 1.0, simEject: 1.0, phoneRy: 0.14, az: -44, el: 20, dist: 3.85, duration: 2.25, ease: 'power2.out' }, 50.05);
+
+// S17 (52.60 - 56.50s): Step 1/3 Block Charger Cable
+tl.set(S, {
+  screenMode: 'off', trackerTitle: 'JANGAN DINYALAKAN / DICAS', trackerDanger: 1, trackerSafe: 0,
+  phoneX: 0.0, phoneY: 1.26, phoneZ: 0.0, phoneRx: 0.0, phoneRy: 0.10, phoneRz: 0.0,
+  usbPlugProg: 0.0, forbidVis: 0.0, forbidX: 0.0, forbidY: 0.44, forbidZ: 0.16,
+  tag1Anchor: 'usb', tag1Text: 'DILARANG COLOK CAS', tag1Kind: 'danger'
+}, 52.60);
+tl.to(S, { usbPlugProg: 1.0, forbidVis: 1.0, az: 24, el: 12, dist: 4.10, ty: 0.80, duration: 3.55, ease: 'power2.out' }, 52.65);
+
+// S18 (56.50 - 60.30s): Step 2/3 Port Facing Down + Gentle Tap on Palm
+tl.set(S, {
+  usbPlugProg: 0.0, forbidVis: 0.0, caseSlide: 1.0,
+  trackerBadge: '2/3', trackerTitle: 'KETUK PELAN KE TELAPAK', trackerDanger: 0, trackerSafe: 1, progSeg: 2,
+  palmVis: 1.0, palmTapY: 0.0,
+  phoneX: 0.0, phoneY: 1.18, phoneZ: 0.05, phoneRx: 0.10, phoneRy: 0.25, phoneRz: 0.0,
+  tag1Anchor: 'palm', tag1Text: 'LUBANG CAS KE BAWAH', tag1Kind: 'safe',
+  az: -28, el: 22, dist: 4.35, tx: 0.0, ty: 0.78, tz: 0.0
+}, 56.50);
+// 3 Gentle rhythmic palm taps aligned exactly to 58.30s, 58.95s, 59.60s SFX!
+tl.to(S, { phoneY: 1.04, az: 16, el: 18, dist: 4.15, duration: 1.40, ease: 'power2.inOut' }, 56.55);
+tl.to(S, { palmTapY: -0.09, phoneY: 0.96, duration: 0.22, ease: 'power2.in' }, 58.08);
+tl.to(S, { palmTapY: 0.0, phoneY: 1.08, duration: 0.28, ease: 'power2.out' }, 58.32);
+tl.to(S, { palmTapY: -0.09, phoneY: 0.96, duration: 0.22, ease: 'power2.in' }, 58.73);
+tl.to(S, { palmTapY: 0.0, phoneY: 1.08, duration: 0.28, ease: 'power2.out' }, 58.97);
+tl.to(S, { palmTapY: -0.09, phoneY: 0.96, duration: 0.22, ease: 'power2.in' }, 59.38);
+tl.to(S, { palmTapY: 0.0, phoneY: 1.06, duration: 0.30, ease: 'power2.out' }, 59.62);
+
+// S19 (60.30 - 63.35s): Step 2/3 Gravity Drains Water Cleanly
+tl.set(S, {
+  gravAlpha: 1.0, drainProg: 0.0,
+  tag1Anchor: 'palm', tag1Text: 'AIR KELUAR ALAMI', tag1Kind: 'safe'
+}, 60.30);
+tl.to(S, { drainProg: 1.0, az: -12, el: 12, dist: 3.85, ty: 0.72, duration: 2.85, ease: 'power1.inOut' }, 60.35);
+
+// S20 (63.35 - 67.65s): Step 2/3 Never Shake or Poke with Tissue / Cotton Bud
+tl.set(S, {
+  gravAlpha: 0.0, drainProg: 0.0, palmVis: 0.0,
+  trackerTitle: 'JANGAN KOCOK / COLOK TISU', trackerDanger: 1, trackerSafe: 0,
+  phoneX: 0.0, phoneY: 1.28, phoneZ: 0.0, phoneRx: 0.0, phoneRy: -0.12, phoneRz: 0.0,
+  budVis: 1.0, forbidVis: 1.0, forbidX: 0.0, forbidY: 0.46, forbidZ: 0.16,
+  tag1Anchor: 'usb', tag1Text: 'DILARANG TISU & COTTON BUD', tag1Kind: 'danger'
+}, 63.35);
+tl.to(S, { phoneRz: 0.06, az: 26, el: 16, dist: 4.10, ty: 0.82, duration: 3.90, ease: 'power2.inOut' }, 63.40);
+
+// S21 (67.65 - 72.65s): Step 3/3 Cool Desk Fan Airflow
+tl.set(S, {
+  budVis: 0.0, forbidVis: 0.0,
+  trackerBadge: '3/3', trackerTitle: 'ANGINKAN DEPAN KIPAS BIASA', trackerDanger: 0, trackerSafe: 1, progSeg: 3,
+  phoneX: 0.56, phoneY: 0.80, phoneZ: 0.10, phoneRx: -0.06, phoneRy: -0.35, phoneRz: 0.0,
+  fanVis: 1.0, fanAirAlpha: 1.0, evapProg: 0.0, haloAlpha: 0.0,
+  tag1Anchor: 'fan', tag1Text: 'ALIRAN ANGIN BIASA', tag1Kind: 'safe',
+  az: -22, el: 18, dist: 5.45, tx: -0.05, ty: 0.88, tz: 0.0
+}, 67.65);
+tl.to(S, { az: 20, el: 22, dist: 5.35, duration: 4.70, ease: 'power1.inOut' }, 67.70);
+
+// S22 (72.65 - 77.00s): Step 3/3 Slow Drying up to 24 Hours
+tl.set(S, {
+  trackerTitle: 'KERINGKAN HINGGA 24 JAM',
+  haloAlpha: 1.0,
+  tag1Anchor: 'phonetop', tag1Text: 'SAMPAI 24 JAM', tag1Kind: 'safe'
+}, 72.65);
+tl.to(S, { evapProg: 1.0, az: 36, el: 14, dist: 3.65, tx: 0.36, ty: 0.86, duration: 4.10, ease: 'power2.out' }, 72.70);
+
+// S23 (77.00 - 84.75s): Clean White TOP-BOTTOM Comparison (Atas Salah vs Bawah Benar!)
+tl.set(S, {
+  stageMode: 7, phoneVis: 0, fanVis: 0, fanAirAlpha: 0, haloAlpha: 0,
+  showTracker: 0, tag1Vis: 0, tag2Vis: 0, showSplitHud: 1, splitIsPoll: 0,
+  az: -5, el: 10, dist: 4.95, tx: 0.0, ty: 0.36, tz: 0.0, fov: 36
+}, 77.00);
+tl.to(S, { az: 5, el: 10, dist: 4.95, duration: 7.40, ease: 'power1.inOut' }, 77.10);
+
+// S24 (84.75 - 90.25s): Audience Split Poll TOP-BOTTOM Showdown
+tl.set(S, {
+  stageMode: 6, phoneVis: 1, screenMode: 'healthy', screenProg: 1.0,
+  caseSlide: 0.0, simEject: 0.0, fanVis: 0, fanAirAlpha: 0, haloAlpha: 0,
+  phoneX: 0.0, phoneY: 1.06, phoneZ: 0.0, phoneRx: -0.05, phoneRy: 0.0, phoneRz: 0.0,
+  showSplitHud: 1, splitIsPoll: 1,
+  az: 24, el: 14, dist: 5.55, tx: 0.0, ty: 0.72, tz: 0.0, fov: 35
+}, 84.75);
+tl.to(S, { az: -20, dist: 5.55, duration: 5.20, ease: 'power1.inOut' }, 84.85);
+
+// S25 (90.25 - 92.37s): Signature Sign-Off
+tl.set(S, { showSplitHud: 0, showTracker: 0, tag1Vis: 0, tag2Vis: 0, phoneY: 0.88 }, 90.25);
+tl.to(S, { az: 10, el: 12, dist: 3.75, ty: 0.86, duration: 2.00, ease: 'power2.out' }, 90.30);
+
+// S26 (92.369 - 96.56s): TRIPLE-CIRCLE WIPE OUTRO WITHOUT MAS RAKA (Healthy Hero Phone Centered!)
+tl.set(S, {
+  stageMode: 6, phoneVis: 1, screenMode: 'healthy', screenProg: 1.0,
+  showHook: 0, showTracker: 0, showSplitHud: 0, tag1Vis: 0, tag2Vis: 0,
+  outroActive: 1, caseSlide: 0, simEject: 0, fanVis: 0,
+  phoneX: 0.0, phoneY: 0.86, phoneZ: 0.0, phoneRx: -0.05, phoneRy: 0.0, phoneRz: 0.0
+}, OUTRO_START);
+tl.to(S, { outroWipeO: 1.15, duration: 0.44, ease: 'power2.inOut' }, OUTRO_START);
+tl.to(S, { outroWipeI: 1.15, duration: 0.44, ease: 'power2.inOut' }, OUTRO_START + 0.14);
+tl.to(S, { outroWipeW: 1.15, duration: 0.46, ease: 'power2.inOut' }, OUTRO_START + 0.28);
+
+tl.set(S, {
+  az: -14, el: 8, dist: 11.40, tx: 0.0, ty: 0.14, tz: 0.0, fov: 38, blur: 0.0
+}, OUTRO_START + 0.62);
+tl.to(S, { outroCircleScale: 1.0, duration: 0.46, ease: 'back.out(1.45)' }, OUTRO_START + 0.64);
+tl.to(S, { outroBarProg: 1.0, duration: 0.54, ease: 'back.out(1.25)' }, OUTRO_START + 0.78);
+tl.to(S, { outroCursorProg: 1.0, duration: 0.44, ease: 'power2.out' }, OUTRO_START + 1.35);
+tl.to(S, { outroClickProg: 1.0, duration: 0.20, ease: 'power2.inOut' }, OUTRO_START + 1.80);
+tl.set(S, { outroFollowDone: 1.0 }, OUTRO_START + 1.88);
+tl.to(S, { outroClickProg: 0.0, duration: 0.22, ease: 'back.out(2)' }, OUTRO_START + 2.02);
+tl.to(S, { outroCursorProg: 0.0, duration: 0.42, ease: 'power2.in' }, OUTRO_START + 2.65);
+tl.to(S, { az: 24, duration: 3.45, ease: 'none' }, OUTRO_START + 0.62);
+
+tl.set({}, {}, DURATION);
+
+// =========================================================================
+// 7. DOM / OVERLAY UPDATER & DETERMINISTIC RENDER LOOP
+// =========================================================================
+const hookCardEl = $('#hook-card');
+const trackerEl = $('#step-tracker');
+const pillBoxEl = $('#step-pill-box');
+const trBadgeEl = $('#step-num');
+const trTitleEl = $('#step-label');
+const progWrapEl = $('#prog-wrap');
+const splitHudEl = $('#split-hud');
+const splitLeftEl = $('#split-left');
+const splitRightEl = $('#split-right');
+const tag1El = $('#tag1');
+const tag2El = $('#tag2');
+const subCardEl = $('#sub-card');
+const timeReadoutEl = $('#time-readout');
+
+const wipeOrangeEl = $('#wipe-orange');
+const wipeIndigoEl = $('#wipe-indigo');
+const wipeWhiteEl = $('#wipe-white');
+const outroBadgeEl = $('#outro-circle-badge');
+const outroBarEl = $('#outro-bar');
+const outroBtnEl = $('#outro-follow-btn');
+const outroBtnTxtEl = $('#outro-follow-txt');
+const outroRippleEl = $('#outro-ripple');
+const outroCursorEl = $('#outro-cursor');
+
+const _projV = new THREE.Vector3();
+function projectTag(el, anchorKey, text, vis, kind) {
+  if (vis < 0.04 || !text || S.outroActive > 0.5) {
+    el.style.opacity = '0';
+    return;
+  }
+  const obj = ANCHOR_MAP[anchorKey];
+  if (!obj) { el.style.opacity = '0'; return; }
+  obj.getWorldPosition(_projV);
+  _projV.project(camera);
+  let x = (_projV.x * 0.5 + 0.5) * W;
+  let y = (-_projV.y * 0.5 + 0.5) * H;
+  x = Math.max(220, Math.min(860, x));
+  y = Math.max(365, Math.min(1235, y));
+  el.textContent = text;
+  el.className = 'world-tag' + (kind ? ' ' + kind : '');
+  el.style.opacity = vis.toFixed(3);
+  el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%) scale(${(0.86 + 0.14 * vis).toFixed(3)})`;
+}
+
+let lastSubKey = '';
+function updateHUD(t) {
+  timeReadoutEl.textContent = `${t.toFixed(1).padStart(4, '0')}s / ${DURATION.toFixed(1)}s`;
+
+  wipeOrangeEl.style.transform = `translate(-50%,-50%) scale(${S.outroWipeO.toFixed(4)})`;
+  wipeIndigoEl.style.transform = `translate(-50%,-50%) scale(${S.outroWipeI.toFixed(4)})`;
+  wipeWhiteEl.style.transform = `translate(-50%,-50%) scale(${S.outroWipeW.toFixed(4)})`;
+  outroBadgeEl.style.transform = `translate(-50%,-50%) scale(${S.outroCircleScale.toFixed(4)})`;
+
+  const bp = S.outroBarProg;
+  outroBarEl.style.opacity = Math.min(1, bp * 1.4).toFixed(3);
+  outroBarEl.style.transform = `translateY(${((1 - bp) * 38).toFixed(1)}px) scale(${(0.92 + 0.08 * bp).toFixed(3)})`;
+
+  const cp = S.outroCursorProg;
+  const clk = S.outroClickProg;
+  outroCursorEl.style.opacity = cp.toFixed(3);
+  outroCursorEl.style.transform = `translate(${((1 - cp) * 95).toFixed(1)}px,${((1 - cp) * 95 + clk * 6).toFixed(1)}px) scale(${(1 - clk * 0.18).toFixed(3)})`;
+  const btnFollowed = S.outroFollowDone > 0.5;
+  outroBtnEl.classList.toggle('followed', btnFollowed);
+  outroBtnTxtEl.textContent = btnFollowed ? '✓ Mengikuti' : '+ Ikuti';
+  outroBtnEl.style.transform = `scale(${(1 - clk * 0.10).toFixed(3)})`;
+  outroRippleEl.style.opacity = clk > 0.05 ? (clk * 0.85).toFixed(3) : '0';
+  outroRippleEl.style.transform = `scale(${(0.85 + clk * 0.45).toFixed(3)})`;
+
+  hookCardEl.style.opacity = S.showHook.toFixed(3);
+  hookCardEl.style.transform = `translateY(${((1 - S.showHook) * -24).toFixed(1)}px) scale(${(0.92 + 0.08 * S.showHook).toFixed(3)})`;
+
+  splitHudEl.style.opacity = S.showSplitHud.toFixed(3);
+  splitHudEl.style.transform = `scale(${(0.92 + 0.08 * S.showSplitHud).toFixed(3)})`;
+  if (S.showSplitHud > 0.05) {
+    if (S.splitIsPoll > 0.5) {
+      splitHudEl.className = 'mode-poll';
+      splitLeftEl.className = 'split-badge poll-top';
+      splitLeftEl.innerHTML = '<b>TIM KUBUR DI BERAS</b><span>Langsung masukin mangkuk</span>';
+      splitRightEl.className = 'split-badge poll-bot';
+      splitRightEl.innerHTML = '<b>TIM LANGSUNG NYALAIN</b><span>Panik pencet tombol power</span>';
+    } else {
+      splitHudEl.className = 'mode-compare';
+      splitLeftEl.className = 'split-badge top-slot danger-side';
+      splitLeftEl.innerHTML = '<b>&#10005; KUBUR BERAS & CAS</b><span>Kerak pati & listrik korslet</span>';
+      splitRightEl.className = 'split-badge bot-slot safe-side';
+      splitRightEl.innerHTML = '<b>&#10003; MATIKAN & ANGIN BIASA</b><span>Kering aman sampai 24 jam</span>';
+    }
+  }
+
+  trackerEl.style.opacity = S.showTracker.toFixed(3);
+  trackerEl.style.transform = `translateX(-50%) translateY(${((1 - S.showTracker) * -20).toFixed(1)}px)`;
+  if (S.showTracker > 0.05) {
+    trBadgeEl.textContent = S.trackerBadge;
+    trBadgeEl.style.display = S.trackerBadge ? 'flex' : 'none';
+    trBadgeEl.className = 'step-num' + (S.trackerSafe > 0.5 ? ' safe' : (S.trackerDanger > 0.5 ? ' danger' : ''));
+    pillBoxEl.className = 'step-pill' + (!S.trackerBadge ? ' text-only' : '') + (S.trackerSafe > 0.5 ? ' safe-pill' : (S.trackerDanger > 0.5 ? ' danger-pill' : ''));
+    trTitleEl.textContent = S.trackerTitle;
+    const seg = Math.round(S.progSeg);
+    progWrapEl.style.display = seg > 0 ? 'flex' : 'none';
+    for (let i = 1; i <= 3; i++) {
+      $('#seg' + i).className = i <= seg ? (S.trackerSafe > 0.5 ? 'safe-on' : 'on') : '';
+    }
+  }
+
+  projectTag(tag1El, S.tag1Anchor, S.tag1Text, S.tag1Vis, S.tag1Kind);
+  projectTag(tag2El, S.tag2Anchor, S.tag2Text, S.tag2Vis, S.tag2Kind);
+
+  let active = null;
+  for (let i = 0; i < SUBS.length; i++) {
+    if (t >= SUBS[i].s && t < SUBS[i].e) { active = SUBS[i]; break; }
+  }
+  if (!active || S.outroActive > 0.5) {
+    subCardEl.style.opacity = '0';
+    lastSubKey = '';
+    return;
+  }
+  subCardEl.style.opacity = '1';
+  const words = active.txt.split(' ');
+  const prog = Math.max(0, Math.min(0.999, (t - active.s) / Math.max(0.05, active.e - active.s)));
+  const activeIdx = Math.min(words.length - 1, Math.floor(prog * words.length));
+  const key = `${active.s}|${activeIdx}`;
+  if (key !== lastSubKey) {
+    lastSubKey = key;
+    subCardEl.innerHTML = words.map((w, idx) => {
+      const cls = idx < activeIdx ? 'past' : (idx === activeIdx ? 'active' : 'future');
+      return `<span class="w ${cls}">${w}</span>`;
+    }).join(' ');
+  }
+}
+
+const _dummy = new THREE.Object3D();
+const _cSealTeal = new THREE.Color(0x1FA6B8);
+const _cSealHot = new THREE.Color(0xF97316);
+
+function render(t) {
+  const m = Math.round(S.stageMode);
+  sinkStage.visible = (m === 0);
+  riceStage.visible = (m === 1);
+  xrayStage.visible = (m === 2);
+  usbcStage.visible = (m === 3);
+  pcbStage.visible = (m === 4);
+  dryerStage.visible = (m === 5);
+  safeStage.visible = (m === 6);
+  compareStage.visible = (m === 7);
+
+  stageEl.classList.toggle('outro-active', S.outroWipeW > 0.65);
+
+  // Stage-specific lighting & backgrounds
+  if (m === 2) {
+    scene.background = new THREE.Color(0x140E3B);
+    skyBackdrop.visible = false;
+    sunLight.intensity = 2.05; studioKey.intensity = 4.6; hemiLight.intensity = 1.65;
+  } else if (m === 3 || m === 4) {
+    scene.background = new THREE.Color(m === 3 ? 0x0F1526 : 0x0C1220);
+    skyBackdrop.visible = false;
+    sunLight.intensity = 1.95; studioKey.intensity = 2.8; hemiLight.intensity = 0.95;
+  } else if (m === 5) {
+    scene.background = new THREE.Color(0x1B1329);
+    skyBackdrop.visible = false;
+    sunLight.intensity = 1.80; studioKey.intensity = 2.5; hemiLight.intensity = 0.95;
+  } else if (m === 7) {
+    scene.background = new THREE.Color(0xF1F5F9);
+    skyBackdrop.visible = false;
+    sunLight.intensity = 2.25; studioKey.intensity = 0.0; hemiLight.intensity = 0.95;
+  } else {
+    scene.background = new THREE.Color(0xDCE7F5);
+    skyBackdrop.visible = (m === 0 || m === 1 || m === 6);
+    sunLight.intensity = 2.35; studioKey.intensity = 0.0; hemiLight.intensity = 0.95;
+  }
+
+  // Live Phone Screen & Sub-parts Teardown Animation
+  phoneScreen.draw(S.screenMode, t, S.screenProg);
+  const screenOff = (S.screenMode === 'off' || S.screenMode === 'xray_dim');
+  liveScreenMat.emissiveIntensity = screenOff ? 0.0 : 0.72;
+  liveScreenMat.opacity = S.ghostShell > 0.1 ? Math.max(0.08, 1.0 - S.ghostShell * 0.92) : 1.0;
+
+  phoneHeroRoot.visible = S.phoneVis > 0.5;
+  if (phoneHeroRoot.visible) {
+    phoneHeroRoot.position.set(S.phoneX, S.phoneY, S.phoneZ);
+    phoneHeroRoot.rotation.set(S.phoneRx, S.phoneRy, S.phoneRz);
+    if (phoneSub.frontGlass && phoneOrigPos.frontGlass) {
+      phoneSub.frontGlass.position.z = phoneOrigPos.frontGlass.z + S.explodeFront * 0.34;
+    }
+    if (phoneSub.screenSurf && phoneOrigPos.screenSurf) {
+      phoneSub.screenSurf.position.z = phoneOrigPos.screenSurf.z + S.explodeFront * 0.28;
+    }
+    if (phoneSub.rubberSeal && phoneOrigPos.rubberSeal) {
+      phoneSub.rubberSeal.position.z = phoneOrigPos.rubberSeal.z + S.explodeFront * 0.14;
+      if (rubberSealMat) {
+        rubberSealMat.color.copy(_cSealTeal).lerp(_cSealHot, S.sealMelt);
+        rubberSealMat.emissive.setHex(0xEF4444);
+        rubberSealMat.emissiveIntensity = S.sealMelt * 1.4;
+      }
+      phoneSub.rubberSeal.scale.set(
+        1.0 + S.sealMelt * 0.04 * Math.sin(t * 9.0),
+        1.0 + S.sealMelt * 0.03 * Math.cos(t * 7.0),
+        1.0 + S.sealMelt * 1.8
+      );
+    }
+    if (phoneSub.phoneCase && phoneOrigPos.phoneCase) {
+      const showCase = m !== 2 && m !== 5;
+      phoneSub.phoneCase.visible = showCase && S.caseSlide < 0.98;
+      phoneSub.phoneCase.position.z = phoneOrigPos.phoneCase.z - S.caseSlide * 0.46;
+      phoneSub.phoneCase.position.y = phoneOrigPos.phoneCase.y - S.caseSlide * 0.22;
+    }
+    if (phoneSub.simTray && phoneOrigPos.simTray) {
+      phoneSub.simTray.position.x = phoneOrigPos.simTray.x - S.simEject * 0.26;
+    }
+    phoneGhostTargets.forEach((mesh) => {
+      const a = 1.0 - S.ghostShell * 0.78;
+      const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      mats.forEach((mat) => {
+        mat.transparent = a < 0.99;
+        mat.opacity = a;
+        mat.depthWrite = a > 0.55;
+      });
+    });
+  }
+
+  // Stage-specific dynamic updates
+  if (m === 0) {
+    waterCrown.update(t, S.splashProg);
+  }
+  if (m === 1) {
+    dangerRingMat.opacity = S.riceWarnAlpha * (0.55 + 0.45 * Math.sin(t * 8.0));
+    bowlWarnRing.scale.setScalar(1.0 + 0.06 * Math.sin(t * 6.0));
+    if (riceInstanced) {
+      for (let i = 0; i < RICE_COUNT; i++) {
+        const g = riceGrainTransforms[i];
+        _dummy.position.set(g.x, g.y, g.z);
+        _dummy.rotation.set(g.rx, g.ry, g.rz);
+        _dummy.scale.setScalar(g.sc);
+        _dummy.updateMatrix();
+        riceInstanced.setMatrixAt(i, _dummy.matrix);
+      }
+      riceInstanced.instanceMatrix.needsUpdate = true;
+    }
+  }
+  if (m === 2) {
+    riceBlockShieldMat.opacity = S.riceBlockVis * 0.36;
+    xrayDropletsGroup.visible = S.xrayDropsAlpha > 0.05;
+    xrayDrops.forEach((d) => {
+      d.mesh.position.y = d.baseY + Math.sin(t * 2.5 + d.phase) * 0.015;
+    });
+    if (xrayRiceInstanced) {
+      xrayRiceInstanced.visible = S.riceSurfaceOnly > 0.5;
+    }
+  } else if (riceBowlRoot) {
+    riceBowlRoot.traverse((o) => {
+      if (o.name.includes('RiceBowl_Body') || o.name.includes('Rice_Mound_Base')) o.visible = true;
+    });
+  }
+
+  if (m === 3) macroUSBC.update(t, S.dustProg, S.crustProg);
+  if (m === 4) macroPCB.update(t, S.shortProg, S.corrProg);
+
+  if (m === 5) {
+    if (hairDryerRoot) {
+      hairDryerRoot.position.set(-1.32, 0.74, 0.0);
+      hairDryerRoot.rotation.set(0, Math.PI / 2, 0);
+    }
+    hotAirStream.group.position.set(-0.28, 0.74, 0.0);
+    hotAirStream.update(t, S.dryerAirAlpha, 2.2);
+    hotWaterDropletsGroup.visible = S.hotWaterPush > 0.01;
+    hotDrops.forEach((hd) => {
+      const u = S.hotWaterPush;
+      hd.mesh.position.set(hd.x0 + (hd.x1 - hd.x0) * u + 0.48, hd.y0 + (hd.y1 - hd.y0) * u, hd.z);
+    });
+  }
+
+  if (m === 6) {
+    phoneShadowBlob.visible = S.outroActive < 0.5;
+    phoneShadowBlob.position.set(S.phoneX, 0.005, S.phoneZ);
+    safeDesk.visible = !(S.outroActive > 0.5);
+    if (usbPlugObj) {
+      usbPlugObj.visible = S.usbPlugProg > 0.02;
+      usbPlugObj.position.set(0.0, 0.30 + S.usbPlugProg * 0.14, 0.0);
+      usbPlugObj.rotation.set(0, 0, 0);
+    }
+    if (palmHandObj) {
+      palmHandObj.visible = S.palmVis > 0.02;
+      palmHandObj.position.set(0.0, 0.22 + S.palmTapY * 0.35, 0.06);
+      palmHandObj.rotation.set(0.05, 0.0, 0.0);
+    }
+    if (cottonBudObj) {
+      cottonBudObj.visible = S.budVis > 0.02;
+      cottonBudObj.position.set(-0.08, 0.44 + Math.sin(t * 4) * 0.02, 0.12);
+      cottonBudObj.rotation.set(0.1, 0, 0.15);
+    }
+    tissueStrip.visible = S.budVis > 0.02;
+    tissueStrip.position.set(0.18, 0.44, 0.12);
+
+    forbidGroup.visible = S.forbidVis > 0.02;
+    forbidGroup.position.set(S.forbidX, S.forbidY, S.forbidZ);
+    forbidGroup.scale.setScalar(0.85 + 0.15 * Math.sin(t * 7.0));
+
+    gravArrowsGroup.visible = S.gravAlpha > 0.02;
+    gravArrowsGroup.position.y = 0.08 + Math.sin(t * 5.0) * 0.03;
+
+    drainDropsGroup.visible = S.drainProg > 0.02;
+    drainDrops.forEach((dd) => {
+      const u = (S.drainProg + dd.phase) % 1;
+      dd.mesh.position.set(dd.ox, 0.44 - u * 0.18, 0.06);
+    });
+
+    if (deskFanRoot) {
+      deskFanRoot.visible = S.fanVis > 0.02;
+      deskFanRoot.scale.setScalar(0.76);
+      deskFanRoot.position.set(-0.62, 0.0, -0.05);
+      deskFanRoot.rotation.set(0, Math.PI * 0.44, 0);
+      if (fanBladesObj) fanBladesObj.rotation.z = -t * 16.0;
+    }
+    coolAirStream.group.position.set(-0.34, 0.86, 0.05);
+    coolAirStream.update(t, S.fanAirAlpha, 1.5);
+
+    evapDropsGroup.visible = S.fanVis > 0.02 && S.evapProg < 0.96;
+    evapDropsGroup.position.set(S.phoneX, 0.0, S.phoneZ);
+    evapDrops.forEach((ed) => {
+      ed.scale.setScalar(Math.max(0.001, 1.0 - S.evapProg));
+    });
+    timerHalo.visible = S.haloAlpha > 0.02;
+    timerHalo.position.set(S.phoneX, S.phoneY, -0.18);
+    timerHalo.scale.setScalar(0.85 + 0.18 * S.evapProg);
+    timerHaloMat.opacity = S.haloAlpha * (0.65 + 0.35 * Math.sin(t * 5));
+  }
+
+  if (m === 7) {
+    if (cmpBotGroup.userData.botFan) {
+      const bf = cmpBotGroup.userData.botFan;
+      bf.traverse((o) => { if (o.name.includes('Fan_Blades')) o.rotation.z = -t * 16.0; });
+    }
+    if (cmpBotGroup.userData.botAir) {
+      cmpBotGroup.userData.botAir.update(t, 1.0, 1.5);
+    }
+  }
+
+  // Strict blur: 0.0 across all scenes!
+  Object.assign(rig.cam, {
+    az: S.az, el: S.el, dist: S.dist, tx: S.tx, ty: S.ty, tz: S.tz,
+    fov: S.fov, sway: S.outroActive > 0.5 ? 0.0 : 0.14, blur: 0.0
+  });
+  rig.render(t);
+  updateHUD(t);
+}
+
+// =========================================================================
+// 8. DETERMINISTIC SEEK & PREVIEW ENGINE
+// =========================================================================
+let playing = false, playStartMs = 0, playStartT = 0;
+let masterAudio = null;
+
+async function seek(t) {
+  const tc = Math.max(0, Math.min(DURATION, Number(t) || 0));
+  playing = false;
+  if (masterAudio && !masterAudio.paused) masterAudio.pause();
+  document.body.classList.add('clean-snap');
+  tl.time(tc, false);
+  if (gsap.ticker.tick) gsap.ticker.tick();
+  render(tc);
+  const gl = renderer.getContext();
+  if (gl && gl.finish) gl.finish();
+  await new Promise(r => requestAnimationFrame(r));
+  return true;
+}
+
+function tick() {
+  if (playing) {
+    let t = playStartT + (performance.now() - playStartMs) / 1000;
+    if (masterAudio && !masterAudio.paused && !Number.isNaN(masterAudio.currentTime)) {
+      t = masterAudio.currentTime;
+    }
+    if (t >= DURATION) {
+      t = DURATION;
+      playing = false;
+      if (masterAudio) masterAudio.pause();
+    }
+    tl.time(t, false);
+    render(t);
+  }
+  requestAnimationFrame(tick);
+}
+
+$('#btn-play').addEventListener('click', () => {
+  const cur = tl.time() >= DURATION - 0.1 ? 0 : tl.time();
+  if (!masterAudio) masterAudio = new Audio('./audio_ep25_master.mp3');
+  masterAudio.currentTime = cur;
+  masterAudio.play().catch(() => {});
+  playStartT = cur;
+  playStartMs = performance.now();
+  playing = true;
+});
+$('#btn-pause').addEventListener('click', () => {
+  playing = false;
+  if (masterAudio) masterAudio.pause();
+});
+document.querySelectorAll('#switcher button[data-t]').forEach((b) => {
+  b.addEventListener('click', () => seek(parseFloat(b.dataset.t)));
+});
+
+function fitStage() {
+  const s = Math.min(window.innerWidth / W, window.innerHeight / H);
+  stageEl.style.transform = `translate(-50%,-50%) scale(${s.toFixed(4)})`;
+}
+window.addEventListener('resize', fitStage);
+fitStage();
+
+window.OPENER = {
+  THREE, tl, DURATION, OUTRO_START, W, H, seek, S, rig, render,
+  renderer, scene, camera, phoneHeroRoot,
+  ready: false
+};
+
+Promise.all([document.fonts.ready, pPhone, pBowl, pDryer, pFan, pAcc]).then(() => {
+  buildCompareMiniatures();
+  tl.time(0, false);
+  render(0);
+  window.OPENER.ready = true;
+  requestAnimationFrame(tick);
+});
+</script>
+</body>
+</html>

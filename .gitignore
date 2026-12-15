@@ -7,6 +7,7 @@
 .render_tmp*/
 .render_chunks*/
 .tmp_dbg/
+**/_chrome_tmp/
 chrome_*
 *.tmp
 *.pma

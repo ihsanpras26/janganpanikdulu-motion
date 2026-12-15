@@ -48,9 +48,10 @@ Seluruh komposisi video dibangun di atas standar gabungan **`hyperframes`**, **`
   * **Danger / Fatal Instinct Accent**: *Crimson Alert* (`#EF233C`) — untuk indikator kesalahan panik, zona bahaya, dan vektor gaya merusak.
   * **Science / Physics Accent**: *Tactical Sky-Cyan* (`#00F5D4` / `#0EA5E9`) — untuk aliran udara, gelombang tekanan, dan *wireframe* mekanis.
   * **Safe Protocol Accent**: *Emerald Safe* (`#10B981`) — untuk langkah solusi 1, 2, dan 3.
-* **Living Typography & Tabular Numerals**:
+* **Tipografi & Tata Letak Perbandingan Vertikal (`Atas-Bawah` Wajib)**:
   * Semua angka ilmiah (`1.000°C`, `500 KG`, `30 DETIK`) wajib menggunakan `font-variant-numeric: tabular-nums` dan dianimasikan dengan *dynamic scale count-up*.
   * Maksimal 2 level teks di layar pada saat bersamaan dengan ukuran minimum `32px` pada kanvas `1080x1920` agar langsung terbaca di layar HP.
+  * **Wajib Perbandingan Atas-Bawah (*Top-Bottom Vertical Stack*)**: Seluruh adegan perbandingan (*Wrong vs Right*, *Mitos vs Sains*) dan *Split Poll* pada rasio `9:16` **HARUS** disusun vertikal **Atas (Salah/Opsi 1) vs Bawah (Benar/Opsi 2)** terpisah garis/lencana `VS` horizontal dan bersih di atas zona takarir (`bottom: 438px`). **Dilarang** memakai tata letak perbandingan kanan-kiri.
 
 ## 4. Alur Kerja Otomasi 5 Tahap (Code-to-Video Pipeline)
 

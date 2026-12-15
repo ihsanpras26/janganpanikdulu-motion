@@ -1,0 +1,1820 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Jangan Panik Dulu - EP23: Bahaya Jas Hujan Ponco Saat Hujan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+<script src="./vendor/gsap.min.js"></script>
+<script type="importmap">
+{"imports":{"three":"./vendor/three.module.js"}}
+</script>
+<style>
+/* ===== BRAND IDENTITY LOCKED TO EP16: Solid White x Deep Indigo (#261A66) x Signal Orange (#EF5F18) ===== */
+:root{
+  --brand-orange:#EF5F18;
+  --brand-blue:#261A66;
+  --brand-white:#FFFFFF;
+  --safe:#0FA968;
+  --danger:#E11D48;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{
+  width:100%;height:100%;background:#070A16;overflow:hidden;
+  font-family:"Plus Jakarta Sans","Inter",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+#stage{
+  position:fixed;left:50%;top:50%;width:1080px;height:1920px;
+  transform:translate(-50%,-50%) scale(1);overflow:hidden;
+  background:radial-gradient(ellipse at 50% 24%, #1C2B4B 0%, #0D1426 56%, #060913 100%);
+}
+#stage.mood-indigo{
+  background:radial-gradient(ellipse at 50% 30%, #241963 0%, #111530 54%, #070A18 100%);
+}
+#stage.mood-split{
+  background:linear-gradient(90deg, #1E1648 0%, #121736 50%, #0D202A 100%);
+}
+#stage.mood-bright{
+  background:radial-gradient(ellipse at 50% 28%, #1E3254 0%, #0E192E 56%, #070D19 100%);
+}
+#gl{position:absolute;inset:0;width:1080px;height:1920px;display:block;z-index:2}
+#hud{position:absolute;inset:0;pointer-events:none;z-index:10;transition:opacity .25s ease}
+
+.scrim-top{
+  position:absolute;left:0;right:0;top:0;height:360px;
+  background:linear-gradient(180deg,rgba(8,10,22,.66) 0%,rgba(8,10,22,.22) 60%,rgba(8,10,22,0) 100%);
+}
+.scrim-bottom{
+  position:absolute;left:0;right:0;bottom:0;height:560px;
+  background:linear-gradient(0deg,rgba(8,10,22,.78) 0%,rgba(8,10,22,.34) 55%,rgba(8,10,22,0) 100%);
+}
+
+/* ZONA 1: Clean Frosted Account Pill */
+.account-card{
+  position:absolute;left:44px;top:46px;
+  display:inline-flex;align-items:center;gap:12px;
+  padding:11px 22px 11px 16px;border-radius:999px;
+  background:rgba(255,255,255,.94);
+  border:2.5px solid #261A66;
+  box-shadow:0 8px 22px rgba(10,8,30,.28);
+}
+.account-dot{width:14px;height:14px;border-radius:50%;background:#EF5F18;flex-shrink:0}
+.account-handle{font-size:23px;font-weight:800;letter-spacing:-.02em;color:#261A66}
+
+/* HOOK CARD */
+#hook-card{
+  position:absolute;left:44px;right:44px;top:236px;
+  display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;
+  opacity:0;transform:translateY(-24px) scale(.94);
+}
+.hook-title{
+  font-size:60px;font-weight:800;line-height:1.08;letter-spacing:-.035em;color:#FFFFFF;
+  paint-order:stroke fill;-webkit-text-stroke:14px #261A66;
+  filter:drop-shadow(0 8px 22px rgba(10,8,30,.46));
+}
+.hook-pill{
+  display:inline-flex;align-items:center;gap:12px;
+  padding:12px 30px;border-radius:999px;
+  background:#261A66;color:#FFFFFF;border:3px solid #FFFFFF;
+  font-size:32px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;
+  box-shadow:0 9px 0 #EF5F18,0 18px 34px rgba(10,8,30,.42);
+  transform:rotate(-1deg);
+}
+
+/* ZONA 2 TOP STEP TRACKER (EXACT EP16 DESIGN) */
+#step-tracker{
+  position:absolute;left:50%;top:238px;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  opacity:0;
+}
+.step-pill{
+  display:inline-flex;align-items:center;gap:14px;
+  padding:11px 28px 11px 14px;border-radius:999px;
+  background:#FFFFFF;border:3px solid #261A66;
+  box-shadow:0 10px 26px rgba(10,8,30,.28),0 5px 0 #261A66;
+}
+.step-pill.text-only{padding:11px 28px}
+.step-pill.safe-pill{border-color:#0FA968;box-shadow:0 10px 26px rgba(15,169,104,.25),0 5px 0 #0FA968}
+.step-pill.danger-pill{border-color:#E11D48;box-shadow:0 10px 26px rgba(225,29,72,.25),0 5px 0 #E11D48}
+.step-num{
+  height:42px;min-width:42px;padding:0 12px;border-radius:999px;background:#EF5F18;color:#FFFFFF;
+  font-family:"Space Grotesk",sans-serif;font-size:21px;font-weight:700;letter-spacing:.01em;
+  display:flex;align-items:center;justify-content:center;
+}
+.step-num.safe{background:#0FA968}
+.step-num.danger{background:#E11D48}
+.step-title{
+  font-size:28px;font-weight:800;letter-spacing:-.015em;color:#261A66;white-space:nowrap;
+}
+.progress{display:flex;gap:8px}
+.progress i{display:block;width:30px;height:6px;border-radius:99px;background:rgba(255,255,255,.32);transition:all .2s}
+.progress i.on{width:54px;background:#EF5F18}
+.progress i.safe-on{width:54px;background:#0FA968}
+
+/* FLOATING 3D WORLD TAGS (ZERO LEADER LINES) */
+.world-tag{
+  position:absolute;left:0;top:0;
+  padding:10px 22px;border-radius:999px;
+  font-size:24px;font-weight:800;letter-spacing:.02em;text-transform:uppercase;
+  color:#FFFFFF;background:#EF5F18;
+  border:3px solid #FFFFFF;
+  box-shadow:0 10px 24px rgba(10,8,30,.40),0 4px 0 #261A66;
+  white-space:nowrap;opacity:0;
+  transform:translate(-50%,-50%) scale(.86);
+}
+.world-tag.safe{background:#0FA968;box-shadow:0 10px 24px rgba(15,169,104,.35),0 4px 0 #261A66}
+.world-tag.indigo{background:#261A66;box-shadow:0 10px 24px rgba(38,26,102,.45),0 4px 0 #EF5F18}
+.world-tag.danger{background:#E11D48;box-shadow:0 10px 24px rgba(225,29,72,.38),0 4px 0 #261A66}
+
+/* SPLIT COMPARE HUD (S12 Law vs Safety & S16 Poll) */
+#split-hud{
+  position:absolute;left:44px;right:44px;top:300px;
+  display:flex;justify-content:space-between;align-items:center;
+  opacity:0;transform:scale(.92);
+}
+.split-badge{
+  width:410px;padding:15px 18px;border-radius:20px;text-align:center;
+  border:3.5px solid #FFFFFF;box-shadow:0 12px 28px rgba(10,8,30,.42),0 6px 0 #261A66;
+}
+.split-badge.left{background:#EF5F18;color:#FFFFFF;transform:rotate(-2deg)}
+.split-badge.right{background:#261A66;color:#FFFFFF;transform:rotate(2deg)}
+.split-badge.right.safe-side{background:#0FA968}
+.split-badge b{display:block;font-size:29px;font-weight:800;letter-spacing:-.01em}
+.split-badge span{display:block;font-size:20px;font-weight:700;opacity:.94;margin-top:3px}
+.split-vs{
+  width:70px;height:70px;border-radius:50%;background:#FFFFFF;color:#261A66;
+  border:4px solid #EF5F18;font-family:"Space Grotesk",sans-serif;font-size:27px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  box-shadow:0 8px 20px rgba(0,0,0,.35);
+}
+
+/* ZONA 4 SUBTITLE CHIPS */
+#sub-wrap{
+  position:absolute;left:46px;right:46px;bottom:438px;
+  display:flex;justify-content:center;align-items:center;
+}
+.sub-card{
+  max-width:940px;padding:15px 30px 17px;border-radius:22px;
+  font-size:46px;font-weight:800;letter-spacing:-.02em;line-height:1.22;
+  text-align:center;display:inline-block;
+  font-variant-numeric:tabular-nums;
+  background:#FFFFFF;border:3px solid #261A66;
+  box-shadow:0 14px 32px rgba(8,6,28,.36),0 6px 0 #261A66;
+  opacity:0;
+}
+.sub-card .w{display:inline-block}
+.sub-card .w.past{color:#261A66}
+.sub-card .w.active{color:#EF5F18;transform:translateY(-2px)}
+.sub-card .w.future{color:rgba(38,26,102,.52)}
+
+/* ZONA 5: MAS RAKA OUTRO TRIPLE-WIPE + UNIFIED PROFILE FOLLOW BAR (EXACT EP13 PORTAL) */
+#outro-wipe{
+  position:absolute;inset:0;pointer-events:none;z-index:16;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+.wipe-ring{
+  position:absolute;left:50%;top:50%;width:2400px;height:2400px;
+  border-radius:50%;transform:translate(-50%,-50%) scale(0);
+  will-change:transform;
+}
+#wipe-orange{background:#EF5F18;}
+#wipe-indigo{background:#261A66;}
+#wipe-white{background:#FFFFFF;}
+#outro-circle-badge{
+  position:absolute;left:50%;top:740px;width:460px;height:460px;
+  border-radius:50%;background:#261A66;border:12px solid #EF5F18;
+  box-shadow:0 22px 48px rgba(38,26,102,.18);
+  transform:translate(-50%,-50%) scale(0);
+  will-change:transform,opacity;
+}
+#stage.outro-active #gl{
+  z-index:17;
+  clip-path:path('M 0 0 H 1080 V 740 H 758 A 218 218 0 0 1 322 740 H 0 Z');
+}
+#stage.outro-active #hud{opacity:0;}
+
+#outro-ui{
+  position:absolute;left:0;right:0;top:1090px;z-index:19;
+  display:flex;flex-direction:column;align-items:center;pointer-events:none;
+}
+#outro-bar{
+  width:880px;height:156px;border-radius:999px;
+  background:#FFFFFF;border:4px solid #261A66;
+  box-shadow:0 20px 46px rgba(38,26,102,.15), 0 8px 0 #261A66;
+  padding:0 26px 0 24px;
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+  opacity:0;transform:translateY(36px) scale(.92);
+  will-change:transform,opacity;
+}
+.outro-avatar-wrap{
+  width:118px;height:118px;border-radius:50%;flex-shrink:0;
+  border:4px solid #EF5F18;padding:3px;background:#FFFFFF;
+  box-shadow:0 6px 16px rgba(239,95,24,.22);
+}
+.outro-avatar{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.outro-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.outro-handle-txt{font-size:35px;font-weight:800;letter-spacing:-.025em;color:#261A66;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.outro-sub-txt{font-size:23px;font-weight:700;letter-spacing:-.01em;color:rgba(38,26,102,.68)}
+#outro-follow-btn{
+  position:relative;flex-shrink:0;height:86px;padding:0 38px;border-radius:999px;
+  background:#EF5F18;color:#FFFFFF;border:3.5px solid #261A66;
+  font-size:30px;font-weight:800;letter-spacing:-.015em;
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  box-shadow:0 6px 0 #261A66;
+  will-change:transform,background-color;
+}
+#outro-follow-btn.followed{background:#261A66;color:#FFFFFF;box-shadow:0 4px 0 #EF5F18}
+#outro-ripple{position:absolute;inset:-8px;border-radius:999px;border:4px solid #EF5F18;opacity:0;transform:scale(.85);pointer-events:none}
+#outro-cursor{
+  position:absolute;right:116px;top:110px;width:58px;height:58px;
+  opacity:0;transform:translate(95px,95px) scale(1);
+  filter:drop-shadow(0 8px 14px rgba(20,14,54,.30));
+  will-change:transform,opacity;
+}
+
+/* Preview Scrubber Bar (hidden with ?clean=1) */
+#switcher{
+  position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:80;
+  display:flex;gap:5px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:1050px;
+  background:rgba(14,17,34,.94);padding:8px 12px;border-radius:14px;color:#fff;font-size:11px;
+}
+#switcher button{
+  background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:8px;
+  padding:5px 9px;font-weight:700;font-size:11px;cursor:pointer;
+}
+#switcher button:hover,#switcher button.play-btn{background:#EF5F18}
+body.clean-snap #switcher{display:none !important}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl" width="1080" height="1920"></canvas>
+
+  <div id="hud">
+    <div class="scrim-top"></div>
+    <div class="scrim-bottom"></div>
+
+    <div class="account-card">
+      <div class="account-dot"></div>
+      <div class="account-handle">@janganpanikdulu</div>
+    </div>
+
+    <div id="hook-card">
+      <div class="hook-title">JAS HUJAN<br>PONCO?</div>
+      <div class="hook-pill">KOK BISA NGUNCI RODA?</div>
+    </div>
+
+    <div id="step-tracker">
+      <div class="step-pill" id="step-pill-box">
+        <div class="step-num" id="tr-badge">1/3</div>
+        <div class="step-title" id="tr-title">MODEL LEBAR</div>
+      </div>
+      <div class="progress" id="prog-wrap">
+        <i id="seg1"></i><i id="seg2"></i><i id="seg3"></i>
+      </div>
+    </div>
+
+    <div id="split-hud">
+      <div class="split-badge left" id="split-left"><b>UU LLAJ 22/2009</b><span>Tak sebut ponco</span></div>
+      <div class="split-vs">VS</div>
+      <div class="split-badge right" id="split-right"><b>KORLANTAS</b><span>Jelas dilarang</span></div>
+    </div>
+
+    <div class="world-tag" id="tag1"></div>
+    <div class="world-tag" id="tag2"></div>
+
+    <div id="sub-wrap">
+      <div class="sub-card" id="sub-card"></div>
+    </div>
+  </div>
+
+  <div id="outro-wipe">
+    <div class="wipe-ring" id="wipe-orange"></div>
+    <div class="wipe-ring" id="wipe-indigo"></div>
+    <div class="wipe-ring" id="wipe-white"></div>
+    <div id="outro-circle-badge"></div>
+  </div>
+
+  <div id="outro-ui">
+    <div id="outro-bar">
+      <div class="outro-avatar-wrap">
+        <img class="outro-avatar" src="./pp_janganpanikdulu_final.png" alt="@janganpanikdulu">
+      </div>
+      <div class="outro-meta">
+        <div class="outro-handle-txt">@janganpanikdulu</div>
+        <div class="outro-sub-txt">Fakta cepat · Anti panik di jalan</div>
+      </div>
+      <div id="outro-follow-btn">
+        <span id="outro-follow-txt">+ Ikuti</span>
+        <div id="outro-ripple"></div>
+      </div>
+    </div>
+    <svg id="outro-cursor" viewBox="0 0 64 64" fill="none">
+      <path d="M16 10L48 31L31 35L23 51L16 10Z" fill="#FFFFFF" stroke="#261A66" stroke-width="5" stroke-linejoin="round"/>
+    </svg>
+  </div>
+</div>
+
+<div id="switcher">
+  <button class="play-btn" id="btn-play">▶ Play + Audio</button>
+  <button id="btn-pause">⏸</button>
+  <span id="time-readout" style="font-variant-numeric:tabular-nums;padding:0 6px">00.0s / 62.9s</span>
+  <button data-t="1.45">S01 Hook</button>
+  <button data-t="3.55">S02 Lock</button>
+  <button data-t="7.20">S03 Lebar</button>
+  <button data-t="11.20">S04 Berkibar</button>
+  <button data-t="14.35">S05 Kaki</button>
+  <button data-t="17.85">S06 Rantai</button>
+  <button data-t="21.15">S07a Ngunci</button>
+  <button data-t="22.85">S07b Jatuh</button>
+  <button data-t="25.60">S08 Parasut</button>
+  <button data-t="29.10">S09 Oleng</button>
+  <button data-t="32.50">S10 Lampu</button>
+  <button data-t="36.05">S11 Spion</button>
+  <button data-t="40.30">S12 Aturan</button>
+  <button data-t="43.80">S13 Setelan</button>
+  <button data-t="47.90">S14 Kaki Bebas</button>
+  <button data-t="51.60">S15 Pemantul</button>
+  <button data-t="55.40">S16 Poll</button>
+  <button data-t="61.20">S17 Raka</button>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
+import { GLTFLoader } from './vendor/GLTFLoader.js';
+import { RoomEnvironment } from './vendor/RoomEnvironment.js';
+import { createOrbitalRig } from './vendor/cinematic-rig.js';
+
+const $ = (s) => document.querySelector(s);
+const Q = new URLSearchParams(location.search);
+if (Q.has('clean') || Q.has('capture')) document.body.classList.add('clean-snap');
+
+const W = 1080, H = 1920;
+const OUTRO_START = 58.671;
+const DURATION = 62.86;
+
+const canvas = $('#gl');
+const renderer = new THREE.WebGLRenderer({
+  canvas, antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: 'high-performance'
+});
+renderer.setSize(W, H, false);
+renderer.setPixelRatio(1);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.24;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x10182E, 0.022);
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+const roomEnv = new RoomEnvironment(renderer);
+const envRT = pmrem.fromScene(roomEnv, 0.04);
+scene.environment = envRT.texture;
+scene.environmentIntensity = 0.95;
+roomEnv.dispose();
+pmrem.dispose();
+
+const camera = new THREE.PerspectiveCamera(28, W / H, 0.08, 130);
+
+// ===== CINEMATIC MULTI-SOURCE WET NIGHT & STUDIO LIGHTING RIG =====
+const hemi = new THREE.HemisphereLight(0xC9DFFF, 0x161B32, 1.05);
+scene.add(hemi);
+
+const keyLight = new THREE.DirectionalLight(0xFFF6EB, 2.55);
+keyLight.position.set(-4.5, 8.8, -5.8);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(2048, 2048);
+keyLight.shadow.camera.near = 0.8;
+keyLight.shadow.camera.far = 34;
+keyLight.shadow.camera.left = -7.5;
+keyLight.shadow.camera.right = 7.5;
+keyLight.shadow.camera.top = 7.5;
+keyLight.shadow.camera.bottom = -7.5;
+keyLight.shadow.bias = -0.0004;
+keyLight.shadow.normalBias = 0.02;
+scene.add(keyLight, keyLight.target);
+
+const fillLight = new THREE.DirectionalLight(0x9BC7FF, 1.15);
+fillLight.position.set(5.2, 4.6, 5.4);
+scene.add(fillLight, fillLight.target);
+
+const rimOrangeL = new THREE.SpotLight(0xEF5F18, 9.5, 22, Math.PI * 0.38, 0.65, 1.2);
+rimOrangeL.position.set(-4.8, 3.6, -4.0);
+scene.add(rimOrangeL, rimOrangeL.target);
+
+const rimCoolR = new THREE.SpotLight(0x60A5FA, 7.8, 22, Math.PI * 0.38, 0.65, 1.2);
+rimCoolR.position.set(4.5, 3.8, 3.8);
+scene.add(rimCoolR, rimCoolR.target);
+
+// Overhead streetlight warm glow & car headlight sweep light
+const streetWarmLight = new THREE.PointLight(0xFFBE76, 4.2, 18, 1.4);
+streetWarmLight.position.set(1.2, 4.4, 2.2);
+scene.add(streetWarmLight);
+
+const carBeamLight = new THREE.SpotLight(0xFFF8E8, 0.0, 18, Math.PI * 0.24, 0.55, 1.1);
+carBeamLight.position.set(-3.6, 0.68, 0.0);
+scene.add(carBeamLight, carBeamLight.target);
+
+const rig = createOrbitalRig(renderer, scene, camera, {
+  W, H, keyLight, coupleKeyLight: false, maxBlur: 0.0
+});
+
+// =========================================================================
+// 1. STAGE GROUPS
+// =========================================================================
+const rainRoadGroup = new THREE.Group();
+const tangleStudioGroup = new THREE.Group();
+const lawSplitGroup = new THREE.Group();
+const compareStudioGroup = new THREE.Group();
+const rakaOutroGroup = new THREE.Group();
+tangleStudioGroup.visible = false;
+lawSplitGroup.visible = false;
+compareStudioGroup.visible = false;
+rakaOutroGroup.visible = false;
+scene.add(rainRoadGroup, tangleStudioGroup, lawSplitGroup, compareStudioGroup, rakaOutroGroup);
+
+// =========================================================================
+// 2. STAGE 0: WET RAINY INDONESIAN ARTERIAL DUSK ROAD ENVIRONMENT
+// =========================================================================
+function createWetAsphaltTextures() {
+  const cw = 1024, ch = 1024;
+  const colCan = document.createElement('canvas'); colCan.width = cw; colCan.height = ch;
+  const ctx = colCan.getContext('2d');
+  ctx.fillStyle = '#151B28';
+  ctx.fillRect(0, 0, cw, ch);
+
+  // Subtle asphalt grain + darkened wet rainwater puddle tracks
+  let seed = 411;
+  const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  for (let i = 0; i < 6500; i++) {
+    const x = rand() * cw, y = rand() * ch;
+    const shade = 16 + Math.floor(rand() * 24);
+    ctx.fillStyle = `rgb(${shade},${shade + 4},${shade + 12})`;
+    ctx.fillRect(x, y, 2 + rand() * 3, 2 + rand() * 3);
+  }
+  const roughCan = document.createElement('canvas'); roughCan.width = cw; roughCan.height = ch;
+  const rctx = roughCan.getContext('2d');
+  rctx.fillStyle = '#525252';
+  rctx.fillRect(0, 0, cw, ch);
+  // Glossy wheel-rut puddles along road (dark roughness = mirror-wet specular!)
+  for (let i = 0; i < 42; i++) {
+    const x = rand() * cw, y = rand() * ch;
+    const rx = 45 + rand() * 140, ry = 18 + rand() * 48;
+    const grad = rctx.createRadialGradient(x, y, 4, x, y, rx);
+    grad.addColorStop(0, 'rgba(18,18,18,0.92)');
+    grad.addColorStop(1, 'rgba(82,82,82,0)');
+    rctx.fillStyle = grad;
+    rctx.beginPath();
+    rctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+    rctx.fill();
+
+    ctx.fillStyle = 'rgba(10,14,22,0.45)';
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx * 0.9, ry * 0.85, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const colTex = new THREE.CanvasTexture(colCan);
+  colTex.wrapS = colTex.wrapT = THREE.RepeatWrapping;
+  colTex.repeat.set(8, 3);
+  colTex.colorSpace = THREE.SRGBColorSpace;
+
+  const roughTex = new THREE.CanvasTexture(roughCan);
+  roughTex.wrapS = roughTex.wrapT = THREE.RepeatWrapping;
+  roughTex.repeat.set(8, 3);
+  return { colTex, roughTex };
+}
+
+const wetMaps = createWetAsphaltTextures();
+const asphaltMat = new THREE.MeshPhysicalMaterial({
+  map: wetMaps.colTex,
+  roughnessMap: wetMaps.roughTex,
+  roughness: 0.34,
+  metalness: 0.14,
+  clearcoat: 0.90,
+  clearcoatRoughness: 0.12,
+  envMapIntensity: 1.45
+});
+const roadMesh = new THREE.Mesh(new THREE.PlaneGeometry(60, 12), asphaltMat);
+roadMesh.rotation.x = -Math.PI * 0.5;
+roadMesh.receiveShadow = true;
+rainRoadGroup.add(roadMesh);
+
+// Raised Concrete Sidewalk Curbs & Wet Brick Walkways L & R
+const curbMat = new THREE.MeshStandardMaterial({ color: 0x353E52, roughness: 0.55, metalness: 0.1 });
+const curbMarkYellow = new THREE.MeshStandardMaterial({ color: 0xF59E0B, roughness: 0.45 });
+const curbMarkDark = new THREE.MeshStandardMaterial({ color: 0x161922, roughness: 0.50 });
+const roadStripeWhite = new THREE.MeshStandardMaterial({ color: 0xE2E8F0, roughness: 0.35, clearcoat: 0.6 });
+
+const roadScrollGroup = new THREE.Group();
+rainRoadGroup.add(roadScrollGroup);
+
+const scrollingSegments = [];
+for (let i = -3; i <= 4; i++) {
+  const seg = new THREE.Group();
+  const baseX = i * 6.0;
+  // Center broken white lane dividers
+  const dash1 = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 0.14), roadStripeWhite);
+  dash1.rotation.x = -Math.PI * 0.5; dash1.position.set(baseX - 1.5, 0.004, -1.65);
+  const dash2 = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 0.14), roadStripeWhite);
+  dash2.rotation.x = -Math.PI * 0.5; dash2.position.set(baseX + 1.5, 0.004, 1.85);
+  seg.add(dash1, dash2);
+
+  // Sidewalk slab + striped road curbs at Z=+3.2 & Z=-3.4
+  const walkR = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.14, 3.6), curbMat);
+  walkR.position.set(baseX, 0.07, 5.0);
+  walkR.receiveShadow = true;
+  const walkL = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.14, 3.6), curbMat);
+  walkL.position.set(baseX, 0.07, -5.2);
+  walkL.receiveShadow = true;
+  seg.add(walkR, walkL);
+
+  for (let k = 0; k < 6; k++) {
+    const cm = new THREE.Mesh(
+      new THREE.BoxGeometry(0.98, 0.15, 0.18),
+      k % 2 === 0 ? curbMarkYellow : curbMarkDark
+    );
+    cm.position.set(baseX - 2.5 + k * 1.0, 0.075, 3.22);
+    const cmL = cm.clone(); cmL.position.z = -3.42;
+    seg.add(cm, cmL);
+  }
+
+  // Tall Curved Indonesian PJU Streetlamp every 6m on Right Sidewalk (+Z = 3.55)
+  const poleGroup = new THREE.Group();
+  const steelMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.35, metalness: 0.8 });
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.085, 4.6, 12), steelMat);
+  pole.position.set(baseX, 2.35, 3.55);
+  const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.045, 1.45, 10), steelMat);
+  arm.rotation.x = Math.PI * 0.42;
+  arm.position.set(baseX, 4.55, 2.95);
+  const lampHead = new THREE.Mesh(new RoundedBoxGeometry(0.32, 0.10, 0.56, 2, 0.03), steelMat);
+  lampHead.position.set(baseX, 4.70, 2.30);
+  const bulbMat = new THREE.MeshBasicMaterial({ color: 0xFFE4A0 });
+  const bulb = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.44), bulbMat);
+  bulb.rotation.x = Math.PI * 0.5;
+  bulb.position.set(baseX, 4.64, 2.30);
+  // Warm wet road pool reflection directly beneath each streetlamp!
+  const poolMat = new THREE.MeshBasicMaterial({
+    color: 0xFFBC64, transparent: true, opacity: 0.22, depthWrite: false
+  });
+  const pool = new THREE.Mesh(new THREE.CircleGeometry(1.75, 24), poolMat);
+  pool.rotation.x = -Math.PI * 0.5; pool.position.set(baseX, 0.005, 1.85);
+  poleGroup.add(pole, arm, lampHead, bulb, pool);
+  seg.add(poleGroup);
+
+  // Blurred Indonesian Urban Shopfronts / Ruko facades on Right Background (+Z = 5.4)
+  const facadeMat = new THREE.MeshStandardMaterial({
+    color: i % 2 === 0 ? 0x1F2740 : 0x262C44, roughness: 0.78
+  });
+  const shop = new THREE.Mesh(new THREE.BoxGeometry(5.5, 4.2, 2.2), facadeMat);
+  shop.position.set(baseX, 2.2, 6.2);
+  const signMat = new THREE.MeshBasicMaterial({
+    color: i % 2 === 0 ? 0x38BDF8 : 0xFB923C, transparent: true, opacity: 0.72
+  });
+  const sign = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.65, 0.14), signMat);
+  sign.position.set(baseX, 2.65, 5.08);
+  const canopy = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.12, 1.25), curbMarkDark);
+  canopy.position.set(baseX, 2.22, 4.6);
+  seg.add(shop, sign, canopy);
+
+  // Dark silhouette barrier & roadside trees along Left Margin (-Z = -5.6)
+  const bgBlockL = new THREE.Mesh(new THREE.BoxGeometry(5.6, 3.6, 2.2), facadeMat);
+  bgBlockL.position.set(baseX, 1.9, -6.5);
+  seg.add(bgBlockL);
+
+  roadScrollGroup.add(seg);
+  scrollingSegments.push({ seg, baseX });
+}
+
+// Crisp 3D Diagonal Rain Streaks + Water Mist Spray behind Rear Tire + Road Ripple Rings
+const rainStreaks = [];
+const rainGeo = new THREE.BoxGeometry(0.010, 0.52, 0.010);
+const rainMat = new THREE.MeshBasicMaterial({ color: 0xBAE6FD, transparent: true, opacity: 0.44, depthWrite: false });
+const rainDropsGroup = new THREE.Group();
+rainRoadGroup.add(rainDropsGroup);
+for (let i = 0; i < 160; i++) {
+  const drop = new THREE.Mesh(rainGeo, rainMat);
+  const sx = ((i * 37) % 100) / 100 * 14 - 7;
+  const sy = ((i * 53) % 100) / 100 * 6.5;
+  const sz = ((i * 71) % 100) / 100 * 8.5 - 4.2;
+  drop.position.set(sx, sy, sz);
+  drop.rotation.z = 0.24; // slanted brisk rainfall from front wind!
+  rainDropsGroup.add(drop);
+  rainStreaks.push({ drop, sx, sy, sz, sp: 1.0 + (i % 5) * 0.22 });
+}
+
+const sprayDrops = [];
+const sprayMat = new THREE.MeshBasicMaterial({ color: 0xE0F2FE, transparent: true, opacity: 0.52, depthWrite: false });
+const sprayGeo = new THREE.SphereGeometry(0.018, 6, 6);
+for (let i = 0; i < 24; i++) {
+  const sp = new THREE.Mesh(sprayGeo, sprayMat.clone());
+  rainRoadGroup.add(sp);
+  sprayDrops.push(sp);
+}
+
+// 3D Aerodynamic Wind Streamlines (visualized gently in S04 fluttering & S08 parachute drag!)
+const windRibbons = [];
+const windGroup = new THREE.Group();
+windGroup.visible = false;
+rainRoadGroup.add(windGroup);
+for (let i = 0; i < 8; i++) {
+  const pts = [];
+  const wy = 0.45 + (i % 4) * 0.24;
+  const wz = (i < 4 ? 1 : -1) * (0.24 + (i % 2) * 0.16);
+  for (let k = 0; k <= 12; k++) {
+    const x = 0.65 - k * 0.14;
+    const arch = Math.sin(k * 0.45 + i) * 0.055;
+    pts.push(new THREE.Vector3(x, wy + arch, wz));
+  }
+  const curve = new THREE.CatmullRomCurve3(pts);
+  const tube = new THREE.Mesh(
+    new THREE.TubeGeometry(curve, 24, 0.011, 6, false),
+    new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0x60A5FA : 0xFDBA74, transparent: true, opacity: 0.72 })
+  );
+  windGroup.add(tube);
+  windRibbons.push({ tube, i });
+}
+
+// =========================================================================
+// 3. SCOOTER ASSEMBLY + BLENDER GLBs + WORKING LIGHTS & MIRROR-SNAG SCOOTER
+// =========================================================================
+const gltfLoader = new GLTFLoader();
+const STEER_PART_NAMES = new Set([
+  'Object_50','Object_103','Object_104','Object_105','Object_106',
+  'Object_134','Object_135','Object_136','Object_137','Object_138','Object_139','Object_149','Object_150',
+  'Object_11','Object_12','Object_13','Object_14','Object_18','Object_46','Object_47','Object_48',
+  'Object_52','Object_53','Object_54','Object_55','Object_72','Object_108','Object_109','Object_152','Object_153','Object_154'
+]);
+const STEER_ORIGIN = new THREE.Vector3(0.485, 0.720, 0.0);
+const CASTER_AXIS = new THREE.Vector3(-Math.sin(0.40), Math.cos(0.40), 0.0).normalize();
+
+function upgradeMotorMaterials(root, paintHex = 0xF4F7FC) {
+  root.traverse((obj) => {
+    if (!obj.isMesh) return;
+    obj.castShadow = true; obj.receiveShadow = true;
+    const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+    const upgraded = mats.map((m) => {
+      if (!m) return m;
+      const name = (m.name || '').toLowerCase();
+      const col = m.color ? m.color.clone() : new THREE.Color(0xcccccc);
+      if (name.includes('1bodiputi') || name.includes('body') || (col.r > 0.72 && col.g > 0.72 && col.b > 0.72)) {
+        if (col.b > 0.25 && col.r > 0.45) {
+          return new THREE.MeshPhysicalMaterial({
+            color: paintHex, roughness: 0.16, metalness: 0.16, clearcoat: 0.92, clearcoatRoughness: 0.08, envMapIntensity: 1.25
+          });
+        }
+      }
+      if (name.includes('chrome') || name.includes('silv') || name.includes('metal') || (m.metalness > 0.65 && col.r > 0.5)) {
+        return new THREE.MeshStandardMaterial({ color: 0xDCE3EC, roughness: 0.22, metalness: 0.88, envMapIntensity: 1.25 });
+      }
+      if (col.r < 0.18 && col.g < 0.18 && col.b < 0.18) {
+        return new THREE.MeshStandardMaterial({ color: 0x1D2330, roughness: 0.56, metalness: 0.12, envMapIntensity: 0.85 });
+      }
+      if (m.isMeshStandardMaterial || m.isMeshPhysicalMaterial) m.envMapIntensity = 1.05;
+      return m;
+    });
+    obj.material = Array.isArray(obj.material) ? upgraded : upgraded[0];
+  });
+}
+
+function refinePbrMaterials(root) {
+  root.traverse((obj) => {
+    if (!obj.isMesh) return;
+    obj.castShadow = true; obj.receiveShadow = true;
+    const isHelmet = obj.name && obj.name.includes('Helmet');
+    const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+    mats.forEach((m) => {
+      if (m && (m.isMeshStandardMaterial || m.isMeshPhysicalMaterial)) {
+        m.envMapIntensity = isHelmet ? 0.95 : 0.58;
+        if (!isHelmet && m.clearcoat !== undefined) {
+          m.clearcoat = obj.name && obj.name.includes('Poncho') ? 0.28 : 0.08;
+          m.clearcoatRoughness = 0.36;
+          if (m.roughness < 0.36) m.roughness = 0.42;
+        }
+      }
+    });
+  });
+}
+
+// Motorcycle Hierarchies (Anchored to Left Tire Edge for realistic fall in S07b!)
+const bikeFallPivot = new THREE.Group();
+bikeFallPivot.position.set(0, 0, -0.18);
+rainRoadGroup.add(bikeFallPivot);
+
+const bikeChassis = new THREE.Group();
+bikeChassis.position.set(0, 0, 0.18);
+bikeFallPivot.add(bikeChassis);
+
+const bikeModelChassisWrap = new THREE.Group();
+bikeChassis.add(bikeModelChassisWrap);
+
+const bikeModelSteerWrap = new THREE.Group();
+bikeModelSteerWrap.position.copy(STEER_ORIGIN);
+bikeChassis.add(bikeModelSteerWrap);
+
+// Sleek Flush Tail Brake Lamp & Amber Blinker Glow Halos (Zero Boxy Cubes)
+function makeGlowSpriteTex(r, g, b) {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+  const ctx = c.getContext('2d');
+  const gr = ctx.createRadialGradient(64, 64, 4, 64, 64, 62);
+  gr.addColorStop(0, `rgba(${r},${g},${b},1.0)`);
+  gr.addColorStop(0.32, `rgba(${r},${g},${b},0.62)`);
+  gr.addColorStop(1, `rgba(${r},${g},${b},0.0)`);
+  ctx.fillStyle = gr; ctx.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+const tailBrakeMat = new THREE.MeshBasicMaterial({ color: 0xFF2848 });
+const tailBrakeGlow = new THREE.Mesh(new THREE.SphereGeometry(0.022, 16, 12), tailBrakeMat);
+tailBrakeGlow.scale.set(0.35, 0.55, 1.85);
+tailBrakeGlow.position.set(-0.775, 0.695, 0.0);
+
+const tailHalo = new THREE.Sprite(new THREE.SpriteMaterial({
+  map: makeGlowSpriteTex(255, 32, 64), transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false
+}));
+tailHalo.scale.set(0.34, 0.22, 1);
+tailHalo.position.set(-0.82, 0.695, 0.0);
+
+const tailPointLight = new THREE.PointLight(0xFF1F40, 2.4, 2.0, 1.5);
+tailPointLight.position.set(-0.88, 0.70, 0.0);
+
+const blinkerMatL = new THREE.MeshBasicMaterial({ color: 0xFF9E00 });
+const blinkerGeo = new THREE.SphereGeometry(0.015, 12, 10);
+const blinkerL = new THREE.Mesh(blinkerGeo, blinkerMatL);
+blinkerL.scale.set(0.45, 0.65, 1.1);
+blinkerL.position.set(-0.77, 0.692, -0.092);
+const blinkerR = blinkerL.clone();
+blinkerR.position.z = 0.092;
+
+const blinkHaloL = new THREE.Sprite(new THREE.SpriteMaterial({
+  map: makeGlowSpriteTex(255, 165, 0), transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false
+}));
+blinkHaloL.scale.set(0.16, 0.16, 1);
+blinkHaloL.position.set(-0.80, 0.692, -0.095);
+const blinkHaloR = blinkHaloL.clone();
+blinkHaloR.position.z = 0.095;
+
+const headlightCone = new THREE.Mesh(
+  new THREE.ConeGeometry(0.55, 2.4, 24, 1, true),
+  new THREE.MeshBasicMaterial({ color: 0xE6F2FF, transparent: true, opacity: 0.20, side: THREE.DoubleSide, depthWrite: false })
+);
+headlightCone.rotation.z = Math.PI * 0.5;
+headlightCone.position.set(2.02, 0.64, 0.0);
+bikeChassis.add(tailBrakeGlow, tailHalo, tailPointLight, blinkerL, blinkerR, blinkHaloL, blinkHaloR, headlightCone);
+
+// Anchor Nulls for Projected 3D .world-tag Pills
+const anchRearTire = new THREE.Object3D(); anchRearTire.position.set(-0.66, 0.42, -0.26); bikeChassis.add(anchRearTire);
+const anchFlapL = new THREE.Object3D(); anchFlapL.position.set(-0.36, 0.50, -0.32); bikeChassis.add(anchFlapL);
+const anchLeftFoot = new THREE.Object3D(); anchLeftFoot.position.set(0.15, 0.36, -0.36); bikeChassis.add(anchLeftFoot);
+const anchTailLamp = new THREE.Object3D(); anchTailLamp.position.set(-0.86, 0.72, 0.0); bikeChassis.add(anchTailLamp);
+const anchParachute = new THREE.Object3D(); anchParachute.position.set(-0.48, 1.15, 0.0); bikeChassis.add(anchParachute);
+const anchHandlebar = new THREE.Object3D(); anchHandlebar.position.set(0.36, 0.92, -0.34); bikeChassis.add(anchHandlebar);
+const anchScotlight = new THREE.Object3D(); anchScotlight.position.set(-0.18, 1.16, 0.0); bikeChassis.add(anchScotlight);
+
+const anchMacroSprocket = new THREE.Object3D(); anchMacroSprocket.position.set(-0.02, 0.14, -0.14); tangleStudioGroup.add(anchMacroSprocket);
+const anchMacroWrap = new THREE.Object3D(); anchMacroWrap.position.set(0.06, 0.24, -0.16); tangleStudioGroup.add(anchMacroWrap);
+
+// Neighboring Left-Lane Commuter Scooter + Wing Mirror (S11 Mirror Snag!)
+const neighborGroup = new THREE.Group();
+neighborGroup.position.set(-1.5, 0, -0.78);
+neighborGroup.visible = false;
+rainRoadGroup.add(neighborGroup);
+const anchMirrorSnag = new THREE.Object3D(); anchMirrorSnag.position.set(0.34, 1.04, 0.36); neighborGroup.add(anchMirrorSnag);
+
+// Trailing Car Twin Headlights in Foggy Wet Rain (illuminates S10 blocked tail vs S15 bright Scotlight!)
+const carBehindGroup = new THREE.Group();
+carBehindGroup.position.set(-3.4, 0, 0.0);
+carBehindGroup.visible = false;
+rainRoadGroup.add(carBehindGroup);
+{
+  const bodyMat = new THREE.MeshPhysicalMaterial({ color: 0x161D2C, roughness: 0.25, metalness: 0.65, clearcoat: 0.85 });
+  const hood = new THREE.Mesh(new RoundedBoxGeometry(2.2, 0.66, 1.68, 3, 0.08), bodyMat);
+  hood.position.set(-0.9, 0.56, 0);
+  const cabin = new THREE.Mesh(new RoundedBoxGeometry(1.4, 0.55, 1.46, 3, 0.10), bodyMat);
+  cabin.position.set(-1.35, 1.12, 0);
+  const wind = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.44, 1.32), new THREE.MeshPhysicalMaterial({ color: 0x0D1524, roughness: 0.08, metalness: 0.2, clearcoat: 1 }));
+  wind.position.set(-0.74, 1.08, 0); wind.rotation.z = -0.35;
+  const hlMat = new THREE.MeshBasicMaterial({ color: 0xFFF9E6 });
+  const hlL = new THREE.Mesh(new RoundedBoxGeometry(0.08, 0.14, 0.24, 2, 0.03), hlMat);
+  hlL.position.set(0.22, 0.66, -0.58);
+  const hlR = hlL.clone(); hlR.position.z = 0.58;
+  const coneMat = new THREE.MeshBasicMaterial({ color: 0xFFF6DB, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false });
+  const coneL = new THREE.Mesh(new THREE.ConeGeometry(0.75, 2.8, 22, 1, true), coneMat);
+  coneL.rotation.z = -Math.PI * 0.5; coneL.position.set(1.62, 0.64, -0.56);
+  const coneR = coneL.clone(); coneR.position.z = 0.56;
+  carBehindGroup.add(hood, cabin, wind, hlL, hlR, coneL, coneR);
+}
+
+// Handles for Loaded Assets
+let riderPonchoRoot = null, ponchoClothMesh = null, ponchoMorphDict = {}, ponchoLeftLeg = null;
+let riderTwoPieceRoot = null, twoPieceLeftLeg = null, scotlightGroup = null;
+const scotlightMats = [];
+let tangleRoot = null, tangleWheelSpin = null, tangleClothIn = null, tangleClothWrap = null;
+let tangleLockRing = null;
+
+// Studio Turntables & Plinths (S06/S07a Cutaway, S12 Law Split, S16 Poll Compare)
+{
+  // Tangle Cutaway Stage Floor + Lock Ring
+  const pad = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.15, 1.25, 0.08, 48),
+    new THREE.MeshStandardMaterial({ color: 0x161D3A, roughness: 0.35, metalness: 0.65 })
+  );
+  pad.position.set(0, -0.30, 0);
+  pad.receiveShadow = true;
+  tangleStudioGroup.add(pad);
+
+  tangleLockRing = new THREE.Mesh(
+    new THREE.RingGeometry(0.145, 0.175, 48),
+    new THREE.MeshBasicMaterial({ color: 0xE11D48, side: THREE.DoubleSide, transparent: true, opacity: 0 })
+  );
+  tangleLockRing.position.set(0.0, 0.0, -0.145);
+  tangleStudioGroup.add(tangleLockRing);
+}
+
+// Stage 2: S12 Law vs Safety Guidance Physical 3D Studio Plaques
+function makeLawPlaqueTex(tag, headline, body, bgHex, accentHex) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 640;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = bgHex; ctx.fillRect(0, 0, 512, 640);
+  ctx.strokeStyle = accentHex; ctx.lineWidth = 14; ctx.strokeRect(20, 20, 472, 600);
+  ctx.fillStyle = accentHex; ctx.fillRect(46, 56, 420, 68);
+  ctx.fillStyle = '#FFFFFF'; ctx.font = '800 32px Plus Jakarta Sans, sans-serif';
+  ctx.textAlign = 'center'; ctx.fillText(tag, 256, 101);
+  ctx.fillStyle = '#FFFFFF'; ctx.font = '800 50px Plus Jakarta Sans, sans-serif';
+  const lines = headline.split('\n');
+  lines.forEach((ln, idx) => ctx.fillText(ln, 256, 235 + idx * 66));
+  ctx.fillStyle = 'rgba(255,255,255,0.88)'; ctx.font = '700 30px Plus Jakarta Sans, sans-serif';
+  const blines = body.split('\n');
+  blines.forEach((ln, idx) => ctx.fillText(ln, 256, 420 + idx * 46));
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+const lawPlinthL = new THREE.Group(), lawPlinthR = new THREE.Group();
+{
+  const baseL = new THREE.Mesh(new RoundedBoxGeometry(0.80, 0.14, 0.62, 3, 0.04), new THREE.MeshStandardMaterial({ color: 0x261A66, roughness: 0.35, metalness: 0.4 }));
+  baseL.position.set(-0.44, 0.07, 0);
+  const cardL = new THREE.Mesh(
+    new RoundedBoxGeometry(0.74, 0.94, 0.06, 3, 0.03),
+    [
+      new THREE.MeshStandardMaterial({ color: 0x1B144D }),
+      new THREE.MeshStandardMaterial({ color: 0x1B144D }),
+      new THREE.MeshStandardMaterial({ color: 0x1B144D }),
+      new THREE.MeshStandardMaterial({ color: 0x1B144D }),
+      new THREE.MeshBasicMaterial({ map: makeLawPlaqueTex('UU LLAJ 22/2009', 'TIDAK SEBUT\nKATA PONCO', 'Pasal tilang khusus\nponco memang\ntidak tertulis.', '#1E164E', '#60A5FA') }),
+      new THREE.MeshStandardMaterial({ color: 0x1B144D }),
+    ]
+  );
+  cardL.position.set(-0.44, 0.63, 0);
+  lawPlinthL.add(baseL, cardL);
+
+  const baseR = new THREE.Mesh(new RoundedBoxGeometry(0.80, 0.14, 0.62, 3, 0.04), new THREE.MeshStandardMaterial({ color: 0xEF5F18, roughness: 0.35, metalness: 0.3 }));
+  baseR.position.set(0.44, 0.07, 0);
+  const cardR = new THREE.Mesh(
+    new RoundedBoxGeometry(0.74, 0.94, 0.06, 3, 0.03),
+    [
+      new THREE.MeshStandardMaterial({ color: 0x9A3412 }),
+      new THREE.MeshStandardMaterial({ color: 0x9A3412 }),
+      new THREE.MeshStandardMaterial({ color: 0x9A3412 }),
+      new THREE.MeshStandardMaterial({ color: 0x9A3412 }),
+      new THREE.MeshBasicMaterial({ map: makeLawPlaqueTex('KORLANTAS POLRI', 'JELAS\nDILARANG!', 'Risiko fatal terjepit\nroda, oleng & tutup\nlampu kendaraan.', '#321414', '#EF5F18') }),
+      new THREE.MeshStandardMaterial({ color: 0x9A3412 }),
+    ]
+  );
+  cardR.position.set(0.44, 0.63, 0);
+  lawPlinthR.add(baseR, cardR);
+  lawSplitGroup.add(lawPlinthL, lawPlinthR);
+}
+
+// Stage 3: S16 Twin Compare Bikes on Plinths
+const compareLeftGroup = new THREE.Group();
+const compareRightGroup = new THREE.Group();
+{
+  const padL = new THREE.Mesh(new RoundedBoxGeometry(0.78, 0.09, 0.60, 3, 0.04), new THREE.MeshStandardMaterial({ color: 0x7F1D1D, roughness: 0.45 }));
+  padL.position.set(-0.43, 0.045, 0);
+  const padR = new THREE.Mesh(new RoundedBoxGeometry(0.78, 0.09, 0.60, 3, 0.04), new THREE.MeshStandardMaterial({ color: 0x065F46, roughness: 0.45 }));
+  padR.position.set(0.43, 0.045, 0);
+  compareLeftGroup.position.set(-0.43, 0.09, 0);
+  compareRightGroup.position.set(0.43, 0.09, 0);
+  compareStudioGroup.add(padL, padR, compareLeftGroup, compareRightGroup);
+}
+
+// =========================================================================
+// 4. MAS RAKA EXACT BUILDER (EP13 PORTAL OUTRO CHARACTER)
+// =========================================================================
+const RAKA = { root: new THREE.Group() };
+function buildMasRaka() {
+  const matSkin = new THREE.MeshStandardMaterial({ color: 0xE6B18F, roughness: 0.46, metalness: 0.02 });
+  const matShirt = new THREE.MeshStandardMaterial({ color: 0xEF5F18, roughness: 0.56, metalness: 0.02 });
+  const matShirtShade = new THREE.MeshStandardMaterial({ color: 0xC9450A, roughness: 0.62, metalness: 0.02 });
+  const matInner = new THREE.MeshStandardMaterial({ color: 0xF8FAFC, roughness: 0.72, metalness: 0.02 });
+  const matJeans = new THREE.MeshStandardMaterial({ color: 0x1D2856, roughness: 0.78, metalness: 0.04 });
+  const matShoe = new THREE.MeshStandardMaterial({ color: 0xF1F5F9, roughness: 0.42, metalness: 0.08 });
+  const matSole = new THREE.MeshStandardMaterial({ color: 0x261A66, roughness: 0.60, metalness: 0.08 });
+  const matHair = new THREE.MeshStandardMaterial({ color: 0x171422, roughness: 0.68, metalness: 0.08 });
+  const matEyeW = new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.14, metalness: 0.02 });
+  const matPupil = new THREE.MeshStandardMaterial({ color: 0x130E2E, roughness: 0.08, metalness: 0.08 });
+  const matLip = new THREE.MeshStandardMaterial({ color: 0x9C443B, roughness: 0.40, metalness: 0.02 });
+  const matCheek = new THREE.MeshStandardMaterial({ color: 0xF48A72, roughness: 0.58, transparent: true, opacity: 0.42 });
+
+  const pelvis = new THREE.Group(); pelvis.position.y = 0.86; RAKA.root.add(pelvis); RAKA.pelvis = pelvis;
+  const hipMesh = new THREE.Mesh(new RoundedBoxGeometry(0.42, 0.19, 0.25, 3, 0.07), matJeans); hipMesh.castShadow = true; pelvis.add(hipMesh);
+
+  const spine = new THREE.Group(); spine.position.y = 0.10; pelvis.add(spine); RAKA.spine = spine;
+  const innerT = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.165, 0.56, 20), matInner); innerT.position.y = 0.29; innerT.scale.set(1.16, 1, 0.78); innerT.castShadow = true; spine.add(innerT);
+  const jacketL = new THREE.Mesh(new RoundedBoxGeometry(0.18, 0.58, 0.29, 3, 0.05), matShirt); jacketL.position.set(-0.115, 0.295, 0.01); jacketL.castShadow = true; spine.add(jacketL);
+  const jacketR = jacketL.clone(); jacketR.position.x = 0.115; spine.add(jacketR);
+  const jacketBack = new THREE.Mesh(new RoundedBoxGeometry(0.39, 0.58, 0.15, 3, 0.05), matShirt); jacketBack.position.set(0, 0.295, -0.075); jacketBack.castShadow = true; spine.add(jacketBack);
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.135, 0.032, 10, 20), matShirtShade); collar.rotation.x = Math.PI * 0.52; collar.position.set(0, 0.58, -0.01); spine.add(collar);
+
+  const head = new THREE.Group(); head.position.set(0, 0.62, 0); spine.add(head); RAKA.head = head;
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.064, 0.076, 0.14, 16), matSkin); neck.position.y = 0.05; head.add(neck);
+  const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.245, 28, 24), matSkin); cranium.position.y = 0.28; cranium.scale.set(0.95, 1.04, 0.96); cranium.castShadow = true; head.add(cranium);
+  [-1, 1].forEach((s) => {
+    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.048, 12, 10), matSkin); ear.position.set(s * 0.23, 0.26, 0.0); ear.scale.set(0.55, 1.0, 0.72); head.add(ear);
+    const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 10), matCheek); cheek.position.set(s * 0.115, 0.215, 0.205); cheek.scale.set(1.1, 0.7, 0.35); head.add(cheek);
+  });
+
+  const hairGroup = new THREE.Group(); hairGroup.position.set(0, 0.29, 0); head.add(hairGroup);
+  const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.256, 26, 20, 0, Math.PI * 2, 0, Math.PI * 0.60), matHair); hairCap.rotation.x = -0.18; hairGroup.add(hairCap);
+  const swoopPts = [[-0.08, 0.21, 0.16], [0.02, 0.24, 0.21], [0.11, 0.20, 0.18], [0.18, 0.15, 0.13]];
+  swoopPts.forEach(([hx, hy, hz], idx) => {
+    const t = new THREE.Mesh(new THREE.SphereGeometry(0.088 - idx * 0.011, 14, 12), matHair); t.position.set(hx, hy, hz); t.scale.set(1.25, 0.85, 0.92); hairGroup.add(t);
+  });
+
+  function makeEye(s) {
+    const g = new THREE.Group(); g.position.set(s * 0.086, 0.285, 0.206);
+    const w = new THREE.Mesh(new THREE.SphereGeometry(0.044, 16, 14), matEyeW); w.scale.set(0.95, 1.08, 0.55); g.add(w);
+    const p = new THREE.Mesh(new THREE.SphereGeometry(0.027, 14, 12), matPupil); p.position.set(-s * 0.006, 0.0, 0.018); g.add(p);
+    const hl = new THREE.Mesh(new THREE.SphereGeometry(0.010, 10, 10), matEyeW); hl.position.set(0.012, 0.014, 0.036); g.add(hl);
+    head.add(g); return g;
+  }
+  RAKA.eyeL = makeEye(-1); RAKA.eyeR = makeEye(1);
+  RAKA.browL = new THREE.Mesh(new RoundedBoxGeometry(0.095, 0.024, 0.026, 2, 0.01), matHair); RAKA.browL.position.set(-0.088, 0.365, 0.220); head.add(RAKA.browL);
+  RAKA.browR = RAKA.browL.clone(); RAKA.browR.position.x = 0.088; head.add(RAKA.browR);
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.031, 12, 10), matSkin); nose.position.set(0, 0.245, 0.242); nose.scale.set(0.95, 0.85, 0.95); head.add(nose);
+  RAKA.mouth = new THREE.Mesh(new THREE.TorusGeometry(0.046, 0.014, 8, 18, Math.PI), matLip); RAKA.mouth.position.set(0, 0.176, 0.222); RAKA.mouth.rotation.x = Math.PI; head.add(RAKA.mouth);
+  RAKA.mouthO = new THREE.Mesh(new THREE.SphereGeometry(0.028, 12, 12), matPupil); RAKA.mouthO.position.set(0, 0.168, 0.226); RAKA.mouthO.scale.set(1.0, 1.25, 0.5); RAKA.mouthO.visible = false; head.add(RAKA.mouthO);
+
+  function buildArm(s) {
+    const sh = new THREE.Group(); sh.position.set(s * 0.245, 0.51, 0); spine.add(sh);
+    const deltoid = new THREE.Mesh(new THREE.SphereGeometry(0.082, 14, 12), matShirt); sh.add(deltoid);
+    const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.066, 0.056, 0.28, 14), matShirt); upper.position.y = -0.14; upper.castShadow = true; sh.add(upper);
+    const elbow = new THREE.Group(); elbow.position.y = -0.28; sh.add(elbow);
+    const fore = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.042, 0.27, 14), matSkin); fore.position.y = -0.135; fore.castShadow = true; elbow.add(fore);
+    const palm = new THREE.Mesh(new THREE.SphereGeometry(0.052, 12, 10), matSkin); palm.position.y = -0.285; palm.scale.set(0.95, 1.15, 0.72); elbow.add(palm);
+    return { sh, elbow };
+  }
+  const aL = buildArm(-1), aR = buildArm(1);
+  RAKA.shL = aL.sh; RAKA.elL = aL.elbow; RAKA.shR = aR.sh; RAKA.elR = aR.elbow;
+
+  function buildLeg(s) {
+    const hip = new THREE.Group(); hip.position.set(s * 0.125, -0.04, 0); pelvis.add(hip);
+    const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.072, 0.42, 16), matJeans); thigh.position.y = -0.21; thigh.castShadow = true; hip.add(thigh);
+    const knee = new THREE.Group(); knee.position.y = -0.42; hip.add(knee);
+    const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.055, 0.39, 16), matJeans); shin.position.y = -0.195; shin.castShadow = true; knee.add(shin);
+    const foot = new THREE.Mesh(new RoundedBoxGeometry(0.135, 0.095, 0.255, 3, 0.03), matShoe); foot.position.set(0, -0.415, 0.055); foot.castShadow = true; knee.add(foot);
+    const sole = new THREE.Mesh(new RoundedBoxGeometry(0.142, 0.030, 0.264, 2, 0.012), matSole); sole.position.set(0, -0.452, 0.055); knee.add(sole);
+    return { hip, knee };
+  }
+  const lL = buildLeg(-1), lR = buildLeg(1);
+  RAKA.hipL = lL.hip; RAKA.knL = lL.knee; RAKA.hipR = lR.hip; RAKA.knR = lR.knee;
+
+  RAKA.root.visible = false;
+  rakaOutroGroup.add(RAKA.root);
+}
+buildMasRaka();
+
+function updateRakaFace(mood, blink) {
+  const bScale = blink ? 0.10 : 1.0;
+  RAKA.eyeL.scale.y = bScale; RAKA.eyeR.scale.y = bScale;
+  RAKA.mouthO.visible = (mood === 'panic' || mood === 'talk');
+  RAKA.mouth.visible = !RAKA.mouthO.visible;
+  if (mood === 'happy') {
+    RAKA.browL.rotation.z = 0.08; RAKA.browR.rotation.z = -0.08;
+    RAKA.mouth.rotation.x = Math.PI;
+  } else {
+    RAKA.browL.rotation.z = 0.14; RAKA.browR.rotation.z = -0.14;
+    RAKA.mouth.rotation.x = Math.PI;
+  }
+}
+
+// =========================================================================
+// 5. LOAD ALL GLBs & VERIFY READY
+// =========================================================================
+const pMotor = new Promise((resolve) => {
+  gltfLoader.load('./blender_pipeline/assets/motor_hero.glb', (gltf) => {
+    const model = gltf.scene;
+    model.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(model);
+    const center = box.getCenter(new THREE.Vector3());
+    const offset = new THREE.Vector3(-center.x, -box.min.y, -center.z);
+    upgradeMotorMaterials(model, 0xF5F7FC);
+
+    // Clone neighbor passing commuter scooter (bright silver paint + prominent wing mirror stalk!)
+    const neighborClone = model.clone(true);
+    upgradeMotorMaterials(neighborClone, 0xCBD5E1);
+    neighborClone.position.copy(offset);
+    neighborGroup.add(neighborClone);
+
+    const mirMat = new THREE.MeshStandardMaterial({ color: 0x1E293B, roughness: 0.35, metalness: 0.7 });
+    const stemR = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.012, 0.22, 10), mirMat);
+    stemR.position.set(0.34, 0.96, 0.34); stemR.rotation.x = 0.25;
+    const housingR = new THREE.Mesh(new RoundedBoxGeometry(0.055, 0.085, 0.14, 2, 0.02), mirMat);
+    housingR.position.set(0.34, 1.06, 0.39);
+    neighborGroup.add(stemR, housingR);
+
+    // Clone compare twins for S16 Poll (both facing front-inward toward +Z camera!)
+    const cmpLeft = model.clone(true); cmpLeft.position.copy(offset);
+    const cmpLeftScale = new THREE.Group(); cmpLeftScale.scale.setScalar(0.45);
+    cmpLeftScale.rotation.y = -Math.PI * 0.34;
+    cmpLeftScale.add(cmpLeft);
+    compareLeftGroup.add(cmpLeftScale);
+
+    const cmpRight = model.clone(true); cmpRight.position.copy(offset);
+    const cmpRightScale = new THREE.Group(); cmpRightScale.scale.setScalar(0.45);
+    cmpRightScale.rotation.y = -Math.PI * 0.66;
+    cmpRightScale.add(cmpRight);
+    compareRightGroup.add(cmpRightScale);
+
+    compareLeftGroup.userData.bikeWrap = cmpLeftScale;
+    compareRightGroup.userData.bikeWrap = cmpRightScale;
+
+    // Split Hero bike into Chassis & Steer
+    model.position.copy(offset);
+    const toSteer = [];
+    model.traverse((o) => {
+      if (o.isMesh && STEER_PART_NAMES.has(o.name)) toSteer.push(o);
+    });
+    bikeModelChassisWrap.add(model);
+    toSteer.forEach((m) => bikeModelSteerWrap.attach(m));
+    resolve(true);
+  });
+});
+
+const pPoncho = new Promise((resolve) => {
+  gltfLoader.load('./blender_pipeline/assets/ep23_rider_poncho.glb', (gltf) => {
+    riderPonchoRoot = gltf.scene;
+    refinePbrMaterials(riderPonchoRoot);
+    riderPonchoRoot.traverse((o) => {
+      if (o.name === 'Rider_Left_Leg_Group') ponchoLeftLeg = o;
+      if (o.isMesh && (o.name === 'Poncho_Cloth_Mesh' || o.morphTargetInfluences)) {
+        ponchoClothMesh = o;
+        if (o.material) o.material.side = THREE.DoubleSide;
+        ponchoMorphDict = o.morphTargetDictionary || { Wind_Flutter: 0, Parachute_Sail: 1, Snag_Left: 2 };
+      }
+    });
+    bikeChassis.add(riderPonchoRoot);
+
+    // Add cloned poncho rider onto S16 Left Compare plinth
+    const cmpPoncho = riderPonchoRoot.clone(true);
+    cmpPoncho.traverse((o) => {
+      if (o.isMesh && o.material) o.material.side = THREE.DoubleSide;
+    });
+    pMotor.then(() => { if (compareLeftGroup.userData.bikeWrap) compareLeftGroup.userData.bikeWrap.add(cmpPoncho); });
+    resolve(true);
+  });
+});
+
+const pTangle = new Promise((resolve) => {
+  gltfLoader.load('./blender_pipeline/assets/ep23_wheel_tangle_cutaway.glb', (gltf) => {
+    tangleRoot = gltf.scene;
+    refinePbrMaterials(tangleRoot);
+    tangleRoot.traverse((o) => {
+      if (o.name === 'Tangle_Wheel_Spin') tangleWheelSpin = o;
+      if (o.name === 'Tangle_Cloth_Incoming') tangleClothIn = o;
+      if (o.name === 'Tangle_Cloth_Wrapped') tangleClothWrap = o;
+    });
+    tangleStudioGroup.add(tangleRoot);
+    resolve(true);
+  });
+});
+
+const pTwoPiece = new Promise((resolve) => {
+  gltfLoader.load('./blender_pipeline/assets/ep23_rider_twopiece.glb', (gltf) => {
+    riderTwoPieceRoot = gltf.scene;
+    refinePbrMaterials(riderTwoPieceRoot);
+    riderTwoPieceRoot.visible = false;
+    riderTwoPieceRoot.traverse((o) => {
+      if (o.name === 'TwoPiece_Left_Leg_Group') twoPieceLeftLeg = o;
+      if (o.isMesh && o.material) {
+        const mn = (o.material.name || '').toLowerCase();
+        const on = (o.name || '').toLowerCase();
+        if (on.includes('scot') || mn.includes('scotlight')) {
+          if (!scotlightGroup) scotlightGroup = o;
+          o.material = o.material.clone();
+          o.material.polygonOffset = true;
+          o.material.polygonOffsetFactor = -4;
+          o.material.polygonOffsetUnits = -4;
+          o.renderOrder = 3;
+          scotlightMats.push(o.material);
+        }
+      }
+    });
+    bikeChassis.add(riderTwoPieceRoot);
+
+    const cmpTwo = riderTwoPieceRoot.clone(true);
+    cmpTwo.visible = true;
+    cmpTwo.traverse((o) => {
+      if (o.isMesh && o.material) {
+        const mn = (o.material.name || '').toLowerCase();
+        const on = (o.name || '').toLowerCase();
+        if (on.includes('scot') || mn.includes('scotlight')) {
+          o.material = o.material.clone();
+          o.material.polygonOffset = true;
+          o.material.polygonOffsetFactor = -4;
+          o.material.polygonOffsetUnits = -4;
+          o.renderOrder = 3;
+        }
+      }
+    });
+    pMotor.then(() => { if (compareRightGroup.userData.bikeWrap) compareRightGroup.userData.bikeWrap.add(cmpTwo); });
+    resolve(true);
+  });
+});
+
+// =========================================================================
+// 6. DETERMINISTIC MASTER STATE (`S`) & 18-BEAT SEAMLESS CAMERA CHOREOGRAPHY
+// =========================================================================
+const S = {
+  // Camera (DEGREES for az/el, blur MUST always remain 0.0!)
+  az: -146, el: 13, dist: 3.95, tx: -0.15, ty: 0.86, tz: 0.0, fov: 29, blur: 0.0,
+
+  // World & Stage
+  stageMode: 0,       // 0: RainRoad, 1: TangleStudio, 2: LawSplit, 3: PollCompare, 4: RakaOutro
+  moodIdx: 0,         // 0: WetNight, 1: Indigo, 2: Split, 3: BrightTwoPiece
+  roadSpeed: 1.0,
+  windLevel: 0.65,
+  windShowRibbons: 0.0,
+  parachuteProg: 0.0, // 0..1 parachute inflation
+  tailBlockMode: 1.0, // 1 = drapes/blocks tail lamp, 0 = wind-lifted
+  pinchLegStruggle: 0.0,
+  bikeWobbleAmp: 0.0,
+  steerWobbleAmp: 0.0,
+  bikeFallAngle: 0.0, // 0..1.42 rad left-side fall onto wet road
+  bikeFallDropY: 0.0,
+
+  // Passing Neighbor Mirror Snag (S11)
+  neighborVis: 0.0,
+  neighborX: -2.6,
+  mirrorSnagProg: 0.0,
+
+  // Trailing Car Headlights (S10 & S15)
+  carBehindVis: 0.0,
+  carBeamLevel: 0.0,
+  scotGlowBoost: 0.6,
+
+  // Swaps: 0 = Poncho, 1 = TwoPiece Suit
+  useTwoPiece: 0.0,
+  twoPieceFootDown: 0.0,
+
+  // Macro Wheel Tangle Cutaway (S06 & S07a)
+  tangleWheelSpeed: 1.0,
+  tangleSuctionProg: 0.0,
+  tangleWrapScale: 0.15,
+  tangleLockFlash: 0.0,
+
+  // Overlays
+  showHook: 0.0,
+  showTracker: 0.0,
+  trackerBadge: '1/3',
+  trackerTitle: 'MODEL LEBAR',
+  trackerSafe: 0.0,
+  trackerDanger: 0.0,
+  progSeg: 1,
+  showSplitHud: 0.0,
+  splitIsPoll: 0.0,
+
+  // Floating 3D .world-tag pills
+  tag1Vis: 0.0, tag1Text: '', tag1Anchor: 'reartire', tag1Kind: '',
+  tag2Vis: 0.0, tag2Text: '', tag2Anchor: 'flapL', tag2Kind: '',
+
+  // Outro (Exact EP13 Triple Wipe + Mas Raka Waving)
+  outroActive: 0.0,
+  outroWipeO: 0.0,
+  outroWipeI: 0.0,
+  outroWipeW: 0.0,
+  outroCircleScale: 0.0,
+  outroLiftY: -1.05,
+  outroBarProg: 0.0,
+  outroCursorProg: 0.0,
+  outroClickProg: 0.0,
+  outroFollowDone: 0.0
+};
+
+// =========================================================================
+// 7. VERBATIM KARAOKE SUBTITLES (LOCKED TO vo_ep23.mp3 TIMINGS)
+// =========================================================================
+const SUBS = [
+  { s: 0.00,  e: 1.05,  txt: 'Jas hujan ponco' },
+  { s: 1.05,  e: 2.02,  txt: 'yang berkibar' },
+  { s: 2.40,  e: 3.25,  txt: 'bisa bikin roda' },
+  { s: 3.25,  e: 4.13,  txt: 'ngunci mendadak.' },
+  { s: 4.63,  e: 5.65,  txt: 'Modelnya lebar,' },
+  { s: 5.65,  e: 7.05,  txt: 'jadi kainnya menggantung' },
+  { s: 7.05,  e: 8.36,  txt: 'sampai dekat ban belakang.' },
+  { s: 8.70,  e: 10.10, txt: 'Walau ujungnya diduduki,' },
+  { s: 10.10, e: 11.45, txt: 'kain sampingnya tetap berkibar' },
+  { s: 11.45, e: 12.52, txt: 'ditiup angin.' },
+  { s: 12.92, e: 14.05, txt: 'Kain yang terjepit jok' },
+  { s: 14.05, e: 14.82, txt: 'juga bikin kaki' },
+  { s: 14.82, e: 15.51, txt: 'susah turun.' },
+  { s: 15.90, e: 17.05, txt: 'Sisa kainnya gampang' },
+  { s: 17.05, e: 18.12, txt: 'tersedot masuk ke' },
+  { s: 18.12, e: 19.19, txt: 'pelek atau rantai.' },
+  { s: 19.56, e: 20.85, txt: 'Begitu tergulung rapat,' },
+  { s: 20.85, e: 22.25, txt: 'roda langsung ngunci,' },
+  { s: 22.25, e: 23.57, txt: 'dan motor jatuh.' },
+  { s: 23.96, e: 24.85, txt: 'Saat melaju,' },
+  { s: 24.85, e: 25.88, txt: 'angin masuk ke ponco' },
+  { s: 25.88, e: 26.80, txt: 'seperti parasut.' },
+  { s: 27.24, e: 28.45, txt: 'Tarikan anginnya bikin' },
+  { s: 28.45, e: 29.45, txt: 'setang berat dan' },
+  { s: 29.45, e: 30.50, txt: 'motor gampang oleng.' },
+  { s: 30.84, e: 31.95, txt: 'Kain belakangnya juga ikut' },
+  { s: 31.95, e: 32.85, txt: 'nutupin lampu rem' },
+  { s: 32.85, e: 33.77, txt: 'dan lampu sen.' },
+  { s: 34.18, e: 35.30, txt: 'Sisi sampingnya yang lebar' },
+  { s: 35.30, e: 36.28, txt: 'gampang nyangkut ke' },
+  { s: 36.28, e: 37.25, txt: 'spion sebelah.' },
+  { s: 37.65, e: 38.75, txt: 'Memang nggak ada' },
+  { s: 38.75, e: 40.05, txt: 'pasal tilang ponco,' },
+  { s: 40.05, e: 41.74, txt: 'tapi Korlantas jelas melarangnya.' },
+  { s: 42.08, e: 43.05, txt: 'Jadi ganti dengan' },
+  { s: 43.05, e: 44.05, txt: 'jas hujan setelan' },
+  { s: 44.05, e: 45.06, txt: 'baju dan celana.' },
+  { s: 45.41, e: 46.75, txt: 'Potongannya pas di badan,' },
+  { s: 46.75, e: 47.95, txt: 'kaki bebas, dan' },
+  { s: 47.95, e: 49.28, txt: 'lampu motor kelihatan.' },
+  { s: 49.65, e: 50.80, txt: 'Pilih warna cerah' },
+  { s: 50.80, e: 52.00, txt: 'dengan garis pemantul cahaya' },
+  { s: 52.00, e: 53.08, txt: 'biar gampang terlihat.' },
+  { s: 53.42, e: 54.45, txt: 'Kamu tim ponco' },
+  { s: 54.45, e: 55.60, txt: 'atau jas setelan?' },
+  { s: 55.60, e: 56.63, txt: 'Tulis di komen.' },
+  { s: 57.17, e: 57.75, txt: 'Jadi...' },
+  { s: 57.75, e: 58.65, txt: 'jangan panik dulu.' }
+];
+
+// =========================================================================
+// 8. BUILD SEAMLESS GSAP MASTER TIMELINE (62.86s, ZERO STATIC CUTS ON CONNECTED BEATS)
+// =========================================================================
+const tl = gsap.timeline({ paused: true });
+
+// S01 (0.00 - 2.30): Kinetic Hero Hook on wet rainy city street
+tl.set(S, { showHook: 1, tag1Vis: 1, tag1Text: 'KAIN BERKIBAR', tag1Anchor: 'flapL', tag1Kind: 'danger' }, 0.0);
+tl.to(S, { az: -136, el: 14, dist: 4.55, tx: -0.18, ty: 0.96, tz: -0.02, fov: 29, windLevel: 1.0, duration: 2.20, ease: 'power2.inOut' }, 0.0);
+
+// S02 (2.25 - 4.45): Sweep low along left side toward rear tire hazard zone
+tl.to(S, { az: -162, el: 11, dist: 3.65, tx: -0.40, ty: 0.56, tz: -0.10, tag1Anchor: 'reartire', tag1Text: 'RODA NGUNCI', duration: 1.95, ease: 'power2.inOut' }, 2.25);
+
+// S03 (4.50 - 8.55): Step 1/3 MODEL LEBAR — Orbital sweep left side revealing low wide hem near rear tire
+tl.set(S, {
+  showHook: 0, showTracker: 1, trackerBadge: '1/3', trackerTitle: 'MODEL LEBAR', trackerDanger: 1, trackerSafe: 0, progSeg: 1,
+  tag1Vis: 1, tag1Text: 'MENGGANTUNG RENDAH', tag1Anchor: 'flapL', tag1Kind: 'danger',
+  tag2Vis: 1, tag2Text: 'DEKAT BAN BELAKANG', tag2Anchor: 'reartire', tag2Kind: 'indigo'
+}, 4.55);
+tl.to(S, { az: -190, el: 13, dist: 4.45, tx: -0.20, ty: 0.92, tz: -0.02, fov: 28, duration: 3.70, ease: 'power1.inOut' }, 4.55);
+
+// S04 (8.60 - 12.70): Front-left crosswind orbital sweep showing side flaps whipping in wind
+tl.set(S, {
+  trackerTitle: 'TETAP BERKIBAR', tag1Text: 'TERJEPIT JOK', tag1Anchor: 'flapL', tag1Kind: 'indigo',
+  tag2Text: 'SAMPING BERKIBAR', tag2Anchor: 'flapL', tag2Kind: 'danger', windShowRibbons: 1.0
+}, 8.65);
+tl.to(S, { az: -214, el: 15, dist: 4.40, tx: -0.10, ty: 0.96, tz: -0.02, windLevel: 1.35, duration: 3.75, ease: 'power2.inOut' }, 8.65);
+
+// S05 (12.80 - 15.70): Scooter brakes at intersection, pinched poncho stops rider's left leg mid-air!
+tl.set(S, {
+  trackerTitle: 'KAKI TERKUNCI', tag1Vis: 1, tag1Text: 'SUSAH TURUN', tag1Anchor: 'leftfoot', tag1Kind: 'danger',
+  tag2Vis: 0, windShowRibbons: 0.0
+}, 12.85);
+tl.to(S, { roadSpeed: 0.0, az: -176, el: 12, dist: 3.85, tx: -0.05, ty: 0.68, tz: -0.12, pinchLegStruggle: 1.0, windLevel: 0.3, duration: 2.40, ease: 'power2.inOut' }, 12.85);
+
+// S06 (15.80 - 19.45): Clean cut into Deep Indigo Mechanical Cutaway Studio (LEFT side facing sprocket & chain!)
+tl.set(S, {
+  stageMode: 1, moodIdx: 1,
+  trackerBadge: 'BAHAYA', trackerTitle: 'TERSEDOT RANTAI', trackerDanger: 1, progSeg: 0,
+  tag1Vis: 1, tag1Anchor: 'macrosprocket', tag1Text: 'GIGI GIR & RANTAI', tag1Kind: 'danger',
+  tag2Vis: 1, tag2Anchor: 'macrowrap', tag2Text: 'KAIN TERSEDOT', tag2Kind: 'indigo',
+  az: -195, el: 12, dist: 1.56, tx: 0.02, ty: 0.08, tz: -0.04, fov: 26
+}, 15.80);
+tl.to(S, { tangleSuctionProg: 1.0, tangleWrapScale: 0.65, az: -170, el: 14, dist: 1.38, duration: 3.30, ease: 'power2.inOut' }, 15.90);
+
+// S07a (19.50 - 21.75): Wrapped tight -> Wheel JAMS & DEADLOCKS
+tl.set(S, { trackerTitle: 'RODA NGUNCI TOTAL', tag1Text: 'MACET TOTAL', tag2Vis: 0 }, 19.55);
+tl.to(S, { tangleWrapScale: 1.08, tangleWheelSpeed: 0.0, tangleLockFlash: 1.0, az: -178, el: 10, dist: 1.25, duration: 1.45, ease: 'power3.out' }, 19.65);
+
+// S07b (21.85 - 23.85): Cut back to wet road as locked rear wheel drops scooter onto left asphalt!
+tl.set(S, {
+  stageMode: 0, moodIdx: 0, roadSpeed: 0.0, windLevel: 0.25, pinchLegStruggle: 0.0,
+  trackerTitle: 'MOTOR JATUH', tag1Vis: 1, tag1Anchor: 'reartire', tag1Text: 'BAN BELAKANG NGUNCI', tag1Kind: 'danger',
+  az: -138, el: 22, dist: 5.10, tx: -0.10, ty: 0.52, tz: -0.28, fov: 29
+}, 21.85);
+tl.to(S, { bikeFallAngle: 1.24, bikeFallDropY: 0.03, az: -115, el: 26, dist: 5.10, tx: -0.10, ty: 0.48, tz: -0.30, duration: 1.35, ease: 'bounce.out' }, 21.95);
+
+// S08 (23.90 - 27.05): Reset Upright High-Speed Ride -> Step 2/3 EFEK PARASUT
+tl.set(S, {
+  bikeFallAngle: 0.0, bikeFallDropY: 0.0, roadSpeed: 1.25, windLevel: 1.45, windShowRibbons: 1.0, tailBlockMode: 0.0,
+  trackerBadge: '2/3', trackerTitle: 'EFEK PARASUT', trackerDanger: 1, progSeg: 2,
+  tag1Vis: 1, tag1Anchor: 'parachute', tag1Text: 'MENGGEMBUNG ANGIN', tag1Kind: 'danger', tag2Vis: 0,
+  az: -146, el: 15, dist: 4.55, tx: -0.20, ty: 0.98, tz: 0.0, fov: 29
+}, 23.90);
+tl.to(S, { parachuteProg: 1.0, az: -126, el: 15, dist: 4.40, ty: 0.96, duration: 2.75, ease: 'power2.inOut' }, 24.00);
+
+// S09 (27.10 - 30.70): Orbital swing continuously forward-left toward handlebars
+tl.set(S, {
+  trackerTitle: 'SETANG BERAT & OLENG', tag1Anchor: 'handlebar', tag1Text: 'STABILITAS TERGANGGU',
+  windShowRibbons: 1.0
+}, 27.15);
+tl.to(S, {
+  az: -232, el: 18, dist: 4.35, tx: 0.14, ty: 0.96, tz: 0.0,
+  bikeWobbleAmp: 0.095, steerWobbleAmp: 0.145, duration: 3.15, ease: 'power2.inOut'
+}, 27.15);
+
+// S10 (30.75 - 34.05): Sweep behind bike -> Step 3/3 LAMPU TERTUTUP + trailing car headlights
+tl.set(S, {
+  bikeWobbleAmp: 0.025, steerWobbleAmp: 0.03, parachuteProg: 0.05, windShowRibbons: 0.0, tailBlockMode: 1.0,
+  carBehindVis: 1.0, carBeamLevel: 0.65,
+  trackerBadge: '3/3', trackerTitle: 'LAMPU TERTUTUP', progSeg: 3,
+  tag1Vis: 1, tag1Anchor: 'taillamp', tag1Text: 'REM & SEN TERTUTUP', tag1Kind: 'danger'
+}, 30.80);
+tl.to(S, { az: -98, el: 14, dist: 4.10, tx: -0.35, ty: 0.92, tz: 0.0, duration: 2.85, ease: 'power2.inOut' }, 30.80);
+
+// S11 (34.10 - 37.55): Side Mirror Snag with passing silver scooter on left lane!
+tl.set(S, {
+  carBehindVis: 0.0, carBeamLevel: 0.0, neighborVis: 1.0, neighborX: -1.8,
+  trackerBadge: 'BAHAYA', trackerTitle: 'NYANGKUT SPION', progSeg: 0,
+  tag1Vis: 1, tag1Anchor: 'mirrorsnag', tag1Text: 'TERKAIT SPION LAIN', tag1Kind: 'danger'
+}, 34.15);
+tl.to(S, { neighborX: -0.05, mirrorSnagProg: 1.0, az: -150, el: 24, dist: 4.80, tx: -0.08, ty: 0.90, tz: -0.30, duration: 2.85, ease: 'power2.out' }, 34.15);
+
+// S12 (37.60 - 41.95): Split Law & Korlantas Studio (Zero Fake Claims)
+tl.set(S, {
+  stageMode: 2, moodIdx: 2, neighborVis: 0.0, mirrorSnagProg: 0.0,
+  showTracker: 0, tag1Vis: 0, tag2Vis: 0, showSplitHud: 1, splitIsPoll: 0,
+  az: 3, el: 11, dist: 5.50, tx: 0.0, ty: 0.66, tz: 0.0, fov: 28
+}, 37.60);
+tl.to(S, { az: -3, el: 12, dist: 5.35, duration: 3.90, ease: 'power1.inOut' }, 37.70);
+
+// S13 (42.00 - 45.25): Transition onto Clean Two-Piece Suit Rider (Signal Orange + Navy)
+tl.set(S, {
+  stageMode: 0, moodIdx: 3, showSplitHud: 0, useTwoPiece: 1.0, roadSpeed: 1.0, windLevel: 0.35,
+  showTracker: 1, trackerBadge: 'SOLUSI', trackerTitle: 'JAS HUJAN SETELAN', trackerSafe: 1, trackerDanger: 0, progSeg: 0,
+  tag1Vis: 1, tag1Anchor: 'scotlight', tag1Text: 'POTONGAN PAS BADAN', tag1Kind: 'safe',
+  az: -158, el: 15, dist: 4.75, tx: -0.08, ty: 1.00, tz: 0.0, fov: 29
+}, 42.00);
+tl.to(S, { az: -136, el: 15, dist: 4.65, ty: 0.98, duration: 3.00, ease: 'power2.inOut' }, 42.05);
+
+// S14 (45.30 - 49.45): Stops smoothly -> Left Foot Plants cleanly onto asphalt + Exposed Red Tail/Sen Lamps!
+tl.set(S, {
+  trackerTitle: 'KAKI BEBAS & LAMPU JELAS',
+  tag1Anchor: 'leftfoot', tag1Text: 'KAKI MUDAH TURUN', tag1Kind: 'safe',
+  tag2Vis: 1, tag2Anchor: 'taillamp', tag2Text: 'LAMPU REM TERLIHAT', tag2Kind: 'safe'
+}, 45.35);
+tl.to(S, { roadSpeed: 0.0, twoPieceFootDown: 1.0, az: -144, el: 14, dist: 4.45, tx: -0.16, ty: 0.88, tz: -0.06, duration: 3.60, ease: 'power2.inOut' }, 45.35);
+
+// S15 (49.50 - 53.30): Cruising again in rain -> Trailing car beam lights up high-vis Scotlight bands!
+tl.set(S, {
+  twoPieceFootDown: 0.0, roadSpeed: 1.0, carBehindVis: 1.0, carBeamLevel: 1.0,
+  trackerTitle: 'GARIS PEMANTUL CAHAYA',
+  tag1Anchor: 'scotlight', tag1Text: 'MUDAH TERLIHAT HUJAN', tag1Kind: 'safe', tag2Vis: 0
+}, 49.55);
+tl.to(S, { scotGlowBoost: 2.15, az: -120, el: 16, dist: 4.70, tx: -0.15, ty: 0.98, tz: 0.0, duration: 3.35, ease: 'power2.inOut' }, 49.55);
+
+// S16 (53.35 - 58.65): Side-by-Side Twin Poll Compare Studio
+tl.set(S, {
+  stageMode: 3, moodIdx: 2, carBehindVis: 0.0, carBeamLevel: 0.0, showTracker: 0, tag1Vis: 0, tag2Vis: 0,
+  showSplitHud: 1, splitIsPoll: 1,
+  az: -4, el: 13, dist: 4.55, tx: 0.0, ty: 0.62, tz: 0.0, fov: 28
+}, 53.35);
+tl.to(S, { az: 4, el: 14, dist: 4.35, duration: 5.00, ease: 'power1.inOut' }, 53.45);
+
+// S17 (58.671 - 62.86): EXACT EP13 TRIPLE WIPE + MAS RAKA WAVING PORTAL OUTRO!
+tl.set(S, { showHook: 0, showTracker: 0, showSplitHud: 0, tag1Vis: 0, tag2Vis: 0, outroActive: 1 }, OUTRO_START);
+tl.to(S, { outroWipeO: 1.15, duration: 0.44, ease: 'power2.inOut' }, OUTRO_START);
+tl.to(S, { outroWipeI: 1.15, duration: 0.44, ease: 'power2.inOut' }, OUTRO_START + 0.14);
+tl.to(S, { outroWipeW: 1.15, duration: 0.46, ease: 'power2.inOut' }, OUTRO_START + 0.28);
+
+tl.set(S, {
+  stageMode: 4, az: 0, el: 1.84, dist: 14.4, tx: 0.0, ty: 1.28, tz: 0.0, fov: 22, blur: 0.0
+}, OUTRO_START + 0.64);
+tl.to(S, { outroCircleScale: 1.0, duration: 0.46, ease: 'back.out(1.45)' }, OUTRO_START + 0.66);
+tl.to(S, { outroLiftY: 0.0, duration: 0.62, ease: 'back.out(1.4)' }, OUTRO_START + 0.72);
+tl.to(S, { outroBarProg: 1.0, duration: 0.56, ease: 'back.out(1.25)' }, OUTRO_START + 0.80);
+tl.to(S, { outroCursorProg: 1.0, duration: 0.45, ease: 'power2.out' }, OUTRO_START + 1.35);
+tl.to(S, { outroClickProg: 1.0, duration: 0.20, ease: 'power2.inOut' }, OUTRO_START + 1.80);
+tl.set(S, { outroFollowDone: 1.0 }, OUTRO_START + 1.88);
+tl.to(S, { outroClickProg: 0.0, duration: 0.22, ease: 'back.out(2)' }, OUTRO_START + 2.02);
+tl.to(S, { outroCursorProg: 0.0, duration: 0.42, ease: 'power2.in' }, OUTRO_START + 2.65);
+
+tl.set({}, {}, DURATION);
+
+// =========================================================================
+// 9. DOM / OVERLAY UPDATER & PER-FRAME 3D PHYSICS + ANIMATION
+// =========================================================================
+const stageEl = $('#stage');
+const hookCardEl = $('#hook-card');
+const trackerEl = $('#step-tracker');
+const pillBoxEl = $('#step-pill-box');
+const trBadgeEl = $('#tr-badge');
+const trTitleEl = $('#tr-title');
+const progWrapEl = $('#prog-wrap');
+const splitHudEl = $('#split-hud');
+const splitLeftEl = $('#split-left');
+const splitRightEl = $('#split-right');
+const tag1El = $('#tag1');
+const tag2El = $('#tag2');
+const subCardEl = $('#sub-card');
+const timeReadoutEl = $('#time-readout');
+
+const wipeOrangeEl = $('#wipe-orange');
+const wipeIndigoEl = $('#wipe-indigo');
+const wipeWhiteEl = $('#wipe-white');
+const outroBadgeEl = $('#outro-circle-badge');
+const outroBarEl = $('#outro-bar');
+const outroBtnEl = $('#outro-follow-btn');
+const outroBtnTxtEl = $('#outro-follow-txt');
+const outroRippleEl = $('#outro-ripple');
+const outroCursorEl = $('#outro-cursor');
+
+const ANCHOR_MAP = {
+  reartire: anchRearTire,
+  flapL: anchFlapL,
+  leftfoot: anchLeftFoot,
+  taillamp: anchTailLamp,
+  parachute: anchParachute,
+  handlebar: anchHandlebar,
+  scotlight: anchScotlight,
+  macrosprocket: anchMacroSprocket,
+  macrowrap: anchMacroWrap,
+  mirrorsnag: anchMirrorSnag
+};
+
+const _projV = new THREE.Vector3();
+function projectTag(el, anchorKey, text, vis, kind) {
+  if (vis < 0.04 || !text || S.outroActive > 0.5) {
+    el.style.opacity = '0';
+    return;
+  }
+  const obj = ANCHOR_MAP[anchorKey];
+  if (!obj) { el.style.opacity = '0'; return; }
+  obj.getWorldPosition(_projV);
+  _projV.project(camera);
+  let x = (_projV.x * 0.5 + 0.5) * W;
+  let y = (-_projV.y * 0.5 + 0.5) * H;
+  x = Math.max(210, Math.min(820, x));
+  y = Math.max(365, Math.min(1310, y));
+  el.textContent = text;
+  el.className = 'world-tag' + (kind ? ' ' + kind : '');
+  el.style.opacity = vis.toFixed(3);
+  el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%) scale(${(0.86 + 0.14 * vis).toFixed(3)})`;
+}
+
+let lastSubKey = '';
+function updateHUD(t) {
+  timeReadoutEl.textContent = `${t.toFixed(1).padStart(4, '0')}s / ${DURATION.toFixed(1)}s`;
+
+  // Outro Radial Triple-Wipe + Bar
+  wipeOrangeEl.style.transform = `translate(-50%,-50%) scale(${S.outroWipeO.toFixed(4)})`;
+  wipeIndigoEl.style.transform = `translate(-50%,-50%) scale(${S.outroWipeI.toFixed(4)})`;
+  wipeWhiteEl.style.transform = `translate(-50%,-50%) scale(${S.outroWipeW.toFixed(4)})`;
+  outroBadgeEl.style.transform = `translate(-50%,-50%) scale(${S.outroCircleScale.toFixed(4)})`;
+
+  const bp = S.outroBarProg;
+  outroBarEl.style.opacity = Math.min(1, bp * 1.4).toFixed(3);
+  outroBarEl.style.transform = `translateY(${((1 - bp) * 38).toFixed(1)}px) scale(${(0.92 + 0.08 * bp).toFixed(3)})`;
+
+  const cp = S.outroCursorProg;
+  const clk = S.outroClickProg;
+  outroCursorEl.style.opacity = cp.toFixed(3);
+  outroCursorEl.style.transform = `translate(${((1 - cp) * 95).toFixed(1)}px,${((1 - cp) * 95 + clk * 6).toFixed(1)}px) scale(${(1 - clk * 0.18).toFixed(3)})`;
+  const btnFollowed = S.outroFollowDone > 0.5;
+  outroBtnEl.classList.toggle('followed', btnFollowed);
+  outroBtnTxtEl.textContent = btnFollowed ? '✓ Mengikuti' : '+ Ikuti';
+  outroBtnEl.style.transform = `scale(${(1 - clk * 0.10).toFixed(3)})`;
+  outroRippleEl.style.opacity = clk > 0.05 ? (clk * 0.85).toFixed(3) : '0';
+  outroRippleEl.style.transform = `scale(${(0.85 + clk * 0.45).toFixed(3)})`;
+
+  // Main HUD
+  hookCardEl.style.opacity = S.showHook.toFixed(3);
+  hookCardEl.style.transform = `translateY(${((1 - S.showHook) * -24).toFixed(1)}px) scale(${(0.92 + 0.08 * S.showHook).toFixed(3)})`;
+
+  splitHudEl.style.opacity = S.showSplitHud.toFixed(3);
+  splitHudEl.style.transform = `scale(${(0.88 + 0.12 * S.showSplitHud).toFixed(3)})`;
+  if (S.showSplitHud > 0.05) {
+    if (S.splitIsPoll > 0.5) {
+      splitLeftEl.innerHTML = '<b>TIM PONCO</b><span>Risiko ngunci</span>';
+      splitRightEl.innerHTML = '<b>JAS SETELAN</b><span>Aman & pas</span>';
+      splitRightEl.classList.add('safe-side');
+    } else {
+      splitLeftEl.innerHTML = '<b>UU LLAJ 22/2009</b><span>Tak sebut ponco</span>';
+      splitRightEl.innerHTML = '<b>KORLANTAS</b><span>Jelas dilarang</span>';
+      splitRightEl.classList.remove('safe-side');
+    }
+  }
+
+  trackerEl.style.opacity = S.showTracker.toFixed(3);
+  trackerEl.style.transform = `translateX(-50%) translateY(${((1 - S.showTracker) * -20).toFixed(1)}px)`;
+  if (S.showTracker > 0.05) {
+    trBadgeEl.textContent = S.trackerBadge;
+    trBadgeEl.style.display = S.trackerBadge ? 'flex' : 'none';
+    trBadgeEl.className = 'step-num' + (S.trackerSafe > 0.5 ? ' safe' : (S.trackerDanger > 0.5 ? ' danger' : ''));
+    pillBoxEl.className = 'step-pill' + (!S.trackerBadge ? ' text-only' : '') + (S.trackerSafe > 0.5 ? ' safe-pill' : (S.trackerDanger > 0.5 ? ' danger-pill' : ''));
+    trTitleEl.textContent = S.trackerTitle;
+    const seg = Math.round(S.progSeg);
+    progWrapEl.style.display = seg > 0 ? 'flex' : 'none';
+    for (let i = 1; i <= 3; i++) {
+      $('#seg' + i).className = i <= seg ? (S.trackerSafe > 0.5 ? 'safe-on' : 'on') : '';
+    }
+  }
+
+  projectTag(tag1El, S.tag1Anchor, S.tag1Text, S.tag1Vis, S.tag1Kind);
+  projectTag(tag2El, S.tag2Anchor, S.tag2Text, S.tag2Vis, S.tag2Kind);
+
+  // Karaoke Verbatim Captions
+  let active = null;
+  for (let i = 0; i < SUBS.length; i++) {
+    if (t >= SUBS[i].s && t < SUBS[i].e) { active = SUBS[i]; break; }
+  }
+  if (!active || S.outroActive > 0.5) {
+    subCardEl.style.opacity = '0';
+    lastSubKey = '';
+    return;
+  }
+  subCardEl.style.opacity = '1';
+  const words = active.txt.split(' ');
+  const prog = Math.max(0, Math.min(0.999, (t - active.s) / Math.max(0.05, active.e - active.s)));
+  const activeIdx = Math.min(words.length - 1, Math.floor(prog * words.length));
+  const key = `${active.s}|${activeIdx}`;
+  if (key !== lastSubKey) {
+    lastSubKey = key;
+    subCardEl.innerHTML = words.map((w, idx) => {
+      const cls = idx < activeIdx ? 'past' : (idx === activeIdx ? 'active' : 'future');
+      return `<span class="w ${cls}">${w}</span>`;
+    }).join(' ');
+  }
+}
+
+function render(t) {
+  const isOutro = S.outroWipeW > 0.72 || Math.round(S.stageMode) === 4;
+  const m = isOutro ? 4 : Math.round(S.stageMode);
+
+  rainRoadGroup.visible = (m === 0);
+  tangleStudioGroup.visible = (m === 1);
+  lawSplitGroup.visible = (m === 2);
+  compareStudioGroup.visible = (m === 3);
+  rakaOutroGroup.visible = (m === 4);
+
+  const mood = Math.round(S.moodIdx);
+  stageEl.classList.toggle('mood-indigo', mood === 1);
+  stageEl.classList.toggle('mood-split', mood === 2);
+  stageEl.classList.toggle('mood-bright', mood === 3);
+  stageEl.classList.toggle('outro-active', S.outroWipeW > 0.65);
+
+  if (m === 0) {
+    scene.fog.color.setHex(mood === 3 ? 0x0F1C32 : 0x0E1629);
+    scene.fog.density = 0.022;
+    streetWarmLight.intensity = 4.2;
+
+    // Seamless Scrolling Wet City Road + Texture UV Scroll
+    const roadDist = t * S.roadSpeed * 7.5;
+    wetMaps.colTex.offset.x = (roadDist * 0.14) % 1;
+    wetMaps.roughTex.offset.x = (roadDist * 0.14) % 1;
+    scrollingSegments.forEach(({ seg, baseX }) => {
+      let rx = ((baseX - roadDist) % 48);
+      if (rx < -24) rx += 48;
+      if (rx > 24) rx -= 48;
+      seg.position.x = rx - baseX;
+    });
+
+    // Diagonal Rainfall & Rear Tire Water Mist
+    rainStreaks.forEach((d) => {
+      let y = (d.sy - t * 6.5 * d.sp) % 6.5;
+      if (y < 0) y += 6.5;
+      let x = (d.sx - (S.roadSpeed * t * 1.4 + t * 0.9)) % 14;
+      if (x < -7) x += 14;
+      d.drop.position.set(x, y, d.sz);
+    });
+    sprayDrops.forEach((sp, i) => {
+      if (S.roadSpeed < 0.15) { sp.visible = false; return; }
+      sp.visible = true;
+      const ph = (t * 2.2 + i / sprayDrops.length) % 1.0;
+      sp.position.set(-0.74 - ph * 0.85, 0.06 + Math.sin(ph * Math.PI) * 0.24, (i % 3 - 1) * 0.035);
+      sp.scale.setScalar(0.6 + ph * 1.4);
+      sp.material.opacity = (1.0 - ph) * 0.55;
+    });
+
+    // Wind streamlines (S04 & S08-S09)
+    windGroup.visible = S.windShowRibbons > 0.1;
+    windRibbons.forEach(({ tube, i }) => {
+      tube.position.x = -((t * 3.5 + i * 0.35) % 0.85);
+    });
+
+    // Bike Balance, Steer Wobble & Crash Fall
+    const wob = Math.sin(t * 7.8) * S.bikeWobbleAmp;
+    bikeFallPivot.rotation.x = -S.bikeFallAngle + wob;
+    bikeFallPivot.position.y = -S.bikeFallDropY;
+    bikeModelSteerWrap.rotation.set(0, 0, 0);
+    bikeModelSteerWrap.quaternion.setFromAxisAngle(CASTER_AXIS, Math.sin(t * 9.5 + 0.6) * S.steerWobbleAmp);
+
+    // Poncho vs Two-Piece Visibility Swap
+    const showTwo = S.useTwoPiece > 0.5;
+    if (riderPonchoRoot) riderPonchoRoot.visible = !showTwo;
+    if (riderTwoPieceRoot) riderTwoPieceRoot.visible = showTwo;
+
+    // Real Cloth-Simulated Poncho Kelelawar Morph Target Animation + Left Leg Struggle
+    if (riderPonchoRoot && !showTwo) {
+      const fl = S.windLevel;
+      if (ponchoClothMesh && ponchoClothMesh.morphTargetInfluences) {
+        const inf = ponchoClothMesh.morphTargetInfluences;
+        const iFlut = ponchoMorphDict.Wind_Flutter ?? 0;
+        const iPara = ponchoMorphDict.Parachute_Sail ?? 1;
+        const iSnag = ponchoMorphDict.Snag_Left ?? 2;
+        if (iFlut < inf.length) inf[iFlut] = Math.max(0, Math.min(1.65, (fl - 0.15) * (0.75 + 0.35 * Math.sin(t * 14.0))));
+        if (iPara < inf.length) inf[iPara] = Math.max(0, S.parachuteProg * (1.85 + 0.22 * Math.sin(t * 11.5)));
+        if (iSnag < inf.length) inf[iSnag] = Math.max(0, S.mirrorSnagProg * (2.15 + 0.18 * Math.sin(t * 13.0)));
+      }
+      if (ponchoLeftLeg) {
+        // S05 struggle: foot tries stepping out (+X rot), pinched poncho holds leg awkwardly in air!
+        const str = S.pinchLegStruggle;
+        const jiggle = str * (0.26 + 0.07 * Math.sin(t * 13.0));
+        ponchoLeftLeg.rotation.set(jiggle, 0.0, -jiggle * 0.45);
+      }
+    }
+
+    // Articulated Two-Piece Rider (S13-S15): smooth confident left foot plant + intense Scotlight glow!
+    if (riderTwoPieceRoot && showTwo) {
+      if (twoPieceLeftLeg) {
+        const fp = S.twoPieceFootDown;
+        twoPieceLeftLeg.rotation.set(fp * 0.42, 0.0, -fp * 0.40);
+      }
+      scotlightMats.forEach((mat) => {
+        if (mat.emissiveIntensity !== undefined) mat.emissiveIntensity = S.scotGlowBoost;
+      });
+    }
+
+    // Passing Left-Lane Scooter & Trailing Car Headlights
+    neighborGroup.visible = S.neighborVis > 0.5;
+    neighborGroup.position.x = S.neighborX;
+
+    carBehindGroup.visible = S.carBehindVis > 0.5;
+    carBeamLight.intensity = S.carBeamLevel * 12.0;
+    carBeamLight.target.position.set(0.0, 0.72, 0.0);
+
+    // Blinking Rear Hazard / Turn Signal + Brake Lamp Halos (blocked behind Poncho in S10, bright & unobstructed in S14!)
+    const lampBlocked = !showTwo && S.tailBlockMode > 0.5;
+    const blinkOn = Math.sin(t * 10.5) > 0;
+    tailBrakeGlow.visible = S.bikeFallAngle < 0.2;
+    tailPointLight.intensity = lampBlocked ? 0.5 : 3.2;
+    tailHalo.material.opacity = S.bikeFallAngle > 0.2 ? 0.0 : (lampBlocked ? 0.18 : 0.95);
+    blinkerMatL.color.setHex(blinkOn ? 0xFFA800 : 0x552200);
+    blinkHaloL.material.opacity = S.bikeFallAngle > 0.2 ? 0.0 : ((blinkOn ? 0.92 : 0.12) * (lampBlocked ? 0.22 : 1.0));
+    blinkHaloR.material.opacity = S.bikeFallAngle > 0.2 ? 0.0 : ((blinkOn ? 0.92 : 0.12) * (lampBlocked ? 0.22 : 1.0));
+  }
+
+  // Stage 1: Mechanical Wheel + Sprocket + Chain Cutaway Studio
+  if (m === 1) {
+    scene.fog.color.setHex(0x0D1229);
+    scene.fog.density = 0.015;
+    if (tangleWheelSpin) {
+      tangleWheelSpin.rotation.z = -t * 7.8 * S.tangleWheelSpeed;
+    }
+    if (tangleClothIn) {
+      tangleClothIn.position.y = 0.36 - S.tangleSuctionProg * 0.14;
+      tangleClothIn.rotation.z = Math.sin(t * 16.0) * 0.08 * S.tangleWheelSpeed;
+    }
+    if (tangleClothWrap) {
+      tangleClothWrap.scale.setScalar(S.tangleWrapScale);
+    }
+    if (tangleLockRing) {
+      tangleLockRing.material.opacity = S.tangleLockFlash * (0.65 + 0.35 * Math.sin(t * 18.0));
+      tangleLockRing.scale.setScalar(1.0 + S.tangleLockFlash * 0.18 * Math.sin(t * 14.0));
+    }
+  }
+
+  // Stage 2: Law vs Korlantas Compare
+  if (m === 2) {
+    scene.fog.color.setHex(0x111530);
+    scene.fog.density = 0.016;
+    lawPlinthL.rotation.y = Math.sin(t * 1.4) * 0.06;
+    lawPlinthR.rotation.y = -Math.sin(t * 1.4) * 0.06;
+  }
+
+  // Stage 3: Twin Poll Compare
+  if (m === 3) {
+    scene.fog.color.setHex(0x111530);
+    scene.fog.density = 0.015;
+    fillLight.intensity = 2.4;
+    compareLeftGroup.rotation.y = Math.sin(t * 1.1) * 0.08;
+    compareRightGroup.rotation.y = -Math.sin(t * 1.1) * 0.08;
+  } else {
+    fillLight.intensity = 1.25;
+  }
+
+  // Stage 4: Mas Raka Outro Waving inside Portal Circle
+  if (m === 4) {
+    scene.fog.density = 0.0;
+    RAKA.root.visible = true;
+    const rt = Math.max(0, t - (OUTRO_START + 0.64));
+    const breath = Math.sin(t * 3.1) * 0.012;
+    RAKA.root.position.set(0.0, 0.24 + S.outroLiftY + breath, 0.0);
+    RAKA.root.rotation.set(0.0, Math.sin(t * 1.4) * 0.08, 0.0);
+    RAKA.spine.rotation.set(0.03, 0.0, -0.02);
+    RAKA.head.rotation.set(-0.04, Math.sin(t * 1.9) * 0.06, 0.03);
+    RAKA.shL.rotation.set(0.10, 0.0, -0.18);
+    RAKA.elL.rotation.set(-0.34, 0.0, 0.0);
+    // Energetic friendly wave with Right Arm!
+    RAKA.shR.rotation.set(0.0, 0.0, 2.48 + Math.sin(rt * 7.8) * 0.26);
+    RAKA.elR.rotation.set(0.0, 0.0, -0.45 + Math.cos(rt * 7.8) * 0.28);
+    RAKA.hipL.rotation.set(0, 0, 0); RAKA.knL.rotation.set(0, 0, 0);
+    RAKA.hipR.rotation.set(0, 0, 0); RAKA.knR.rotation.set(0, 0, 0);
+    updateRakaFace('happy', ((t % 3.1) > 2.96));
+  } else {
+    RAKA.root.visible = false;
+  }
+
+  rig.cam.az = S.az;
+  rig.cam.el = S.el;
+  rig.cam.dist = S.dist;
+  rig.cam.tx = S.tx;
+  rig.cam.ty = S.ty;
+  rig.cam.tz = S.tz;
+  rig.cam.fov = S.fov;
+  rig.cam.blur = S.blur;
+  rig.cam.sway = m === 4 ? 0.0 : 0.14;
+  rig.render(t);
+  updateHUD(t);
+}
+
+// =========================================================================
+// 10. DETERMINISTIC SEEK & PLAYBACK ENGINE
+// =========================================================================
+let playing = false, playStartMs = 0, playStartT = 0;
+let masterAudio = null;
+
+async function seek(t) {
+  const tc = Math.max(0, Math.min(DURATION, Number(t) || 0));
+  playing = false;
+  if (masterAudio && !masterAudio.paused) masterAudio.pause();
+  tl.time(tc, false);
+  render(tc);
+  await new Promise(r => requestAnimationFrame(r));
+}
+
+function tick() {
+  if (playing) {
+    let t = playStartT + (performance.now() - playStartMs) / 1000;
+    if (masterAudio && !masterAudio.paused && !Number.isNaN(masterAudio.currentTime)) {
+      t = masterAudio.currentTime;
+    }
+    if (t >= DURATION) {
+      t = DURATION;
+      playing = false;
+      if (masterAudio) masterAudio.pause();
+    }
+    tl.time(t, false);
+    render(t);
+  }
+  requestAnimationFrame(tick);
+}
+
+$('#btn-play').addEventListener('click', () => {
+  const cur = tl.time() >= DURATION - 0.1 ? 0 : tl.time();
+  if (!masterAudio) {
+    masterAudio = new Audio('./audio_ep23_master.mp3');
+  }
+  masterAudio.currentTime = cur;
+  masterAudio.play().catch(() => {});
+  playStartT = cur;
+  playStartMs = performance.now();
+  playing = true;
+});
+$('#btn-pause').addEventListener('click', () => {
+  playing = false;
+  if (masterAudio) masterAudio.pause();
+});
+document.querySelectorAll('#switcher button[data-t]').forEach((b) => {
+  b.addEventListener('click', () => seek(parseFloat(b.dataset.t)));
+});
+
+function fitStage() {
+  const s = Math.min(window.innerWidth / W, window.innerHeight / H);
+  stageEl.style.transform = `translate(-50%,-50%) scale(${s.toFixed(4)})`;
+}
+window.addEventListener('resize', fitStage);
+fitStage();
+
+Promise.all([pMotor, pPoncho, pTangle, pTwoPiece]).then(() => {
+  tl.time(0, false);
+  render(0);
+  window.OPENER = { ready: true, tl, S, renderer, scene, camera, seek, DURATION };
+  requestAnimationFrame(tick);
+});
+</script>
+</body>
+</html>
