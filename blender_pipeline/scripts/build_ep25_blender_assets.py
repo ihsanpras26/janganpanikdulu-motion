@@ -162,70 +162,165 @@ def generate_textures():
     img_ricebed_nrm = _save_png_from_rgba(os.path.join(TEX_CACHE, "ricebed_nrm.png"), _height_to_normal_u8(rice_h, 2.4))
     img_ricebed_nrm.colorspace_settings.name = "Non-Color"
 
-    # 5. Internal PCB texture (copper traces + silkscreen + solder pads)
+    # 5. Internal PCB texture in PURE NUMPY (zero PIL dependency: copper traces + gold ENIG vias + silkscreen)
     psize = 512
     pcb_arr = np.zeros((psize, psize, 4), dtype=np.uint8)
     pcb_arr[..., 0] = 10
-    pcb_arr[..., 1] = 48
-    pcb_arr[..., 2] = 34
+    pcb_arr[..., 1] = 56
+    pcb_arr[..., 2] = 38
     pcb_arr[..., 3] = 255
-    try:
-        from PIL import Image, ImageDraw
-        im = Image.fromarray(pcb_arr, mode="RGBA")
-        dr = ImageDraw.Draw(im)
-        for _ in range(95):
-            x = int(rng.integers(24, psize - 24))
-            y = int(rng.integers(24, psize - 24))
-            pts = [(x, y)]
-            for _ in range(4):
-                if rng.random() < 0.5:
-                    x = int(np.clip(x + rng.integers(-90, 90), 16, psize - 16))
-                else:
-                    y = int(np.clip(y + rng.integers(-90, 90), 16, psize - 16))
-                pts.append((x, y))
-            dr.line(pts, fill=(24, 108, 72, 255), width=3)
-            dr.ellipse((x - 4, y - 4, x + 4, y + 4), fill=(214, 174, 72, 255))
-        for _ in range(28):
-            rx = int(rng.integers(32, psize - 60))
-            ry = int(rng.integers(32, psize - 60))
-            dr.rectangle((rx, ry, rx + int(rng.integers(14, 42)), ry + int(rng.integers(10, 32))), outline=(228, 232, 224, 210), width=2)
-        pcb_arr = np.array(im, dtype=np.uint8)
-    except Exception:
-        pass
-    img_pcb = _save_png_from_rgba(os.path.join(TEX_CACHE, "pcb_col.png"), pcb_arr)
+    pcb_h = np.zeros((psize, psize), dtype=np.float32)
 
-    # 6. Internal Battery label texture
+    def _draw_thick_seg(arr, h_arr, x0, y0, x1, y1, half_w, rgba, hval):
+        steps = int(max(abs(x1 - x0), abs(y1 - y0))) + 1
+        xs = np.linspace(x0, x1, steps).astype(np.int32)
+        ys = np.linspace(y0, y1, steps).astype(np.int32)
+        for d_y in range(-half_w, half_w + 1):
+            for d_x in range(-half_w, half_w + 1):
+                px = np.clip(xs + d_x, 0, arr.shape[1] - 1)
+                py = np.clip(ys + d_y, 0, arr.shape[0] - 1)
+                arr[py, px] = rgba
+                if h_arr is not None:
+                    h_arr[py, px] = np.maximum(h_arr[py, px], hval)
+
+    for _ in range(10):
+        gx0 = int(rng.integers(16, psize - 140))
+        gy0 = int(rng.integers(16, psize - 140))
+        pcb_arr[gy0:gy0 + int(rng.integers(55, 130)), gx0:gx0 + int(rng.integers(55, 130)), :3] = (17, 82, 55)
+
+    dirs = [0.0, math.pi * 0.5, math.pi, -math.pi * 0.5]
+    for _ in range(30):
+        lanes = int(rng.integers(2, 5))
+        x = float(rng.integers(40, psize - 40))
+        y = float(rng.integers(40, psize - 40))
+        d_ang = dirs[int(rng.integers(0, 4))]
+        pts = [(x, y)]
+        for _ in range(3):
+            step = float(rng.integers(40, 115))
+            x = float(np.clip(x + math.cos(d_ang) * step, 24, psize - 24))
+            y = float(np.clip(y + math.sin(d_ang) * step, 24, psize - 24))
+            pts.append((x, y))
+            d_ang += (1 if rng.random() < 0.5 else -1) * (math.pi * 0.25)
+        for ln in range(lanes):
+            off_pts = []
+            for pi, (px0, py0) in enumerate(pts):
+                ref = pts[pi + 1] if pi < len(pts) - 1 else pts[pi - 1]
+                ang = math.atan2(ref[1] - py0, ref[0] - px0) if pi < len(pts) - 1 else math.atan2(py0 - ref[1], px0 - ref[0])
+                off_pts.append((px0 - math.sin(ang) * 8.0 * ln, py0 + math.cos(ang) * 8.0 * ln))
+            for (ax, ay), (bx, by) in zip(off_pts[:-1], off_pts[1:]):
+                _draw_thick_seg(pcb_arr, pcb_h, ax, ay, bx, by, 1, (68, 196, 126, 255), 0.75)
+            ex, ey = int(off_pts[-1][0]), int(off_pts[-1][1])
+            m_via = (xx - ex) ** 2 + (yy - ey) ** 2 <= 28
+            m_hole = (xx - ex) ** 2 + (yy - ey) ** 2 <= 5
+            pcb_arr[m_via] = (236, 190, 68, 255)
+            pcb_arr[m_hole] = (10, 26, 18, 255)
+            pcb_h[m_via] = 1.0
+
+    for _ in range(28):
+        rx = int(rng.integers(24, psize - 64))
+        ry = int(rng.integers(24, psize - 56))
+        rw = int(rng.integers(18, 44))
+        rh = int(rng.integers(12, 30))
+        pcb_arr[ry:ry + 2, rx:rx + rw] = (232, 240, 234, 255)
+        pcb_arr[ry + rh - 2:ry + rh, rx:rx + rw] = (232, 240, 234, 255)
+        pcb_arr[ry:ry + rh, rx:rx + 2] = (232, 240, 234, 255)
+        pcb_arr[ry:ry + rh, rx + rw - 2:rx + rw] = (232, 240, 234, 255)
+
+    img_pcb = _save_png_from_rgba(os.path.join(TEX_CACHE, "pcb_col.png"), pcb_arr)
+    img_pcb_nrm = _save_png_from_rgba(os.path.join(TEX_CACHE, "pcb_nrm.png"), _height_to_normal_u8(pcb_h, 1.6))
+    img_pcb_nrm.colorspace_settings.name = "Non-Color"
+
+    # 6. Internal Battery label texture in PURE NUMPY (Crisp vector frame, hazard mark & pixel-font "Li-ION")
     bsize = 512
+    bat_foil = 0.5 + 0.25 * _smooth_periodic_noise(bsize, 48, rng)[:, :1]
+    bat_foil = np.broadcast_to(bat_foil, (bsize, bsize)).copy()
     bat_arr = np.zeros((bsize, bsize, 4), dtype=np.uint8)
-    bat_arr[..., 0] = 22
-    bat_arr[..., 1] = 24
-    bat_arr[..., 2] = 30
+    bat_arr[..., 0] = np.clip(28 + bat_foil * 18, 0, 255).astype(np.uint8)
+    bat_arr[..., 1] = np.clip(32 + bat_foil * 20, 0, 255).astype(np.uint8)
+    bat_arr[..., 2] = np.clip(42 + bat_foil * 24, 0, 255).astype(np.uint8)
     bat_arr[..., 3] = 255
-    try:
-        from PIL import Image, ImageDraw, ImageFont
-        im = Image.fromarray(bat_arr, mode="RGBA")
-        dr = ImageDraw.Draw(im)
-        dr.rounded_rectangle((36, 36, bsize - 36, bsize - 36), radius=24, outline=(72, 78, 92, 255), width=4)
-        try:
-            f_lg = ImageFont.truetype("C:/Windows/Fonts/seguisb.ttf", 44)
-            f_sm = ImageFont.truetype("C:/Windows/Fonts/seguisb.ttf", 28)
-        except Exception:
-            f_lg = f_sm = ImageFont.load_default()
-        dr.text((bsize // 2, 165), "Li-ion Polymer", fill=(210, 218, 232, 255), font=f_lg, anchor="mm")
-        dr.text((bsize // 2, 230), "3.87 V  4500 mAh", fill=(239, 95, 24, 255), font=f_lg, anchor="mm")
-        dr.text((bsize // 2, 310), "DO NOT PUNCTURE", fill=(150, 160, 178, 255), font=f_sm, anchor="mm")
-        bat_arr = np.array(im, dtype=np.uint8)
-    except Exception:
-        pass
-    img_bat = _save_png_from_rgba(os.path.join(TEX_CACHE, "bat_col.png"), bat_arr)
+
+    # Outer metallic border frame & divider bars
+    b_col = (118, 130, 152, 255)
+    bat_arr[30:35, 34:bsize - 34] = b_col
+    bat_arr[bsize - 35:bsize - 30, 34:bsize - 34] = b_col
+    bat_arr[30:bsize - 30, 34:39] = b_col
+    bat_arr[30:bsize - 30, bsize - 39:bsize - 34] = b_col
+    bat_arr[118:122, 56:bsize - 56] = (84, 96, 116, 255)
+    bat_arr[382:386, 56:bsize - 56] = (84, 96, 116, 255)
+
+    # Signal-orange warning triangle + exclamation mark in center of pouch
+    _draw_thick_seg(bat_arr, None, 256, 148, 206, 232, 3, (239, 95, 24, 255), 0)
+    _draw_thick_seg(bat_arr, None, 256, 148, 306, 232, 3, (239, 95, 24, 255), 0)
+    _draw_thick_seg(bat_arr, None, 206, 232, 306, 232, 3, (239, 95, 24, 255), 0)
+    bat_arr[174:208, 252:260] = (239, 95, 24, 255)
+    bat_arr[214:223, 252:260] = (239, 95, 24, 255)
+
+    # Crisp 5x7 bitmap glyphs for "Li-ION CELL" and "+ / -" (zero external font dependency!)
+    GLYPHS = {
+        "L": ["10000", "10000", "10000", "10000", "10000", "10000", "11111"],
+        "I": ["01110", "00100", "00100", "00100", "00100", "00100", "01110"],
+        "-": ["00000", "00000", "00000", "11111", "00000", "00000", "00000"],
+        "O": ["01110", "10001", "10001", "10001", "10001", "10001", "01110"],
+        "N": ["10001", "11001", "10101", "10011", "10001", "10001", "10001"],
+        "C": ["01110", "10001", "10000", "10000", "10000", "10001", "01110"],
+        "E": ["11111", "10000", "10000", "11110", "10000", "10000", "11111"],
+        "P": ["11110", "10001", "10001", "11110", "10000", "10000", "10000"],
+        "Y": ["10001", "10001", "01010", "00100", "00100", "00100", "00100"],
+        "M": ["10001", "11011", "10101", "10001", "10001", "10001", "10001"],
+        "R": ["11110", "10001", "10001", "11110", "10100", "10010", "10001"],
+        "D": ["11110", "10001", "10001", "10001", "10001", "10001", "11110"],
+        "K": ["10001", "10010", "10100", "11000", "10100", "10010", "10001"],
+        "+": ["00000", "00100", "00100", "11111", "00100", "00100", "00000"],
+        " ": ["00000", "00000", "00000", "00000", "00000", "00000", "00000"],
+    }
+
+    def _stamp_text(arr, txt, cy, scale, rgba):
+        total_w = len(txt) * 6 * scale - scale
+        sx = (bsize - total_w) // 2
+        sy = cy - (7 * scale) // 2
+        for ci, ch in enumerate(txt):
+            pat = GLYPHS.get(ch, GLYPHS[" "])
+            ox = sx + ci * 6 * scale
+            for r_i, row_s in enumerate(pat):
+                for c_i, bit in enumerate(row_s):
+                    if bit == "1":
+                        y0, y1 = sy + r_i * scale, sy + (r_i + 1) * scale
+                        x0, x1 = ox + c_i * scale, ox + (c_i + 1) * scale
+                        arr[y0:y1, x0:x1] = rgba
+
+    _stamp_text(bat_arr, "LI-ION CELL", 76, 6, (235, 241, 250, 255))
+    _stamp_text(bat_arr, "POLYMER", 278, 6, (239, 95, 24, 255))
+    _stamp_text(bat_arr, "KEEP DRY", 336, 5, (186, 198, 216, 255))
+    # Plus & Minus polarity marks at top/bottom corners
+    bat_arr[422:454, 108:116] = (239, 95, 24, 255)
+    bat_arr[434:442, 96:128] = (239, 95, 24, 255)
+    bat_arr[434:442, bsize - 128:bsize - 96] = (164, 176, 194, 255)
+
+    # Flip row order vertically because Blender Image.pixels starts at bottom-left (uv.y = 0)
+    img_bat = _save_png_from_rgba(os.path.join(TEX_CACHE, "bat_col.png"), bat_arr[::-1].copy())
+
+    # 7. Warm Lifelike Skin micro-grain & palmar crease normal map
+    skin_n = np.clip(0.5 + 0.22 * _smooth_periodic_noise(size, 42, rng) + 0.14 * rng.normal(0.0, 0.18, (size, size)), 0.0, 1.0)
+    # Subtle warm subsurface flush variation
+    skin_flush = _smooth_periodic_noise(size, 10, rng)
+    skin_col = np.zeros((size, size, 4), dtype=np.uint8)
+    skin_col[..., 0] = np.clip(218 + skin_n * 14 + skin_flush * 10, 0, 255).astype(np.uint8)
+    skin_col[..., 1] = np.clip(168 + skin_n * 14 - skin_flush * 6, 0, 255).astype(np.uint8)
+    skin_col[..., 2] = np.clip(140 + skin_n * 12 - skin_flush * 4, 0, 255).astype(np.uint8)
+    skin_col[..., 3] = 255
+    img_skin = _save_png_from_rgba(os.path.join(TEX_CACHE, "skin_col.png"), skin_col)
+    img_skin_nrm = _save_png_from_rgba(os.path.join(TEX_CACHE, "skin_nrm.png"), _height_to_normal_u8(skin_n, 0.85))
+    img_skin_nrm.colorspace_settings.name = "Non-Color"
 
     return {
         "ti": (img_ti, img_ti_nrm),
         "sil": (img_sil, img_sil_nrm),
         "cer": (img_cer, img_cer_nrm),
         "ricebed": (img_ricebed, img_ricebed_nrm),
-        "pcb": img_pcb,
+        "pcb": (img_pcb, img_pcb_nrm),
         "bat": img_bat,
+        "skin": (img_skin, img_skin_nrm),
     }
 
 
@@ -375,15 +470,25 @@ def make_rounded_rect_mesh(name, width, height, depth, corner_r, mat, col, paren
     return obj
 
 
-def assign_planar_front_uvs(obj, w, h):
+def assign_planar_local_uvs(obj, cx=None, cz=None, w=None, h=None):
     me = obj.data
     if not me.uv_layers:
         me.uv_layers.new(name="UVMap")
     uv_layer = me.uv_layers.active.data
+    xs = [v.co.x for v in me.vertices]
+    zs = [v.co.z for v in me.vertices]
+    min_x, max_x = min(xs), max(xs)
+    min_z, max_z = min(zs), max(zs)
+    mid_x = (min_x + max_x) * 0.5
+    mid_z = (min_z + max_z) * 0.5
+    span_x = max(1e-4, max_x - min_x)
+    span_z = max(1e-4, max_z - min_z)
     for poly in me.polygons:
         for li in poly.loop_indices:
             v = me.vertices[me.loops[li].vertex_index].co
-            uv_layer[li].uv = ((v.x / w) + 0.5, (v.z / h) + 0.5)
+            u = ((v.x - mid_x) / span_x) + 0.5
+            vv = ((v.z - mid_z) / span_z) + 0.5
+            uv_layer[li].uv = (u, vv)
 
 
 def add_bevel_box(name, loc, size, radius, mat, col, parent=None):
@@ -597,7 +702,7 @@ def build_phone_teardown(mats, col):
     # Live Screen Surface (dedicated mesh with clean 0..1 UVs facing -Y -> Three.js +Z!)
     scr_w, scr_h = PW - 0.070, PH - 0.070
     screen_surf = make_rounded_rect_mesh("Phone_ScreenSurface", scr_w, scr_h, 0.006, PR - 0.028, mats["screen_base"], col, parent=root, bevel_w=0.001)
-    assign_planar_front_uvs(screen_surf, scr_w, scr_h)
+    assign_planar_local_uvs(screen_surf, 0.0, 0.0, scr_w, scr_h)
     screen_surf.location.y = -PD * 0.5 + 0.007
 
     # Perimeter Waterproof Adhesive Rubber Seal (bright cyan-teal gasket sitting cleanly in frame channel)
@@ -607,14 +712,36 @@ def build_phone_teardown(mats, col):
     )
     seal.location.y = -PD * 0.5 + 0.011
 
-    # Internal Motherboard PCB (L-shaped style rich board inside upper/side cavity)
-    pcb = add_bevel_box("Phone_InternalPCB", (-0.12, 0.006, 0.14), (0.34, 0.014, 0.94), 0.004, mats["pcb"], col, parent=root)
-    pcb_parts = [pcb]
-    pcb_parts.append(add_bevel_box("PCB_SoC", (-0.12, -0.008, 0.28), (0.14, 0.014, 0.14), 0.003, mats["chip_ic"], col))
-    pcb_parts.append(add_bevel_box("PCB_Shield1", (-0.12, -0.008, 0.02), (0.20, 0.016, 0.24), 0.004, mats["chrome"], col))
-    pcb_parts.append(add_bevel_box("PCB_Shield2", (-0.12, -0.008, -0.20), (0.16, 0.012, 0.14), 0.004, mats["chrome"], col))
-    for k in range(6):
-        pcb_parts.append(add_bevel_box(f"PCB_SMD_{k}", (-0.24 + (k % 2) * 0.22, -0.005, 0.45 - k * 0.08), (0.028, 0.008, 0.014), 0.002, mats["gold"], col))
+    # Internal Motherboard PCB + Upper Camera Module + Lower Taptic/Speaker Assembly (Full iFixit Teardown Density!)
+    pcb = add_bevel_box("Phone_InternalPCB", (-0.155, 0.006, 0.13), (0.28, 0.014, 0.96), 0.004, mats["pcb"], col, parent=root)
+    assign_planar_local_uvs(pcb, 0.0, 0.0, 0.28, 0.96)
+    pcb_top_wing = add_bevel_box("PCB_TopWing", (0.11, 0.006, 0.51), (0.32, 0.014, 0.22), 0.004, mats["pcb"], col)
+    assign_planar_local_uvs(pcb_top_wing, 0.0, 0.0, 0.32, 0.22)
+    pcb_bot_sub = add_bevel_box("PCB_LowerSub", (0.0, 0.006, -0.57), (0.60, 0.014, 0.17), 0.004, mats["pcb"], col)
+    assign_planar_local_uvs(pcb_bot_sub, 0.0, 0.0, 0.60, 0.17)
+
+    pcb_parts = [pcb, pcb_top_wing, pcb_bot_sub]
+    # Internal Triple Camera Sensor Block (upper right/left cavity behind camera bump)
+    pcb_parts.append(add_bevel_box("Cam_Internal_Housing", (-0.17, -0.005, 0.49), (0.25, 0.024, 0.26), 0.006, mats["dark_metal"], col))
+    for cx_i, cz_i in [(-0.22, 0.55), (-0.22, 0.43), (-0.11, 0.49)]:
+        pcb_parts.append(add_cylinder(f"Cam_Int_Sensor_{cx_i:.2f}_{cz_i:.2f}", (cx_i, -0.017, cz_i), (90, 0, 0), 0.038, 0.010, 20, mats["titanium_accent"], col, bevel_w=0.002))
+    # Main SoC + Brushed EMI Shield Cans + Copper Vapor Chamber Heatpipe
+    pcb_parts.append(add_bevel_box("PCB_SoC", (-0.155, -0.008, 0.24), (0.145, 0.014, 0.145), 0.003, mats["chip_ic"], col))
+    pcb_parts.append(add_bevel_box("PCB_Shield1", (-0.155, -0.009, 0.01), (0.20, 0.016, 0.23), 0.004, mats["chrome"], col))
+    pcb_parts.append(add_bevel_box("PCB_Shield2", (-0.155, -0.008, -0.21), (0.17, 0.013, 0.15), 0.004, mats["chrome"], col))
+    pcb_parts.append(add_bevel_box("PCB_PMIC_Top", (0.12, -0.007, 0.51), (0.13, 0.013, 0.12), 0.003, mats["chip_ic"], col))
+    # Copper heatpipe bridging SoC across to battery thermal frame
+    pcb_parts.append(add_bevel_box("Copper_Heatpipe", (-0.02, -0.004, 0.24), (0.22, 0.007, 0.048), 0.003, mats["copper"], col))
+    # Long Ribbon Interconnect Flex running down to bottom sub-board
+    pcb_parts.append(add_bevel_box("Main_Flex_Ribbon", (-0.14, -0.011, -0.40), (0.068, 0.005, 0.34), 0.002, mats["dark_metal"], col))
+    pcb_parts.append(add_bevel_box("B2B_Conn_Top", (-0.14, -0.014, -0.24), (0.088, 0.008, 0.032), 0.002, mats["gold"], col))
+    pcb_parts.append(add_bevel_box("B2B_Conn_Bot", (-0.14, -0.014, -0.53), (0.088, 0.008, 0.032), 0.002, mats["gold"], col))
+    # Lower Taptic Engine Haptic Motor + Bottom Acoustic Speaker Box
+    pcb_parts.append(add_bevel_box("Taptic_Engine", (-0.14, -0.006, -0.58), (0.24, 0.024, 0.11), 0.005, mats["titanium_accent"], col))
+    pcb_parts.append(add_bevel_box("Speaker_Module", (0.16, -0.006, -0.58), (0.23, 0.024, 0.12), 0.006, mats["dark_metal"], col))
+    # Gold SMD capacitor banks & test points
+    for k in range(10):
+        pcb_parts.append(add_bevel_box(f"PCB_SMD_{k}", (-0.255 + (k % 2) * 0.20, -0.005, 0.33 - k * 0.068), (0.026, 0.008, 0.014), 0.002, mats["gold"], col))
     bpy.ops.object.select_all(action="DESELECT")
     for p in pcb_parts:
         p.select_set(True)
@@ -622,11 +749,16 @@ def build_phone_teardown(mats, col):
     bpy.ops.object.join()
     pcb.parent = root
 
-    # Internal Lithium-Ion Battery + Flex Cable
-    bat = add_bevel_box("Phone_InternalBattery", (0.12, 0.002, -0.04), (0.36, 0.042, 0.88), 0.010, mats["battery"], col, parent=root)
-    flex = add_bevel_box("Bat_Flex", (0.04, -0.006, 0.42), (0.12, 0.006, 0.10), 0.002, mats["copper"], col)
+    # Internal Lithium-Ion Battery + Copper BMS Flex + Kapton Tape Strips (Planar UV mapped!)
+    bat = add_bevel_box("Phone_InternalBattery", (0.125, 0.002, -0.05), (0.37, 0.042, 0.84), 0.010, mats["battery"], col, parent=root)
+    assign_planar_local_uvs(bat, 0.0, 0.0, 0.37, 0.84)
+    bms_bar = add_bevel_box("Bat_BMS", (0.125, -0.002, 0.39), (0.35, 0.026, 0.048), 0.004, mats["dark_metal"], col)
+    flex = add_bevel_box("Bat_Flex", (0.03, -0.012, 0.42), (0.11, 0.006, 0.09), 0.002, mats["copper"], col)
+    kapton1 = add_bevel_box("Bat_Kapton1", (0.125, -0.020, 0.365), (0.33, 0.003, 0.038), 0.001, mats["kapton"], col)
+    kapton2 = add_bevel_box("Bat_Kapton2", (0.125, -0.020, -0.44), (0.28, 0.003, 0.032), 0.001, mats["kapton"], col)
     bpy.ops.object.select_all(action="DESELECT")
-    bat.select_set(True); flex.select_set(True)
+    for p in (bat, bms_bar, flex, kapton1, kapton2):
+        p.select_set(True)
     bpy.context.view_layer.objects.active = bat
     bpy.ops.object.join()
     bat.parent = root
@@ -694,7 +826,23 @@ def build_rice_bowl(mats, col):
         (0.94, 0.84), (0.91, 0.87), (0.86, 0.85), (0.82, 0.74),
         (0.68, 0.48), (0.48, 0.23), (0.30, 0.10), (0.00, 0.08),
     ]
-    bowl = build_lathe("RiceBowl_Body", profile, 56, mats["ceramic_bowl"], col, parent=root)
+    bowl = build_lathe("RiceBowl_Body", profile, 64, mats["ceramic_bowl"], col, parent=root)
+    # Artisan glazed Deep Indigo double rim band around outer upper bowl so white ceramic pops on white studio
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.912, minor_radius=0.011, major_segments=64, minor_segments=10, location=(0.0, 0.0, 0.77))
+    rim_band1 = bpy.context.active_object
+    rim_band1.data.materials.append(mats["indigo_badge"])
+    link_only_to(rim_band1, col)
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.882, minor_radius=0.007, major_segments=64, minor_segments=8, location=(0.0, 0.0, 0.71))
+    rim_band2 = bpy.context.active_object
+    rim_band2.data.materials.append(mats["accent_orange"])
+    link_only_to(rim_band2, col)
+    bpy.ops.object.select_all(action="DESELECT")
+    for p in (bowl, rim_band1, rim_band2):
+        p.select_set(True)
+    bpy.context.view_layer.objects.active = bowl
+    bpy.ops.object.join()
+    bpy.ops.object.shade_smooth()
+    bowl.parent = root
 
     # Interior rice bed mound (strictly inside inner bowl radius!)
     mound_prof = [
@@ -752,30 +900,65 @@ def build_hairdryer(mats, col):
     # Metallic accent collar ring on barrel
     ring = add_cylinder("Dryer_Ring", (0.0, -0.45, 0.0), (90, 0, 0), 0.270, 0.06, 36, mats["accent_orange"], col, parent=root, bevel_w=0.005)
 
-    # Rear Intake Grille cap (+Y)
-    grille = add_cylinder("Dryer_IntakeGrille", (0.0, 0.68, 0.0), (90, 0, 0), 0.220, 0.04, 32, mats["titanium_accent"], col, parent=root, bevel_w=0.004)
-
-    # Tapered Flat Concentrator Nozzle (-Y)
-    nozzle = build_loft_tube(
-        "Dryer_Nozzle",
-        [Vector((0.0, -0.64, 0.0)), Vector((0.0, -0.84, 0.0)), Vector((0.0, -1.04, 0.0))],
-        [0.21, 0.22, 0.23],
-        [0.21, 0.11, 0.065],
-        segs=28, col=col
-    )
-    nozzle.data.materials.append(mats["dark_metal"])
+    # Rear Intake Grille cap (+Y) with concentric perforated mesh louvers
+    grille_parts = [add_cylinder("Dryer_IntakeGrille", (0.0, 0.68, 0.0), (90, 0, 0), 0.220, 0.036, 40, mats["dark_metal"], col, bevel_w=0.004)]
+    for gr_r in (0.07, 0.125, 0.175):
+        bpy.ops.mesh.primitive_torus_add(major_radius=gr_r, minor_radius=0.008, major_segments=36, minor_segments=8, location=(0.0, 0.698, 0.0), rotation=(math.radians(90.0), 0.0, 0.0))
+        gt = bpy.context.active_object
+        gt.data.materials.append(mats["titanium_accent"])
+        link_only_to(gt, col)
+        grille_parts.append(gt)
     bpy.ops.object.select_all(action="DESELECT")
-    nozzle.select_set(True)
-    bpy.context.view_layer.objects.active = nozzle
+    for p in grille_parts:
+        p.select_set(True)
+    bpy.context.view_layer.objects.active = grille_parts[0]
+    bpy.ops.object.join()
     bpy.ops.object.shade_smooth()
+    grille_parts[0].parent = root
+
+    # Hollow Open-Mouthed Flat Concentrator Nozzle (-Y) built with bmesh rings (zero N-gon puckering, open throat!)
+    bm_noz = bmesh.new()
+    noz_segs = 48
+    # Profile from outer rear -> outer front lip -> inner front lip -> inner throat
+    noz_prof = [
+        (-0.62, 0.215, 0.215),
+        (-0.74, 0.222, 0.148),
+        (-0.90, 0.232, 0.090),
+        (-1.03, 0.238, 0.068),
+        (-1.045, 0.228, 0.060),
+        (-1.03, 0.214, 0.048),
+        (-0.88, 0.198, 0.070),
+        (-0.66, 0.185, 0.185),
+    ]
+    noz_rings = []
+    for ny, nrx, nrz in noz_prof:
+        ring = []
+        for s in range(noz_segs):
+            a = 2.0 * math.pi * s / noz_segs
+            ring.append(bm_noz.verts.new((math.cos(a) * nrx, ny, math.sin(a) * nrz)))
+        noz_rings.append(ring)
+    for r0, r1 in zip(noz_rings[:-1], noz_rings[1:]):
+        for s in range(noz_segs):
+            sn = (s + 1) % noz_segs
+            bm_noz.faces.new((r0[s], r0[sn], r1[sn], r1[s]))
+    bmesh.ops.recalc_face_normals(bm_noz, faces=bm_noz.faces)
+    me_noz = bpy.data.meshes.new("Dryer_Nozzle_Mesh")
+    bm_noz.to_mesh(me_noz)
+    bm_noz.free()
+    for poly in me_noz.polygons:
+        poly.use_smooth = True
+    nozzle = bpy.data.objects.new("Dryer_Nozzle", me_noz)
+    col.objects.link(nozzle)
+    nozzle.data.materials.append(mats["dark_metal"])
     nozzle.parent = root
 
-    # Glowing Internal Nichrome Heat Coil visible inside nozzle mouth
+    # Glowing Internal Nichrome Heat Coil + recessed safety grille bars inside open nozzle throat
     coil_parts = []
     for ci in range(4):
-        z_ang = ci * math.pi * 0.5
-        t = add_cylinder(f"HeatCoil_{ci}", (0.0, -0.60 - ci * 0.025, 0.0), (90, 0, 0), 0.13 - ci * 0.015, 0.018, 24, mats["heat_coil"], col)
+        t = add_cylinder(f"HeatCoil_{ci}", (0.0, -0.66 - ci * 0.045, 0.0), (90, 0, 0), 0.145 - ci * 0.020, 0.020, 32, mats["heat_coil"], col)
         coil_parts.append(t)
+    for gx in (-0.12, -0.06, 0.0, 0.06, 0.12):
+        coil_parts.append(add_bevel_box(f"NozBar_{gx:.2f}", (gx, -0.96, 0.0), (0.008, 0.014, 0.082), 0.002, mats["dark_metal"], col))
     bpy.ops.object.select_all(action="DESELECT")
     for p in coil_parts:
         p.select_set(True)
@@ -784,23 +967,42 @@ def build_hairdryer(mats, col):
     coil_parts[0].name = "Dryer_HeatCoil"
     coil_parts[0].parent = root
 
-    # Ergonomic Tilted Handle
+    # Ergonomic Tilted Handle (44-seg multi-ring rounded cap, zero SUBSURF puckering!)
     handle = build_loft_tube(
         "Dryer_Handle",
-        [Vector((0.0, -0.04, -0.16)), Vector((0.0, 0.06, -0.62)), Vector((0.0, 0.14, -1.16))],
-        [0.13, 0.125, 0.115],
-        [0.16, 0.15, 0.135],
-        segs=24, col=col
+        [
+            Vector((0.0, -0.05, -0.10)),
+            Vector((0.0, -0.03, -0.22)),
+            Vector((0.0, 0.02, -0.52)),
+            Vector((0.0, 0.08, -0.86)),
+            Vector((0.0, 0.13, -1.10)),
+            Vector((0.0, 0.142, -1.145)),
+            Vector((0.0, 0.148, -1.168)),
+        ],
+        [0.138, 0.134, 0.128, 0.120, 0.110, 0.085, 0.045],
+        [0.168, 0.162, 0.154, 0.144, 0.130, 0.100, 0.052],
+        segs=44, col=col
     )
     handle.data.materials.append(mats["dryer_charcoal"])
+    for poly in handle.data.polygons:
+        poly.use_smooth = True
+    cord_boot = build_loft_tube(
+        "Dryer_CordBoot",
+        [Vector((0.0, 0.145, -1.14)), Vector((0.0, 0.175, -1.32)), Vector((0.0, 0.22, -1.54))],
+        [0.062, 0.048, 0.030], segs=24, col=col
+    )
+    cord_boot.data.materials.append(mats["dark_metal"])
+    for poly in cord_boot.data.polygons:
+        poly.use_smooth = True
     bpy.ops.object.select_all(action="DESELECT")
-    handle.select_set(True)
+    handle.select_set(True); cord_boot.select_set(True)
     bpy.context.view_layer.objects.active = handle
-    bpy.ops.object.shade_smooth()
+    bpy.ops.object.join()
     handle.parent = root
 
-    # Red Heat Switch on Handle
-    sw = add_bevel_box("Dryer_HeatSwitch", (0.0, -0.10, -0.46), (0.048, 0.055, 0.125), 0.010, mats["stress_red"], col, parent=root)
+    # Red Heat Rocker Switch + Cool-Shot Button flush on Handle
+    sw = add_bevel_box("Dryer_HeatSwitch", (0.0, -0.108, -0.48), (0.050, 0.052, 0.135), 0.012, mats["stress_red"], col, parent=root)
+    cool_btn = add_cylinder("Dryer_CoolBtn", (0.0, -0.132, -0.29), (90, 0, 0), 0.025, 0.030, 24, mats["titanium_accent"], col, parent=root, bevel_w=0.005)
 
     return root
 
@@ -957,44 +1159,73 @@ def build_accessories(mats, col):
     stick.location = (0.0, 0.0, 0.0)
     stick.parent = root
 
-    # C. Palm_Hand (Flat horizontal studio hand in XY plane, all fingers overlap cleanly into palm!)
+    # C. Palm_Hand (Seamless organic cupped palm + wide natural wrist + snug coaxial shirt cuff!)
+    # Note: build_loft_tube uses (rx along bx, ry along by). For a tube going along +Y,
+    # up_ref=(1,0,0) -> bx=(0,0,-1) [thickness in Z!], by=(-1,0,0) [width in X!]!
+    # That explains why WristTube was rotated 90 deg tall & thin earlier! Use add_bevel_box / explicit radii (thickness_z, width_x)!
     hand_parts = []
-    # Main rounded palm pad (flat in X/Y, thickness in Z)
-    hand_parts.append(add_bevel_box("PalmBlock", (0.0, 0.02, -0.10), (0.78, 0.84, 0.21), 0.095, mats["palm_skin"], col))
-    # Tapered flat forearm/wrist connecting smoothly into heel of palm
-    hand_parts.append(add_bevel_box("WristBlock", (0.0, 0.62, -0.115), (0.48, 0.64, 0.17), 0.075, mats["palm_skin"], col))
-    # Soft thumb muscle pad (thenar eminence) bridging palm and thumb base
-    thenar = build_loft_tube(
-        "Thenar",
-        [Vector((-0.18, 0.24, -0.09)), Vector((-0.30, 0.06, -0.07)), Vector((-0.40, -0.06, -0.05))],
-        [0.14, 0.15, 0.11], [0.10, 0.11, 0.08], segs=16, col=col
-    )
-    hand_parts.append(thenar)
-    # 4 Fingers starting well inside palm (-0.30) and extending toward -Y
+    # 1. Broad soft palm body
+    hand_parts.append(add_bevel_box("PalmCore", (0.0, 0.03, -0.105), (0.76, 0.80, 0.195), 0.092, mats["palm_skin"], col))
+    # Wide natural wrist smoothly bridging heel of palm into sleeve cuff (flat in Z, wide in X!)
+    hand_parts.append(add_bevel_box("WristBridge", (0.0, 0.46, -0.112), (0.58, 0.46, 0.178), 0.082, mats["palm_skin"], col))
+    hand_parts.append(add_bevel_box("ForearmCore", (0.0, 0.78, -0.118), (0.52, 0.50, 0.168), 0.078, mats["palm_skin"], col))
+    # Gentle cupped outer palm cushions (radii_x = Z thickness, radii_y = X width for Y-directed tubes!)
+    hand_parts.append(build_loft_tube(
+        "ThenarPad",
+        [Vector((-0.18, 0.26, -0.078)), Vector((-0.27, 0.08, -0.058)), Vector((-0.36, -0.08, -0.050))],
+        [0.088, 0.102, 0.080], [0.145, 0.165, 0.125], segs=18, col=col
+    ))
+    hand_parts.append(build_loft_tube(
+        "HypothenarPad",
+        [Vector((0.23, 0.24, -0.082)), Vector((0.28, 0.04, -0.064)), Vector((0.28, -0.18, -0.068))],
+        [0.080, 0.092, 0.078], [0.115, 0.128, 0.112], segs=18, col=col
+    ))
+    # 4 Fingers with gentle upward cup curl (radii_x = Z thickness, radii_y = X finger width!)
     finger_specs = [
-        (-0.275, 0.56, 0.078),
-        (-0.095, 0.66, 0.082),
-        (0.090, 0.61, 0.080),
-        (0.265, 0.49, 0.070),
+        (-0.268, 0.55, 0.076, -0.035),
+        (-0.088, 0.65, 0.081, -0.010),
+        (0.092, 0.60, 0.078, 0.018),
+        (0.260, 0.47, 0.069, 0.045),
     ]
-    for fi, (fx, flen, frad) in enumerate(finger_specs):
+    for fi, (fx, flen, frad, splay) in enumerate(finger_specs):
         pts = [
-            Vector((fx, -0.28, -0.09)),
-            Vector((fx * 1.02, -0.28 - flen * 0.45, -0.06)),
-            Vector((fx * 1.04, -0.28 - flen * 0.82, -0.015)),
-            Vector((fx * 1.04, -0.28 - flen, 0.015)),
+            Vector((fx, -0.25, -0.086)),
+            Vector((fx + splay * 0.4, -0.25 - flen * 0.38, -0.062)),
+            Vector((fx + splay * 0.8, -0.25 - flen * 0.74, -0.016)),
+            Vector((fx + splay * 1.0, -0.25 - flen, 0.036)),
         ]
-        hand_parts.append(build_loft_tube(f"Finger_{fi}", pts, [frad, frad * 0.90, frad * 0.82, frad * 0.54], segs=14, col=col))
-    # Opposable Thumb starting inside -X edge of palm
+        hand_parts.append(build_loft_tube(
+            f"Finger_{fi}", pts,
+            [frad * 0.86, frad * 0.80, frad * 0.72, frad * 0.56],
+            [frad, frad * 0.91, frad * 0.82, frad * 0.64],
+            segs=16, col=col
+        ))
+    # Natural Opposable Thumb
     thumb_pts = [
-        Vector((-0.26, 0.16, -0.08)),
-        Vector((-0.46, -0.02, -0.04)),
-        Vector((-0.60, -0.24, 0.01)),
-        Vector((-0.68, -0.38, 0.05)),
+        Vector((-0.26, 0.14, -0.072)),
+        Vector((-0.44, -0.02, -0.034)),
+        Vector((-0.57, -0.21, 0.016)),
+        Vector((-0.63, -0.35, 0.062)),
     ]
-    hand_parts.append(build_loft_tube("Thumb", thumb_pts, [0.115, 0.095, 0.082, 0.054], segs=14, col=col))
+    hand_parts.append(build_loft_tube(
+        "Thumb", thumb_pts,
+        [0.096, 0.084, 0.074, 0.056],
+        [0.116, 0.096, 0.084, 0.064],
+        segs=16, col=col
+    ))
 
-    palm = fuse_and_smooth(hand_parts, "Palm_Hand", mats["palm_skin"], voxel_size=0.012, smooth_iters=5, col=col)
+    palm = fuse_and_smooth(hand_parts, "Palm_Hand", mats["palm_skin"], voxel_size=0.013, smooth_iters=14, col=col)
+    assign_planar_local_uvs(palm, 0.0, 0.0, 1.4, 1.8)
+
+    # Snug Coaxial Rolled Shirt Cuff (wide in X, flat oval in Z, wrapping ForearmCore seamlessly!)
+    cuff_hem = add_bevel_box("Palm_CuffHem", (0.0, 0.64, -0.116), (0.57, 0.11, 0.205), 0.088, mats["fan_white"], col)
+    cuff = add_bevel_box("Palm_Cuff", (0.0, 0.85, -0.119), (0.61, 0.38, 0.222), 0.096, mats["cuff_fabric"], col)
+    bpy.ops.object.select_all(action="DESELECT")
+    for p in (palm, cuff_hem, cuff):
+        p.select_set(True)
+    bpy.context.view_layer.objects.active = palm
+    bpy.ops.object.join()
+    bpy.ops.object.shade_smooth()
     palm.location = (0.0, 0.0, 0.0)
     palm.parent = root
 
@@ -1008,11 +1239,11 @@ def render_qa(phone_col, bowl_col, dryer_col, fan_col, acc_col, plug_obj, bud_ob
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
-    scene.cycles.samples = 24
+    scene.cycles.samples = 16
     scene.cycles.use_denoising = True
     scene.cycles.denoiser = "OPENIMAGEDENOISE"
-    scene.render.resolution_x = 720
-    scene.render.resolution_y = 720
+    scene.render.resolution_x = 640
+    scene.render.resolution_y = 640
     scene.view_settings.view_transform = "AgX"
 
     world = bpy.data.worlds.new("QA_World")
@@ -1047,6 +1278,15 @@ def render_qa(phone_col, bowl_col, dryer_col, fan_col, acc_col, plug_obj, bud_ob
         for c in cols:
             c.hide_render = (c is not target_col)
 
+    def _safe_render(filepath):
+        try:
+            if os.path.exists(filepath):
+                os.remove(filepath)
+        except Exception:
+            filepath = filepath.replace(".png", "_v2.png")
+        scene.render.filepath = filepath
+        bpy.ops.render.render(write_still=True)
+
     if not only_acc:
         # QA 1: Phone Teardown
         show_only(phone_col)
@@ -1055,45 +1295,53 @@ def render_qa(phone_col, bowl_col, dryer_col, fan_col, acc_col, plug_obj, bud_ob
         front_obj = bpy.data.objects.get("Phone_FrontGlass")
         scr_obj = bpy.data.objects.get("Phone_ScreenSurface")
         seal_obj = bpy.data.objects.get("Phone_RubberSeal")
-        if case_obj: case_obj.location.y = 0.28
-        if tray_obj: tray_obj.location.x = -0.18
-        if front_obj: front_obj.location.y = -0.32
-        if scr_obj: scr_obj.location.y = -0.22
-        if seal_obj: seal_obj.location.y = -0.11
-        cam.location = (1.55, -2.15, 0.72)
-        tgt.location = (0.0, 0.0, 0.0)
+        if case_obj: case_obj.location.y = 0.30
+        if tray_obj: tray_obj.location.x = -0.20
+        if front_obj:
+            front_obj.location.y = -0.36
+            front_obj.location.x = -0.52
+        if scr_obj:
+            scr_obj.location.y = -0.24
+            scr_obj.location.x = -0.34
+        if seal_obj: seal_obj.location.y = -0.12
+        cam.location = (1.35, -2.25, 0.65)
+        tgt.location = (-0.10, 0.0, 0.0)
         cam.data.lens = 42.0
-        scene.render.filepath = os.path.join(PREVIEWS_DIR, "blender_qa_phone.png")
-        bpy.ops.render.render(write_still=True)
+        _safe_render(os.path.join(PREVIEWS_DIR, "blender_qa_phone.png"))
         if case_obj: case_obj.location.y = 0.008
         if tray_obj: tray_obj.location.x = 0.0
-        if front_obj: front_obj.location.y = -PD * 0.5 + 0.004
-        if scr_obj: scr_obj.location.y = -PD * 0.5 + 0.007
+        if front_obj:
+            front_obj.location.y = -PD * 0.5 + 0.004
+            front_obj.location.x = 0.0
+        if scr_obj:
+            scr_obj.location.y = -PD * 0.5 + 0.007
+            scr_obj.location.x = 0.0
         if seal_obj: seal_obj.location.y = -PD * 0.5 + 0.011
 
-        # QA 2: Rice Bowl + Sample Grain
-        show_only(bowl_col)
-        cam.location = (1.75, -2.25, 1.85)
-        tgt.location = (0.0, 0.0, 0.42)
-        cam.data.lens = 44.0
-        scene.render.filepath = os.path.join(PREVIEWS_DIR, "blender_qa_bowl.png")
-        bpy.ops.render.render(write_still=True)
+        # QA 2: Rice Bowl (skip if already rendered unless --all-qa)
+        bowl_qa = os.path.join(PREVIEWS_DIR, "blender_qa_bowl.png")
+        if "--all-qa" in os.sys.argv or not os.path.exists(bowl_qa):
+            show_only(bowl_col)
+            cam.location = (1.75, -2.25, 1.85)
+            tgt.location = (0.0, 0.0, 0.42)
+            cam.data.lens = 44.0
+            _safe_render(bowl_qa)
 
         # QA 3: Hair Dryer
         show_only(dryer_col)
         cam.location = (-2.15, -2.05, 0.65)
         tgt.location = (0.0, -0.15, -0.35)
         cam.data.lens = 44.0
-        scene.render.filepath = os.path.join(PREVIEWS_DIR, "blender_qa_dryer.png")
-        bpy.ops.render.render(write_still=True)
+        _safe_render(os.path.join(PREVIEWS_DIR, "blender_qa_dryer.png"))
 
-        # QA 4: Desk Fan
-        show_only(fan_col)
-        cam.location = (2.15, -3.20, 1.95)
-        tgt.location = (0.0, 0.0, 1.25)
-        cam.data.lens = 44.0
-        scene.render.filepath = os.path.join(PREVIEWS_DIR, "blender_qa_fan.png")
-        bpy.ops.render.render(write_still=True)
+        # QA 4: Desk Fan (skip if already rendered unless --all-qa)
+        fan_qa = os.path.join(PREVIEWS_DIR, "blender_qa_fan.png")
+        if "--all-qa" in os.sys.argv or not os.path.exists(fan_qa):
+            show_only(fan_col)
+            cam.location = (2.15, -3.20, 1.95)
+            tgt.location = (0.0, 0.0, 1.25)
+            cam.data.lens = 44.0
+            _safe_render(fan_qa)
 
     # QA 5: Accessories (arranged cleanly side by side for QA, then reset to 0,0,0)
     show_only(acc_col)
@@ -1103,8 +1351,7 @@ def render_qa(phone_col, bowl_col, dryer_col, fan_col, acc_col, plug_obj, bud_ob
     cam.location = (0.55, -2.65, 1.95)
     tgt.location = (0.0, -0.10, 0.05)
     cam.data.lens = 40.0
-    scene.render.filepath = os.path.join(PREVIEWS_DIR, "blender_qa_acc.png")
-    bpy.ops.render.render(write_still=True)
+    _safe_render(os.path.join(PREVIEWS_DIR, "blender_qa_acc.png"))
     plug_obj.location = (0.0, 0.0, 0.0)
     bud_obj.location = (0.0, 0.0, 0.0)
     palm_obj.location = (0.0, 0.0, 0.0)
@@ -1150,24 +1397,26 @@ def main():
         "dark_metal": make_solid_mat("EP25_DarkMetal", srgb_to_lin(0.08, 0.09, 0.11), roughness=0.35, metallic=0.72),
         "chrome": make_solid_mat("EP25_Chrome", srgb_to_lin(0.86, 0.88, 0.92), roughness=0.16, metallic=0.94),
         "rubber_seal": make_solid_mat("EP25_RubberSeal", srgb_to_lin(0.12, 0.65, 0.72), roughness=0.58, metallic=0.02),
-        "pcb": make_textured_mat("EP25_PCB", texs["pcb"], None, roughness=0.36, metallic=0.18, repeat=1.0, clearcoat=0.45),
-        "chip_ic": make_solid_mat("EP25_ChipIC", srgb_to_lin(0.09, 0.09, 0.11), roughness=0.44, metallic=0.08),
-        "gold": make_solid_mat("EP25_Gold", srgb_to_lin(0.92, 0.74, 0.24), roughness=0.22, metallic=0.95),
-        "copper": make_solid_mat("EP25_Copper", srgb_to_lin(0.84, 0.46, 0.24), roughness=0.28, metallic=0.92),
-        "battery": make_textured_mat("EP25_Battery", texs["bat"], None, roughness=0.42, metallic=0.08, repeat=1.0),
+        "pcb": make_textured_mat("EP25_PCB", *texs["pcb"], roughness=0.34, metallic=0.22, repeat=1.0, normal_strength=0.35, clearcoat=0.50),
+        "chip_ic": make_solid_mat("EP25_ChipIC", srgb_to_lin(0.09, 0.09, 0.11), roughness=0.42, metallic=0.10),
+        "gold": make_solid_mat("EP25_Gold", srgb_to_lin(0.94, 0.76, 0.25), roughness=0.20, metallic=0.96),
+        "copper": make_solid_mat("EP25_Copper", srgb_to_lin(0.86, 0.48, 0.24), roughness=0.26, metallic=0.94),
+        "kapton": make_solid_mat("EP25_Kapton", srgb_to_lin(0.88, 0.46, 0.06), roughness=0.22, metallic=0.05, clearcoat=0.75, alpha=0.86),
+        "battery": make_textured_mat("EP25_Battery", texs["bat"], None, roughness=0.38, metallic=0.16, repeat=1.0, clearcoat=0.25),
         "silicone_case": make_textured_mat("EP25_SiliconeCase", *texs["sil"], roughness=0.62, metallic=0.02, repeat=3.0, normal_strength=0.25),
-        "ceramic_bowl": make_textured_mat("EP25_CeramicBowl", *texs["cer"], roughness=0.14, metallic=0.02, repeat=2.0, normal_strength=0.15, clearcoat=0.85),
+        "ceramic_bowl": make_textured_mat("EP25_CeramicBowl", *texs["cer"], roughness=0.12, metallic=0.02, repeat=2.0, normal_strength=0.15, clearcoat=0.90),
         "rice_bed": make_textured_mat("EP25_RiceBed", *texs["ricebed"], roughness=0.58, metallic=0.0, repeat=3.0, normal_strength=0.55),
-        "rice_grain": make_solid_mat("EP25_RiceGrain", srgb_to_lin(0.95, 0.93, 0.86), roughness=0.46, metallic=0.0, clearcoat=0.15),
-        "dryer_charcoal": make_solid_mat("EP25_DryerBody", srgb_to_lin(0.14, 0.15, 0.19), roughness=0.38, metallic=0.12, clearcoat=0.3),
-        "accent_orange": make_solid_mat("EP25_AccentOrange", srgb_to_lin(0.94, 0.37, 0.09), roughness=0.30, metallic=0.14),
-        "stress_red": make_solid_mat("EP25_StressRed", srgb_to_lin(0.92, 0.12, 0.22), roughness=0.28, metallic=0.05),
-        "heat_coil": make_solid_mat("EP25_HeatCoil", srgb_to_lin(1.0, 0.32, 0.06), roughness=0.22, emissive_rgba=srgb_to_lin(1.0, 0.28, 0.04), emissive_strength=4.5),
-        "fan_white": make_solid_mat("EP25_FanWhite", srgb_to_lin(0.94, 0.95, 0.97), roughness=0.28, metallic=0.04, clearcoat=0.45),
-        "fan_blade": make_solid_mat("EP25_FanBlade", srgb_to_lin(0.42, 0.78, 0.92, 0.88), roughness=0.16, metallic=0.08, clearcoat=0.8, alpha=0.88),
-        "indigo_badge": make_solid_mat("EP25_IndigoBadge", srgb_to_lin(0.15, 0.10, 0.40), roughness=0.26, metallic=0.25),
+        "rice_grain": make_solid_mat("EP25_RiceGrain", srgb_to_lin(0.95, 0.93, 0.86), roughness=0.44, metallic=0.0, clearcoat=0.18),
+        "dryer_charcoal": make_solid_mat("EP25_DryerBody", srgb_to_lin(0.14, 0.15, 0.19), roughness=0.34, metallic=0.18, clearcoat=0.40),
+        "accent_orange": make_solid_mat("EP25_AccentOrange", srgb_to_lin(0.94, 0.37, 0.09), roughness=0.28, metallic=0.16),
+        "stress_red": make_solid_mat("EP25_StressRed", srgb_to_lin(0.92, 0.12, 0.22), roughness=0.26, metallic=0.05),
+        "heat_coil": make_solid_mat("EP25_HeatCoil", srgb_to_lin(1.0, 0.34, 0.06), roughness=0.20, emissive_rgba=srgb_to_lin(1.0, 0.30, 0.04), emissive_strength=5.2),
+        "fan_white": make_solid_mat("EP25_FanWhite", srgb_to_lin(0.94, 0.95, 0.97), roughness=0.26, metallic=0.04, clearcoat=0.50),
+        "fan_blade": make_solid_mat("EP25_FanBlade", srgb_to_lin(0.42, 0.78, 0.92, 0.88), roughness=0.14, metallic=0.08, clearcoat=0.85, alpha=0.88),
+        "indigo_badge": make_solid_mat("EP25_IndigoBadge", srgb_to_lin(0.15, 0.10, 0.40), roughness=0.22, metallic=0.22, clearcoat=0.65),
         "cotton": make_solid_mat("EP25_Cotton", srgb_to_lin(0.96, 0.96, 0.95), roughness=0.88, metallic=0.0),
-        "palm_skin": make_solid_mat("EP25_PalmSkin", srgb_to_lin(0.88, 0.68, 0.56), roughness=0.58, metallic=0.02),
+        "palm_skin": make_textured_mat("EP25_PalmSkin", *texs["skin"], roughness=0.54, metallic=0.0, repeat=2.0, normal_strength=0.18, clearcoat=0.08),
+        "cuff_fabric": make_textured_mat("EP25_CuffFabric", *texs["sil"], roughness=0.84, metallic=0.0, repeat=5.0, normal_strength=0.45),
     }
 
     phone_col = bpy.data.collections.new("EP25_Phone")
@@ -1190,11 +1439,6 @@ def main():
     scene.collection.children.link(acc_col)
     _, plug_obj, bud_obj, palm_obj = build_accessories(mats, acc_col)
 
-    import sys
-    if "--export-only" not in sys.argv:
-        only_acc = "--only-acc" in sys.argv
-        render_qa(phone_col, bowl_col, dryer_col, fan_col, acc_col, plug_obj, bud_obj, palm_obj, only_acc=only_acc)
-
     export_collection_glb(phone_col, PHONE_GLB)
     export_collection_glb(bowl_col, BOWL_GLB)
     export_collection_glb(dryer_col, DRYER_GLB)
@@ -1203,6 +1447,11 @@ def main():
 
     for p in (PHONE_GLB, BOWL_GLB, DRYER_GLB, FAN_GLB, ACC_GLB):
         print("EXPORTED:", p, os.path.getsize(p))
+
+    import sys
+    if "--export-only" not in sys.argv:
+        only_acc = "--only-acc" in sys.argv
+        render_qa(phone_col, bowl_col, dryer_col, fan_col, acc_col, plug_obj, bud_obj, palm_obj, only_acc=only_acc)
 
 
 if __name__ == "__main__":

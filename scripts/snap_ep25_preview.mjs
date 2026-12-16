@@ -6,7 +6,7 @@ import { spawn, execFileSync } from 'node:child_process';
 
 const ROOT = path.resolve('d:/Jangan Panik Dulu - Motion');
 const OUT_DIR = path.join(ROOT, 'previews_ep25');
-const RENDER_TMP = path.join(OUT_DIR, '_chrome_tmp');
+const RENDER_TMP = path.join(ROOT, '.render_tmp_snap_ep25');
 const CHROME_PATH = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 
 const SHOTS = [
@@ -38,7 +38,11 @@ const SHOTS = [
 
 const EXTRA_FRAMES = [
   { t: 87.20, out: 's24_split_poll.png' },
-  { t: 91.20, out: 's25_signoff.png' }
+  { t: 91.20, out: 's25_signoff.png' },
+  { t: 1.62,  out: 'tr01_whip_plunge.png' },
+  { t: 8.42,  out: 'tr02_xray_scan_sweep.png' },
+  { t: 18.88, out: 'tr03_dive_port_flash.png' },
+  { t: 45.36, out: 'tr06_daylight_wipe.png' }
 ];
 
 const MIME = {
@@ -86,18 +90,35 @@ function startStaticServer() {
 }
 
 function stitchSheet(files, cols, tileW, tileH, outJpg) {
+  let target = outJpg;
+  try {
+    if (fs.existsSync(target)) fs.rmSync(target, { force: true });
+  } catch {
+    target = outJpg.replace(/\.jpg$/i, '_v2.jpg');
+  }
   const args = ['-y'];
   for (const f of files) args.push('-i', f);
   const filters = files.map((_, i) => `[${i}:v]scale=${tileW}:${tileH}:flags=lanczos[v${i}]`);
   const inputs = files.map((_, i) => `[v${i}]`).join('');
   const layout = files.map((_, i) => `${(i % cols) * tileW}_${Math.floor(i / cols) * tileH}`).join('|');
   filters.push(`${inputs}xstack=inputs=${files.length}:layout=${layout}[out]`);
-  args.push('-filter_complex', filters.join(';'), '-map', '[out]', '-q:v', '3', outJpg);
+  args.push('-filter_complex', filters.join(';'), '-map', '[out]', '-frames:v', '1', '-update', '1', '-q:v', '3', target);
   execFileSync('ffmpeg', args, { stdio: 'inherit' });
+  return target;
 }
 
 (async () => {
   fs.mkdirSync(OUT_DIR, { recursive: true });
+  if (process.argv.includes('--stitch-only')) {
+    const sheetFiles = SHOTS.map(s => path.join(OUT_DIR, s.out));
+    console.log('Stitched:', stitchSheet(sheetFiles.slice(0, 8), 4, 360, 640, path.join(OUT_DIR, 'qa_sheet_01.jpg')));
+    console.log('Stitched:', stitchSheet(sheetFiles.slice(8, 16), 4, 360, 640, path.join(OUT_DIR, 'qa_sheet_02.jpg')));
+    console.log('Stitched:', stitchSheet(sheetFiles.slice(16, 24), 4, 360, 640, path.join(OUT_DIR, 'qa_sheet_03.jpg')));
+    const trFiles = ['tr01_whip_plunge.png', 'tr02_xray_scan_sweep.png', 'tr03_dive_port_flash.png', 'tr06_daylight_wipe.png']
+      .map(n => path.join(OUT_DIR, n));
+    console.log('Stitched:', stitchSheet(trFiles, 4, 360, 640, path.join(OUT_DIR, 'qa_sheet_transitions.jpg')));
+    process.exit(0);
+  }
   try { fs.rmSync(RENDER_TMP, { recursive: true, force: true }); } catch {}
   fs.mkdirSync(RENDER_TMP, { recursive: true });
 
@@ -210,6 +231,9 @@ function stitchSheet(files, cols, tileW, tileH, outJpg) {
   stitchSheet(sheetFiles.slice(0, 8), 4, 360, 640, path.join(OUT_DIR, 'qa_sheet_01.jpg'));
   stitchSheet(sheetFiles.slice(8, 16), 4, 360, 640, path.join(OUT_DIR, 'qa_sheet_02.jpg'));
   stitchSheet(sheetFiles.slice(16, 24), 4, 360, 640, path.join(OUT_DIR, 'qa_sheet_03.jpg'));
+  const trFiles = ['tr01_whip_plunge.png', 'tr02_xray_scan_sweep.png', 'tr03_dive_port_flash.png', 'tr06_daylight_wipe.png']
+    .map(n => path.join(OUT_DIR, n));
+  stitchSheet(trFiles, 4, 360, 640, path.join(OUT_DIR, 'qa_sheet_transitions.jpg'));
 
   if (qaFailures.length > 0 || pageErrors > 0) {
     console.error('QA FAILED:', { qaFailures, pageErrors });

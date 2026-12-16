@@ -96,8 +96,16 @@ const THUMB_CSS = `
   position: absolute; bottom: 0; left: 0; right: 0; height: 460px;
   background: linear-gradient(0deg, rgba(8,11,26,0.88) 0%, rgba(8,11,26,0.36) 55%, rgba(8,11,26,0) 100%);
 }
+.th-scrim-top.light-mode {
+  height: 430px;
+  background: linear-gradient(180deg, rgba(38,26,102,0.16) 0%, rgba(38,26,102,0) 100%);
+}
+.th-scrim-bot.light-mode {
+  height: 360px;
+  background: linear-gradient(0deg, rgba(38,26,102,0.18) 0%, rgba(38,26,102,0) 100%);
+}
 .th-head {
-  position: absolute; top: 148px; left: 56px; right: 56px;
+  position: absolute; top: 118px; left: 52px; right: 52px;
   display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px;
 }
 .th-title {
@@ -105,17 +113,38 @@ const THUMB_CSS = `
   font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   font-weight: 800; font-size: 70px; line-height: 1.05; letter-spacing: -0.032em;
   color: #FFFFFF;
-  text-shadow: 0 10px 26px rgba(6,5,24,0.72);
+  paint-order: stroke fill;
+  -webkit-text-stroke: 14px #261A66;
+  filter: drop-shadow(0 10px 22px rgba(6,5,24,0.45));
 }
 .th-title em.amber { font-style: normal; color: #FF9F43; }
 .th-title em.hot { font-style: normal; color: #FF6B57; }
-.th-title em.ok { font-style: normal; color: #4ADE80; }
+.th-title em.ok { font-style: normal; color: #34D399; }
 .th-sub {
   font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-  font-weight: 600; font-size: 27px; line-height: 1.3;
-  color: #F1F5F9;
-  text-shadow: 0 4px 14px rgba(6,5,24,0.82);
-  max-width: 880px;
+  font-weight: 700; font-size: 26px; line-height: 1.3;
+  color: #FFFFFF;
+  background: rgba(38,26,102,0.88);
+  border: 2px solid rgba(255,255,255,0.45);
+  padding: 8px 22px;
+  border-radius: 999px;
+  max-width: 900px;
+}
+.th-vs-pill {
+  position: absolute; left: 50%; top: 925px; transform: translate(-50%, -50%);
+  display: flex; align-items: center; gap: 16px;
+}
+.th-vs-tag {
+  padding: 8px 18px; border-radius: 999px; font-size: 21px; font-weight: 800; color: #FFFFFF;
+  border: 3px solid #FFFFFF; box-shadow: 0 8px 18px rgba(10,8,30,0.22);
+}
+.th-vs-tag.bad { background: #E11D48; }
+.th-vs-tag.good { background: #0FA968; }
+.th-vs-circle {
+  width: 68px; height: 68px; border-radius: 50%; background: #FFFFFF; color: #261A66;
+  border: 4px solid #EF5F18; font-weight: 800; font-size: 25px;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 8px 18px rgba(10,8,30,0.25);
 }
 .th-bot-card {
   position: absolute; left: 52px; right: 52px; bottom: 132px;
@@ -195,10 +224,12 @@ const OPTIONS = [
     vaultName: 'ep25_thumb_opsi3.png',
     previewName: 'thumb_opsi3.png',
     t: 81.20,
-    glShiftY: 20,
+    glShiftY: 105,
+    lightMode: true,
+    showVs: true,
     line1: 'KUBUR DI BERAS',
     line2: '<em class="ok">VS ANGIN BIASA</em>',
-    sub: 'Bandingkan efek ke mesin HP antara cara lama dan urutan aman',
+    sub: 'Atas: kerak & korslet · Bawah: kering aman 24 jam',
     botK: '3 LANGKAH PENYELAMATAN',
     botV: 'Matikan HP, hadapkan cas ke bawah, keringkan depan kipas',
     botTag: 'AMAN 24 JAM',
@@ -282,6 +313,7 @@ const OPTIONS = [
           const glCanvas = window.OPENER.renderer.domElement;
           if (glCanvas) glCanvas.style.transform = ${opt.glShiftY ? `'translateY(${opt.glShiftY}px)'` : `'none'`};
           const stage = document.getElementById('stage') || document.body;
+          if (stage && stage.style) stage.style.background = ${opt.lightMode ? `'#F4F7FB'` : `'#DCE7F5'`};
           let ov = document.getElementById('th-overlay');
           if (!ov) {
             ov = document.createElement('div');
@@ -289,12 +321,13 @@ const OPTIONS = [
             stage.appendChild(ov);
           }
           ov.innerHTML = \`
-            <div class="th-scrim-top"></div>
-            <div class="th-scrim-bot"></div>
+            <div class="th-scrim-top ${opt.lightMode ? 'light-mode' : ''}"></div>
+            <div class="th-scrim-bot ${opt.lightMode ? 'light-mode' : ''}"></div>
             <div class="th-head">
               <h1 class="th-title">${opt.line1}<br>${opt.line2}</h1>
               <div class="th-sub">${opt.sub}</div>
             </div>
+            ${opt.showVs ? '<div class="th-vs-pill"><span class="th-vs-tag bad">&#10005; ATAS: SALAH</span><div class="th-vs-circle">VS</div><span class="th-vs-tag good">&#10003; BAWAH: AMAN</span></div>' : ''}
             <div class="th-bot-card">
               <div>
                 <div class="th-bot-k">${opt.botK}</div>
